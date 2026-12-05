@@ -218,8 +218,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .addcat-meta{color:var(--muted);font-size:11.5px;line-height:1.3;overflow-wrap:normal;word-break:normal}
 .tg-meta{color:var(--muted);font-size:12px;margin-left:auto;text-align:right}
 .trow.tcat{margin-left:18px;background:var(--card2)}
+.trow.tcat.tsolo{margin-left:0;background:var(--card)}
 .tkids{display:grid;gap:6px}
 .tkids.tk-group{margin-left:36px}
+.tkids.tk-group.tk-flat{margin-left:18px}
 .tarrow{color:var(--accent2);font-size:18px;margin-left:2px;flex:0 0 auto}
 .tremove{color:var(--danger);font-size:11.5px;font-weight:700;border:1px solid var(--line);background:var(--card2);border-radius:7px;padding:3px 7px;flex:0 0 auto;line-height:1.2;white-space:nowrap}
 .tnote{color:var(--muted);font-size:12.5px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:var(--card2)}
@@ -1320,18 +1322,23 @@ function renderCrumbs(){
  // One small single-line breadcrumb at every level:
  // Game › Dragon Ball › Fusion World › Brightness of Hope
  c.className='pathline';
+ // A game with exactly one category has no separate game level in the
+ // tree (the category row IS the top level), so the path skips the
+ // duplicated game segment too: Games › Pokémon › Set, not
+ // Games › Pokémon › Pokémon › Set.
+ const singleCatGame=(()=>{if(!nav.game||!nav.cat)return false;const g=GAMES.find(x=>x.name===nav.game);return !!g&&g.cats.length===1&&String(g.cats[0].id)===String(nav.cat.id)})();
  if(!nav.game){
   c.innerHTML=`<span>Games</span>`;
  } else if(!nav.cat){
   c.innerHTML=`<button type="button" data-crumb="games">Games</button> › <span>${esc(nav.game)}</span>`;
  } else if(!nav.group){
-  c.innerHTML=`<button type="button" data-crumb="games">Games</button> › <button type="button" data-crumb="cats">${esc(nav.game)}</button> › <span>${esc(nav.cat.display||nav.cat.name)}</span>`;
+  c.innerHTML=singleCatGame?`<button type="button" data-crumb="games">Games</button> › <span>${esc(nav.cat.display||nav.cat.name)}</span>`:`<button type="button" data-crumb="games">Games</button> › <button type="button" data-crumb="cats">${esc(nav.game)}</button> › <span>${esc(nav.cat.display||nav.cat.name)}</span>`;
  } else {
   // Shorten the category to its distinctive tail for the one-line path
   // (e.g. "Dragon Ball Super: Fusion World" -> "Fusion World") so the
   // whole path fits on one phone line.
   const catShort=(nav.cat.display||nav.cat.name||'').replace(/^.*:\s*/,'');
-  c.innerHTML=`<button type="button" data-crumb="games">Games</button> › <button type="button" data-crumb="cats">${esc(nav.game)}</button> › <button type="button" data-crumb="groups">${esc(catShort)}</button> › <span>${esc(nav.group.name||'Set')}</span>`;
+  c.innerHTML=singleCatGame?`<button type="button" data-crumb="games">Games</button> › <button type="button" data-crumb="groups">${esc(catShort)}</button> › <span>${esc(nav.group.name||'Set')}</span>`:`<button type="button" data-crumb="games">Games</button> › <button type="button" data-crumb="cats">${esc(nav.game)}</button> › <button type="button" data-crumb="groups">${esc(catShort)}</button> › <span>${esc(nav.group.name||'Set')}</span>`;
  }
  c.querySelectorAll('[data-crumb]').forEach(b=>b.onclick=()=>{const k=b.dataset.crumb;if(k==='games'){nav={game:null,cat:null,group:null}}else if(k==='cats'){treeOpen.games[nav.game]=true;nav.cat=null;nav.group=null}else if(k==='groups'){treeOpen.games[nav.game]=true;if(nav.cat)treeOpen.cats[nav.cat.id]=true;nav.group=null}renderTracker();pushHistory()});
  // The Group page stays bare: no "Back" button (the shortcut bar's Home
@@ -1480,6 +1487,8 @@ function loadLiveCategories(){
 // plain midnight date counts as a release date; anything else is no
 // date at all and sorts last.
 function groupReleaseDate(gr){const p=gr&&gr.publishedOn;return (typeof p==='string'&&/^\d{4}-\d{2}-\d{2}T00:00:00/.test(p))?p.slice(0,10):''}
+function todayLocalISO(){const d=new Date();const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function isFutureGroup(gr){const rd=groupReleaseDate(gr);return !!rd&&rd>todayLocalISO()}
 // The isSupplemental flag alone misses most non-booster product:
 // starter / structure / theme decks, trainer & deck kits, promo packs
 // and promo cards, pre-release and release-event cards. All of it
@@ -1870,6 +1879,26 @@ function renderTrackerTree(body){
  }
  html+=`<div class="tree">`;
  for(const g of GAMES){
+  if(g.cats.length===1){
+   // Single-category game: the game row and the category row would
+   // say the same name twice (Pokémon over Pokémon), so the category
+   // row IS the top level — one row, with its Remove control and
+   // tracked count, expanding straight to its sets.
+   const c=g.cats[0];
+   const gc=groupCache[c.id];
+   const cOpen=treeOpen.cats[c.id]!==undefined?treeOpen.cats[c.id]:(treeOpen.games[g.name]===true||treeCatOpen(c));treeOpen.cats[c.id]=cOpen;treeOpen.games[g.name]=cOpen; // a tree left expanded at the old game level stays expanded; after that the category flag alone rules, so the row can still collapse
+   const trackedCount=trackedGroupIds(c.id).size;
+   const setCount=trackedCount?` · ${trackedCount} tracked`:'';
+   html+=`<div class="tnode"><button type="button" class="trow tcat tsolo" data-tcat="${c.id}" aria-expanded="${cOpen}"><span class="tchev">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">categoryId ${c.id}${setCount}</span><span class="tremove" data-tremove-cat="${c.id}" role="button" aria-label="Remove ${esc(c.display||c.name)} from your Tracker">Remove</span></button>`;
+   if(cOpen){
+    if(!gc)loadGroupsFor(c.id);
+    html+=`<div class="tkids tk-group tk-flat">`;
+    html+=trackedGroupsHTML(c.id);
+    html+=`</div>`;
+   }
+   html+=`</div>`;
+   continue;
+  }
   const gOpen=treeGameOpen(g);treeOpen.games[g.name]=gOpen; // write the rendered state back, so the stored state always matches the arrow on screen
   html+=`<div class="tnode"><button type="button" class="trow tgame" data-tgame="${esc(g.name)}" aria-expanded="${gOpen}"><span class="tchev">${gOpen?'▾':'▸'}</span><span class="tg-name">${esc(g.name)}</span><span class="tg-meta">${g.cats.length} ${g.cats.length===1?'category':'categories'} · ${g.cats.map(c=>esc(c.display||c.name)).join(' · ')}</span><span class="tremove" data-tremove-game="${esc(g.name)}" role="button" aria-label="Remove ${esc(g.name)} from your Tracker">Remove</span></button>`;
   if(gOpen){
@@ -1948,15 +1977,24 @@ function addGroupRowsHTML(catId){
  if(gc.status==='error')return `<div class="tnote">Couldn’t load this category’s sets (${esc(gc.error||'network error')}). <button type="button" class="btn small" data-addretry="${catId}">↻ Retry</button></div>`;
  if(!gc.groups.length)return `<div class="tnote">tcgcsv lists no sets for this category.</div>`;
  // Same main / Special split and ordering the Tracker tree uses.
+ // Future-dated sets stay OUT of both addable lists: tcgcsv lists
+ // them before their card list exists, so adding one only led to a
+ // set page whose Download produced an empty file. They show once,
+ // below, clearly marked and not addable, and join the normal lists
+ // on their own once the release date passes.
  const sorted=sortGroupList(gc.groups,'new');
- const main=sorted.filter(gr=>!isSpecialGroup(gr)),special=sorted.filter(gr=>isSpecialGroup(gr));
+ const future=sorted.filter(gr=>isFutureGroup(gr));
+ const released=sorted.filter(gr=>!isFutureGroup(gr));
+ const main=released.filter(gr=>!isSpecialGroup(gr)),special=released.filter(gr=>isSpecialGroup(gr));
  // The Tracker lists a set only once it's added — a category being
  // in the Tracker doesn't pull its sets in. Adding a set here adds
  // its category along with it when the category isn't there yet.
  const row=gr=>{const added=isGroupAdded(catId,gr.groupId);return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)}</small></div>${added?`<span class="badge">Added</span><button class="btn small danger" data-addgroup-del="${catId}:${gr.groupId}">Remove</button>`:`<button class="btn small primary" data-addgroup="${catId}:${gr.groupId}">+ Add set</button>`}</div>`};
+ const futureRow=gr=>{const added=isGroupAdded(catId,gr.groupId);return `<div class="row" style="padding:7px 9px;opacity:.75"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}Releases ${groupReleaseDate(gr)} · No card list yet</small></div><span class="badge">Not yet released</span>${added?`<button class="btn small danger" data-addgroup-del="${catId}:${gr.groupId}">Remove</button>`:''}</div>`};
  let h='';
- if(main.length)h+=main.map(row).join('');else h+=`<div class="tnote">No main sets — every group in this category is a special set, listed below.</div>`;
+ if(main.length)h+=main.map(row).join('');else h+=`<div class="tnote">No main sets yet — every released group in this category is a special set, listed below.</div>`;
  if(special.length)h+=`<div class="tspecial">Special sets</div>`+special.map(row).join('');
+ if(future.length)h+=`<div class="tspecial">Not yet released</div>`+future.map(futureRow).join('');
  return h;
 }
 function renderAddMenu(){
@@ -2036,7 +2074,7 @@ function renderTracker(){
    // display order (and through the sealed products in theirs).
    shownDetailList=shown.slice();sealedDetailList=sealedProds.slice();
    inner=`
-   <div class="chips" style="margin:2px 0 5px"><button class="chip ${view==='binder'?'on':''}" data-view="binder">Binder</button><button class="chip ${view==='list'?'on':''}" data-view="list">List</button>${view==='binder'?`<span style="display:inline-flex;gap:3px;align-items:center" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span>`:''}<input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set" style="flex:1;min-width:90px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:30px;font-size:12.5px"><span style="font-size:11.5px;color:var(--muted);white-space:nowrap">Owned ${ownedCount}/${allSingles.length} · ${money(ownedVal)}</span><button class="btn small" id="setListBtn" style="margin-left:auto">Download set list</button></div>
+   <div class="chips" style="margin:2px 0 5px"><button class="chip ${view==='binder'?'on':''}" data-view="binder">Binder</button><button class="chip ${view==='list'?'on':''}" data-view="list">List</button>${view==='binder'?`<span style="display:inline-flex;gap:3px;align-items:center" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span>`:''}<input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set" style="flex:1;min-width:90px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:30px;font-size:12.5px"><span style="font-size:11.5px;color:var(--muted);white-space:nowrap">Owned ${ownedCount}/${allSingles.length} · ${money(ownedVal)}</span>${allSingles.length?`<button class="btn small" id="setListBtn" style="margin-left:auto">Download set list</button>`:`<span style="font-size:11.5px;color:var(--muted);white-space:nowrap;margin-left:auto">No card list yet for this set</span>`}</div>
    <div class="chips" style="margin:0 0 6px"><label style="font-weight:700;font-size:11.5px">Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label style="font-weight:700;font-size:11.5px">Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label style="font-weight:700;font-size:11.5px">Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><span style="font-size:11.5px;color:var(--muted)">Showing ${shown.length}/${allSingles.length}</span></div>
    ${q&&!singles.length?`<div class="notice"><b>No cards match “${esc(groupSearch)}”</b><p>Try a different name or set number.</p></div>`:shown.length?(view==='binder'?binderHTML(shown):productListHTML(shown)):singles.length?`<div class="notice"><b>No cards match these filters</b><p>Try Show: All cards, or a different rarity.</p></div>`:`<div class="notice"><b>No numbered cards in this group</b><p>This group has no cards with set numbers — see its sealed products below.</p></div>`}`;
    // Sealed / legacy render AFTER the one-screen fit box (below), never
@@ -2993,6 +3031,7 @@ async function downloadSetList(){
  if(!pc||pc.status!=='ready')return;
  const setName=nav.group.name||pc.groupName||'Set';
  const singles=pc.products.filter(p=>p.number);
+ if(!singles.length){toast('No card list yet for this set — nothing to download.');return}
  const rows=singles.map(p=>{
   const o=findOwned(p);
   const status=o&&o.c>0?('Collected'+(o.t>0?' · Trade × '+o.t:'')):'Not collected';
