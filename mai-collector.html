@@ -30,11 +30,15 @@ button,select,input[type=text],input[type=number]{min-height:44px}
 a{color:var(--accent2)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 10px 60px}
 .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1180px;margin:0 auto;padding:0 10px;height:42px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
-.brand{display:flex;align-items:center;gap:7px;min-width:0}.mark{width:36px;height:36px;min-height:36px;border-radius:8px;background:#241842;display:grid;place-items:center;flex:0 0 auto;font-size:26px;font-weight:900;line-height:1;color:#fff;-webkit-text-fill-color:#fff}.mark span{color:#fff;-webkit-text-fill-color:#fff;font-weight:900;line-height:1}
-.brand b{font-family:Outfit;font-size:15px;white-space:nowrap}.brand span{display:block;font-size:11px;color:var(--muted);font-weight:500;white-space:nowrap}
-.topbar .btn{min-height:30px;padding:4px 9px;font-size:12.5px;white-space:nowrap}
-@media(max-width:720px){.topbar .pill{display:none}.brand span{display:none}}
+.topbar-in{max-width:1180px;margin:0 auto;padding:0 8px;height:34px;display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto}.mark{width:28px;height:28px;min-height:28px;border-radius:7px;background:#241842;display:grid;place-items:center;flex:0 0 auto;font-size:26px;font-weight:900;line-height:1;color:#fff;-webkit-text-fill-color:#fff}.mark span{color:#fff;-webkit-text-fill-color:#fff;font-weight:900;line-height:1}
+.brand b{font-family:Outfit;font-size:14px;white-space:nowrap}.brand span{display:none}
+.top-actions{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;min-width:0}
+.topbar .pill{padding:3px 8px;font-size:11.5px;white-space:nowrap}
+.topbar #lastRefresh{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.topbar .btn{min-height:26px;padding:3px 8px;font-size:12px;white-space:nowrap}
+@media(max-width:720px){.topbar .pill.source-pill{display:none}}
+@media(max-width:520px){.topbar #lastRefresh{max-width:32vw}.brand b{font-size:13px}}
 .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:600}
 .hero-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
 .home-total{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -45,8 +49,11 @@ a{color:var(--accent2)}
 .homerow .val{font-family:Outfit;font-weight:800;font-size:17px;color:var(--accent2);white-space:nowrap}
 .homerow .arrow{color:var(--accent2);font-size:18px}
 .backbar{display:flex;align-items:center;gap:8px;margin:4px 0 0}
+.tracktop{display:flex;align-items:center;gap:8px;margin:3px 0 2px;min-width:0}
+.tracktop .backbar{margin:0;flex:0 0 auto}
+.tracktop .crumbs,.tracktop .pathline{margin:0;flex:1 1 auto;min-width:0}
 .backbar-title{display:none}
-.back-btn{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:3px 8px;font-size:12px}
+.back-btn{display:inline-flex;align-items:center;gap:5px;min-height:25px;padding:2px 8px;font-size:12px}
 .mark{border:1px solid #34265f;cursor:pointer;padding:0}
 .mark:hover{background:#34265f}
 .menu{position:absolute;top:calc(100% + 6px);left:10px;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;z-index:50}
@@ -136,7 +143,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .toggle input{margin-top:2px}.toggle span small{display:block;color:var(--muted)}
 .field{display:grid;gap:6px}.field label{font-weight:700;font-size:13px}.field input,.field select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:0 12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.two{grid-template-columns:1fr}}
-.binder-wrap{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;touch-action:pan-y;box-shadow:var(--shadow);height:calc(100vh - 322px);height:calc(100dvh - 322px);min-height:230px;max-height:1000px}
+.binder-wrap{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;touch-action:pan-y;box-shadow:var(--shadow);height:calc(100vh - 262px);height:calc(100dvh - 262px);min-height:230px;max-height:1000px}
 /* One-screen set view: a flex column exactly one viewport tall (minus
    the top bar, back bar, and crumbs above the Tracker body) holding the
    set heading, the chip rows, the binder, and its pagination. The
@@ -144,13 +151,24 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
    pagination are always fully on screen with no scrolling; the Sealed
    and legacy sections render after this box, so they can never push
    the pagination below the fold. */
-.setfit{display:flex;flex-direction:column;height:calc(100vh - 108px);height:calc(100dvh - 108px)}
-.setfit .section-head{margin:2px 0 4px}
+.setfit{display:flex;flex-direction:column;height:calc(100vh - 74px);height:calc(100dvh - 74px)}
+.setfit .section-head{margin:0 0 3px}
+.setfit .section-head h2{font-size:15px}
+.setfit .section-head .btn{min-height:25px;padding:2px 8px;font-size:11.5px}
+.setfit .chips{gap:4px}
+.setfit .chip{min-height:25px;padding:2px 8px;font-size:12px}
+.setfit .chip.gridchip{padding:2px 6px;font-size:11.5px}
+.setfit .mini-sel{min-height:25px;font-size:11.5px;padding:0 6px}
 .setfit>*{flex:0 0 auto}
 .setfit .binder-wrap{flex:1 1 auto;height:auto;min-height:0;max-height:none}
-.binder-page{display:grid;gap:6px;height:100%;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch}
-.pocket{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px;display:grid;grid-template-rows:minmax(0,1fr) auto 44px;gap:3px;min-width:0;height:100%;min-height:0;overflow:hidden}
-.pocket-art{position:relative;min-height:0;overflow:hidden;border-radius:6px;background:var(--card2);cursor:pointer}
+.binder-page{display:grid;gap:4px;height:100%;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch}
+.pocket{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;display:grid;grid-template-rows:minmax(0,1fr) auto 44px;gap:2px;min-width:0;height:100%;min-height:0;overflow:hidden}
+/* The art zone is a portrait box (trading-card aspect) centred in the
+   pocket, as tall as the pocket's art row allows — the card fills it
+   by height instead of floating small in a wide dark rectangle. Its
+   background matches the pocket, so any letterboxing at extreme
+   aspect ratios blends in rather than reading as empty space. */
+.pocket-art{position:relative;min-height:0;overflow:hidden;border-radius:5px;background:var(--card);cursor:pointer;justify-self:center;height:100%;aspect-ratio:63/88;max-width:100%}
 .pocket-foot{display:grid;gap:2px;align-content:start;height:44px;min-height:0}
 /* The global button rule (min-height:44px) would silently inflate the
    pocket's Collected toggle to 44px and blow the foot's budget, so the
@@ -165,7 +183,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .prodthumb.missing-thumb{filter:grayscale(1);opacity:.55}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:var(--card);color:var(--ink);border:1px solid var(--accent);border-radius:999px;padding:10px 16px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:90;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.pocket-art img{width:100%;height:100%;object-fit:contain;border-radius:6px;background:var(--card2);display:block;-webkit-user-drag:none;user-select:none}
+.pocket-art img{width:100%;height:100%;object-fit:contain;border-radius:5px;background:var(--card);display:block;-webkit-user-drag:none;user-select:none}
 .pocket-art img.img-hide{display:none}
 .card-detail-img.missing-img{filter:grayscale(1);opacity:.6}
 .detail-stage{position:relative;touch-action:pan-y}
@@ -198,11 +216,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .pocket>.pocket-add{height:44px;flex:0 0 44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pocket-blank{visibility:hidden}
 .pocket-blank-foot{height:44px;flex:0 0 44px}
-.binder-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px}
-.binder-controls .btn{min-height:28px;padding:3px 8px;font-size:12px}
-.binder-controls .pill{padding:4px 8px;font-size:11.5px}
+.binder-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:12px}
+.binder-controls .btn{min-height:26px;padding:2px 8px;font-size:12px}
+.binder-controls .pill{padding:3px 8px;font-size:11.5px}
 .binder-jump{display:inline-flex;align-items:center;gap:4px;font-weight:700;white-space:nowrap}
-.binder-jump select{min-height:30px;padding:0 6px}
+.binder-jump select{min-height:26px;padding:0 6px}
 @media(max-width:520px){.binder-controls .swipe-hint{display:none}}
 .prodthumb{width:40px;height:56px;object-fit:cover;border-radius:6px;background:var(--card2);flex:0 0 auto}
 @media(max-width:520px){.pocket-info b{font-size:10.5px}}
@@ -242,7 +260,7 @@ footer{color:var(--muted);font-size:12px;padding:18px 0 8px;border-top:1px solid
 @media (prefers-color-scheme: light){.badge.warn{background:#fee2e2;border-color:#fca5a5;color:#7f1d1d}}
 /* Installed (standalone) app: keep the top bar clear of the phone's
    status bar / notch, since there's no browser chrome around it. */
-@media (display-mode: standalone){.topbar-in{height:auto;min-height:42px;padding-top:env(safe-area-inset-top,0px)}body{padding-bottom:env(safe-area-inset-bottom,0px)}}
+@media (display-mode: standalone){.topbar-in{height:auto;min-height:34px;padding-top:env(safe-area-inset-top,0px)}body{padding-bottom:env(safe-area-inset-bottom,0px)}}
 dialog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;max-width:520px;width:calc(100% - 32px);padding:0}
 dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 </style>
@@ -250,7 +268,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <body>
 <header class="topbar"><div class="topbar-in">
 <div class="brand"><button type="button" class="mark" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button><div><b>mAI collector</b><span>Card recognition on this device · Local only</span></div></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">Source: tcgcsv · TCGplayer data</span><span class="pill" id="lastRefresh">Prices: not refreshed yet</span><button type="button" class="btn primary" id="installBtn" hidden>Install app</button><button type="button" class="btn" id="refreshBtn">↻ Refresh prices</button></div>
+<div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="pill" id="lastRefresh">Prices: not refreshed yet</span><button type="button" class="btn primary" id="installBtn" hidden>Install app</button><button type="button" class="btn" id="refreshBtn">↻ Refresh prices</button></div>
 </div>
 <nav class="menu" id="mainMenu" aria-label="Sections" hidden><button type="button" class="menu-btn" data-goto="home">Home</button><button type="button" class="menu-btn" data-goto="tracker">Tracker</button><button type="button" class="menu-btn" data-goto="trade">Trade</button><button type="button" class="menu-btn" data-goto="sealed">Sealed</button><button type="button" class="menu-btn" data-goto="slabs">Slabs</button><button type="button" class="menu-btn" data-goto="settings">Settings</button></nav>
 </header>
@@ -272,8 +290,8 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 
 <!-- TRACKER -->
 <section class="panel" id="panel-tracker">
-<div class="backbar" id="trackerBackbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Tracker</span></div>
-<div class="crumbs" id="crumbs"></div>
+<div class="tracktop"><div class="backbar" id="trackerBackbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Tracker</span></div>
+<div class="crumbs" id="crumbs"></div></div>
 <div id="trackerBody"></div>
 </section>
 
@@ -2096,8 +2114,8 @@ function renderTracker(){
    // display order (and through the sealed products in theirs).
    shownDetailList=shown.slice();sealedDetailList=sealedProds.slice();
    inner=`
-   <div class="chips" style="margin:0 0 4px"><button class="chip ${view==='binder'?'on':''}" data-view="binder">Binder</button><button class="chip ${view==='list'?'on':''}" data-view="list">List</button>${view==='binder'?`<span style="display:inline-flex;gap:3px;align-items:center" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span>`:''}<input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set" style="flex:1;min-width:90px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:30px;font-size:12.5px"><span style="font-size:11.5px;color:var(--muted);white-space:nowrap">Owned ${ownedCount}/${allSingles.length} · ${money(ownedVal)}</span>${allSingles.length?`<button class="btn small" id="setListBtn" style="margin-left:auto">Download set list</button>`:`<span style="font-size:11.5px;color:var(--muted);white-space:nowrap;margin-left:auto">No card list yet for this set</span>`}</div>
-   <div class="chips" style="margin:0 0 4px"><label style="font-weight:700;font-size:11.5px">Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label style="font-weight:700;font-size:11.5px">Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label style="font-weight:700;font-size:11.5px">Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><span style="font-size:11.5px;color:var(--muted)">Showing ${shown.length}/${allSingles.length}</span></div>
+   <div class="chips" style="margin:0 0 3px"><button class="chip ${view==='binder'?'on':''}" data-view="binder">Binder</button><button class="chip ${view==='list'?'on':''}" data-view="list">List</button>${view==='binder'?`<span style="display:inline-flex;gap:3px;align-items:center" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span>`:''}<input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set" style="flex:1;min-width:90px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:25px;font-size:12px"><span style="font-size:11.5px;color:var(--muted);white-space:nowrap">Owned ${ownedCount}/${allSingles.length} · ${money(ownedVal)}</span>${allSingles.length?`<button class="btn small" id="setListBtn" style="margin-left:auto">Download set list</button>`:`<span style="font-size:11.5px;color:var(--muted);white-space:nowrap;margin-left:auto">No card list yet for this set</span>`}</div>
+   <div class="chips" style="margin:0 0 3px"><label style="font-weight:700;font-size:11.5px">Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label style="font-weight:700;font-size:11.5px">Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label style="font-weight:700;font-size:11.5px">Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><span style="font-size:11.5px;color:var(--muted)">Showing ${shown.length}/${allSingles.length}</span></div>
    ${q&&!singles.length?`<div class="notice"><b>No cards match “${esc(groupSearch)}”</b><p>Try a different name or set number.</p></div>`:shown.length?(view==='binder'?binderHTML(shown):productListHTML(shown)):singles.length?`<div class="notice"><b>No cards match these filters</b><p>Try Show: All cards, or a different rarity.</p></div>`:`<div class="notice"><b>No numbered cards in this group</b><p>This group has no cards with set numbers — see its sealed products below.</p></div>`}`;
    // Sealed / legacy render AFTER the one-screen fit box (below), never
    // inside it — inside, they would eat the binder's flexed space and
