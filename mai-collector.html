@@ -220,6 +220,16 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
    wraps to two lines instead of being cut off after one. */
 .pocket-narrow .pocket-num{letter-spacing:0}
 .pocket-narrow .pocket-info b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:10px;line-height:1.15}
+/* Tiny pockets (.pocket-tiny, frame < ~118px — the rarity already
+   dropped off the line in pocketHTML): the number and price shrink
+   a step and the line may WRAP, price dropping to its own line
+   whole rather than ever clipping at the pocket edge. The pocket
+   grid's art row is flexible (minmax(0,1fr)), so a wrapped line
+   costs a little art height, never a cut-off price. */
+.pocket-tiny .pocket-line{flex-wrap:wrap;gap:1px 4px;max-width:100%}
+.pocket-tiny .pocket-num{font-size:9px;letter-spacing:0}
+.pocket-tiny .pocket-price{font-size:10px}
+.pocket-line{max-width:100%}
 .pocket-empty{aspect-ratio:63/88;border:1px dashed var(--line);border-radius:6px;display:grid;place-items:center;align-content:center;gap:2px;color:var(--muted);background:var(--card2);text-align:center;padding:4px}
 .pocket-art .pocket-empty{aspect-ratio:auto;height:100%}
 .pocket-fallback{display:none}
@@ -295,14 +305,19 @@ footer{color:var(--muted);font-size:12px;padding:18px 0 8px;border-top:1px solid
    the binder wrap's own height (container-type:size), the geometry
    is recomputed live by the layout engine on resize, orientation
    change, and fullscreen transitions — the row height always comes
-   from the actual binder area. The 52px floor only guards
-   degenerate heights; at the short-landscape size below the 4×3
-   frame computes to ~55px, so the floor no longer widens a pocket
-   past its frame there. */
+   from the actual binder area. The floor is 96px, not the old
+   52px: below ~96px the number + price line (both non-shrinking)
+   cannot fit inside the pocket at any readable size, and the
+   price was clipped at the pocket edge ("$0.2" cut) in the
+   tightest frames — the short-landscape 4×3 frame computes to
+   ~55px, so there the pocket is wider than its art frame (the
+   art stays height-driven and centred; the extra width is the
+   info line's, borrowed from the grid gutter and capped by the
+   column width via the min(100%, …)). */
 .binder-wrap{--foot:76px}
 @supports (width:1cqh){
 .binder-wrap{container-type:size}
-.pocket{width:min(100%,max(52px,calc(((max(calc((100cqh - 14px)/3),var(--minrow,0px)) - var(--foot))*0.7159 + 8px))));justify-self:center}
+.pocket{width:min(100%,max(96px,calc(((max(calc((100cqh - 14px)/3),var(--minrow,0px)) - var(--foot))*0.7159 + 8px))));justify-self:center}
 }
 /* Normal-view minimum readable frame: in the normal (non-Full)
    binder, a row never shrinks below --minrow, so the card art
@@ -324,7 +339,7 @@ body:not(.full-binder) .binder-wrap{--minrow:165px}
 body:not(.full-binder) .binder-wrap[data-cols="3"]{--minrow:149px}
 }
 body:not(.full-binder) .setfit .binder-page{height:max(100%,calc(var(--minrow,0px)*3 + 8px))}
-body:not(.full-binder) .setfit .binder-wrap{overflow-y:auto}
+body:not(.full-binder) .setfit .binder-wrap{overflow-y:auto;overflow-x:hidden}
 /* Short viewports (landscape phones, split screens): compress the
    whole set-view stack — top bar, Back/breadcrumb row, set title,
    both chip rows, binder chrome — so the binder starts materially
@@ -442,7 +457,15 @@ body.in-set .setfit{height:calc(100vh - 2px);height:calc(100dvh - 2px);padding-t
 .set-row-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px;margin:0 0 4px;min-width:0}
 .set-row-a .set-back{min-height:44px;padding:6px 14px;white-space:nowrap;flex:0 0 auto;font-size:14px}
 .set-title{flex:1 1 170px;min-width:0;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.set-price{flex:0 0 auto;white-space:nowrap;cursor:pointer;min-height:40px;padding:6px 12px;font-size:12.5px}
+/* Stable header footprint across price states: the pill is a
+   FIXED-width box (min-width sized for its longest text, "Prices
+   stale · 12:59 AM" / "Prices refreshing…") with centred text, and
+   the Refresh prices button beside it has a fixed min-width and a
+   label that never changes — so idle / refreshing / stale all
+   occupy exactly the same footprint, nothing jumps rows while a
+   refresh runs, and progress shows inside the pill itself. */
+.set-price{flex:0 0 auto;white-space:nowrap;cursor:pointer;min-height:40px;padding:6px 12px;font-size:12.5px;min-width:192px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.set-refresh{flex:0 0 auto;white-space:nowrap;min-width:158px;min-height:44px;padding:6px 12px;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center}
 .set-iconbtn{min-width:44px;min-height:44px;padding:6px;font-size:16px;flex:0 0 auto}
 .set-act{min-height:44px;padding:6px 14px;white-space:nowrap;flex:0 0 auto;font-size:13.5px}
 .set-row-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px;margin:0 0 4px;min-width:0}
@@ -578,7 +601,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <button class="row homerow" data-goto="sealed"><span class="grow"><b>Sealed</b><small id="homeSealedSub">No sealed items yet</small></span><span class="val" id="homeSealedVal">$0.00</span><span class="arrow">›</span></button>
 <button class="row homerow" data-goto="slabs"><span class="grow"><b>Slabs</b><small id="homeSlabsSub">No slabs yet</small></span><span class="val" id="homeSlabsVal">$0.00</span><span class="arrow">›</span></button>
 <button class="row homerow" data-goto="pings"><span class="grow"><b>mAI pings</b><small id="homePingsSub">Drop &amp; restock alerts — off until you turn them on</small></span><span class="arrow">›</span></button>
-<button class="row homerow" data-goto="settings"><span class="grow"><b>Settings</b><small>Defaults for every section — view, sorts, scan &amp; prices</small></span><span class="arrow">›</span></button>
+<button class="row homerow" data-goto="settings"><span class="grow"><b>Settings</b><small>Defaults for every section — sorts, scan &amp; prices</small></span><span class="arrow">›</span></button>
 </div>
 <p style="color:var(--muted);font-size:13px">Tap a row to open that section. Values update as you add cards, file scans, and price slabs.</p>
 </section>
@@ -624,7 +647,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <section class="panel" id="panel-sealed">
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Sealed</span></div>
 <div class="section-head"><div><h2>Sealed — all sets, mixed together</h2><p>Pulled from Tracker. Counts toward value, not completion.</p></div></div>
-<div class="toolbar"><label style="font-weight:700">Sort <select id="sealedSort"><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option><option value="added">Recently added</option></select></label><label style="font-weight:700">Filter <select id="sealedFilter"><option value="all">All</option><option value="box">Boxes &amp; cases</option><option value="pack">Packs</option></select></label><label style="font-weight:700">Holding <select id="sealedQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Trade</option></select></label><span class="pill" id="sealedTotal"></span></div>
+<div class="toolbar"><label style="font-weight:700">Sort <select id="sealedSort"><option value="setname">Set, then name</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option><option value="added">Recently added</option></select></label><label style="font-weight:700">Filter <select id="sealedFilter"><option value="all">All</option><option value="box">Boxes &amp; cases</option><option value="pack">Packs</option></select></label><label style="font-weight:700">Holding <select id="sealedQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Trade</option></select></label><span class="pill" id="sealedTotal"></span></div>
 <div id="sealedBody" style="margin-top:12px"></div>
 </section>
 
@@ -632,7 +655,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <section class="panel" id="panel-slabs">
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Slabs</span></div>
 <div class="section-head"><div><h2>Slabs — all sets, mixed together</h2><p>Your graded cards live here, not inside set binders. Price comes from Slab Research, never tcgcsv.</p></div><button class="btn primary" id="addSlabBtn">+ Add a slab</button></div>
-<div class="toolbar"><label style="font-weight:700">Sort <select id="slabSort"><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></label><label style="font-weight:700">Filter <select id="slabFilter"><option value="all">All companies</option><option>PSA</option><option>CGC</option><option>BGS</option><option>SGC</option><option>TAG</option></select></label><label style="font-weight:700">Holding <select id="slabQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Trade</option></select></label><span class="pill" id="slabTotal"></span></div>
+<div class="toolbar"><label style="font-weight:700">Sort <select id="slabSort"><option value="setnum">Set, then card number</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></label><label style="font-weight:700">Filter <select id="slabFilter"><option value="all">All companies</option><option>PSA</option><option>CGC</option><option>BGS</option><option>SGC</option><option>TAG</option></select></label><label style="font-weight:700">Holding <select id="slabQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Trade</option></select></label><span class="pill" id="slabTotal"></span></div>
 <div class="list" id="slabList" style="margin-top:12px"></div>
 <div class="section-head" style="margin-top:22px"><div><h2>Slab Research</h2><p>One shared price per card + company + grade. Change it here and it updates in Tracker, Slabs, and Trade.</p></div></div>
 <div class="notice"><b>How to price a slab</b><p>1. Pick your grading company and grade below &nbsp;·&nbsp; 2. Tap Check eBay — look at the last 5 sales &nbsp;·&nbsp; 3. Use the middle price and type it in here.</p><p>Ignore active listings (asking prices, not sales) and any one sale way off from the rest. If there are only 1–2 recent sales, use the most recent and check again soon.</p></div>
@@ -711,8 +734,8 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Settings</span></div>
 <div class="section-head"><div><h2>Settings</h2><p>Mass settings for every section. Changes apply right away.</p></div></div>
 <div style="display:grid;gap:14px">
-<div class="hero-card"><h3 style="margin-top:0">Tracker defaults</h3><div class="two"><div class="field"><label>Default view</label><select id="setView"><option value="binder">Binder Page</option><option value="list">Long List</option></select></div><div class="field"><label>Binder grid</label><select id="setGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option></select></div></div></div>
-<div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Tracker defaults</h3><div class="field" style="max-width:340px"><label>Binder grid</label><select id="setGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option></select></div><p style="color:var(--muted);font-size:13px">Tracker shows your sets as binder pages — that’s the one view. Sealed and Slabs are simple lists.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="setname">Set, then name</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="setnum">Set, then card number</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Scan</h3><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setAutoScan" checked><span><b>Auto scan</b><small>Scans automatically when a card is held steady in the frame.</small></span></label></div>
 <div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collector on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collector</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button></div></div>
@@ -925,7 +948,7 @@ let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false
 let tradeSort="high", tradeFilter="all";
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Tracker
-let settings={view:"binder",grid:3,sealedSort:"high",slabSort:"high",autoCreate:false,sameGuard:true,autoScan:true};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:true};
 // ---------- Persistence ----------
 // The collection's real home can be one data file in a folder on the
 // phone (see the phone-folder section below); localStorage is the
@@ -1385,6 +1408,19 @@ function applyLoadedData(d){
   if(d.research&&typeof d.research==='object'&&!Array.isArray(d.research))research=d.research;
   if(Array.isArray(d.scans))scans=d.scans;
   if(d.settings&&typeof d.settings==='object'){for(const k of Object.keys(settings)){if(k in d.settings)settings[k]=d.settings[k]}}
+  // View simplification migration: Tracker is binder-only now and
+  // Sealed / Slabs are list-only, so a saved "list" view falls back
+  // to the binder (the one remaining Tracker view) instead of a
+  // broken state. Sort defaults changed too: a saved sort that is
+  // still the OLD default ("high", price high-to-low) moves to the
+  // new default — Sealed by set then name, Slabs by set then card
+  // number. Any other saved sort was a deliberate in-section choice
+  // and is kept; unknown values fall back to the new defaults.
+  settings.view='binder';
+  if(settings.sealedSort==='high')settings.sealedSort='setname';
+  if(['setname','high','low','name','added'].indexOf(settings.sealedSort)===-1)settings.sealedSort='setname';
+  if(settings.slabSort==='high')settings.slabSort='setnum';
+  if(['setnum','high','low','name'].indexOf(settings.slabSort)===-1)settings.slabSort='setnum';
   if(typeof d.itemSeq==='number'&&d.itemSeq>0)itemSeq=d.itemSeq;
   if(d.markedNeeds&&typeof d.markedNeeds==='object'&&!Array.isArray(d.markedNeeds)){try{markedNeeds=d.markedNeeds}catch(e){}}
   if(d.visitedGroups&&typeof d.visitedGroups==='object'&&!Array.isArray(d.visitedGroups))visitedGroups=d.visitedGroups;
@@ -1408,7 +1444,6 @@ function applyLoadedData(d){
 }
 function applySettingsToUI(){
  try{
-  const sv=document.getElementById('setView');if(sv)sv.value=settings.view;
   const sg=document.getElementById('setGrid');if(sg)sg.value=String(settings.grid);
   const sss=document.getElementById('setSealedSort');if(sss)sss.value=settings.sealedSort;
   const ssl=document.getElementById('setSlabSort');if(ssl)ssl.value=settings.slabSort;
@@ -2016,7 +2051,7 @@ let binderTiny=false;
 function pocketHTML(p){
  const owned=findOwned(p);const has=owned&&copiesOf(owned)>0;
  const rar=p.rarity?(binderTiny?'':(binderNarrow?shortRarity(p.rarity):p.rarity)):'';
- const ncls=binderNarrow?' pocket-narrow':'';
+ const ncls=(binderNarrow?' pocket-narrow':'')+(binderTiny?' pocket-tiny':'');
  // Owned and missing pockets share ONE fixed layout (the .pocket grid:
  // flexible art, info lines, then a 40px control stack) — the toggle +
  // Trade stepper sit inside a .pocket-ctl of exactly the same height as
@@ -2107,15 +2142,12 @@ function binderHTML(singles){
   const bhE=document.body.classList.contains('full-binder')?vh-64:vh-290;
   let rowE=Math.max(70,(bhE-8)/3);
   if(!document.body.classList.contains('full-binder'))rowE=Math.max(rowE,vh<=620?(cols===3?149:165):186);
-  const frameE=Math.max(52,(rowE-footE)*0.7159+8);
+  const frameE=Math.max(96,(rowE-footE)*0.7159+8); // matches the CSS pocket-width floor: the info line's width, so narrow/tiny decisions use the pocket's real width
   const frameW=Math.min(colW,frameE);
   binderNarrow=frameW<170;binderTiny=frameW<118;}
  if(isBookMode())return bookHTML(singles,pages,cols);
  return `<div class="binder-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="binder-page" style="grid-template-columns:repeat(${cols},1fr)">${pagePocketsHTML(singles,binderPage,cols)}</div></div>
  ${binderControlsHTML(pages)}`;
-}
-function productListHTML(singles){
- return `<div class="list">${singles.map(p=>{const owned=findOwned(p);const has=owned&&copiesOf(owned)>0;return `<div class="row">${p.imageUrl?`<img class="prodthumb${has?'':' missing-thumb'}" src="${esc(p.imageUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" data-detail="${p.productId}" style="cursor:pointer">`:''}<div class="grow"><b data-detail="${p.productId}" style="cursor:pointer">${esc(p.number?p.number+' · ':'')}${esc(cleanDisplayName(p.name))}</b><small>${esc(p.rarity||'')}${p.subType?' · '+esc(p.subType):''} · ${money(p.marketPrice)}${has?' · Owned':' · Missing'}</small></div>${has?`<span style="display:grid;gap:4px;min-width:170px">${qtyBtnsHTML(p,owned)}</span>`:`<button class="btn" data-padd="${p.productId}">+ Collected</button>`}</div>`}).join('')}</div>`;
 }
 // After a swipe turns a binder page, the re-render swaps the pockets under
 // the finger/cursor — swallow the click that trails the swipe so it can't
@@ -2162,7 +2194,7 @@ function detailStep(dir){
  detailDir=dir;detailProduct=detailList[n];
  // Keep the binder underneath on the page that holds this card, so
  // closing the view lands the user next to the card they stopped on.
- if(detailFromBinder&&currentPanel==='tracker'&&nav.group&&(trackerView||settings.view||'binder')==='binder'){
+ if(detailFromBinder&&currentPanel==='tracker'&&nav.group){
   const perPage=(settings.grid===4?4:3)*3;const page=Math.floor(n/perPage);
   if(page!==binderPage){binderPage=page;renderTracker()}
  }
@@ -2227,7 +2259,6 @@ function wireProductControls(body,products){
  body.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{binderTurn(+b.dataset.turn)});
  const pj=body.querySelector('#binderPageJump');
  if(pj)pj.onchange=()=>{const pages=Math.max(1,parseInt(pj.dataset.pages||'1',10)||1);let v=parseInt(pj.value,10);if(isNaN(v))v=0;flipBinderTo(Math.min(Math.max(0,v),pages-1))};
- body.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{trackerView=b.dataset.view;binderPage=0;renderTracker()});
  // Grid switch preserves position: it used to reset to Page 1, so
  // flipping 3×3 ↔ 4×3 (in the set view or inside Full binder) lost
  // the reader's place. Instead, remember the first card visible on
@@ -2525,9 +2556,9 @@ function renderTracker(){
   treeReturnGame=nav.game;treeReturnCatId=nav.cat?nav.cat.id:null;
   if(!nav.group.name)loadGroups();
   const key=nav.cat.id+':'+nav.group.groupId;const pc=productCache[key];
-  const view=trackerView||settings.view||'binder';
+  const view='binder'; // Tracker is binder-only — there is no List view or view toggle any more
   let inner='';let below='';let useFit=false;let headA='',headB='',fbBar='';
-  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback>← Back</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div><button type="button" class="pill set-price" id="setPriceStatus">Prices —</button><button type="button" class="btn set-iconbtn" id="setRefreshBtn" aria-label="Refresh prices" title="Refresh prices">↻</button><button type="button" class="btn primary set-act" id="addItemBtn">+ Add item</button><button type="button" class="btn set-act" data-scanlink>📷 Scan</button><button type="button" class="btn set-iconbtn" id="setMenuBtn" aria-label="Open section menu" title="Menu">☰</button></div>`;
+  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback>← Back</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div><button type="button" class="pill set-price" id="setPriceStatus">Prices —</button><button type="button" class="btn set-refresh" id="setRefreshBtn" title="Refresh prices">↻ Refresh prices</button><button type="button" class="btn primary set-act" id="addItemBtn">+ Add item</button><button type="button" class="btn set-act" data-scanlink>📷 Scan</button><button type="button" class="btn set-iconbtn" id="setMenuBtn" aria-label="Open section menu" title="Menu">☰</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p></div>`;loadProducts()}
   else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>The live pull from tcgcsv failed (${esc(pc.error||'network error')}), so there’s nothing to show yet — this isn’t an empty set, it’s a failed load. Check your connection and try again.</p><p><button class="btn primary" data-retry-products>↻ Retry</button></p></div>`}
   else{
@@ -2554,14 +2585,14 @@ function renderTracker(){
    // The enlarged card view swipes through the set in exactly this
    // display order (and through the sealed products in theirs).
    shownDetailList=shown.slice();sealedDetailList=sealedProds.slice();
-   headB=`<div class="set-row-b"><span class="seg"><button class="chip ${view==='binder'?'on':''}" data-view="binder">Binder</button><button class="chip ${view==='list'?'on':''}" data-view="list">List</button></span>${view==='binder'?`<span class="seg" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span>`:''}<input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set"><span class="set-owned" title="Owned">${ownedCount}/${allSingles.length} · ${money(ownedVal)}</span>${allSingles.length?`<button class="btn small set-dl" id="setListBtn" title="Download set list">↓ Set list</button>`:`<span class="set-owned">No card list yet</span>`}${view==='binder'?`<button type="button" class="btn small" id="fullBinderBtn">⛶ Full binder</button>`:''}<span class="filters-wrap"><button type="button" class="btn small" id="filtersBtn" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}</button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span></span></div>`;
+   headB=`<div class="set-row-b"><span class="seg" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span><input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set"><span class="set-owned" title="Owned">${ownedCount}/${allSingles.length} · ${money(ownedVal)}</span>${allSingles.length?`<button class="btn small set-dl" id="setListBtn" title="Download set list">↓ Set list</button>`:`<span class="set-owned">No card list yet</span>`}<button type="button" class="btn small" id="fullBinderBtn">⛶ Full binder</button><span class="filters-wrap"><button type="button" class="btn small" id="filtersBtn" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}</button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span></span></div>`;
    inner=`
-   ${q&&!singles.length?`<div class="notice"><b>No cards match “${esc(groupSearch)}”</b><p>Try a different name or set number.</p></div>`:shown.length?(view==='binder'?binderHTML(shown):productListHTML(shown)):singles.length?`<div class="notice"><b>No cards match these filters</b><p>Try Show: All cards, or a different rarity.</p></div>`:`<div class="notice"><b>No numbered cards in this group</b><p>This group has no cards with set numbers — see its sealed products below.</p></div>`}`;
+   ${q&&!singles.length?`<div class="notice"><b>No cards match “${esc(groupSearch)}”</b><p>Try a different name or set number.</p></div>`:shown.length?binderHTML(shown):singles.length?`<div class="notice"><b>No cards match these filters</b><p>Try Show: All cards, or a different rarity.</p></div>`:`<div class="notice"><b>No numbered cards in this group</b><p>This group has no cards with set numbers — see its sealed products below.</p></div>`}`;
    // Sealed / legacy render AFTER the one-screen fit box (below), never
    // inside it — inside, they would eat the binder's flexed space and
    // push the pagination off screen.
-   if(view==='binder'&&shown.length)useFit=true;
-   if(view==='binder'&&shown.length){const pp=(settings.grid===4?4:3)*3;const pgs=Math.max(1,Math.ceil(shown.length/pp));const jopts=Array.from({length:pgs},(_,i)=>`<option value="${i}"${i===binderPage?' selected':''}>${i+1}</option>`).join('');
+   if(shown.length)useFit=true;
+   if(shown.length){const pp=(settings.grid===4?4:3)*3;const pgs=Math.max(1,Math.ceil(shown.length/pp));const jopts=Array.from({length:pgs},(_,i)=>`<option value="${i}"${i===binderPage?' selected':''}>${i+1}</option>`).join('');
    // In book mode the bar speaks in spreads: Prev/Next turn one
    // leaf (one spread), and the pill reads "Page 1 of Z" on the
    // cover spread, "Pages X–Y of Z" on a two-page spread, and
@@ -2656,7 +2687,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 // viewport): Prev/Next and swipes turn one leaf = one spread, and
 // a Go to lands on the spread containing the chosen page.
 function isBookMode(){
- return document.body.classList.contains('full-binder')&&window.innerWidth>=900&&window.innerWidth>window.innerHeight;
+ // Gate: Full binder + landscape + width >= 700 CSS px. The old
+ // >=900 gate missed the Galaxy Z Fold inner screen, whose CSS
+ // width in landscape sits under 900 (~884–915), so book mode
+ // never engaged unfolded. At 884x412: wrap ~880 wide, spine 26,
+ // each page ~427 wide; rows ~(412-44 bar-8)/3 ~ 119 -> 3x3 art
+ // ~119-39 ~ 80px tall (frame ~65 wide vs ~139 cells), 4x3 art
+ // ~119-55 ~ 64px (frame ~54 vs ~105 cells) — two pages + spine
+ // fit with height-bound art in both grids. Same at 915x412
+ // (page ~440, art ~80 / ~64). Portrait / front screen unchanged:
+ // width < 700 or portrait keeps the single page, no flip.
+ return document.body.classList.contains('full-binder')&&window.innerWidth>=700&&window.innerWidth>window.innerHeight;
 }
 function flipBinderTo(target){
  target=Math.max(0,target);
@@ -2908,24 +2949,59 @@ function renderTrade(){
 }
 
 // ---------- Sealed ----------
+// The set a sealed item belongs to, by display name: the tracked
+// set add for its category/group, else its loaded product list's
+// group name, else the category's groups list, else the category
+// name — '' only when nothing about the item's set is known.
+function itemSetName(it){
+ if(it.catId==null||it.groupId==null)return '';
+ const ug=userCatalog.groups.find(g=>String(g.catId)===String(it.catId)&&String(g.groupId)===String(it.groupId));
+ if(ug&&ug.name)return ug.name;
+ const pc=productCache[String(it.catId)+':'+String(it.groupId)];
+ if(pc&&pc.groupName)return pc.groupName;
+ const gc=groupCache[it.catId];
+ if(gc&&gc.status==='ready'){const g=gc.groups.find(x=>String(x.groupId)===String(it.groupId));if(g&&g.name)return g.name}
+ const ci=catInfo(it.catId);
+ return ci?(ci.display||ci.name):'';
+}
 function renderSealed(){
  const sort=document.getElementById('sealedSort').value, f=document.getElementById('sealedFilter').value, qf=document.getElementById('sealedQty').value;
  let list=items.filter(i=>i.kind==='sealed'&&i.c>0);
  list=list.filter(p=>f==='all'||p.sub===f);
  list=list.filter(p=>qf==='all'||(qf==='collected'?p.c>0:p.t>0));
- list.sort((a,b)=>sort==='high'?b.price-a.price:sort==='low'?a.price-b.price:sort==='name'?a.name.localeCompare(b.name):b.id-a.id);
+ // Default sort ("setname", the Settings default): by set, then
+ // name — sealed items group under their set in name order.
+ list.sort((a,b)=>sort==='high'?b.price-a.price:sort==='low'?a.price-b.price:sort==='name'?a.name.localeCompare(b.name):sort==='setname'?(itemSetName(a).localeCompare(itemSetName(b),undefined,{numeric:true,sensitivity:'base'})||a.name.localeCompare(b.name)):b.id-a.id);
  const body=document.getElementById('sealedBody');
- body.innerHTML=list.length?`<div class="cards">${list.map(itemCard).join('')}</div>`:`<div class="notice"><b>No sealed items yet</b><p>Sealed products live inside their sets in Tracker. Open a set there, scroll to “Sealed in this set”, and tap + Collected on the ones you own — they show up here, all sets mixed together.</p></div>`;
+ body.innerHTML=list.length?`<div class="list">${list.map(itemCard).join('')}</div>`:`<div class="notice"><b>No sealed items yet</b><p>Sealed products live inside their sets in Tracker. Open a set there, scroll to “Sealed in this set”, and tap + Collected on the ones you own — they show up here, all sets mixed together.</p></div>`;
  wireItemControls(body);
  const tot=items.filter(i=>i.kind==='sealed').reduce((s,p)=>s+p.c*p.price,0);document.getElementById('sealedTotal').textContent="Owned value: "+money(tot);
 }
 
 // ---------- Slabs ----------
+// A slab's set + card number, read from the card number printed in
+// its name (slabs carry no separate set field — the name is what
+// the user typed, e.g. "Son Goku FB11-001"): the set is the code
+// before the dash, the number is the numeric part, compared
+// numerically so 9 sorts before 010... i.e. FB11-009 < FB11-010.
+// A slab whose name carries no readable number forms its own
+// leading group, ordered by name.
+function slabSetNum(s){
+ const n=extractCardNumber(s&&s.name);
+ if(!n)return {set:'',num:null};
+ const dash=n.indexOf('-');
+ if(dash>-1)return {set:n.slice(0,dash),num:parseInt(n.slice(dash+1),10)};
+ const slash=n.indexOf('/');
+ if(slash>-1)return {set:'',num:parseInt(n.slice(0,slash),10)};
+ return {set:'',num:null};
+}
 function renderSlabs(){
  const sort=document.getElementById('slabSort').value,f=document.getElementById('slabFilter').value,qf=document.getElementById('slabQty').value;
  let list=slabs.filter(s=>f==='all'||s.company.toUpperCase()===f.toUpperCase());
  list=list.filter(s=>qf==='all'||(qf==='collected'?s.c>0:s.t>0));
- list.sort((a,b)=>{const pa=(research[a.key]||{}).price||0,pb=(research[b.key]||{}).price||0;return sort==='high'?pb-pa:sort==='low'?pa-pb:a.name.localeCompare(b.name)});
+ // Default sort ("setnum", the Settings default): by set, then
+ // card number, then name.
+ list.sort((a,b)=>{const pa=(research[a.key]||{}).price||0,pb=(research[b.key]||{}).price||0;if(sort==='high')return pb-pa;if(sort==='low')return pa-pb;if(sort==='setnum'){const ka=slabSetNum(a),kb=slabSetNum(b);const sc=ka.set.localeCompare(kb.set,undefined,{numeric:true,sensitivity:'base'});if(sc)return sc;if(ka.num!=null&&kb.num!=null&&ka.num!==kb.num)return ka.num-kb.num;if(ka.num!=null&&kb.num==null)return -1;if(ka.num==null&&kb.num!=null)return 1}return a.name.localeCompare(b.name)});
  const el=document.getElementById('slabList');
  el.innerHTML=list.length?list.map(s=>slabRow(s)).join(''):`<div class="notice"><b>No slabs yet</b><p>Tap “Add a slab”, type the card name, company, and grade. Then price it once in Slab Research — that price follows it everywhere.</p></div>`;
  wireItemControls(el);
@@ -3720,7 +3796,6 @@ async function downloadSetList(){
 }
 
 // ---------- Settings wiring ----------
-document.getElementById('setView').onchange=e=>{settings.view=e.target.value;saveState();renderTracker()};
 document.getElementById('setGrid').onchange=e=>{settings.grid=+e.target.value;saveState();renderTracker()};
 document.getElementById('setSealedSort').onchange=e=>{settings.sealedSort=e.target.value;document.getElementById('sealedSort').value=e.target.value;saveState();renderSealed()};
 document.getElementById('setSlabSort').onchange=e=>{settings.slabSort=e.target.value;document.getElementById('slabSort').value=e.target.value;saveState();renderSlabs()};
