@@ -347,7 +347,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <div class="hero-card"><h3 style="margin-top:0">Scan</h3><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setAutoScan" checked><span><b>Auto scan</b><small>Scans automatically when a card is held steady in the frame.</small></span></label></div>
 <div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collector on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collector</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv.</p></div>
 </div>
 </section>
@@ -1577,6 +1577,7 @@ function loadProductsFor(cat,group){
  try{
   const raw=sessionStorage.getItem(PRODUCT_STORE_PREFIX+key);
   if(raw){const cached=JSON.parse(raw);if(Array.isArray(cached)&&cached.length){productCache[key]={status:'ready',products:cached,catId:cat.id,groupId:group.groupId,groupName:group.name||''};restorePriceStatus(); // these prices came from a real pull — the header must not claim otherwise
+if(typeof maybeAutoRefreshPrices==='function')maybeAutoRefreshPrices('set'); // set-open trigger: cached prices from a previous day start the daily background pull (they stay on screen while it runs)
 syncFolderTree();if(currentPanel==='tracker')Promise.resolve().then(()=>{renderTracker();renderTrade()});return Promise.resolve(productCache[key])}}
  }catch(e){}
  productCache[key]={status:'loading',catId:cat.id,groupId:group.groupId,groupName:group.name||''};
@@ -2048,6 +2049,11 @@ function renderAddMenu(){
 document.getElementById('addSearch').addEventListener('input',e=>{addSearch=e.target.value;renderAddMenu()});
 
 function renderTracker(){
+ // Set-open is a daily auto-refresh trigger too: rendering an open
+ // set whose prices are from a previous day kicks off the quiet
+ // background pull (guarded inside — it no-ops while a pull is
+ // running, while prices are fresh, or during the failure backoff).
+ if(nav.cat&&nav.group&&typeof maybeAutoRefreshPrices==='function')maybeAutoRefreshPrices('set');
  // Resolve the open set's name from the category's loaded groups list
  // BEFORE the crumbs and heading render: on paths where nav.group was
  // restored with an id only (a refresh / deep link), the name used to
@@ -3106,11 +3112,20 @@ let pricesPulledAt=0;
 const PRICES_AT_KEY='mai-collector-prices-at';
 function paintPriceStatus(){
  if(!pricesPulledAt)return;
+ if(typeof refreshing!=='undefined'&&refreshing)return; // a pull is running — its own status text owns the pill
  const when=new Date(pricesPulledAt).toLocaleString();
  const label=document.getElementById('lastRefresh');
- if(label&&!(typeof refreshing!=='undefined'&&refreshing))label.textContent='Prices: up to date · pulled '+when;
  const note=document.getElementById('refreshNote');
- if(note)note.textContent='Prices pull fresh every time you open a set — last pulled '+when+'. Refresh re-pulls every opened set. Updates prices only — quantities and check-offs never change.';
+ if(pricesAreStale()){
+  // Last good prices are on screen but from a previous day: say so
+  // plainly instead of calling them up to date. The daily
+  // auto-refresh (launch / foreground / set-open) replaces them.
+  if(label)label.textContent='Prices: showing prices from '+when+' · due for today’s auto-refresh';
+  if(note)note.textContent='Prices auto-refresh once a day — when you open the app, come back to it, or open a set. Last pulled '+when+'. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.';
+ } else {
+  if(label)label.textContent='Prices: up to date · pulled '+when;
+  if(note)note.textContent='Prices auto-refresh once a day — last pulled '+when+'. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.';
+ }
 }
 function markPricesPulled(){
  pricesPulledAt=Date.now();
@@ -3135,52 +3150,260 @@ function restorePriceStatus(){
  const hasPrices=(typeof items!=='undefined'&&Array.isArray(items)&&items.some(i=>i&&(+i.price||0)>0))||(typeof slabs!=='undefined'&&Array.isArray(slabs)&&slabs.some(s=>s&&(+s.price||0)>0));
  if(hasPrices){
   const label=document.getElementById('lastRefresh');
-  if(label&&!(typeof refreshing!=='undefined'&&refreshing))label.textContent='Prices: saved prices on screen · open a set to pull fresh ones';
+  if(label&&!(typeof refreshing!=='undefined'&&refreshing))label.textContent='Prices: saved prices on screen · they auto-refresh daily on open';
  }
 }
 // ---------- Price refresh (real) ----------
-// Refresh re-pulls the ProductsAndPrices.csv for every set already
-// loaded this session and merges PRICES ONLY: each product's market
-// price and the stored price of every owned item matched by productId
-// are updated in place. Quantities, filing, and slab prices are never
-// touched — a refresh cannot move or erase collection work.
+// Every price pull — the manual Refresh buttons and the daily
+// auto-refresh below — runs through refreshPricesCore, which
+// re-pulls the ProductsAndPrices.csv for every OPENED or TRACKED set
+// and merges PRICES ONLY: each product's market price and the stored
+// price of every owned item matched by productId are updated in
+// place. Quantities, collected/trade check-offs, filing, sealed
+// items, slab prices and settings are never touched — a refresh
+// cannot move or erase collection work, and it never changes the
+// saved data's shape. The old prices stay on screen while a set is
+// being pulled; a set whose pull fails keeps its old prices
+// untouched, and the "last pulled" stamp only advances when at
+// least one set actually came back.
 let refreshing=false;
-async function refreshPrices(){
- if(refreshing)return;
- const keys=Object.keys(productCache).filter(k=>productCache[k]&&productCache[k].status==='ready');
- const label=document.getElementById('lastRefresh'),note=document.getElementById('refreshNote');
- if(!keys.length){
-  label.textContent='Prices: open a set in Tracker first — refresh re-pulls the sets you’ve opened';
-  if(note)note.textContent='Nothing to refresh yet: no set has been opened this session, so there are no pulled prices to update. Open any set in Tracker and its prices pull fresh automatically.';
-  return;
+let autoPriceAttemptAt=0; // last auto-refresh attempt (ms) — a failed auto pull backs off instead of retrying on every foreground flicker
+const AUTO_PRICE_RETRY_MS=15*60*1000;
+const PRICE_DAY_MS=24*60*60*1000;
+function sameLocalDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
+// Due for the daily auto-refresh when the last good pull was on a
+// previous calendar day, or is more than 24 hours old.
+function pricesAreStale(){
+ if(!pricesPulledAt)return true;
+ if(!sameLocalDay(new Date(pricesPulledAt),new Date()))return true;
+ return (Date.now()-pricesPulledAt)>PRICE_DAY_MS;
+}
+// Every set a refresh covers: sets already loaded this session, plus
+// every tracked set — added in the catalog, opened before
+// (visitedGroups), or holding collected copies — even ones not
+// opened yet today, so their prices are fresh before they're opened.
+function collectPriceTargets(){
+ const seen={},out=[];
+ function push(catId,groupId,groupName){
+  if(catId==null||groupId==null)return;
+  const key=String(catId)+':'+String(groupId);
+  if(seen[key])return;seen[key]=true;
+  out.push({key:key,catId:catId,groupId:groupId,groupName:groupName||''});
  }
- refreshing=true;
- label.textContent='Prices: refreshing '+keys.length+' opened set'+(keys.length===1?'':'s')+'…';
- let changed=0,done=0,failed=0;
- for(const key of keys){
-  const pc=productCache[key];
-  try{
-   const t=await tcgFetchText('https://tcgcsv.com/tcgplayer/'+pc.catId+'/'+pc.groupId+'/ProductsAndPrices.csv',x=>x.split('\n',1)[0].indexOf('productId')>-1);
-   const fresh=parseProductsCSV(t);
-   const byId={};fresh.forEach(p=>{byId[String(p.productId)]=p});
-   pc.products.forEach(p=>{const f=byId[String(p.productId)];if(f&&f.marketPrice!==p.marketPrice){p.marketPrice=f.marketPrice;changed++}});
-   try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+key,JSON.stringify(pc.products))}catch(e){}
-   fresh.forEach(f=>{if(!pc.products.some(p=>String(p.productId)===String(f.productId)))pc.products.push(f)});
-   items.forEach(it=>{if(it.productId!=null&&byId[String(it.productId)]&&byId[String(it.productId)].marketPrice!==it.price)it.price=byId[String(it.productId)].marketPrice});
-   done++;
-  }catch(e){failed++}
- }
- refreshing=false;
+ Object.keys(productCache).forEach(k=>{const pc=productCache[k];if(pc&&pc.status==='ready')push(pc.catId,pc.groupId,pc.groupName)});
+ userCatalog.groups.forEach(g=>push(g.catId,g.groupId,g.name));
+ Object.keys(visitedGroups).forEach(k=>{const p=k.split(':');if(p.length===2){const ug=userCatalog.groups.find(g=>String(g.catId)===p[0]&&String(g.groupId)===p[1]);push(p[0],isNaN(+p[1])?p[1]:+p[1],ug?ug.name:'')}});
+ items.forEach(it=>{if(it.catId!=null&&it.groupId!=null&&copiesOf(it)>0)push(it.catId,it.groupId,'')});
+ return out;
+}
+// Merge one set's freshly pulled products into its cached list and
+// into the stored price of every owned item in it — prices only.
+// Returns how many prices actually changed.
+function mergeFreshPrices(pc,fresh){
+ const byId={};fresh.forEach(p=>{byId[String(p.productId)]=p});
+ let changed=0;
+ pc.products.forEach(p=>{const f=byId[String(p.productId)];if(f&&f.marketPrice!==p.marketPrice){p.marketPrice=f.marketPrice;changed++}});
+ fresh.forEach(f=>{if(!pc.products.some(p=>String(p.productId)===String(f.productId)))pc.products.push(f)});
+ items.forEach(it=>{if(it.productId!=null&&byId[String(it.productId)]&&byId[String(it.productId)].marketPrice!==it.price)it.price=byId[String(it.productId)].marketPrice});
+ return changed;
+}
+function markPricesFresh(){
  pricesPulledAt=Date.now();
  try{sessionStorage.setItem(PRICES_AT_KEY,String(pricesPulledAt))}catch(e){}
  try{localStorage.setItem(PRICES_AT_KEY,String(pricesPulledAt))}catch(e){}
+}
+function setPriceStatus(labelText,noteText){
+ const label=document.getElementById('lastRefresh'),note=document.getElementById('refreshNote');
+ if(label&&labelText!=null)label.textContent=labelText;
+ if(note&&noteText!=null)note.textContent=noteText;
+}
+async function refreshPricesCore(opts){
+ opts=opts||{};
+ if(refreshing)return null;
+ const targets=collectPriceTargets();
+ if(!targets.length)return {empty:true,changed:0,done:0,failed:0,total:0};
+ refreshing=true;
+ const label=document.getElementById('lastRefresh');
+ if(label)label.textContent=opts.auto
+  ?'Prices: auto-refreshing '+targets.length+' tracked set'+(targets.length===1?'':'s')+'…'
+  :'Prices: refreshing '+targets.length+' set'+(targets.length===1?'':'s')+'…';
+ let changed=0,done=0,failed=0;
+ for(let i=0;i<targets.length;i++){
+  const t=targets[i];
+  if(i>0)await new Promise(r=>setTimeout(r,650)); // stagger the pulls so a long tracked list doesn't hammer tcgcsv / the proxies at once
+  try{
+   const txt=await tcgFetchText('https://tcgcsv.com/tcgplayer/'+t.catId+'/'+t.groupId+'/ProductsAndPrices.csv',x=>x.split('\n',1)[0].indexOf('productId')>-1);
+   const fresh=parseProductsCSV(txt);
+   const pc=productCache[t.key];
+   if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
+    changed+=mergeFreshPrices(pc,fresh);
+   } else {
+    // A tracked set not loaded yet this session: its fresh list
+    // becomes the cached list, so opening it later today shows
+    // these prices at once — and its owned items reprice now.
+    productCache[t.key]={status:'ready',products:fresh,catId:t.catId,groupId:t.groupId,groupName:t.groupName||''};
+    const byId={};fresh.forEach(p=>{byId[String(p.productId)]=p});
+    items.forEach(it=>{if(it.productId!=null&&byId[String(it.productId)]&&byId[String(it.productId)].marketPrice!==it.price)it.price=byId[String(it.productId)].marketPrice});
+   }
+   try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+t.key,JSON.stringify(productCache[t.key].products))}catch(e){}
+   storeGroupCsv(t.catId,t.groupId,t.groupName||'',txt); // folder mode: the set's source file refreshes with its prices, as on a normal open
+   done++;
+  }catch(e){failed++} // this set keeps its last good prices — nothing was written for it
+ }
+ refreshing=false;
+ if(done)markPricesFresh(); // the stamp only moves when a pull actually landed
+ postTargetsToSw();
+ return {empty:false,changed:changed,done:done,failed:failed,total:targets.length};
+}
+// Manual Refresh: a force-refresh — it pulls now regardless of when
+// the last pull was.
+async function refreshPrices(){
+ if(refreshing)return;
+ if(!collectPriceTargets().length){
+  setPriceStatus('Prices: open a set in Tracker first — refresh re-pulls the sets you track','Nothing to refresh yet: no set has been opened or added yet, so there are no pulled prices to update. Open any set in Tracker and its prices pull fresh automatically.');
+  return;
+ }
+ const r=await refreshPricesCore({auto:false});
+ if(!r)return;
  const stamp=new Date().toLocaleString();
- if(done&&!failed)label.textContent='Prices: refreshed '+stamp+' · '+changed+' price'+(changed===1?'':'s')+' changed';
- else if(done)label.textContent='Prices: refreshed '+done+' of '+keys.length+' sets '+stamp+' · '+failed+' failed — pull again to retry those';
- else label.textContent='Prices: refresh failed — the tcgcsv pull didn’t come back. Check your connection and try again.';
- if(note&&done)note.textContent='Last refresh '+stamp+': re-pulled '+done+' opened set'+(done===1?'':'s')+' from tcgcsv, '+changed+' price'+(changed===1?'':'s')+' changed. Quantities and filing were not touched.';
+ if(r.done&&!r.failed){
+  setPriceStatus('Prices: refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Last refresh '+stamp+': re-pulled '+r.done+' tracked set'+(r.done===1?'':'s')+' from tcgcsv, '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Quantities and filing were not touched.');
+  renderAll();
+ } else if(r.done){
+  setPriceStatus('Prices: refreshed '+r.done+' of '+r.total+' sets '+stamp+' · '+r.failed+' failed — tap Refresh to retry those','Last refresh '+stamp+': re-pulled '+r.done+' of '+r.total+' tracked sets, '+r.changed+' prices changed. The sets that failed kept their previous prices — tap Refresh prices to retry them.');
+  renderAll();
+ } else {
+  setPriceStatus('Prices: refresh failed — showing your last good prices. Check your connection and tap Refresh to retry.','The refresh didn’t come back from tcgcsv, so nothing changed — your last good prices are still on screen. Check your connection and tap Refresh prices to try again.');
+ }
+}
+// ---------- Daily auto-refresh ----------
+// "Push" for prices, as far as a static page can take it: no server
+// and no notifications — the app checks on launch, on every return
+// to the foreground, when the connection comes back, and whenever a
+// set is opened, and if the last good pull is from a previous day
+// (or over 24h old) it quietly pulls fresh prices for every opened /
+// tracked set in the background. The last good prices stay cached
+// and on screen the whole time, so opening the app always shows the
+// freshest prices available immediately; a failed pull changes
+// nothing and the header says the prices are stale, with the manual
+// Refresh buttons left as the force-refresh / retry.
+async function maybeAutoRefreshPrices(reason){
+ if(refreshing)return;
+ if(!pricesAreStale())return;
+ if(!collectPriceTargets().length)return;
+ const now=Date.now();
+ if(autoPriceAttemptAt&&now-autoPriceAttemptAt<AUTO_PRICE_RETRY_MS)return; // a recent failed attempt backs off — foreground flicker must not hammer the proxies
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){
+  autoPriceAttemptAt=now;
+  const when=pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'';
+  setPriceStatus('Prices: stale — you’re offline'+(when?' · showing prices from '+when:'')+' · they’ll auto-refresh when you’re back online',null);
+  return;
+ }
+ autoPriceAttemptAt=now;
+ const r=await refreshPricesCore({auto:true});
+ if(!r||r.empty)return;
+ const stamp=new Date().toLocaleString();
+ if(r.done&&!r.failed){
+  setPriceStatus('Prices: up to date · auto-refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Prices auto-refresh once a day — last pulled '+stamp+', '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.');
+  renderAll();
+ } else if(r.done){
+  setPriceStatus('Prices: auto-refreshed '+r.done+' of '+r.total+' sets '+stamp+' · '+r.failed+' failed — tap Refresh to retry','Auto-refresh pulled '+r.done+' of '+r.total+' tracked sets; the rest kept their previous prices and will retry on the next open, or tap Refresh prices now.');
+  renderAll();
+ } else {
+  const when=pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'';
+  setPriceStatus('Prices: stale — auto-refresh couldn’t reach tcgcsv'+(when?' · showing prices from '+when:'')+' · tap Refresh to retry','Auto-refresh couldn’t reach tcgcsv, so your last good prices are still on screen. It retries when you reopen the app, or tap Refresh prices now.');
+ }
+}
+// ---------- Service-worker background prices ----------
+// The service worker (sw.js) is the one part of the app that can run
+// while the app is closed, but it cannot read or write this page's
+// localStorage / sessionStorage — no worker can. So the page hands
+// the worker the tracked-set list (below), the worker pulls fresh
+// prices on background sync / periodic sync where the browser
+// grants it, stashes them in IndexedDB (the store both sides can
+// reach), and the page adopts them — prices only, through the same
+// merge as a refresh — on launch, on foreground return, or the
+// moment the worker says new prices landed. True server push into
+// the collection's own storage would need a server; this is as
+// close as a static PWA gets.
+function priceIdbOpen(){
+ return new Promise(res=>{
+  try{
+   const rq=indexedDB.open('mai-collector-prices',1);
+   rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('kv')}catch(e){}};
+   rq.onsuccess=()=>res(rq.result);
+   rq.onerror=()=>res(null);
+  }catch(e){res(null)}
+ });
+}
+async function priceIdbGet(key){
+ const db=await priceIdbOpen();if(!db)return null;
+ return new Promise(res=>{try{const rq=db.transaction('kv','readonly').objectStore('kv').get(key);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null)}catch(e){res(null)}});
+}
+async function priceIdbDel(key){
+ const db=await priceIdbOpen();if(!db)return;
+ return new Promise(res=>{try{const rq=db.transaction('kv','readwrite').objectStore('kv').delete(key);rq.onsuccess=()=>res(true);rq.onerror=()=>res(false)}catch(e){res(false)}});
+}
+async function adoptPendingSwPrices(){
+ let pend=null;
+ try{pend=await priceIdbGet('pending')}catch(e){}
+ if(!pend||!Array.isArray(pend.sets)||!pend.sets.length)return;
+ if(pend.at&&pricesPulledAt&&pend.at<=pricesPulledAt){priceIdbDel('pending');return} // the page already has prices this new
+ let changed=0,applied=0;
+ pend.sets.forEach(s=>{
+  if(!s||!Array.isArray(s.products)||!s.products.length)return;
+  const pc=productCache[s.key];
+  if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
+   changed+=mergeFreshPrices(pc,s.products);
+   try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+s.key,JSON.stringify(pc.products))}catch(e){}
+  } else {
+   const byId={};s.products.forEach(p=>{byId[String(p.productId)]=p});
+   items.forEach(it=>{if(it.productId!=null&&byId[String(it.productId)]&&byId[String(it.productId)].marketPrice!==it.price){it.price=byId[String(it.productId)].marketPrice;changed++}});
+   try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+s.key,JSON.stringify(s.products))}catch(e){} // seed the cache so opening this set shows the background-pulled prices at once
+  }
+  applied++;
+ });
+ priceIdbDel('pending');
+ if(!applied)return;
+ if(pend.at){
+  pricesPulledAt=pend.at;
+  try{sessionStorage.setItem(PRICES_AT_KEY,String(pend.at))}catch(e){}
+  try{localStorage.setItem(PRICES_AT_KEY,String(pend.at))}catch(e){}
+ }
+ paintPriceStatus();
  renderAll();
 }
+function postTargetsToSw(){
+ if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller)return;
+ try{
+  const targets=collectPriceTargets().map(t=>({key:t.key,catId:t.catId,groupId:t.groupId}));
+  navigator.serviceWorker.controller.postMessage({type:'mai-price-targets',targets:targets,pricesAt:pricesPulledAt||0});
+ }catch(e){}
+}
+function registerPriceSync(){
+ if(!('serviceWorker' in navigator))return;
+ navigator.serviceWorker.ready.then(async reg=>{
+  try{
+   if(reg.periodicSync){
+    let denied=false;
+    try{const st=await navigator.permissions.query({name:'periodic-background-sync'});denied=!!st&&st.state==='denied'}catch(e){}
+    if(!denied)await reg.periodicSync.register('mai-price-refresh',{minInterval:PRICE_DAY_MS});
+   }
+  }catch(e){/* periodic sync not granted here — launch / foreground checks still cover the daily refresh */}
+  try{if(reg.sync)await reg.sync.register('mai-price-refresh')}catch(e){/* same — best effort only */}
+ }).catch(()=>{});
+}
+async function priceCheckCycle(reason){
+ await adoptPendingSwPrices(); // background-pulled prices land first…
+ maybeAutoRefreshPrices(reason); // …then the daily check pulls anything still stale
+ postTargetsToSw(); // keep the worker's tracked-set list current
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')priceCheckCycle('foreground')});
+window.addEventListener('focus',()=>{priceCheckCycle('foreground')});
+window.addEventListener('online',()=>{autoPriceAttemptAt=0;priceCheckCycle('online')});
+if('serviceWorker' in navigator){try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='mai-prices-updated')adoptPendingSwPrices()})}catch(e){}}
+registerPriceSync();
+setTimeout(()=>priceCheckCycle('launch'),1200); // launch check, just after the first paint and the saved-state load have settled
 document.getElementById('refreshBtn').onclick=refreshPrices;document.getElementById('refreshBtn2').onclick=refreshPrices;
 
 function renderAll(){renderTracker();renderTrade();renderSealed();renderSlabs();renderResearch();renderScans();updateStats();saveState()}
