@@ -263,6 +263,15 @@ footer{color:var(--muted);font-size:12px;padding:18px 0 8px;border-top:1px solid
 @media (display-mode: standalone){.topbar-in{height:auto;min-height:34px;padding-top:env(safe-area-inset-top,0px)}body{padding-bottom:env(safe-area-inset-bottom,0px)}}
 dialog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;max-width:520px;width:calc(100% - 32px);padding:0}
 dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
+/* mAI pings */
+.field textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font:inherit;resize:vertical}
+.ping-status{display:grid;gap:6px;font-size:13.5px}
+.ping-status .ps-row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ping-status .ps-row b{flex:0 0 118px}
+.ping-status .ps-row span{color:var(--muted);overflow-wrap:anywhere}
+.ping-token{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+.ping-draft{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;display:grid;gap:4px;overflow-wrap:anywhere}
+.ping-draft small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -270,7 +279,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <div class="brand"><button type="button" class="mark" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button><div><b>mAI collector</b><span>Card recognition on this device · Local only</span></div></div>
 <div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="pill" id="lastRefresh">Prices: not refreshed yet</span><button type="button" class="btn primary" id="installBtn" hidden>Install app</button><button type="button" class="btn" id="refreshBtn">↻ Refresh prices</button></div>
 </div>
-<nav class="menu" id="mainMenu" aria-label="Sections" hidden><button type="button" class="menu-btn" data-goto="home">Home</button><button type="button" class="menu-btn" data-goto="tracker">Tracker</button><button type="button" class="menu-btn" data-goto="trade">Trade</button><button type="button" class="menu-btn" data-goto="sealed">Sealed</button><button type="button" class="menu-btn" data-goto="slabs">Slabs</button><button type="button" class="menu-btn" data-goto="settings">Settings</button></nav>
+<nav class="menu" id="mainMenu" aria-label="Sections" hidden><button type="button" class="menu-btn" data-goto="home">Home</button><button type="button" class="menu-btn" data-goto="tracker">Tracker</button><button type="button" class="menu-btn" data-goto="trade">Trade</button><button type="button" class="menu-btn" data-goto="sealed">Sealed</button><button type="button" class="menu-btn" data-goto="slabs">Slabs</button><button type="button" class="menu-btn" data-goto="pings">mAI pings</button><button type="button" class="menu-btn" data-goto="settings">Settings</button></nav>
 </header>
 
 <div class="wrap">
@@ -283,6 +292,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <button class="row homerow" data-goto="trade"><span class="grow"><b>Trade</b><small id="homeTradeSub">Nothing up for trade</small></span><span class="val" id="homeTradeVal">$0.00</span><span class="arrow">›</span></button>
 <button class="row homerow" data-goto="sealed"><span class="grow"><b>Sealed</b><small id="homeSealedSub">No sealed items yet</small></span><span class="val" id="homeSealedVal">$0.00</span><span class="arrow">›</span></button>
 <button class="row homerow" data-goto="slabs"><span class="grow"><b>Slabs</b><small id="homeSlabsSub">No slabs yet</small></span><span class="val" id="homeSlabsVal">$0.00</span><span class="arrow">›</span></button>
+<button class="row homerow" data-goto="pings"><span class="grow"><b>mAI pings</b><small id="homePingsSub">Drop &amp; restock alerts — off until you turn them on</small></span><span class="arrow">›</span></button>
 <button class="row homerow" data-goto="settings"><span class="grow"><b>Settings</b><small>Defaults for every section — view, sorts, scan &amp; prices</small></span><span class="arrow">›</span></button>
 </div>
 <p style="color:var(--muted);font-size:13px">Tap a row to open that section. Values update as you add cards, file scans, and price slabs.</p>
@@ -355,6 +365,62 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <div class="list" id="researchList" style="margin-top:12px"></div>
 </section>
 
+<!-- mAI PINGS -->
+<section class="panel" id="panel-pings">
+<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">mAI pings</span></div>
+<div class="section-head"><div><h2>mAI pings</h2><p>Push alerts for drops, restocks, and sightings. Pick the topics you want — nothing is on until you turn it on here.</p></div></div>
+<div style="display:grid;gap:14px">
+
+<div class="hero-card" id="pingsIosCard" hidden><h3 style="margin-top:0">iPhone: add to Home Screen first</h3><p style="color:var(--muted);margin:0">On iPhone, push notifications only work from the installed app — Safari tabs can’t receive them. Tap the <b style="color:var(--ink)">Share</b> button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>. Open <b style="color:var(--ink)">mAI collector</b> from your home screen, come back to this tab, and tap Enable notifications.</p></div>
+
+<div class="hero-card"><h3 style="margin-top:0">Status</h3>
+<div class="ping-status">
+<div class="ps-row"><b>Permission</b><span id="pingsPermStatus">Not checked yet</span></div>
+<div class="ps-row"><b>This device</b><span id="pingsTokenStatus">No device token yet — notifications aren’t set up on this device.</span></div>
+<div class="ps-row"><b>Subscribed to</b><span id="pingsSubStatus">No topics yet</span></div>
+<div class="ps-row"><b>Sender</b><span id="pingsSenderStatus">Not checked yet</span></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pingsEnableBtn">Enable notifications</button><button type="button" class="btn" id="pingsDisableBtn">Turn off on this device</button><button type="button" class="btn" id="pingsHealthBtn">Check sender</button></div>
+<p id="pingsMsg" role="status" style="color:var(--muted);font-size:13px;margin:10px 0 0">Your token and topic choices are stored only on this device. Prices never send notifications — pings are only the topics below.</p>
+</div>
+
+<div class="hero-card"><h3 style="margin-top:0">Topics</h3><p style="color:var(--muted);margin-top:0">New devices start with every topic off. Flip one on and this device subscribes right away; flip it off and it unsubscribes.</p>
+<div style="display:grid;gap:10px" id="pingsTopics">
+<label class="toggle"><input type="checkbox" data-ping-topic="pokemon-center"><span><b>Pokémon Center</b><small>Pokémon Center drops and restocks.</small></span></label>
+<label class="toggle"><input type="checkbox" data-ping-topic="target"><span><b>Target</b><small>Target drops, drawings, and restocks.</small></span></label>
+<label class="toggle"><input type="checkbox" data-ping-topic="walmart"><span><b>Walmart</b><small>Walmart drops and restocks.</small></span></label>
+<label class="toggle"><input type="checkbox" data-ping-topic="costco"><span><b>Costco</b><small>Costco drops and restocks.</small></span></label>
+<label class="toggle"><input type="checkbox" data-ping-topic="sightings"><span><b>Sightings</b><small>In-store sightings from the group.</small></span></label>
+<label class="toggle"><input type="checkbox" data-ping-topic="announcements"><span><b>Announcements</b><small>General announcements.</small></span></label>
+<label class="toggle"><input type="checkbox" data-ping-topic="test"><span><b>Test (David testing)</b><small>Test pings only — for checking your setup works.</small></span></label>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="pingsTestBtn">Send test to me</button></div>
+<p style="color:var(--muted);font-size:13px;margin:10px 0 0">“Send test to me” subscribes this device to Test if needed, fills in a test draft in the Send a ping panel below, and shows it to you for confirmation — it never sends on its own, and sending uses the admin token in that panel.</p>
+</div>
+
+<div class="hero-card"><h3 style="margin-top:0">Ping history</h3><p style="color:var(--muted);margin-top:0">Pings that reached this device — ones that arrived while the app was open, and ones you tapped — are kept here on this device.</p>
+<div class="list" id="pingsHistoryList"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="pingsClearHistoryBtn">Clear history</button></div>
+</div>
+
+<div class="hero-card"><h3 style="margin-top:0">Send a ping <span class="badge">David only</span></h3><p style="color:var(--muted);margin-top:0">Sends to everyone subscribed to the topic. Nothing sends until you review the exact draft and confirm — there is no auto-send.</p>
+<div style="display:grid;gap:10px">
+<div class="field"><label for="pingTitle">Title</label><input type="text" id="pingTitle" maxlength="120" placeholder="e.g. Target — Pokémon drop live"></div>
+<div class="field"><label for="pingBody">Message</label><textarea id="pingBody" rows="3" maxlength="500" placeholder="What should the ping say?"></textarea></div>
+<div class="two">
+<div class="field"><label for="pingTopic">Topic</label><select id="pingTopic"><option value="pokemon-center">Pokémon Center</option><option value="target">Target</option><option value="walmart">Walmart</option><option value="costco">Costco</option><option value="sightings">Sightings</option><option value="announcements">Announcements</option><option value="test">Test (David testing)</option></select></div>
+<div class="field"><label for="pingUrl">Link (optional)</label><input type="text" id="pingUrl" placeholder="https://…"></div>
+</div>
+<div class="field"><label for="pingAdminToken">Admin token</label><input type="password" id="pingAdminToken" autocomplete="off" placeholder="Sender admin token"></div>
+<label class="toggle"><input type="checkbox" id="pingRememberToken"><span><b>Remember on this device</b><small>Keeps the admin token in this browser only, so you don’t retype it. Leave it off and the token is forgotten when you leave this tab’s session.</small></span></label>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pingSendBtn">Review &amp; send…</button></div>
+<p id="pingSendStatus" role="status" style="color:var(--muted);font-size:13px;margin:10px 0 0"></p>
+</div>
+
+</div>
+</section>
+
 <!-- SETTINGS -->
 <section class="panel" id="panel-settings">
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Settings</span></div>
@@ -388,6 +454,8 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <dialog id="confirmDialog"><div class="in"><h3 style="margin-top:0">Remove this?</h3><p style="color:var(--muted);margin:0" id="confirmMsg"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn danger" id="confirmYes">Remove</button><button class="btn" id="confirmNo">Cancel</button></div></div></dialog>
 
 <dialog id="cardDialog"><div class="in" id="cardDetailBody"></div></dialog>
+
+<dialog id="pingConfirmDialog"><div class="in"><h3 style="margin-top:0">Send this ping?</h3><p style="color:var(--muted);font-size:13px;margin-top:0">This goes out right away to every device subscribed to the topic. Check the exact draft:</p><div class="ping-draft" id="pingConfirmDraft"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="pingConfirmSend">Send ping</button><button class="btn" id="pingConfirmCancel">Cancel</button></div></div></dialog>
 
 <script>
 // ---------- Catalog directory (names + IDs only, from tcgcsv) — nothing is preloaded: the Tracker starts empty for everyone, the full catalog loads on demand from the + Add menu, and a set’s card list loads when the set is opened ----------
@@ -1096,7 +1164,7 @@ function snapshot(){return {panel:currentPanel,game:nav.game,catId:nav.cat?nav.c
 // keeps, with a sessionStorage copy as a fallback for webviews that
 // reload the page from its original address. A refresh therefore
 // re-opens the same screen instead of falling back to Home.
-const NAV_PANELS=['home','tracker','scan','trade','sealed','slabs','settings'];
+const NAV_PANELS=['home','tracker','scan','trade','sealed','slabs','settings','pings'];
 const NAV_STORE_KEY='mai-collector-nav-v1';
 function encodeNavState(s){
  const q=[];
@@ -3545,6 +3613,279 @@ initDataFile();
    try{window.navigator.serviceWorker.register('sw.js').catch(function(){/* offline shell unavailable in this browser/host — the app still works online */})}catch(e){/* same — registration refused here */}
   });
  }
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script>
+// ---------- mAI pings (push notifications) ----------
+// Sender: the mAI pings Cloudflare Worker (subscribe / unsubscribe /
+// send). Delivery: Firebase Cloud Messaging, using THIS app's own
+// service worker (sw.js carries the Firebase messaging handlers next
+// to the price-sync code — prices never notify; pings are separate).
+// The Firebase config + VAPID key below are public client values.
+// The admin token is NEVER in this file: it is typed into the Send
+// panel, kept in memory only, and stored on this device only when
+// "Remember on this device" is ticked. Token, topic choices, and ping
+// history live under their own localStorage key, separate from the
+// collection payload, so collection saves never touch them.
+(function(){
+ var WORKER='https://mai-pings.xxfatalflaw.workers.dev';
+ var VAPID='BCOUEKbOEAaYlUp_kKeUZNBoxQPalz9GJW92b6S8t_S0S-AblTHQtFTMYkXcN8D2m6bo0Onjnf8vPW0t2j7apeQ';
+ var FB_CONFIG={apiKey:'AIzaSyBWePP76QLpQnQJ-1HdWxsqDwHKWVFwDkY',authDomain:'mai-collector.firebaseapp.com',projectId:'mai-collector',storageBucket:'mai-collector.firebasestorage.app',messagingSenderId:'192419768162',appId:'1:192419768162:web:7857386bad3a7ee611ee3b'};
+ var TOPICS=[
+  {id:'pokemon-center',label:'Pokémon Center'},
+  {id:'target',label:'Target'},
+  {id:'walmart',label:'Walmart'},
+  {id:'costco',label:'Costco'},
+  {id:'sightings',label:'Sightings'},
+  {id:'announcements',label:'Announcements'},
+  {id:'test',label:'Test (David testing)'}
+ ];
+ var STORE_KEY='mai-pings-v1';
+ var INBOX_DB='mai-pings-db';
+ var state={token:'',topics:{},history:[]};
+ var adminTokenMem='';
+ var messaging=null;
+ var pendingDraft=null;
+ var tokenCheckDone=false;
+ function topicLabel(id){for(var i=0;i<TOPICS.length;i++)if(TOPICS[i].id===id)return TOPICS[i].label;return id||''}
+ function loadPings(){
+  try{var raw=localStorage.getItem(STORE_KEY);if(raw){var d=JSON.parse(raw);if(d&&typeof d==='object'){state.token=d.token||'';state.topics=(d.topics&&typeof d.topics==='object')?d.topics:{};state.history=Array.isArray(d.history)?d.history:[];if(d.adminToken)adminTokenMem=d.adminToken}}}catch(e){}
+ }
+ function savePings(keepAdmin){
+  try{
+   var d={token:state.token,topics:state.topics,history:state.history.slice(0,50)};
+   var rem=document.getElementById('pingRememberToken');
+   if((keepAdmin||(rem&&rem.checked))&&adminTokenMem)d.adminToken=adminTokenMem;
+   localStorage.setItem(STORE_KEY,JSON.stringify(d));
+  }catch(e){}
+ }
+ function isIOS(){return /iphone|ipad|ipod/i.test(window.navigator.userAgent||'')}
+ function isStandalone(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
+ function pushSupported(){return ('Notification' in window)&&('serviceWorker' in navigator)&&('PushManager' in window)}
+ function permState(){return ('Notification' in window)?Notification.permission:'unsupported'}
+ function el(id){return document.getElementById(id)}
+ function setMsg(t){var m=el('pingsMsg');if(m)m.textContent=t}
+ function setSendStatus(t){var m=el('pingSendStatus');if(m)m.textContent=t}
+ function chosenTopics(){return TOPICS.filter(function(t){return !!state.topics[t.id]}).map(function(t){return t.id})}
+ function paintPings(){
+  var iosCard=el('pingsIosCard');if(iosCard)iosCard.hidden=!(isIOS()&&!isStandalone());
+  var perm=permState();
+  var permEl=el('pingsPermStatus');
+  if(permEl)permEl.textContent=!pushSupported()?'Not supported in this browser':perm==='granted'?'Allowed — this device can receive pings':perm==='denied'?'Blocked — notifications are denied for this site (see below)':'Not asked yet — tap Enable notifications';
+  var tokEl=el('pingsTokenStatus');
+  if(tokEl)tokEl.innerHTML=state.token?('Registered — token <span class="ping-token">'+esc(state.token.slice(0,18))+'…</span>'):'No device token yet — notifications aren’t set up on this device.';
+  var chosen=chosenTopics();
+  var subEl=el('pingsSubStatus');
+  if(subEl)subEl.textContent=chosen.length?chosen.map(topicLabel).join(', '):'No topics yet — flip one on below';
+  document.querySelectorAll('[data-ping-topic]').forEach(function(cb){cb.checked=!!state.topics[cb.dataset.pingTopic]});
+  var homeSub=el('homePingsSub');
+  if(homeSub)homeSub.textContent=!state.token?'Drop & restock alerts — off until you turn them on':chosen.length?('On — '+chosen.map(topicLabel).join(', ')):'On — no topics picked yet';
+  paintHistory();
+ }
+ function paintHistory(){
+  var list=el('pingsHistoryList');if(!list)return;
+  if(!state.history.length){list.innerHTML='<div class="notice"><b>No pings yet</b><p>Pings that reach this device will show up here.</p></div>';return}
+  list.innerHTML=state.history.map(function(h){
+   var when='';try{when=new Date(h.at).toLocaleString()}catch(e){}
+   var link=h.url?(' · <a href="'+esc(h.url)+'" target="_blank" rel="noopener">Open link</a>'):'';
+   return '<div class="row"><span class="grow"><b>'+esc(h.title||'mAI pings')+'</b><small>'+esc(h.body||'')+'</small><small>'+esc(topicLabel(h.topic))+(when?(' · '+esc(when)):'')+link+'</small></span></div>';
+  }).join('');
+ }
+ function addHistory(entry){
+  entry.at=entry.at||Date.now();
+  state.history.unshift(entry);state.history=state.history.slice(0,50);
+  savePings();paintHistory();
+ }
+ function workerPost(path,payload,adminToken){
+  var headers={'Content-Type':'application/json'};
+  if(adminToken)headers['Authorization']='Bearer '+adminToken;
+  return fetch(WORKER+path,{method:'POST',headers:headers,body:JSON.stringify(payload)}).then(function(r){
+   return r.json().catch(function(){return {}}).then(function(d){return {status:r.status,data:d}});
+  });
+ }
+ function checkSender(){
+  var s=el('pingsSenderStatus');if(s)s.textContent='Checking…';
+  fetch(WORKER+'/health').then(function(r){return r.json()}).then(function(d){
+   if(s)s.textContent=(d&&d.ok)?'Online — mAI pings sender is up':'Sender answered, but not as expected';
+  }).catch(function(){if(s)s.textContent='Unreachable right now — check your connection and tap Check sender'});
+ }
+ function getMessaging(){
+  if(messaging)return messaging;
+  if(typeof firebase==='undefined'||!firebase.messaging)throw new Error('Firebase didn’t load — check your connection and try again.');
+  if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+  messaging=firebase.messaging();
+  try{messaging.onMessage(function(payload){onForegroundPing(payload)})}catch(e){}
+  return messaging;
+ }
+ function onForegroundPing(payload){
+  var n=(payload&&payload.notification)||{};
+  var d=(payload&&payload.data)||{};
+  var entry={title:n.title||'mAI pings',body:n.body||'',topic:d.topic||'',url:d.url||''};
+  addHistory(entry);
+  toast('Ping: '+entry.title);
+  paintPings();
+ }
+ async function fetchToken(){
+  var reg=await navigator.serviceWorker.ready;
+  var msg=getMessaging();
+  var token=await msg.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
+  if(!token)throw new Error('No token came back — try again.');
+  return token;
+ }
+ async function subscribeTopics(token,topics){
+  if(!topics.length)return {ok:true};
+  var r=await workerPost('/subscribe',{token:token,topics:topics});
+  if(!r.data||r.data.ok!==true)throw new Error('The sender couldn’t subscribe this device ('+(r.status||'network')+').');
+  return r;
+ }
+ async function enablePings(){
+  if(isIOS()&&!isStandalone()){
+   setMsg('iPhone first: Add to Home Screen (Share → Add to Home Screen), then open mAI collector from your home screen and tap Enable notifications here. Safari tabs can’t receive pings.');
+   window.scrollTo({top:0,behavior:'smooth'});
+   return;
+  }
+  if(!pushSupported()){setMsg('This browser doesn’t support push notifications. On iPhone, install the app to your Home Screen first; on Android, use Chrome with the installed app.');paintPings();return}
+  try{
+   setMsg('Asking permission…');
+   var perm=await Notification.requestPermission();
+   if(perm==='denied'){setMsg('Notifications are blocked for this site. To undo it: open your browser’s site settings for mAI collector, set Notifications to Allow, then tap Enable notifications again.');paintPings();return}
+   if(perm!=='granted'){setMsg('Permission wasn’t granted, so nothing was set up. Tap Enable notifications when you’re ready.');paintPings();return}
+   setMsg('Registering this device…');
+   var token=await fetchToken();
+   var isNew=token!==state.token;
+   state.token=token;savePings();
+   var chosen=chosenTopics();
+   if(chosen.length){await subscribeTopics(token,chosen);setMsg(isNew?'You’re set up — subscribed to '+chosen.map(topicLabel).join(', ')+'.':'Already set up — subscriptions refreshed for '+chosen.map(topicLabel).join(', ')+'.')}
+   else setMsg('You’re set up on this device. Now flip on the topics you want below — nothing is subscribed until you pick.');
+  }catch(e){setMsg('Setup didn’t finish: '+(e&&e.message?e.message:'something went wrong')+' Your choices are saved on this device — try Enable notifications again.')}
+  paintPings();
+ }
+ async function disablePings(){
+  var token=state.token;var chosen=chosenTopics();
+  try{
+   if(token&&chosen.length)await workerPost('/unsubscribe',{token:token,topics:chosen});
+   if(pushSupported()&&permState()==='granted'){try{await getMessaging().deleteToken()}catch(e){}}
+  }catch(e){}
+  state.token='';state.topics={};savePings();
+  setMsg('Turned off on this device — unsubscribed and the device token was removed. Your ping history stays below.');
+  paintPings();
+ }
+ async function onTopicToggle(cb){
+  var topic=cb.dataset.pingTopic;var on=cb.checked;
+  state.topics[topic]=on;savePings();paintPings();
+  if(!state.token){setMsg(on?('“'+topicLabel(topic)+'” is picked on this device — tap Enable notifications to finish subscribing.'):'Topic updated on this device.');return}
+  try{
+   var r=await workerPost(on?'/subscribe':'/unsubscribe',{token:state.token,topics:[topic]});
+   if(!r.data||r.data.ok!==true)throw new Error('sender said no');
+   setMsg((on?'Subscribed to ':'Unsubscribed from ')+topicLabel(topic)+'.');
+  }catch(e){
+   state.topics[topic]=!on;savePings();paintPings();
+   setMsg('That change didn’t reach the sender, so it was undone here — check your connection and try again.');
+  }
+ }
+ // ----- Background-click inbox: sw.js stashes clicked pings in
+ // IndexedDB (it can't write this page's storage); drain on open.
+ function inboxOpen(){
+  return new Promise(function(res){
+   try{
+    var rq=indexedDB.open(INBOX_DB,1);
+    rq.onupgradeneeded=function(){try{rq.result.createObjectStore('kv')}catch(e){}};
+    rq.onsuccess=function(){res(rq.result)};
+    rq.onerror=function(){res(null)};
+   }catch(e){res(null)}
+  });
+ }
+ async function drainInbox(){
+  var db=await inboxOpen();if(!db)return;
+  var items=await new Promise(function(res){try{var rq=db.transaction('kv','readonly').objectStore('kv').get('inbox');rq.onsuccess=function(){res(rq.result||[])};rq.onerror=function(){res([])}}catch(e){res([])}});
+  if(!items||!items.length)return;
+  await new Promise(function(res){try{var rq=db.transaction('kv','readwrite').objectStore('kv').delete('inbox');rq.onsuccess=function(){res(true)};rq.onerror=function(){res(false)}}catch(e){res(false)}});
+  items.slice().reverse().forEach(function(it){addHistory({title:it.title||'mAI pings',body:it.body||'',topic:it.topic||'',url:it.url||'',at:it.at||Date.now()})});
+  paintPings();
+ }
+ if('serviceWorker' in navigator){try{navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='mai-ping-click'&&e.data.ping)addHistory({title:e.data.ping.title||'mAI pings',body:e.data.ping.body||'',topic:e.data.ping.topic||'',url:e.data.ping.url||''})})}catch(e){}}
+ // ----- Admin send (David only) — review first, never auto-sends.
+ function currentAdminToken(){var f=el('pingAdminToken');return (f&&f.value.trim())||adminTokenMem||''}
+ function openSendConfirm(draft){
+  pendingDraft=draft;
+  var box=el('pingConfirmDraft');
+  if(box)box.innerHTML='<div><small>Topic</small><br><b>'+esc(topicLabel(draft.topic))+'</b> <small>('+esc(draft.topic)+')</small></div><div><small>Title</small><br><b>'+esc(draft.title)+'</b></div><div><small>Message</small><br>'+esc(draft.body||'(no message text)')+'</div>'+(draft.url?('<div><small>Link</small><br>'+esc(draft.url)+'</div>'):'');
+  var d=el('pingConfirmDialog');if(d&&!d.open)d.showModal();
+ }
+ function reviewSend(){
+  var title=el('pingTitle').value.trim();
+  var body=el('pingBody').value.trim();
+  var topic=el('pingTopic').value;
+  var url=el('pingUrl').value.trim();
+  var token=currentAdminToken();
+  if(!title){setSendStatus('Give the ping a title first.');return}
+  if(!token){setSendStatus('Type the admin token first — sending is locked without it.');el('pingAdminToken').focus();return}
+  adminTokenMem=token;savePings();
+  setSendStatus('');
+  openSendConfirm({title:title,body:body,topic:topic,url:url});
+ }
+ async function doSend(){
+  var draft=pendingDraft;pendingDraft=null;
+  var d=el('pingConfirmDialog');if(d&&d.open)d.close();
+  if(!draft)return;
+  var token=currentAdminToken();
+  setSendStatus('Sending to '+topicLabel(draft.topic)+'…');
+  try{
+   var payload={title:draft.title,body:draft.body,topic:draft.topic};
+   if(draft.url)payload.url=draft.url;
+   var r=await workerPost('/send',payload,token);
+   if(r.status===401){setSendStatus('The sender refused that admin token (401) — check it and try again. Nothing was sent.');return}
+   if(!r.data||r.data.ok!==true){setSendStatus('Send failed ('+(r.status||'network')+') — nothing was delivered. Check the draft and try again.');return}
+   setSendStatus('Sent — “'+draft.title+'” went out to '+topicLabel(draft.topic)+'.');
+   toast('Ping sent to '+topicLabel(draft.topic));
+  }catch(e){setSendStatus('Send didn’t reach the sender — check your connection and try again.')}
+ }
+ async function sendTestToMe(){
+  if(!state.topics['test']){
+   state.topics['test']=true;savePings();paintPings();
+   if(state.token){try{await subscribeTopics(state.token,['test'])}catch(e){setMsg('Test topic couldn’t be subscribed — check your connection, then try again.');return}}
+  }
+  if(!state.token){setMsg('Enable notifications first (button above), then tap Send test to me again.');window.scrollTo({top:0,behavior:'smooth'});return}
+  el('pingTitle').value='mAI pings — test';
+  el('pingBody').value='This is a test ping from mAI collector. If you can read this, mAI pings is working.';
+  el('pingTopic').value='test';
+  if(!currentAdminToken()){setSendStatus('Test draft is filled in below — type the admin token, then tap Review & send.');el('pingAdminToken').focus();el('pingSendBtn').scrollIntoView({behavior:'smooth',block:'center'});return}
+  reviewSend();
+ }
+ async function silentTokenCheck(){
+  if(tokenCheckDone)return;tokenCheckDone=true;
+  if(!state.token||!pushSupported()||permState()!=='granted')return;
+  try{
+   var token=await fetchToken();
+   if(token&&token!==state.token){state.token=token;savePings();var chosen=chosenTopics();if(chosen.length)await subscribeTopics(token,chosen)}
+  }catch(e){}
+  paintPings();
+ }
+ function onPingsOpen(){paintPings();checkSender();drainInbox();silentTokenCheck()}
+ // ----- Wiring -----
+ loadPings();
+ var tokenField=el('pingAdminToken');
+ if(tokenField&&adminTokenMem){tokenField.value=adminTokenMem;var rem=el('pingRememberToken');try{if(localStorage.getItem(STORE_KEY)&&JSON.parse(localStorage.getItem(STORE_KEY)).adminToken)rem.checked=true}catch(e){}}
+ if(tokenField)tokenField.addEventListener('change',function(){adminTokenMem=tokenField.value.trim();savePings()});
+ var remBox=el('pingRememberToken');
+ if(remBox)remBox.addEventListener('change',function(){adminTokenMem=currentAdminToken();savePings(true);if(!remBox.checked){try{var d=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');delete d.adminToken;localStorage.setItem(STORE_KEY,JSON.stringify(d))}catch(e){}}});
+ el('pingsEnableBtn').addEventListener('click',enablePings);
+ el('pingsDisableBtn').addEventListener('click',disablePings);
+ el('pingsHealthBtn').addEventListener('click',checkSender);
+ el('pingsTestBtn').addEventListener('click',sendTestToMe);
+ el('pingsClearHistoryBtn').addEventListener('click',function(){state.history=[];savePings();paintHistory();setMsg('Ping history cleared on this device.')});
+ el('pingSendBtn').addEventListener('click',reviewSend);
+ el('pingConfirmSend').addEventListener('click',doSend);
+ el('pingConfirmCancel').addEventListener('click',function(){pendingDraft=null;var d=el('pingConfirmDialog');if(d&&d.open)d.close();setSendStatus('Cancelled — nothing was sent.')});
+ document.querySelectorAll('[data-ping-topic]').forEach(function(cb){cb.addEventListener('change',function(){onTopicToggle(cb)})});
+ document.querySelectorAll('[data-goto="pings"]').forEach(function(b){b.addEventListener('click',onPingsOpen)});
+ var panel=el('panel-pings');
+ if(panel&&window.MutationObserver){new MutationObserver(function(){if(panel.classList.contains('active'))onPingsOpen()}).observe(panel,{attributes:true,attributeFilter:['class']})}
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')drainInbox()});
+ paintPings();
+ drainInbox();
 })();
 </script>
 </body>
