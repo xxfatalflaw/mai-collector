@@ -199,7 +199,15 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .detail-stage.enter-prev{animation:detailPrev .18s ease}
 @media(prefers-reduced-motion:reduce){.detail-stage.enter-next,.detail-stage.enter-prev{animation:none}}
 .pocket-info{display:grid;gap:0;flex:0 0 auto;min-width:0;overflow:hidden}.pocket-info b{font-size:11px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pocket-line{display:flex;gap:6px;align-items:baseline;min-width:0}.pocket-line .pocket-num{flex:1 1 auto;min-width:0}.pocket-line .pocket-price{flex:0 0 auto}
+.pocket-line{display:flex;gap:6px;align-items:baseline;min-width:0}.pocket-line .pocket-num{flex:0 0 auto;overflow:visible;text-overflow:clip}.pocket-line .pocket-price{flex:0 0 auto}
+/* The card number itself NEVER truncates: it is a non-shrinking
+   flex item, and the rarity rides in its own span (.pocket-rar)
+   that absorbs all the squeeze — shrinking, ellipsising, and (in
+   the tightest frames, via binderTiny in pocketHTML) dropping off
+   the line entirely — before the number or the price (also
+   non-shrinking) can lose a character. "FB11-001" always reads
+   in full. */
+.pocket-rar{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:800;color:var(--accent2);letter-spacing:.03em;line-height:1.2}
 .pocket-num{font-size:10px;font-weight:800;color:var(--accent2);letter-spacing:.03em;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pocket-price{font-size:11px;font-weight:800;color:var(--accent2);line-height:1.2;white-space:nowrap}
 .pocket-meta{font-size:10.5px;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -294,8 +302,29 @@ footer{color:var(--muted);font-size:12px;padding:18px 0 8px;border-top:1px solid
 .binder-wrap{--foot:76px}
 @supports (width:1cqh){
 .binder-wrap{container-type:size}
-.pocket{width:min(100%,max(52px,calc((((100cqh - 14px)/3) - var(--foot))*0.7159 + 8px)));justify-self:center}
+.pocket{width:min(100%,max(52px,calc(((max(calc((100cqh - 14px)/3),var(--minrow,0px)) - var(--foot))*0.7159 + 8px))));justify-self:center}
 }
+/* Normal-view minimum readable frame: in the normal (non-Full)
+   binder, a row never shrinks below --minrow, so the card art
+   stays at least ~110px tall. --minrow = 110 + the below-art
+   chrome (--foot) for the current height class: 186 = 110 + 76
+   normally; in short viewports 165 = 110 + 55 (4×3) and
+   149 = 110 + 39 (3×3, whose chrome is the slim overlay strip +
+   dock). When 3 rows at the floor don't fit the binder area, the
+   page grows past the wrap (height: max(100%, 3 rows at the
+   floor)) and the WRAP scrolls vertically — the pagination row
+   is a sibling of the wrap in the fit box, so it stays on screen
+   and reachable. The pocket width formula above takes the same
+   max() so the frame width follows the floored row height, not
+   the squeezed one. Full binder (single-page and book) is NOT
+   floored: it keeps its exact-fit, no-scroll geometry. */
+body:not(.full-binder) .binder-wrap{--minrow:186px}
+@media(max-height:620px){
+body:not(.full-binder) .binder-wrap{--minrow:165px}
+body:not(.full-binder) .binder-wrap[data-cols="3"]{--minrow:149px}
+}
+body:not(.full-binder) .setfit .binder-page{height:max(100%,calc(var(--minrow,0px)*3 + 8px))}
+body:not(.full-binder) .setfit .binder-wrap{overflow-y:auto}
 /* Short viewports (landscape phones, split screens): compress the
    whole set-view stack — top bar, Back/breadcrumb row, set title,
    both chip rows, binder chrome — so the binder starts materially
@@ -376,39 +405,53 @@ footer{color:var(--muted);font-size:12px;padding:18px 0 8px;border-top:1px solid
 .binder-wrap[data-cols="3"] .pocket-blank-foot{height:36px}
 }
 }
-/* Ultra-compact set-view header: when a set is open (body.in-set),
-   the app bar's contents and the Back/breadcrumb row leave the flow
-   and the set view carries its own two rows inside the fit box —
-   Row A: Back, set title + code, compact price status, Refresh,
-   Add item, Scan, menu. Row B: Binder/List and 3×3/4×3 segmented
-   chips, Search, Owned, Download, and a Filters button whose popover
-   holds Sort / Show / Rarity (its label carries the Showing count).
-   The section menu still lives in the (now empty) top bar shell, so
-   its drop-down keeps working from Row A's menu button. Source info
-   moved into the price pill's title / tap toast and the page footer.
-   Source maths at 808×545 (short-viewport rules below): fit box
-   padding-top 6 + Row A 36 + 2 margin + Row B 40 + 3 margin = binder
-   top y≈87 (was ≈123). Fit height 100dvh−2 leaves the binder ≈426px:
-   rows ≈139px, so 3×3 art ≈ 139−39 ≈ 100px tall vs 4×3 art ≈
-   139−55 ≈ 84px — the 16px column-aware chrome gap is preserved —
-   and the ≈28px pagination row still ends inside the viewport. */
+/* Comfortable set-view header (restored): when a set is open
+   (body.in-set), the app bar's contents and the Back/breadcrumb row
+   leave the flow and the set view carries its own two rows inside
+   the fit box — Row A: Back, set title + code, full price status,
+   Refresh, Add item, Scan, menu. Row B: Binder/List and 3×3/4×3
+   segmented chips, Search, Owned, Download, Full binder, and a
+   Filters button whose popover holds Sort / Show / Rarity (its
+   label carries the Showing count). The section menu still lives
+   in the (now empty) top bar shell, so its drop-down keeps working
+   from Row A's menu button. Source info rides in the price pill's
+   title / tap toast and the page footer.
+   This header spent a few builds squeezed to 36px rows with the
+   title and price pill ellipsised ("B…", "P…") to buy binder
+   height; David reversed that once Full binder view existed — the
+   header is comfortable again and the binder takes what's left,
+   with the min-frame scroll floor (below) guaranteeing readable
+   art in the normal view. Rules of the restore: tap targets
+   ≥40px, comfortable gaps, the title NEVER truncates (it may
+   wrap; the rows wrap to 2–3 lines on the narrow front screen
+   instead of squeezing), and the price pill always shows its
+   full "Prices HH:MM AM" text. Source maths, front portrait
+   412×915: Row A content ≈ 700px wide (Back ≈84 + title flex +
+   Prices ≈110 + ↻ 44 + Add item ≈118 + Scan ≈96 + ☰ 44 + gaps)
+   in a ≈400px row → wraps to 2 rows ≈ 96px; Row B content
+   ≈ 1030px → ≈3 rows ≈ 136px; header ≈ 240px + pagination
+   ≈ 34px leaves the binder ≈ 915−2−6−240−34 ≈ 633px → rows
+   ≈ 208px ≥ the 186px floor → art ≈ 208−76 ≈ 132px tall, no
+   scroll. Short landscape 915×412: both rows fit one line each
+   (≈48 + ≈48), binder ≈ 280px, natural rows ≈ 90px < floor, so
+   the binder area scrolls at the floor instead of shrinking. */
 body.in-set .topbar-in{display:none}
 body.in-set .topbar{background:transparent;border-bottom:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 body.in-set .tracktop{display:none}
 body.in-set .setfit{height:calc(100vh - 2px);height:calc(100dvh - 2px);padding-top:6px}
-.set-row-a{display:flex;align-items:center;gap:6px;height:40px;margin:0 0 2px;min-width:0}
-.set-row-a .set-back{min-height:36px;padding:4px 10px;white-space:nowrap;flex:0 0 auto}
-.set-title{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Outfit,sans-serif;font-weight:700;font-size:16px}
-.set-price{flex:0 1 auto;min-width:0;max-width:36vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-height:36px;padding:4px 10px;font-size:12px}
-.set-iconbtn{min-width:36px;min-height:36px;padding:4px 6px;font-size:15px;flex:0 0 auto}
-.set-act{min-height:36px;padding:4px 10px;white-space:nowrap;flex:0 0 auto;font-size:12.5px}
-.set-row-b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:44px;margin:0 0 3px;min-width:0}
-.set-row-b .chip{min-height:36px;padding:4px 10px}
-.set-row-b .btn{min-height:36px}
+.set-row-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px;margin:0 0 4px;min-width:0}
+.set-row-a .set-back{min-height:44px;padding:6px 14px;white-space:nowrap;flex:0 0 auto;font-size:14px}
+.set-title{flex:1 1 170px;min-width:0;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.set-price{flex:0 0 auto;white-space:nowrap;cursor:pointer;min-height:40px;padding:6px 12px;font-size:12.5px}
+.set-iconbtn{min-width:44px;min-height:44px;padding:6px;font-size:16px;flex:0 0 auto}
+.set-act{min-height:44px;padding:6px 14px;white-space:nowrap;flex:0 0 auto;font-size:13.5px}
+.set-row-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px;margin:0 0 4px;min-width:0}
+.set-row-b .chip{min-height:40px;padding:6px 12px}
+.set-row-b .btn{min-height:40px}
 .set-row-b .seg{display:inline-flex;gap:3px;align-items:center}
-.set-row-b input[type=text]{flex:1 1 110px;min-width:90px;min-height:36px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 12px;font-size:12.5px}
-.set-owned{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:600}
-.set-dl{padding:4px 10px;white-space:nowrap;font-size:12.5px}
+.set-row-b input[type=text]{flex:1 1 110px;min-width:90px;min-height:40px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 12px;font-size:13px}
+.set-owned{font-size:12.5px;color:var(--muted);white-space:nowrap;font-weight:600}
+.set-dl{padding:6px 12px;white-space:nowrap;font-size:13px}
 .filters-wrap{position:relative;display:inline-flex}
 .filters-wrap .btn{white-space:nowrap}
 .filters-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px;display:grid;gap:9px;min-width:240px}
@@ -416,9 +459,9 @@ body.in-set .setfit{height:calc(100vh - 2px);height:calc(100dvh - 2px);padding-t
 .filters-pop label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:12.5px;white-space:nowrap}
 .filters-pop .mini-sel{min-height:32px;font-size:12px}
 @media(max-height:620px){
-.set-row-a{height:36px}
-.set-title{font-size:14px}
-.set-row-b{min-height:40px}
+.set-row-a{min-height:44px}
+.set-title{font-size:15.5px}
+.set-row-b{min-height:44px}
 }
 /* Full binder: the bar is in the fit box but display:none until
    body.full-binder. In that mode the fit box becomes a fixed
@@ -443,7 +486,10 @@ body.in-set .setfit{height:calc(100vh - 2px);height:calc(100dvh - 2px);padding-t
    art ≈ 120.7−39 ≈ 82px tall (frame ≈ 66.5px wide, column ≈ 302px,
    so height-bound); 4×3 foot 55 → art ≈ 120.7−55 ≈ 66px tall
    (frame ≈ 55px). 3×3 exceeds 4×3 by ≈16px (≥12 required), all 3
-   rows fit with no scrolling, and no art sits under the bar. */
+   rows fit with no scrolling, and no art sits under the bar.
+   On a wide landscape viewport the same bar drives the unfolded
+   book mode instead (see .book below): binderHTML renders a
+   two-page spread and the bar's Prev/Next turn leaves. */
 .fb-bar{display:none}
 body.full-binder .setfit{position:fixed;inset:0;z-index:200;height:auto;max-height:none;background:var(--bg);padding:2px;overflow:hidden}
 body.full-binder .binder-wrap{padding:0;border:none}
@@ -456,22 +502,47 @@ body.full-binder .fb-bar{display:flex;position:relative;flex:0 0 auto;margin:0 2
 .fb-bar .chip{min-height:30px;padding:2px 8px;font-size:12px}
 .fb-bar .seg{display:inline-flex;gap:3px;align-items:center}
 .fb-name{flex:1 1 auto;min-width:60px;font-family:Outfit,sans-serif;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Page flip: the outgoing page's clone turns over the live incoming
-   page. Perspective lives on the wrap; the clone is positioned from
-   the old page's measured box, turns around the spine edge (left
-   for Next, right for Prev — set inline), and its shade overlay
-   sweeps to opaque just past 90° so the back half reads as the
-   page's back, not mirrored art. Layout never changes: the clone is
-   absolutely positioned, pointer-transparent, and the wrap clips it
-   only while a flip runs, so no scrollbar can appear. */
-.binder-wrap{perspective:1400px}
-.binder-wrap.flipping{overflow:hidden;position:relative}
-.flip-page{position:absolute;z-index:4;pointer-events:none;will-change:transform;box-shadow:0 18px 40px rgba(0,0,0,.45);border-radius:6px;animation-duration:540ms;animation-timing-function:ease;animation-fill-mode:forwards}
-.flip-page .flip-shade{position:absolute;inset:0;border-radius:6px;background:linear-gradient(100deg,rgba(5,0,15,.92),rgba(120,100,200,.35) 45%,rgba(5,0,15,.85));opacity:0;pointer-events:none;animation:flipShade 540ms ease forwards;z-index:3}
+/* Unfolded book mode (body.binder-book — Full binder on a wide
+   landscape viewport, set by renderTracker via isBookMode): the
+   binder renders as an open book — left page, centre spine, right
+   page, filling the wrap. Page 1 sits on the RIGHT with the inside
+   cover on the left; spreads then run (2,3), (4,5), … and a lone
+   last page sits on the LEFT with the end cover on the right.
+   Turning a leaf is the ONLY page-flip animation left in the app
+   (normal view and portrait Full binder swap pages instantly):
+   a .book-leaf positioned over the turning page carries the old
+   page as its front face and the incoming opposite page as its
+   back face (rotateY 180°, backface-hidden), rotates around the
+   spine edge over ~600ms, and an underlay beneath it reveals the
+   page waiting on the source side. At 915×412: bar ≈ 40 reserved,
+   wrap ≈ 366 tall × ≈ 907 wide; spine 26 → each page ≈ 440 wide;
+   rows ≈ (366−8)/3 ≈ 119 → 3×3 art ≈ 119−39 ≈ 80 tall (frame
+   ≈ 65 wide, cell ≈ 145 → height-bound), 4×3 art ≈ 119−55 ≈ 64.
+   At 1280×800: wrap ≈ 752 tall → rows ≈ 248; page ≈ 623 wide.
+   Both grids are height-bound here (foot 76): frame ≈
+   (248−76)×0.7159+8 ≈ 131 wide vs cells ≈ 207 (3×3) / ≈ 156
+   (4×3) → art ≈ 123 wide × 172 tall either way; 4×3 simply fits
+   12 pockets per page to 3×3's 9. Pages fill the spread height,
+   two pages + the 26px spine fill the width, and the only
+   leftover space is the pages' own grid gaps. */
+.book{display:flex;height:100%;position:relative;perspective:1600px}
+.book-page{flex:1 1 0;min-width:0;min-height:0;position:relative}
+.book-left{background:linear-gradient(90deg,transparent 90%,rgba(0,0,0,.38))}
+.book-right{background:linear-gradient(270deg,transparent 90%,rgba(0,0,0,.38))}
+.book-spine{flex:0 0 26px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(170,150,230,.16) 45%,rgba(170,150,230,.16) 55%,rgba(0,0,0,.55));border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.book-cover{height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg,#201547,#110826);border:1px solid var(--line);border-radius:8px;color:var(--muted);text-align:center;padding:18px}
+.book-cover-in{display:grid;gap:6px;justify-items:center}
+.book-cover-title{font-family:Outfit,sans-serif;font-weight:800;font-size:18px;color:var(--ink);line-height:1.3}
+.book-cover-sub{font-size:12.5px;font-weight:700;letter-spacing:.06em}
+.book-under{position:absolute;z-index:5;pointer-events:none}
+.book-leaf{position:absolute;z-index:6;pointer-events:none;transform-style:preserve-3d;will-change:transform;box-shadow:0 18px 40px rgba(0,0,0,.45);animation-duration:600ms;animation-timing-function:ease;animation-fill-mode:forwards}
+.book-leaf .leaf-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:6px;background:var(--card2)}
+.book-leaf .leaf-back{transform:rotateY(180deg)}
+.book-leaf .flip-shade{position:absolute;inset:0;border-radius:6px;background:linear-gradient(100deg,rgba(5,0,15,.92),rgba(120,100,200,.35) 45%,rgba(5,0,15,.85));opacity:0;pointer-events:none;animation:flipShade 600ms ease forwards;z-index:3}
 @keyframes flipTurnNext{from{transform:rotateY(0deg)}to{transform:rotateY(-180deg)}}
 @keyframes flipTurnPrev{from{transform:rotateY(0deg)}to{transform:rotateY(180deg)}}
 @keyframes flipShade{0%{opacity:0}40%{opacity:.3}55%{opacity:1}100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.flip-page{display:none}}
+@media(prefers-reduced-motion:reduce){.book-leaf{display:none}}
 /* Installed (standalone) app: keep the top bar clear of the phone's
    status bar / notch, since there's no browser chrome around it. */
 @media (display-mode: standalone){.topbar-in{height:auto;min-height:34px;padding-top:env(safe-area-inset-top,0px)}body{padding-bottom:env(safe-area-inset-bottom,0px)}}
@@ -1478,7 +1549,7 @@ function pushHistory(){
  if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
-function showPanel(name){hideToast();currentPanel=name;document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu()}
+function showPanel(name){hideToast();currentPanel=name;document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu()}
 function applyState(s){
  nav.game=s.game||null;nav.cat=null;
  nav.group=null;
@@ -1936,21 +2007,30 @@ function shortRarity(r){
  return ini.length>1?ini.slice(0,4):r;
 }
 let binderNarrow=false;
+// binderTiny: the estimated frame is so tight (~<118px) that even
+// a short rarity code can't share the number line — the rarity
+// drops off the line entirely (it still shows in the card detail
+// view). The number and the price are the last things to go, and
+// they never do: both are non-shrinking flex items (see .pocket-line).
+let binderTiny=false;
 function pocketHTML(p){
  const owned=findOwned(p);const has=owned&&copiesOf(owned)>0;
- const rar=p.rarity?(binderNarrow?shortRarity(p.rarity):p.rarity):'';
+ const rar=p.rarity?(binderTiny?'':(binderNarrow?shortRarity(p.rarity):p.rarity)):'';
  const ncls=binderNarrow?' pocket-narrow':'';
  // Owned and missing pockets share ONE fixed layout (the .pocket grid:
  // flexible art, info lines, then a 40px control stack) — the toggle +
  // Trade stepper sit inside a .pocket-ctl of exactly the same height as
  // the missing pocket's + Collected button, so rows line up in 3×3 and
  // 4×3 alike.
- // The price shares the number line (.pocket-line) as a non-shrinking
- // flex item, so it is never truncated — the number · rarity side
- // absorbs the squeeze and ellipsises instead. Sharing the line (and
- // the slimmer 40px control stack) hands the saved height to the art.
- if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}<div class="pocket-info"><div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}${rar?' · '+esc(rar):''}</span><span class="pocket-price">${money(p.marketPrice)}</span></div><b title="${esc(p.name)}" data-detail="${p.productId}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><div class="pocket-ctl">${qtyBtnsHTML(p,owned)}</div></div>`;
- return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}<div class="pocket-info"><div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}${rar?' · '+esc(rar):''}</span><span class="pocket-price">${money(p.marketPrice)}</span></div><b title="${esc(p.name)}" data-detail="${p.productId}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><button class="btn pocket-add" data-padd="${p.productId}">+ Collected</button></div>`;
+ // The number line (.pocket-line) carries three flex items: the
+ // number (non-shrinking — "FB11-001" always reads in full), the
+ // rarity in its own span (absorbs ALL the squeeze, and drops off
+ // entirely in binderTiny frames), and the price (non-shrinking,
+ // never truncated). Sharing the line (and the slimmer 40px
+ // control stack) hands the saved height to the art.
+ const lineHTML=`<div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}</span>${rar?`<span class="pocket-rar">· ${esc(rar)}</span>`:''}<span class="pocket-price">${money(p.marketPrice)}</span></div>`;
+ if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}<div class="pocket-info">${lineHTML}<b title="${esc(p.name)}" data-detail="${p.productId}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><div class="pocket-ctl">${qtyBtnsHTML(p,owned)}</div></div>`;
+ return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}<div class="pocket-info">${lineHTML}<b title="${esc(p.name)}" data-detail="${p.productId}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><button class="btn pocket-add" data-padd="${p.productId}">+ Collected</button></div>`;
 }
 // Invisible skeleton pocket with the exact fixed dimensions of a real
 // one (art + info lines + footer block). The last binder page is padded
@@ -1963,36 +2043,76 @@ function sealedProductHTML(p){
  const owned=findOwned(p);
  return `<article class="carditem">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(cleanDisplayName(p.name))}" loading="lazy" onerror="this.style.display='none'" data-detail="${p.productId}" style="width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--card2);cursor:pointer">`:''}<div class="cardbody"><b data-detail="${p.productId}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b><div class="meta"><span>Sealed</span><span class="price">${money(p.marketPrice)}</span></div>${owned&&owned.c>0?qtyBtnsHTML(p,owned):`<button class="btn pocket-add" data-padd="${p.productId}">+ Collected</button>`}</div></article>`;
 }
+// One binder page's pockets (page pageIdx under the cols grid),
+// padded with skeleton pockets so every page renders at the same
+// fixed size. Shared by the single-page binder, both pages of a
+// book spread, and the book leaf's faces.
+function pagePocketsHTML(singles,pageIdx,cols){
+ const perPage=cols*3;
+ const slice=singles.slice(pageIdx*perPage,pageIdx*perPage+perPage);
+ while(slice.length<perPage)slice.push(null); // pad a short last page to a full page of fixed-size pockets
+ return slice.map(p=>p?pocketHTML(p):blankPocketHTML()).join('');
+}
+// ONE page indicator only: Prev / Next around a "Page X of Y" pill.
+// (There used to be a dot per page as well — two indicators for the
+// same thing, and 18 dots on an 18-page set.) Beside it, a compact
+// page jumper: a select rebuilt with the binder on every render, so
+// its options always match the current page count (filters, search,
+// rarity, and the 3×3 / 4×3 grid all re-slice the pages) and its
+// selected option always matches the current page.
+function binderControlsHTML(pages){
+ const jumpOpts=Array.from({length:pages},(_,i)=>`<option value="${i}"${i===binderPage?' selected':''}>${i+1}</option>`).join('');
+ return `<div class="binder-controls"><button class="btn" data-turn="-1" ${binderPage===0?'disabled':''}>‹ Prev</button><span class="pill">Page ${binderPage+1} of ${pages}</span><button class="btn" data-turn="1" ${binderPage>=pages-1?'disabled':''}>Next ›</button><label class="binder-jump">Go to <select class="mini-sel" id="binderPageJump" data-pages="${pages}" aria-label="Jump to binder page">${jumpOpts}</select></label><span class="swipe-hint" style="color:var(--muted);font-size:11px">Swipe ↔</span></div>`;
+}
+// Book spread helpers (0-based page indices): spread 0 is the
+// inside cover (left) + page 1 (right); spread s ≥ 1 is pages
+// 2s (left) and 2s+1 (right) in 1-based numbering. A spread's
+// first page is what binderPage parks on after a leaf turn.
+function spreadOfPage(p){return Math.floor((p+1)/2)}
+function spreadFirstPage(s){return s<=0?0:2*s-1}
+function spreadCount(pages){return Math.max(1,Math.ceil((pages+1)/2))}
+function bookCoverHTML(){
+ const nm=(nav.group&&nav.group.name)||'Set';
+ const ab=nav.group&&nav.group.abbreviation;
+ return `<div class="book-cover"><div class="book-cover-in"><div class="book-cover-title">${esc(nm)}</div>${ab?`<div class="book-cover-sub">${esc(ab)}</div>`:''}</div></div>`;
+}
+function bookPageHTML(singles,pageIdx,cols,pages){
+ if(pageIdx==null||pageIdx<0||pageIdx>=pages)return bookCoverHTML();
+ return `<div class="binder-page" style="grid-template-columns:repeat(${cols},1fr)">${pagePocketsHTML(singles,pageIdx,cols)}</div>`;
+}
+function bookHTML(singles,pages,cols){
+ const s=spreadOfPage(binderPage);
+ const leftIdx=s===0?null:2*s-1, rightIdx=s===0?0:2*s;
+ return `<div class="binder-wrap book-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="book"><div class="book-page book-left">${bookPageHTML(singles,leftIdx,cols,pages)}</div><div class="book-spine" aria-hidden="true"></div><div class="book-page book-right">${bookPageHTML(singles,rightIdx,cols,pages)}</div></div></div>
+ ${binderControlsHTML(pages)}`;
+}
 function binderHTML(singles){
  const cols=settings.grid===4?4:3;const perPage=cols*3;
  const pages=Math.max(1,Math.ceil(singles.length/perPage));
  if(binderPage>=pages)binderPage=pages-1;if(binderPage<0)binderPage=0;
- const slice=singles.slice(binderPage*perPage,binderPage*perPage+perPage);
- while(slice.length<perPage)slice.push(null); // pad a short last page to a full page of fixed-size pockets
  // Estimate the rendered pocket width with the same maths the CSS
  // frame formula uses (column width vs height-driven frame width,
  // foot = the below-art chrome for this viewport height and grid),
  // so pocketHTML knows whether the full rarity word fits the number
- // line or the short label is needed. Recomputed on every render —
+ // line, the short label is needed, or the rarity must drop off the
+ // line entirely (binderTiny). In book mode a page is half the
+ // viewport (minus spine), and in the normal view the row height
+ // is floored by the min-frame rule. Recomputed on every render —
  // and renders are re-run on resize / orientation / fullscreen
  // changes while in Full binder (see fbRelayout).
  {const vw=window.innerWidth||412,vh=window.innerHeight||915;
-  const colW=(vw-10)/cols;
+  const book=isBookMode();
+  const colW=(book?(vw-36)/2:(vw-10))/cols;
   const footE=vh<=620?(cols===3?39:55):76;
-  const bhE=document.body.classList.contains('full-binder')?vh-64:vh-190;
-  const rowE=Math.max(70,(bhE-8)/3);
+  const bhE=document.body.classList.contains('full-binder')?vh-64:vh-290;
+  let rowE=Math.max(70,(bhE-8)/3);
+  if(!document.body.classList.contains('full-binder'))rowE=Math.max(rowE,vh<=620?(cols===3?149:165):186);
   const frameE=Math.max(52,(rowE-footE)*0.7159+8);
-  binderNarrow=Math.min(colW,frameE)<170;}
- // ONE page indicator only: Prev / Next around a "Page X of Y" pill.
- // (There used to be a dot per page as well — two indicators for the
- // same thing, and 18 dots on an 18-page set.) Beside it, a compact
- // page jumper: a select rebuilt with the binder on every render, so
- // its options always match the current page count (filters, search,
- // rarity, and the 3×3 / 4×3 grid all re-slice the pages) and its
- // selected option always matches the current page.
- const jumpOpts=Array.from({length:pages},(_,i)=>`<option value="${i}"${i===binderPage?' selected':''}>${i+1}</option>`).join('');
- return `<div class="binder-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="binder-page" style="grid-template-columns:repeat(${cols},1fr)">${slice.map(p=>p?pocketHTML(p):blankPocketHTML()).join('')}</div></div>
- <div class="binder-controls"><button class="btn" data-turn="-1" ${binderPage===0?'disabled':''}>‹ Prev</button><span class="pill">Page ${binderPage+1} of ${pages}</span><button class="btn" data-turn="1" ${binderPage>=pages-1?'disabled':''}>Next ›</button><label class="binder-jump">Go to <select class="mini-sel" id="binderPageJump" data-pages="${pages}" aria-label="Jump to binder page">${jumpOpts}</select></label><span class="swipe-hint" style="color:var(--muted);font-size:11px">Swipe ↔</span></div>`;
+  const frameW=Math.min(colW,frameE);
+  binderNarrow=frameW<170;binderTiny=frameW<118;}
+ if(isBookMode())return bookHTML(singles,pages,cols);
+ return `<div class="binder-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="binder-page" style="grid-template-columns:repeat(${cols},1fr)">${pagePocketsHTML(singles,binderPage,cols)}</div></div>
+ ${binderControlsHTML(pages)}`;
 }
 function productListHTML(singles){
  return `<div class="list">${singles.map(p=>{const owned=findOwned(p);const has=owned&&copiesOf(owned)>0;return `<div class="row">${p.imageUrl?`<img class="prodthumb${has?'':' missing-thumb'}" src="${esc(p.imageUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" data-detail="${p.productId}" style="cursor:pointer">`:''}<div class="grow"><b data-detail="${p.productId}" style="cursor:pointer">${esc(p.number?p.number+' · ':'')}${esc(cleanDisplayName(p.name))}</b><small>${esc(p.rarity||'')}${p.subType?' · '+esc(p.subType):''} · ${money(p.marketPrice)}${has?' · Owned':' · Missing'}</small></div>${has?`<span style="display:grid;gap:4px;min-width:170px">${qtyBtnsHTML(p,owned)}</span>`:`<button class="btn" data-padd="${p.productId}">+ Collected</button>`}</div>`}).join('')}</div>`;
@@ -2104,7 +2224,7 @@ function wireProductControls(body,products){
  body.querySelectorAll('[data-ptoggle]').forEach(b=>b.onclick=()=>{const p=products.find(x=>String(x.productId)===String(b.dataset.ptoggle));if(p)toggleProductCollected(p)});
  body.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=products.find(x=>String(x.productId)===String(b.dataset.padd));if(p)setProductQty(p,'c',1)});
  body.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{binderPage=+b.dataset.page;renderTracker()});
- body.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{const w=document.getElementById('binderWrap');const pages=w?Math.max(1,parseInt(w.dataset.pages||'1',10)||1):1;flipBinderTo(Math.min(Math.max(0,binderPage+ +b.dataset.turn),pages-1))});
+ body.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{binderTurn(+b.dataset.turn)});
  const pj=body.querySelector('#binderPageJump');
  if(pj)pj.onchange=()=>{const pages=Math.max(1,parseInt(pj.dataset.pages||'1',10)||1);let v=parseInt(pj.value,10);if(isNaN(v))v=0;flipBinderTo(Math.min(Math.max(0,v),pages-1))};
  body.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{trackerView=b.dataset.view;binderPage=0;renderTracker()});
@@ -2129,9 +2249,7 @@ function wireProductControls(body,products){
    if(px===null)return;
    const dx=e.clientX-px,dy=e.clientY-py;px=null;
    if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.35){
-    const pages=Math.max(1,parseInt(bw.dataset.pages||'1',10)||1);
-    if(dx<0&&binderPage<pages-1){lastBinderSwipe=Date.now();flipBinderTo(binderPage+1)}
-    else if(dx>0&&binderPage>0){lastBinderSwipe=Date.now();flipBinderTo(binderPage-1)}
+    if(binderTurn(dx<0?1:-1))lastBinderSwipe=Date.now();
    }
   });
   bw.addEventListener('pointercancel',()=>{px=null});
@@ -2387,6 +2505,7 @@ document.getElementById('addSearch').addEventListener('input',e=>{addSearch=e.ta
 
 function renderTracker(){
  document.body.classList.toggle('in-set',currentPanel==='tracker'&&!!nav.group);
+ document.body.classList.toggle('binder-book',!!nav.group&&isBookMode());
  if(!nav.group&&document.body.classList.contains('full-binder'))exitFullBinder();
  // Set-open is a daily auto-refresh trigger too: rendering an open
  // set whose prices are from a previous day kicks off the quiet
@@ -2442,7 +2561,14 @@ function renderTracker(){
    // inside it — inside, they would eat the binder's flexed space and
    // push the pagination off screen.
    if(view==='binder'&&shown.length)useFit=true;
-   if(view==='binder'&&shown.length){const pp=(settings.grid===4?4:3)*3;const pgs=Math.max(1,Math.ceil(shown.length/pp));const jopts=Array.from({length:pgs},(_,i)=>`<option value="${i}"${i===binderPage?' selected':''}>${i+1}</option>`).join('');fbBar=`<div class="fb-bar"><button type="button" class="btn fb-exit" data-fbexit>✕ Exit full binder</button><span class="fb-name">${esc(nav.group.name||'Set')}${nav.group.abbreviation?` · ${esc(nav.group.abbreviation)}`:''}</span><button type="button" class="btn" data-turn="-1" ${binderPage===0?'disabled':''}>‹ Prev</button><span class="pill">Page ${binderPage+1} of ${pgs}</span><button type="button" class="btn" data-turn="1" ${binderPage>=pgs-1?'disabled':''}>Next ›</button><label class="binder-jump">Go to <select class="mini-sel" id="fbPageJump" data-pages="${pgs}" aria-label="Jump to binder page">${jopts}</select></label><span class="seg"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span></div>`}
+   if(view==='binder'&&shown.length){const pp=(settings.grid===4?4:3)*3;const pgs=Math.max(1,Math.ceil(shown.length/pp));const jopts=Array.from({length:pgs},(_,i)=>`<option value="${i}"${i===binderPage?' selected':''}>${i+1}</option>`).join('');
+   // In book mode the bar speaks in spreads: Prev/Next turn one
+   // leaf (one spread), and the pill reads "Page 1 of Z" on the
+   // cover spread, "Pages X–Y of Z" on a two-page spread, and
+   // "Page X of Z" when the last page sits alone on the left.
+   let fbLabel=`Page ${binderPage+1} of ${pgs}`,fbPrevDis=binderPage===0,fbNextDis=binderPage>=pgs-1;
+   if(isBookMode()){const s=spreadOfPage(binderPage),sc=spreadCount(pgs);const lp=s===0?null:2*s-1,rp=s===0?0:2*s;fbLabel=s===0?`Page 1 of ${pgs}`:(rp<pgs?`Pages ${lp+1}–${rp+1} of ${pgs}`:`Page ${lp+1} of ${pgs}`);fbPrevDis=s===0;fbNextDis=s>=sc-1}
+   fbBar=`<div class="fb-bar"><button type="button" class="btn fb-exit" data-fbexit>✕ Exit full binder</button><span class="fb-name">${esc(nav.group.name||'Set')}${nav.group.abbreviation?` · ${esc(nav.group.abbreviation)}`:''}</span><button type="button" class="btn" data-turn="-1" ${fbPrevDis?'disabled':''}>‹ Prev</button><span class="pill">${fbLabel}</span><button type="button" class="btn" data-turn="1" ${fbNextDis?'disabled':''}>Next ›</button><label class="binder-jump">Go to <select class="mini-sel" id="fbPageJump" data-pages="${pgs}" aria-label="Jump to binder page">${jopts}</select></label><span class="seg"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span></div>`}
    below=`${sealedProds.length?`<h3 style="margin-top:22px">Sealed in this set</h3><div class="cards">${sealedProds.map(sealedProductHTML).join('')}</div>`:''}${legacy.length?`<h3 style="margin-top:22px">Your other items in this category</h3><div class="cards">${legacy.map(itemCard).join('')}</div>`:''}`;
   }
   body.innerHTML=`
@@ -2483,12 +2609,23 @@ function enterFullBinder(){
  document.body.classList.add('full-binder');
  const p=document.getElementById('panel-tracker');
  if(p&&p.requestFullscreen){try{const r=p.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+ // Rebuild now: on a wide landscape viewport the binder must
+ // re-render as the two-page book — the class alone only restyles
+ // the single-page layout. (Fullscreen entry fires fbRelayout
+ // too; the double render is harmless.)
+ renderTracker();
 }
 function exitFullBinder(){
+ const wasBook=document.body.classList.contains('binder-book');
  document.body.classList.remove('full-binder');
+ document.body.classList.remove('binder-book');
  if(document.fullscreenElement&&document.exitFullscreen){try{document.exitFullscreen()}catch(e){}}
+ // Leaving book mode needs the single-page DOM back. Deferred so
+ // a renderTracker already in progress (it calls exitFullBinder
+ // itself when the view leaves the binder) finishes first.
+ if(wasBook&&currentPanel==='tracker'&&nav.group)setTimeout(()=>{if(currentPanel==='tracker'&&nav.group)renderTracker()},0);
 }
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('full-binder');else fbRelayout()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){const wb=document.body.classList.contains('binder-book');document.body.classList.remove('full-binder');document.body.classList.remove('binder-book');if(wb)setTimeout(()=>{if(currentPanel==='tracker'&&nav.group)renderTracker()},0)}else fbRelayout()});
 // Deterministic geometry on viewport changes: the pocket frame is
 // sized by CSS container units off the binder wrap's own height, so
 // the layout engine recomputes it continuously — but the JS-side
@@ -2496,7 +2633,9 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 // the narrow-pocket class) are made at render time. While in Full
 // binder, re-render (debounced) on resize, orientation change, and
 // fullscreen entry so those decisions always match the geometry the
-// CSS is actually using.
+// CSS is actually using — including rotating between portrait and
+// the unfolded landscape, which swaps the single-page and book
+// layouts at the same binder page.
 let fbRelayoutT=null;
 function fbRelayout(){
  if(!document.body.classList.contains('full-binder'))return;
@@ -2506,52 +2645,111 @@ function fbRelayout(){
 window.addEventListener('resize',fbRelayout);
 window.addEventListener('orientationchange',()=>setTimeout(fbRelayout,60));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full-binder')&&!document.querySelector('dialog[open]'))exitFullBinder()});
-// ---------- Binder page-flip animation ----------
-// Every binder page change that comes from the binder's own controls
-// (Prev/Next, both Go to jumpers, page swipe — in the normal set view
-// and in Full binder) routes through flipBinderTo: it clones the
-// outgoing .binder-page, re-renders so the incoming page is already
-// live beneath, then lays the clone over the new binder and turns it
-// around the spine edge — left edge for Next (page sweeps right to
-// left), right edge for Prev — with a shading sweep (the .flip-shade
-// overlay goes opaque just past 90°, so the mirrored back half reads
-// as the back of the page) over 540ms. A flip already running queues
-// only the latest target, so rapid flips clamp onto real page state
-// instead of stacking. prefers-reduced-motion (checked live), an open
-// dialog (the card detail view keeps its own sync), or a missing
-// binder all fall back to the plain instant re-render.
-let flipBusy=false,flipQueued=null;
+// ---------- Binder page navigation ----------
+// Page changes are INSTANT everywhere except one place: David
+// stopped the old full-page flip in the normal set view and in
+// portrait Full binder, so flipBinderTo (the Go to jumpers) and
+// binderTurn (Prev/Next buttons, page swipe) simply set the page
+// and re-render there — swipes and buttons work exactly as
+// before, the pages just swap. The 3D leaf flip survives ONLY in
+// the unfolded book mode (Full binder on a wide landscape
+// viewport): Prev/Next and swipes turn one leaf = one spread, and
+// a Go to lands on the spread containing the chosen page.
+function isBookMode(){
+ return document.body.classList.contains('full-binder')&&window.innerWidth>=900&&window.innerWidth>window.innerHeight;
+}
 function flipBinderTo(target){
  target=Math.max(0,target);
+ if(isBookMode()){
+  const wrap=document.getElementById('binderWrap');
+  const pages=wrap?Math.max(1,parseInt(wrap.dataset.pages||'1',10)||1):1;
+  target=Math.min(target,pages-1);
+  const ns=spreadOfPage(target);
+  if(ns===spreadOfPage(binderPage)){binderPage=target;return}
+  bookFlipToSpread(ns,pages,target);
+  return;
+ }
  if(target===binderPage)return;
- const wrap=document.getElementById('binderWrap');
- const reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
- if(!wrap||reduce||document.querySelector('dialog[open]')){binderPage=target;renderTracker();return}
- if(flipBusy){flipQueued=target;return}
- const dir=target>binderPage?1:-1;
- const oldPage=wrap.querySelector('.binder-page');
- if(!oldPage){binderPage=target;renderTracker();return}
- flipBusy=true;
- const wr=wrap.getBoundingClientRect(),pr=oldPage.getBoundingClientRect();
- const clone=oldPage.cloneNode(true);
- clone.removeAttribute('id');
- clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
- clone.classList.add('flip-page');
- clone.setAttribute('aria-hidden','true');
- clone.style.left=(pr.left-wr.left)+'px';clone.style.top=(pr.top-wr.top)+'px';
- clone.style.width=pr.width+'px';clone.style.height=pr.height+'px';
- clone.style.transformOrigin=dir>0?'left center':'right center';
- clone.style.animationName=dir>0?'flipTurnNext':'flipTurnPrev';
- const shade=document.createElement('div');shade.className='flip-shade';clone.appendChild(shade);
  binderPage=target;renderTracker();
- const newWrap=document.getElementById('binderWrap');
- if(newWrap){newWrap.classList.add('flipping');newWrap.appendChild(clone)}
+}
+// Prev / Next / swipe: one page in the single-page views, one
+// spread (one leaf) in book mode. Returns true when anything
+// moved, so the swipe handler knows whether to swallow the
+// click that trails the gesture.
+function binderTurn(dir){
+ const wrap=document.getElementById('binderWrap');
+ const pages=wrap?Math.max(1,parseInt(wrap.dataset.pages||'1',10)||1):1;
+ if(isBookMode()){
+  const s=spreadOfPage(binderPage);
+  const ns=Math.min(Math.max(0,s+dir),spreadCount(pages)-1);
+  if(ns===s)return false;
+  return bookFlipToSpread(ns,pages,null);
+ }
+ const t=Math.min(Math.max(0,binderPage+dir),pages-1);
+ if(t===binderPage)return false;
+ binderPage=t;renderTracker();return true;
+}
+// A detached .binder-page (or cover panel) for a page that isn't
+// on screen — the book leaf's back face and the underlay revealed
+// beneath a turning leaf are built from the same display-order
+// list the binder is showing (shownDetailList).
+function buildLeafPage(pageIdx,cols,pages){
+ if(pageIdx==null||pageIdx<0||pageIdx>=pages){const d=document.createElement('div');d.innerHTML=bookCoverHTML();return d.firstElementChild}
+ const d=document.createElement('div');d.className='binder-page';
+ d.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+ d.innerHTML=pagePocketsHTML(shownDetailList,pageIdx,cols);
+ return d;
+}
+let bookBusy=false,bookQueued=null;
+function bookFlipToSpread(ns,pages,finalPage){
+ if(finalPage==null)finalPage=spreadFirstPage(ns);
+ if(bookBusy){bookQueued={spread:ns,page:finalPage};return true}
+ const cur=spreadOfPage(binderPage);
+ if(ns===cur){if(finalPage!==binderPage)binderPage=finalPage;return false}
+ const wrap=document.getElementById('binderWrap');
+ const book=wrap?wrap.querySelector('.book'):null;
+ const reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ if(!book||reduce||document.querySelector('dialog[open]')){binderPage=finalPage;renderTracker();return true}
+ const fwd=ns>cur;
+ const srcBox=book.querySelector(fwd?'.book-right':'.book-left');
+ const srcPage=srcBox?srcBox.querySelector('.binder-page,.book-cover'):null;
+ if(!srcBox||!srcPage){binderPage=finalPage;renderTracker();return true}
+ bookBusy=true;
+ const cols=settings.grid===4?4:3;
+ const tLeft=ns===0?null:2*ns-1,tRight=ns===0?0:2*ns;
+ // The leaf: its front face is the page being turned away (a
+ // clone of what's on screen), its back face is the page that
+ // lands on the opposite side of the spine. Beneath it, an
+ // underlay holds the page the turn reveals on the source side.
+ // binderPage only changes when the leaf lands (~600ms), and the
+ // re-render then draws the real new spread — so a flip that a
+ // stray re-render interrupts still settles on the right spread.
+ const frontClone=srcPage.cloneNode(true);
+ frontClone.removeAttribute('id');
+ frontClone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+ const backEl=buildLeafPage(fwd?tLeft:tRight,cols,pages);
+ const underEl=buildLeafPage(fwd?tRight:tLeft,cols,pages);
+ const bookRect=book.getBoundingClientRect(),srcRect=srcBox.getBoundingClientRect();
+ const leaf=document.createElement('div');leaf.className='book-leaf';leaf.setAttribute('aria-hidden','true');
+ leaf.style.left=(srcRect.left-bookRect.left)+'px';leaf.style.top=(srcRect.top-bookRect.top)+'px';
+ leaf.style.width=srcRect.width+'px';leaf.style.height=srcRect.height+'px';
+ leaf.style.transformOrigin=fwd?'left center':'right center';
+ leaf.style.animationName=fwd?'flipTurnNext':'flipTurnPrev';
+ const front=document.createElement('div');front.className='leaf-face leaf-front';front.appendChild(frontClone);
+ const shade=document.createElement('div');shade.className='flip-shade';front.appendChild(shade);
+ const back=document.createElement('div');back.className='leaf-face leaf-back';back.appendChild(backEl);
+ leaf.appendChild(front);leaf.appendChild(back);
+ const under=document.createElement('div');under.className='book-under';under.setAttribute('aria-hidden','true');
+ under.style.left=leaf.style.left;under.style.top=leaf.style.top;under.style.width=leaf.style.width;under.style.height=leaf.style.height;
+ under.appendChild(underEl);
+ book.appendChild(under);book.appendChild(leaf);
  setTimeout(()=>{
-  clone.remove();
-  const w2=document.getElementById('binderWrap');if(w2)w2.classList.remove('flipping');
-  flipBusy=false;
-  if(flipQueued!=null){const q=flipQueued;flipQueued=null;flipBinderTo(q)}
- },560);
+  leaf.remove();under.remove();
+  binderPage=finalPage;bookBusy=false;
+  renderTracker();
+  if(bookQueued){const q=bookQueued;bookQueued=null;const w2=document.getElementById('binderWrap');const pgs2=w2?Math.max(1,parseInt(w2.dataset.pages||'1',10)||1):pages;bookFlipToSpread(Math.min(q.spread,spreadCount(pgs2)-1),pgs2,q.page)}
+ },620);
+ return true;
 }
 // ---------- Item dialog (add + edit + remove) ----------
 let editingItemId=null;
