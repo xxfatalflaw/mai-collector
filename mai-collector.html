@@ -203,6 +203,15 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .pocket-num{font-size:10px;font-weight:800;color:var(--accent2);letter-spacing:.03em;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pocket-price{font-size:11px;font-weight:800;color:var(--accent2);line-height:1.2;white-space:nowrap}
 .pocket-meta{font-size:10.5px;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Narrow pockets (.pocket-narrow, set by binderHTML when the
+   estimated frame is under ~170px — portrait 4×3, portrait 3×3, and
+   the height-bound short-landscape frames): the number line carries
+   a SHORT rarity label (shortRarity in JS) so number + rarity +
+   price fit without the rarity ellipsising mid-word ("Com…"), the
+   price keeping its non-shrinking flex slot as always; and the name
+   wraps to two lines instead of being cut off after one. */
+.pocket-narrow .pocket-num{letter-spacing:0}
+.pocket-narrow .pocket-info b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:10px;line-height:1.15}
 .pocket-empty{aspect-ratio:63/88;border:1px dashed var(--line);border-radius:6px;display:grid;place-items:center;align-content:center;gap:2px;color:var(--muted);background:var(--card2);text-align:center;padding:4px}
 .pocket-art .pocket-empty{aspect-ratio:auto;height:100%}
 .pocket-fallback{display:none}
@@ -268,13 +277,24 @@ footer{color:var(--muted);font-size:12px;padding:18px 0 8px;border-top:1px solid
    below-art chrome (padding + gaps + info lines + control stack) the
    width maths reserves; the short-viewport block below lowers it to
    match its slimmer chrome. Browsers without container units keep
-   the full-width pocket with the centred portrait art frame. */
+   the full-width pocket with the centred portrait art frame.
+   The formula applies at EVERY width: it used to sit inside a
+   max-width:900px query, so an unfolded Fold in landscape (~915px
+   CSS) silently fell back to full-column pockets — small art centred
+   in a wide empty pocket, the metadata strip and the Collected dock
+   stretched the full pocket width, and the sizing changed with the
+   viewport instead of following the binder area. Because 100cqh is
+   the binder wrap's own height (container-type:size), the geometry
+   is recomputed live by the layout engine on resize, orientation
+   change, and fullscreen transitions — the row height always comes
+   from the actual binder area. The 52px floor only guards
+   degenerate heights; at the short-landscape size below the 4×3
+   frame computes to ~55px, so the floor no longer widens a pocket
+   past its frame there. */
 .binder-wrap{--foot:76px}
 @supports (width:1cqh){
 .binder-wrap{container-type:size}
-@media(max-width:900px){
-.pocket{width:min(100%,max(64px,calc((((100cqh - 14px)/3) - var(--foot))*0.7159 + 8px)));justify-self:center}
-}
+.pocket{width:min(100%,max(52px,calc((((100cqh - 14px)/3) - var(--foot))*0.7159 + 8px)));justify-self:center}
 }
 /* Short viewports (landscape phones, split screens): compress the
    whole set-view stack — top bar, Back/breadcrumb row, set title,
@@ -400,23 +420,36 @@ body.in-set .setfit{height:calc(100vh - 2px);height:calc(100dvh - 2px);padding-t
 .set-title{font-size:14px}
 .set-row-b{min-height:40px}
 }
-/* Full binder: the floating bar is in the fit box but display:none
-   until body.full-binder. In that mode the fit box becomes a fixed
+/* Full binder: the bar is in the fit box but display:none until
+   body.full-binder. In that mode the fit box becomes a fixed
    full-viewport layer (the fallback when the Fullscreen API is
    unavailable or refused; inside real fullscreen on the Tracker
    panel it simply fills the screen), Row A / Row B and the normal
-   pagination hide, and the bar floats translucent over the binder's
-   top edge so the binder keeps the full height: at 808×545 the fit
-   box is the full 545 (2px padding, borderless wrap, 2px page gap),
-   binder ≈541, rows ≈179px, 3×3 art ≈ 179−39 ≈ 140px vs 4×3 art
-   ≈ 179−55 ≈ 124px (same 16px column-aware gap), all 3 rows on
-   screen with no scrolling. */
+   pagination hide, and the bar RESERVES its space: it sits in the
+   fit box's flex flow (flex:0 0 auto) above the binder wrap, so the
+   binder area starts below the bar by exactly the bar's rendered
+   height — including when the bar wraps to two rows on a narrow
+   portrait screen. It used to be position:absolute over the binder,
+   which hid the top row of card art under it in every screenshot.
+   The bar keeps its slim translucent look; only its positioning
+   changed. Source maths (bar in flow, wrap flexes to the rest):
+   Portrait 412×915 — bar wraps to 2 rows ≈ 86px; binder = 915 − 2
+   pad − 86 bar − 4 margin − 2 pad ≈ 821, rows ≈ (821−4)/3 ≈ 272px.
+   Both grids are column-bound (foot 76): 3×3 column ≈ 134.7px →
+   art ≈ 126.7 wide × ≈177 tall; 4×3 column ≈ 100.5px → art ≈ 92.5
+   wide × ≈129 tall. Landscape 915×412 — bar fits 1 row ≈ 38px;
+   binder = 412 − 2 − 38 − 4 − 2 ≈ 366, rows ≈ (366−4)/3 ≈ 120.7px.
+   Short-viewport chrome applies: 3×3 keeps the slim 39px foot →
+   art ≈ 120.7−39 ≈ 82px tall (frame ≈ 66.5px wide, column ≈ 302px,
+   so height-bound); 4×3 foot 55 → art ≈ 120.7−55 ≈ 66px tall
+   (frame ≈ 55px). 3×3 exceeds 4×3 by ≈16px (≥12 required), all 3
+   rows fit with no scrolling, and no art sits under the bar. */
 .fb-bar{display:none}
 body.full-binder .setfit{position:fixed;inset:0;z-index:200;height:auto;max-height:none;background:var(--bg);padding:2px;overflow:hidden}
 body.full-binder .binder-wrap{padding:0;border:none}
 body.full-binder .binder-page{gap:2px}
 body.full-binder .set-row-a,body.full-binder .set-row-b,body.full-binder .binder-controls{display:none}
-body.full-binder .fb-bar{display:flex;position:absolute;top:6px;left:8px;right:8px;z-index:5;align-items:center;gap:6px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:3px 6px;min-height:36px;box-shadow:var(--shadow)}
+body.full-binder .fb-bar{display:flex;position:relative;flex:0 0 auto;margin:0 2px 4px;z-index:5;align-items:center;gap:6px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:3px 6px;min-height:36px;box-shadow:var(--shadow)}
 .fb-bar .btn{min-height:30px;padding:2px 8px;font-size:12px}
 .fb-bar .pill{padding:2px 8px;font-size:11.5px}
 .fb-bar .mini-sel{min-height:30px}
@@ -1888,8 +1921,25 @@ function pocketArtHTML(p,state){
  const fallback=`<div class="pocket-empty pocket-fallback${p.imageUrl?'':' show'}"><span class="pocket-num">${esc(p.number||'—')}</span></div>`;
  return `<div class="pocket-art" data-detail="${p.productId}" role="button" aria-label="View ${esc(cleanDisplayName(p.name))}">${img}${fallback}</div>`;
 }
+// Narrow pockets can't fit "001/103 · Common" beside the price on
+// one line — the rarity ellipsised mid-word ("Com…") and names were
+// cut. In narrow pockets (binderNarrow, estimated in binderHTML) the
+// number line uses these short rarity labels instead; the price is
+// a non-shrinking flex item and never truncates either way. Unknown
+// rarities fall back to their word initials, then to themselves.
+const SHORT_RARITY={'Common':'C','Uncommon':'UC','Rare':'R','Double Rare':'RR','Super Rare':'SR','Ultra Rare':'UR','Illustration Rare':'IR','Special Illustration Rare':'SIR','Hyper Rare':'HR','Secret Rare':'SEC','Rare Holo':'RH','Promo':'P','Leader':'L'};
+function shortRarity(r){
+ if(!r)return '';
+ if(SHORT_RARITY[r])return SHORT_RARITY[r];
+ if(r.length<=7)return r;
+ const ini=r.split(/\s+/).map(w=>w.charAt(0)).join('').toUpperCase();
+ return ini.length>1?ini.slice(0,4):r;
+}
+let binderNarrow=false;
 function pocketHTML(p){
  const owned=findOwned(p);const has=owned&&copiesOf(owned)>0;
+ const rar=p.rarity?(binderNarrow?shortRarity(p.rarity):p.rarity):'';
+ const ncls=binderNarrow?' pocket-narrow':'';
  // Owned and missing pockets share ONE fixed layout (the .pocket grid:
  // flexible art, info lines, then a 40px control stack) — the toggle +
  // Trade stepper sit inside a .pocket-ctl of exactly the same height as
@@ -1899,8 +1949,8 @@ function pocketHTML(p){
  // flex item, so it is never truncated — the number · rarity side
  // absorbs the squeeze and ellipsises instead. Sharing the line (and
  // the slimmer 40px control stack) hands the saved height to the art.
- if(has)return `<div class="pocket owned">${pocketArtHTML(p,'owned')}<div class="pocket-info"><div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}${p.rarity?' · '+esc(p.rarity):''}</span><span class="pocket-price">${money(p.marketPrice)}</span></div><b title="${esc(p.name)}" data-detail="${p.productId}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><div class="pocket-ctl">${qtyBtnsHTML(p,owned)}</div></div>`;
- return `<div class="pocket missing">${pocketArtHTML(p,'missing')}<div class="pocket-info"><div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}${p.rarity?' · '+esc(p.rarity):''}</span><span class="pocket-price">${money(p.marketPrice)}</span></div><b title="${esc(p.name)}" data-detail="${p.productId}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><button class="btn pocket-add" data-padd="${p.productId}">+ Collected</button></div>`;
+ if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}<div class="pocket-info"><div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}${rar?' · '+esc(rar):''}</span><span class="pocket-price">${money(p.marketPrice)}</span></div><b title="${esc(p.name)}" data-detail="${p.productId}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><div class="pocket-ctl">${qtyBtnsHTML(p,owned)}</div></div>`;
+ return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}<div class="pocket-info"><div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}${rar?' · '+esc(rar):''}</span><span class="pocket-price">${money(p.marketPrice)}</span></div><b title="${esc(p.name)}" data-detail="${p.productId}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><button class="btn pocket-add" data-padd="${p.productId}">+ Collected</button></div>`;
 }
 // Invisible skeleton pocket with the exact fixed dimensions of a real
 // one (art + info lines + footer block). The last binder page is padded
@@ -1919,6 +1969,20 @@ function binderHTML(singles){
  if(binderPage>=pages)binderPage=pages-1;if(binderPage<0)binderPage=0;
  const slice=singles.slice(binderPage*perPage,binderPage*perPage+perPage);
  while(slice.length<perPage)slice.push(null); // pad a short last page to a full page of fixed-size pockets
+ // Estimate the rendered pocket width with the same maths the CSS
+ // frame formula uses (column width vs height-driven frame width,
+ // foot = the below-art chrome for this viewport height and grid),
+ // so pocketHTML knows whether the full rarity word fits the number
+ // line or the short label is needed. Recomputed on every render —
+ // and renders are re-run on resize / orientation / fullscreen
+ // changes while in Full binder (see fbRelayout).
+ {const vw=window.innerWidth||412,vh=window.innerHeight||915;
+  const colW=(vw-10)/cols;
+  const footE=vh<=620?(cols===3?39:55):76;
+  const bhE=document.body.classList.contains('full-binder')?vh-64:vh-190;
+  const rowE=Math.max(70,(bhE-8)/3);
+  const frameE=Math.max(52,(rowE-footE)*0.7159+8);
+  binderNarrow=Math.min(colW,frameE)<170;}
  // ONE page indicator only: Prev / Next around a "Page X of Y" pill.
  // (There used to be a dot per page as well — two indicators for the
  // same thing, and 18 dots on an 18-page set.) Beside it, a compact
@@ -2044,7 +2108,12 @@ function wireProductControls(body,products){
  const pj=body.querySelector('#binderPageJump');
  if(pj)pj.onchange=()=>{const pages=Math.max(1,parseInt(pj.dataset.pages||'1',10)||1);let v=parseInt(pj.value,10);if(isNaN(v))v=0;flipBinderTo(Math.min(Math.max(0,v),pages-1))};
  body.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{trackerView=b.dataset.view;binderPage=0;renderTracker()});
- body.querySelectorAll('[data-grid]').forEach(b=>b.onclick=()=>{settings.grid=+b.dataset.grid;binderPage=0;const sg=document.getElementById('setGrid');if(sg)sg.value=String(settings.grid);saveState();renderTracker()});
+ // Grid switch preserves position: it used to reset to Page 1, so
+ // flipping 3×3 ↔ 4×3 (in the set view or inside Full binder) lost
+ // the reader's place. Instead, remember the first card visible on
+ // the current page and land on the page that contains it under the
+ // new grid's page size.
+ body.querySelectorAll('[data-grid]').forEach(b=>b.onclick=()=>{const firstVisible=binderPage*((settings.grid===4?4:3)*3);settings.grid=+b.dataset.grid;binderPage=Math.floor(firstVisible/((settings.grid===4?4:3)*3));const sg=document.getElementById('setGrid');if(sg)sg.value=String(settings.grid);saveState();renderTracker()});
  const bw=body.querySelector('#binderWrap');
  if(bw){
   // Page-turn swipe: Pointer Events, so the same gesture works for a
@@ -2419,7 +2488,23 @@ function exitFullBinder(){
  document.body.classList.remove('full-binder');
  if(document.fullscreenElement&&document.exitFullscreen){try{document.exitFullscreen()}catch(e){}}
 }
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('full-binder')});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('full-binder');else fbRelayout()});
+// Deterministic geometry on viewport changes: the pocket frame is
+// sized by CSS container units off the binder wrap's own height, so
+// the layout engine recomputes it continuously — but the JS-side
+// decisions that depend on the same maths (short rarity labels,
+// the narrow-pocket class) are made at render time. While in Full
+// binder, re-render (debounced) on resize, orientation change, and
+// fullscreen entry so those decisions always match the geometry the
+// CSS is actually using.
+let fbRelayoutT=null;
+function fbRelayout(){
+ if(!document.body.classList.contains('full-binder'))return;
+ clearTimeout(fbRelayoutT);
+ fbRelayoutT=setTimeout(()=>{if(document.body.classList.contains('full-binder'))renderTracker()},160);
+}
+window.addEventListener('resize',fbRelayout);
+window.addEventListener('orientationchange',()=>setTimeout(fbRelayout,60));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full-binder')&&!document.querySelector('dialog[open]'))exitFullBinder()});
 // ---------- Binder page-flip animation ----------
 // Every binder page change that comes from the binder's own controls
