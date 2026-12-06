@@ -749,7 +749,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.3 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -2458,6 +2458,34 @@ const CATS_LS_KEY='mai-collector-cats';
 function loadLiveCategories(){
  if(categoryCache.status==='loading'&&categoryCache.promise)return categoryCache.promise;
  if(categoryCache.status==='ready')return Promise.resolve(true);
+ // Hosted manifest first (Push 1.4): it names every category the
+ // hosted data covers, same-origin — the catalog can open from it
+ // alone, and the live categories pull upgrades names behind it.
+ if(!categoryCache.hostedTried){
+  categoryCache.hostedTried=true;
+  return loadHostedManifest().then(m=>{
+   if(m&&m.games&&Object.keys(m.games).length){
+    const seed=[];const seenSeed={};
+    Object.keys(m.games).forEach(slug=>{const g=m.games[slug];if(!g||g.catId==null||seenSeed[g.catId])return;seenSeed[g.catId]=true;const info=(typeof catInfo==='function')?catInfo(g.catId):null;seed.push({categoryId:g.catId,name:info?info.name:('Category '+g.catId)})});
+    // Categories beyond the hosted games (e.g. Pokémon Japan) still
+    // come from the built-in game list seed below / the live pull.
+    (typeof MASTER_GAMES!=='undefined'?MASTER_GAMES:[]).forEach(g=>{(g.cats||[]).forEach(c=>{if(seenSeed[c.id])return;seenSeed[c.id]=true;seed.push({categoryId:c.id,name:c.name})})});
+    if(seed.length){
+     liveCats=seed;categoryCache.status='ready';categoryCache.fromHosted=true;refreshGames();
+     // Background upgrade: the live list sharpens names when a
+     // route gets through; failure leaves the hosted seed in place.
+     tcgFetchText('https://tcgcsv.com/tcgplayer/categories',t=>{try{JSON.parse(t);return true}catch(e){return false}}).then(t=>{const j=JSON.parse(t);if(j.results&&j.results.length){liveCats=j.results;categoryCache.fromHosted=false;try{localStorage.setItem(CATS_LS_KEY,JSON.stringify(liveCats))}catch(e){}refreshGames();const ad=document.getElementById('addDialog');if(ad&&ad.open)renderAddMenu()}}).catch(()=>{});
+     return true;
+    }
+   }
+   return loadLiveCategoriesLive(); // manifest missing — the live path (with its own cache/index fallbacks) takes it from here
+  });
+ }
+ return loadLiveCategoriesLive();
+}
+function loadLiveCategoriesLive(){
+ if(categoryCache.status==='loading'&&categoryCache.promise)return categoryCache.promise;
+ if(categoryCache.status==='ready')return Promise.resolve(true);
  categoryCache.status='loading';
  const promise=tcgFetchText('https://tcgcsv.com/tcgplayer/categories',t=>{try{JSON.parse(t);return true}catch(e){return false}}).then(t=>{
   const j=JSON.parse(t);liveCats=j.results||[];
@@ -2587,6 +2615,21 @@ function loadGroupsFor(catId){
  // background. Only a category with no shard sets at all waits for
  // the live pull, and only shard-unavailable + pull-failed errors.
  const promise=(async()=>{
+  // Hosted groups first (Push 1.4): the game's set list ships
+  // same-origin (assets/sets/groups-<slug>.json, rebuilt daily with
+  // the set data), so the catalog paints without any proxy; the
+  // live groups pull then upgrades it in the background.
+  try{
+   const hg=await fetchHostedGroups(catId);
+   if(hg&&hg.length){
+    groupCache[catId]={status:'ready',groups:sortGroupList(hg,'new'),fromIndex:true,source:'hosted'};
+    try{sessionStorage.setItem(GROUP_STORE_PREFIX+catId,JSON.stringify(groupCache[catId].groups))}catch(e){}
+    try{localStorage.setItem(GROUP_LS_PREFIX+catId,JSON.stringify(groupCache[catId].groups))}catch(e){}
+    if(currentPanel==='tracker')renderTracker();
+    revalidateGroupsFor(catId);
+    return true;
+   }
+  }catch(e){}
   let idxGroups=[];
   try{idxGroups=await indexGroupsForCat(catId)}catch(e){}
   if(idxGroups&&idxGroups.length){
@@ -2608,6 +2651,102 @@ function parseProductsCSV(t){
  return products;
 }
 const PRODUCT_STORE_PREFIX='mai-collector-products-';
+// ---------- Hosted set data (Push 1.4, same-origin) ----------
+// The structural fix for hostile network paths: David's phone runs
+// Tailscale at all times, and its path blocks the third-party CORS
+// proxies the live tcgcsv pull depends on — while same-origin
+// traffic (the app itself, the index shards) sails through. Friends
+// without Tailscale hit the same proxies' rate limits and flakes.
+// So per-set product+price data is now ALSO hosted in the repo at
+// assets/sets/<game-slug>/<groupId>.json (rebuilt daily from tcgcsv
+// by tools/build-set-data.mjs + the refresh-set-data workflow) and
+// loads from the app's OWN origin — no proxy in the critical path.
+// Load order per set: durable cache → hosted set JSON → index paint
+// → live proxy-chain upgrade. Hosted data carries FULL prices (it is
+// a real product list, not the price-less index): the pill reads
+// "Prices as of <built date>" while hosted is the freshest copy, and
+// a successful live pull upgrades it to "up to date" and writes
+// through to the durable cache. Marks/identity are unchanged
+// (productId + subType), and the sealed section reads the same
+// product list, so sealed products come from hosted data too.
+// Hosted files are served by the service worker stale-while-
+// revalidate like every same-origin file, and hosted products join
+// the durable set cache (same LRU / IndexedDB budget) on load.
+const HOSTED_SET_SLUGS={3:'pokemon',1:'magic',2:'yugioh',68:'onepiece',71:'lorcana',63:'digimon',27:'dragonball-super',80:'dragonball',86:'gundam',62:'flesh-and-blood',89:'riftbound'};
+function hostedSlugForCat(catId){return HOSTED_SET_SLUGS[String(catId)]||null}
+let hostedManifest=null,hostedManifestPromise=null,hostedBuiltISO='';
+function loadHostedManifest(){
+ if(hostedManifest)return Promise.resolve(hostedManifest);
+ if(hostedManifestPromise)return hostedManifestPromise;
+ hostedManifestPromise=fetchTextWithTimeout('assets/sets/manifest.json',8000).then(t=>{
+  const m=JSON.parse(t);
+  if(!m||typeof m!=='object'||!m.games)throw new Error('bad hosted manifest');
+  hostedManifest=m;hostedBuiltISO=m.built||'';
+  try{const l=document.getElementById('lastRefresh');if(l&&!(typeof refreshing!=='undefined'&&refreshing)&&(!(typeof pricesPulledAt!=='undefined'&&pricesPulledAt)||pricesAreStale()))l.textContent='Prices: hosted data as of '+hostedBuiltLabel(hostedBuiltISO)+' · live pull upgrades when reachable'}catch(e){}
+  const el=document.getElementById('setDataBuilt');
+  if(el)el.textContent='Set data built '+(hostedBuiltISO?new Date(hostedBuiltISO).toLocaleDateString([],{year:'numeric',month:'short',day:'numeric'}):'—')+' · hosted same-origin in this app, rebuilt daily from tcgcsv.';
+  try{console.info('[hosted] manifest ok built='+hostedBuiltISO+' games='+Object.keys(m.games).length)}catch(e){}
+  return m;
+ }).catch(e=>{
+  hostedManifestPromise=null;
+  const el=document.getElementById('setDataBuilt');
+  if(el)el.textContent='Set data: hosted data not installed in this copy yet — sets load from the built-in index and live pulls until the first hosted build lands.';
+  try{console.info('[hosted] manifest unavailable: '+String((e&&e.message)||e))}catch(e2){}
+  return null;
+ });
+ return hostedManifestPromise;
+}
+function hostedBuiltLabel(iso){
+ if(!iso)return '';
+ const d=new Date(iso);
+ if(isNaN(d))return String(iso).slice(0,10);
+ return d.toLocaleDateString([],{month:'short',day:'numeric'});
+}
+// Compact hosted row -> the same product object parseProductsCSV
+// produces: [productId, subType, name, number, rarity, marketPrice,
+// imageUrl, cleanName, power, cost, traits] (trailing fields may be
+// trimmed by the builder).
+function parseHostedSetText(text){
+ const j=JSON.parse(text);
+ if(!j||!Array.isArray(j.rows))throw new Error('bad hosted set file');
+ const products=j.rows.map(r=>({productId:r[0],subType:r[1]||'',name:r[2]||'',number:r[3]||'',rarity:r[4]||'',marketPrice:+r[5]||0,imageUrl:r[6]||'',cleanName:r[7]||'',power:r[8]||'',cost:r[9]||'',traits:r[10]||''})).filter(p=>p.productId!=null&&p.name);
+ products.sort((a,b)=>{const na=a.number||'ZZZZ',nb=b.number||'ZZZZ';return na.localeCompare(nb,undefined,{numeric:true})||String(a.productId).localeCompare(String(b.productId),undefined,{numeric:true})||printingSortCmp(a,b)||a.name.localeCompare(b.name)});
+ return {products:products,built:j.built||'',builtTs:j.built?Date.parse(j.built):0,name:j.name||'',code:j.code||''};
+}
+const hostedSetMemo={}; // key -> Promise<{products,built,builtTs,...}|null> (null = no hosted file for this set)
+function fetchHostedSet(cat,group){
+ const slug=hostedSlugForCat(cat&&cat.id);
+ if(!slug||!group||group.groupId==null)return Promise.resolve(null);
+ const key=cat.id+':'+group.groupId;
+ if(hostedSetMemo[key])return hostedSetMemo[key];
+ const url='assets/sets/'+slug+'/'+encodeURIComponent(String(group.groupId))+'.json';
+ const p=(async()=>{
+  for(let attempt=1;attempt<=2;attempt++){
+   try{
+    const text=await fetchTextWithTimeout(url,8000);
+    const h=parseHostedSetText(text);
+    if(!h.products.length)throw new Error('empty hosted set');
+    try{console.info('[hosted] set '+key+' ok bytes='+text.length+' rows='+h.products.length+' built='+h.built+' attempt='+attempt)}catch(e){}
+    return h;
+   }catch(e){
+    try{console.info('[hosted] set '+key+' attempt '+attempt+' failed: '+String((e&&e.message)||e))}catch(e2){}
+    if(attempt<2)await new Promise(res=>setTimeout(res,300));
+   }
+  }
+  return null;
+ })();
+ hostedSetMemo[key]=p;
+ return p;
+}
+function fetchHostedGroups(catId){
+ const slug=hostedSlugForCat(catId);
+ if(!slug)return Promise.resolve(null);
+ return fetchTextWithTimeout('assets/sets/groups-'+slug+'.json',8000).then(t=>{
+  const j=JSON.parse(t);
+  if(!j||!Array.isArray(j.groups))throw new Error('bad hosted groups file');
+  return j.groups.map(r=>({groupId:r[0],name:r[1]||'',abbreviation:r[2]||'',publishedOn:r[3]||''}));
+ }).catch(e=>{try{console.info('[hosted] groups for cat '+catId+' unavailable: '+String((e&&e.message)||e))}catch(e2){}return null});
+}
 // ---------- Durable set cache (offline-first) ----------
 // The set cache used to live ONLY in sessionStorage. sessionStorage
 // dies with the tab/webview and is quota-tiny, so after the app was
@@ -2745,11 +2884,15 @@ async function indexProductsFor(cat,group){
  const r=await indexProductsResultFor(cat,group);
  return r.products;
 }
-// Stale-while-revalidate: a ready entry that came from cache or the
-// index gets ONE background live pull per session (plus explicit
-// retries on reconnect / foreground via retryPendingSets). Success
-// swaps the fresh list in and re-renders; failure just marks the
-// entry stale — the cached binder stays on screen.
+// Stale-while-revalidate: a ready entry that came from cache, the
+// hosted data, or the index gets ONE background upgrade per session
+// (plus explicit retries on reconnect / foreground via
+// retryPendingSets). Push 1.4 order inside the upgrade: hosted
+// same-origin data first (for index-painted or older cached copies —
+// it carries full prices and never touches a proxy), then the live
+// proxy-chain pull. Success swaps the fresher list in and
+// re-renders; failure just marks the entry stale — the copy on
+// screen (cache / hosted / index) stays, never an error screen.
 const setRevalidated={},setRevalidating={};
 function revalidateSet(cat,group,force){
  const key=cat.id+':'+group.groupId;
@@ -2759,33 +2902,61 @@ function revalidateSet(cat,group,force){
  if(setRevalidated[key]&&!force)return Promise.resolve(c);
  setRevalidated[key]=true;
  const wasIndex=!!c.indexOnly;
- const p=tcgFetchText('https://tcgcsv.com/tcgplayer/'+cat.id+'/'+group.groupId+'/ProductsAndPrices.csv',t=>t.split('\n',1)[0].indexOf('productId')>-1).then(async t=>{
-  const products=parseProductsCSV(t);
-  markPricesPulled();
-  productCache[key]={status:'ready',products:products,catId:cat.id,groupId:group.groupId,groupName:group.name||c.groupName||'',source:'live',pulledAt:Date.now()};
-  await cacheSetProducts(key,products);
-  storeGroupCsv(cat.id,group.groupId,group.name||'',t);syncFolderTree();
-  // Upgrade integrity: marks live in items keyed by productId +
-  // subType, so they survive the swap untouched — but a copy marked
-  // against an index row carries price 0 until its stored price is
-  // repriced from the live list. Reprice (prices only, quantities
-  // never move), persist, and refresh every total.
-  repriceItems(products);
-  migrateLegacyItemsFor(productCache[key]);
-  try{saveState()}catch(e){}
-  scans.forEach(s=>{if(!s.match&&(s.name||'').trim())applyMatch(s)});
-  if(currentPanel==='tracker')renderTracker();
-  if(currentPanel==='sealed')renderSealed();
-  if(currentPanel==='scan')renderScans();
-  try{updateStats();renderHomeExtras()}catch(e){}
-  if(wasIndex)toast('Live prices loaded for '+(group.name||'this set')+'.');
-  return productCache[key];
- }).catch(e=>{
-  const cur=productCache[key];
-  if(cur&&cur.status==='ready'){cur.stale=true;cur.pullError=String((e&&e.message)||e);try{console.warn('[setCache] background revalidation failed for '+key+': '+String((e&&e.message)||e)+' — keeping the '+(cur.indexOnly?'index':'cached')+' copy on screen')}catch(e2){}}
-  if(currentPanel==='tracker')renderTracker();
-  return cur||null;
- });
+ const p=(async()=>{
+  // Stage A — hosted upgrade (index paint or a cache older than the
+  // hosted build only; a live or current hosted copy skips it).
+  let cur=productCache[key];
+  if(cur&&(cur.indexOnly||cur.source==='cache')){
+   try{
+    const h=await fetchHostedSet(cat,group);
+    cur=productCache[key];
+    if(h&&cur&&(cur.indexOnly||(h.builtTs||0)>=(cur.pulledAt||0))){
+     productCache[key]={status:'ready',products:h.products,catId:cat.id,groupId:group.groupId,groupName:group.name||cur.groupName||h.name||'',source:'hosted',hostedBuilt:h.built,pulledAt:h.builtTs||Date.now(),stale:false};
+     await cacheSetProducts(key,h.products,productCache[key].pulledAt); // hosted products join the durable cache / LRU budget
+     repriceItems(h.products);
+     migrateLegacyItemsFor(productCache[key]);
+     try{saveState()}catch(e){}
+     scans.forEach(s=>{if(!s.match&&(s.name||'').trim())applyMatch(s)});
+     paintLoadedSet();
+     if(currentPanel==='scan')renderScans();
+     try{updateStats();renderHomeExtras()}catch(e){}
+     if(wasIndex)toast('Prices loaded for '+(group.name||'this set')+' (hosted data, as of '+hostedBuiltLabel(h.built)+').');
+     cur=productCache[key];
+    }
+   }catch(e){try{console.info('[hosted] upgrade skipped for '+key+': '+String((e&&e.message)||e))}catch(e2){}}
+  }
+  // Stage B — live proxy-chain upgrade. Success is the freshest
+  // possible copy ("up to date") and writes through to the cache.
+  try{
+   const t=await tcgFetchText('https://tcgcsv.com/tcgplayer/'+cat.id+'/'+group.groupId+'/ProductsAndPrices.csv',x=>x.split('\n',1)[0].indexOf('productId')>-1);
+   const products=parseProductsCSV(t);
+   markPricesPulled();
+   const base=productCache[key]||c;
+   productCache[key]={status:'ready',products:products,catId:cat.id,groupId:group.groupId,groupName:group.name||base.groupName||'',source:'live',pulledAt:Date.now()};
+   await cacheSetProducts(key,products);
+   storeGroupCsv(cat.id,group.groupId,group.name||'',t);syncFolderTree();
+   // Upgrade integrity: marks live in items keyed by productId +
+   // subType, so they survive the swap untouched — but a copy marked
+   // against an index row carries price 0 until its stored price is
+   // repriced from the live list. Reprice (prices only, quantities
+   // never move), persist, and refresh every total.
+   repriceItems(products);
+   migrateLegacyItemsFor(productCache[key]);
+   try{saveState()}catch(e){}
+   scans.forEach(s=>{if(!s.match&&(s.name||'').trim())applyMatch(s)});
+   if(currentPanel==='tracker')renderTracker();
+   if(currentPanel==='sealed')renderSealed();
+   if(currentPanel==='scan')renderScans();
+   try{updateStats();renderHomeExtras()}catch(e){}
+   if(wasIndex&&productCache[key].source==='live')toast('Live prices loaded for '+(group.name||'this set')+'.');
+   return productCache[key];
+  }catch(e){
+   const cur2=productCache[key];
+   if(cur2&&cur2.status==='ready'){cur2.stale=true;cur2.pullError=String((e&&e.message)||e);try{console.warn('[setCache] background live revalidation failed for '+key+': '+String((e&&e.message)||e)+' — keeping the '+(cur2.source||'current')+' copy on screen')}catch(e2){}}
+   if(currentPanel==='tracker')renderTracker();
+   return cur2||null;
+  }
+ })();
  setRevalidating[key]=p;
  const done=()=>{delete setRevalidating[key]};
  if(p.then)p.then(done,done);
@@ -2882,13 +3053,33 @@ function loadProductsFor(cat,group,opts){
     revalidateSet(cat,group);
     return productCache[key];
    }
+   // HOSTED SAME-ORIGIN DATA (Push 1.4): before the price-less
+   // index paint, try the hosted set JSON from the app's own
+   // origin. It carries full prices + art, so on a Tailscale (or
+   // any proxy-hostile) path the binder opens COMPLETE — prices
+   // present, not pending — and the live pull becomes a background
+   // upgrade instead of the lifeline.
+   const hosted=await fetchHostedSet(cat,group);
+   if(hosted&&hosted.products.length){
+    productCache[key]={status:'ready',products:hosted.products,catId:cat.id,groupId:group.groupId,groupName:group.name||hosted.name||'',source:'hosted',hostedBuilt:hosted.built,pulledAt:hosted.builtTs||Date.now(),stale:false};
+    binderPage=0;
+    requestPersistentStorage();
+    await cacheSetProducts(key,hosted.products,productCache[key].pulledAt); // hosted products join the durable cache / LRU budget
+    migrateLegacyItemsFor(productCache[key]);syncFolderTree();
+    repriceItems(hosted.products);
+    try{console.info('[hosted] hosted-first paint for '+key+' — '+hosted.products.length+' products, prices as of '+hosted.built)}catch(e){}
+    paintLoadedSet();
+    scans.forEach(s=>{if(!s.match&&(s.name||'').trim())applyMatch(s)});if(currentPanel==='scan')renderScans();
+    revalidateSet(cat,group,true); // background live upgrade: fresher prices swap in, marks untouched; failure keeps the hosted copy
+    return productCache[key];
+   }
    const idx=await indexProductsResultFor(cat,group);
    if(idx.products.length){
     productCache[key]={status:'ready',products:idx.products,catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'index',indexOnly:true,stale:true,shardError:null};
     binderPage=0;
     try{console.info('[setCache] index-first paint for '+key+' — '+idx.products.length+' printings from the built-in shard; live pull running in the background')}catch(e){}
     paintLoadedSet();
-    revalidateSet(cat,group,true); // background upgrade: prices + art swap in, marks (productId + subType) untouched
+    revalidateSet(cat,group,true); // background upgrade: hosted data, then live prices + art swap in, marks (productId + subType) untouched
     return productCache[key];
    }
    // No cache and no index rows: only now does the set wait on the
@@ -2931,6 +3122,15 @@ function loadProductsFor(cat,group,opts){
    scans.forEach(s=>{if(!s.match&&(s.name||'').trim())applyMatch(s)});if(currentPanel==='scan')renderScans();
    return productCache[key];
   }catch(e){
+   // Hosted same-origin data outranks the price-less index here too.
+   const hosted2=await fetchHostedSet(cat,group);
+   if(hosted2&&hosted2.products.length){
+    productCache[key]={status:'ready',products:hosted2.products,catId:cat.id,groupId:group.groupId,groupName:group.name||hosted2.name||'',source:'hosted',hostedBuilt:hosted2.built,pulledAt:hosted2.builtTs||Date.now(),stale:true,pullError:String((e&&e.message)||e)};
+    await cacheSetProducts(key,hosted2.products,productCache[key].pulledAt);
+    migrateLegacyItemsFor(productCache[key]);repriceItems(hosted2.products);
+    paintLoadedSet();
+    return productCache[key];
+   }
    const idx=await indexProductsResultFor(cat,group);
    if(idx.products.length){
     productCache[key]={status:'ready',products:idx.products,catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'index',indexOnly:true,stale:true,pullError:String((e&&e.message)||e),error:String((e&&e.message)||e)};
@@ -5047,6 +5247,7 @@ function syncSetPrice(){
   // its prices are from — never a bare error or a false "up to date".
   const spc=(typeof nav!=='undefined'&&nav.cat&&nav.group&&typeof productCache!=='undefined')?productCache[nav.cat.id+':'+nav.group.groupId]:null;
   if(spc&&spc.indexOnly){el.textContent=(typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline — index only · prices pending':'Index · prices pending';return}
+  if(spc&&spc.status==='ready'&&spc.source==='hosted'){el.textContent='Prices as of '+(spc.hostedBuilt?hostedBuiltLabel(spc.hostedBuilt):'hosted data');el.title='Prices from the app’s hosted set data (built '+(spc.hostedBuilt||'—')+', from tcgcsv) — a live pull upgrades them to up to date when the network allows.';return}
   if(spc&&spc.status==='ready'&&spc.stale){const sat=spc.pulledAt||pricesPulledAt;el.textContent=sat?('Offline — prices as of '+new Date(sat).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — showing your saved copy';return}
   if(typeof navigator!=='undefined'&&navigator.onLine===false){el.textContent=pricesPulledAt?('Offline — prices as of '+new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — no prices pulled yet';return}
   const full=document.getElementById('lastRefresh');
@@ -5180,7 +5381,7 @@ async function refreshPricesCore(opts){
  if(label)label.textContent=opts.auto
   ?'Prices: auto-refreshing '+targets.length+' tracked set'+(targets.length===1?'':'s')+'…'
   :'Prices: refreshing '+targets.length+' set'+(targets.length===1?'':'s')+'…';
- let changed=0,done=0,failed=0;
+ let changed=0,done=0,failed=0,liveDone=0;
  for(let i=0;i<targets.length;i++){
   const t=targets[i];
   if(i>0)await new Promise(r=>setTimeout(r,650)); // stagger the pulls so a long tracked list doesn't hammer tcgcsv / the proxies at once
@@ -5200,13 +5401,33 @@ async function refreshPricesCore(opts){
    }
    await cacheSetProducts(t.key,productCache[t.key].products);
    storeGroupCsv(t.catId,t.groupId,t.groupName||'',txt); // folder mode: the set's source file refreshes with its prices, as on a normal open
-   done++;
-  }catch(e){failed++} // this set keeps its last good prices — nothing was written for it
+   done++;liveDone++;
+  }catch(e){
+   // Live route failed for this set: the hosted same-origin copy is
+   // the refresh fallback (Push 1.4) — if it is newer than what the
+   // set currently shows, it lands as the set's prices ("as of" the
+   // hosted build) instead of the set simply failing.
+   let hostedApplied=false;
+   try{
+    const h=await fetchHostedSet({id:t.catId},{groupId:t.groupId});
+    if(h&&h.products.length){
+     const pc=productCache[t.key];
+     if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
+      if(pc.indexOnly||(h.builtTs||0)>=(pc.pulledAt||0)){changed+=mergeFreshPrices(pc,h.products);pc.indexOnly=false;pc.source='hosted';pc.hostedBuilt=h.built;pc.stale=false;pc.pulledAt=h.builtTs||pc.pulledAt||Date.now();hostedApplied=true}
+     } else if(!pc||pc.status!=='ready'){
+      productCache[t.key]={status:'ready',products:h.products,catId:t.catId,groupId:t.groupId,groupName:t.groupName||h.name||'',source:'hosted',hostedBuilt:h.built,pulledAt:h.builtTs||Date.now()};
+      migrateLegacyItemsFor(productCache[t.key]);repriceItems(h.products);hostedApplied=true;
+     }
+     if(hostedApplied)await cacheSetProducts(t.key,productCache[t.key].products,productCache[t.key].pulledAt);
+    }
+   }catch(e2){}
+   if(hostedApplied)done++;else failed++;
+  } // a set that got neither keeps its last good prices — nothing was written for it
  }
  refreshing=false;
- if(done)markPricesFresh(); // the stamp only moves when a pull actually landed
+ if(liveDone)markPricesFresh(); // the "up to date" stamp only moves when a LIVE pull actually landed — hosted-only refreshes keep their honest "as of" date
  postTargetsToSw();
- return {empty:false,changed:changed,done:done,failed:failed,total:targets.length};
+ return {empty:false,changed:changed,done:done,failed:failed,total:targets.length,liveDone:liveDone};
 }
 // Manual Refresh: a force-refresh — it pulls now regardless of when
 // the last pull was.
@@ -5597,6 +5818,8 @@ try{takeDailySnapshot()}catch(e){}
 // the background after first paint; every other shard loads on
 // demand — a set open loads only its own game's shard.
 setTimeout(()=>{try{prefetchIndexShards()}catch(e){}},600);
+try{loadHostedManifest()}catch(e){} // Push 1.4: hosted manifest (About stamp + price pill) loads quietly at startup
+try{window.maiHosted={loadManifest:loadHostedManifest,fetchSet:fetchHostedSet,fetchGroups:fetchHostedGroups,built:function(){return hostedBuiltISO}}}catch(e){}
 (function(){const gi=document.getElementById('globalSearch');if(gi){let gt=null;gi.addEventListener('input',()=>{clearTimeout(gt);gt=setTimeout(()=>globalSearchRun(gi.value),160)});gi.addEventListener('focus',()=>loadIndexShards())}})();
 refreshGames(); // build the Collection tree from THIS user's saved additions (empty for a first-time user)
 renderAll();

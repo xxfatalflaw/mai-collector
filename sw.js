@@ -14,7 +14,7 @@
    feature: the Firebase/pings worker code was removed with the
    Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
    one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v10';
+var CACHE = 'mai-collector-shell-v11';
 var SHELL = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ var SHELL = [
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',
   './assets/apple-touch-icon.png',
+  './assets/sets/manifest.json',
   './assets/index/manifest.json',
   './assets/index/pokemon.json',
   './assets/index/magic.json',
@@ -85,9 +86,15 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Same-origin files (icons, manifest): serve from cache, refresh
-  // in the background. Everything cross-origin (prices, card images,
-  // fonts) goes straight to the network untouched.
+  // Same-origin files (icons, manifests, index shards, and — Push
+  // 1.4 — the hosted set data under assets/sets/**): serve from
+  // cache, refresh in the background (stale-while-revalidate).
+  // Hosted set JSONs are NOT pre-cached in the shell (there are
+  // ~1800 of them once the daily build lands); they enter this
+  // cache on first fetch and are revalidated the same way, and on
+  // the page side the parsed products join the durable set cache's
+  // LRU / IndexedDB budget. Everything cross-origin (live prices,
+  // card images, fonts) goes straight to the network untouched.
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then(function (hit) {
@@ -263,6 +270,31 @@ function swPricesStale(ts) {
   if (then.getFullYear() !== now.getFullYear() || then.getMonth() !== now.getMonth() || then.getDate() !== now.getDate()) return true;
   return (Date.now() - ts) > 24 * 60 * 60 * 1000;
 }
+/* Push 1.4: the worker tries the hosted same-origin set JSON FIRST
+   (no proxy involved — the path that survives Tailscale and hostile
+   networks), and only falls back to the proxy chain for sets with
+   no hosted file. Hosted rows are the builder's compact arrays:
+   [productId, subType, name, number, rarity, marketPrice, imageUrl,
+   cleanName, power, cost, traits]. */
+var SW_HOSTED_SLUGS = { '3': 'pokemon', '1': 'magic', '2': 'yugioh', '68': 'onepiece', '71': 'lorcana', '63': 'digimon', '27': 'dragonball-super', '80': 'dragonball', '86': 'gundam', '62': 'flesh-and-blood', '89': 'riftbound' };
+function swFetchHostedSet(catId, groupId) {
+  var slug = SW_HOSTED_SLUGS[String(catId)];
+  if (!slug) return Promise.resolve(null);
+  return fetch('./assets/sets/' + slug + '/' + encodeURIComponent(String(groupId)) + '.json').then(function (r) {
+    if (!r.ok) return null;
+    return r.json();
+  }).then(function (j) {
+    if (!j || !Array.isArray(j.rows) || !j.rows.length) return null;
+    var products = j.rows.map(function (r) {
+      return { productId: r[0], subType: r[1] || '', name: r[2] || '', number: r[3] || '', rarity: r[4] || '', marketPrice: +r[5] || 0, imageUrl: r[6] || '', cleanName: r[7] || '', power: r[8] || '', cost: r[9] || '', traits: r[10] || '' };
+    }).filter(function (p) { return p.productId != null && p.name; });
+    products.sort(function (a, b) {
+      var na = a.number || 'ZZZZ', nb = b.number || 'ZZZZ';
+      return na.localeCompare(nb, undefined, { numeric: true }) || a.name.localeCompare(b.name);
+    });
+    return products.length ? products : null;
+  }).catch(function () { return null; });
+}
 async function swRefreshPrices() {
   var targets = await swIdbGet('targets');
   var pricesAt = await swIdbGet('pricesAt') || 0;
@@ -273,6 +305,8 @@ async function swRefreshPrices() {
     var t = targets[i];
     if (i > 0) await new Promise(function (r) { setTimeout(r, 650); }); // staggered, same as the page
     try {
+      var hostedProducts = await swFetchHostedSet(t.catId, t.groupId);
+      if (hostedProducts) { sets.push({ key: t.key, catId: t.catId, groupId: t.groupId, products: hostedProducts }); continue; }
       var txt = await swTcgText('https://tcgcsv.com/tcgplayer/' + t.catId + '/' + t.groupId + '/ProductsAndPrices.csv', function (x) { return x.split('\n', 1)[0].indexOf('productId') > -1; });
       sets.push({ key: t.key, catId: t.catId, groupId: t.groupId, products: swParseProducts(txt) });
     } catch (e) { /* a failed set is skipped — the page keeps its last good prices for it */ }
