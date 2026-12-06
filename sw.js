@@ -14,12 +14,13 @@
    feature: the Firebase/pings worker code was removed with the
    Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
    one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v11';
+var CACHE = 'mai-collector-shell-v12';
 var SHELL = [
   './',
   './index.html',
   './mai-collector.html',
   './manifest.json',
+  './assets/favicon.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',
