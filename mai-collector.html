@@ -101,6 +101,8 @@ body{touch-action:pan-y}
 .list{display:grid;gap:7px}.row{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 10px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .row .grow{flex:1;min-width:160px}.row b{display:block;font-size:14px}.row small{color:var(--muted);font-size:12.5px}
 .notice{border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:10px 12px;font-size:13px}.notice p{margin:3px 0;color:var(--muted)}
+.set-statusbar{flex:0 0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:4px 10px;font-size:12px;line-height:1.35;margin:0 0 4px}
+.set-statusbar .btn{min-height:28px;padding:2px 10px;font-size:12px}
 .camera{background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden;color:#fff;display:flex;flex-direction:column;height:calc(100dvh - 112px);min-height:430px;max-height:820px}
 .camera-view{flex:1;background:#120a24;display:grid;place-items:center;text-align:center;padding:0;position:relative;overflow:hidden;min-height:0}
 .camera-view video{width:100%;height:100%;object-fit:cover;display:none;position:absolute;inset:0}
@@ -937,7 +939,7 @@ let migReview=[];
 // Review sheet — and stays until every row is confirmed or moved.
 let migPending=[];
 let migBannerOff=false; // session-only: the banner's x hides it until the next migration or app load
-function migrateLegacyItemsFor(pc){if(!pc||!Array.isArray(pc.products))return false;let changed=false;
+function migrateLegacyItemsFor(pc){if(!pc||!Array.isArray(pc.products)||pc.indexOnly)return false;let changed=false;
  // Pre-migration backup: the first time a legacy mark is about to be
  // reassigned, the untouched payload is stashed under its own key.
  try{if(!localStorage.getItem('mai-collector-v1-premig')){const raw=localStorage.getItem('mai-collector-v1');if(raw)localStorage.setItem('mai-collector-v1-premig',raw)}}catch(e){}items.forEach(it=>{if(it.productId==null||it.kind==='sealed')return;if(it.subType!==undefined&&it.subType!==null)return;if(it.catId!=null&&String(it.catId)!==String(pc.catId))return;if(it.groupId!=null&&String(it.groupId)!==String(pc.groupId))return;const printings=pc.products.filter(p=>p.number&&String(p.productId)===String(it.productId));if(!printings.length)return;const sorted=printings.slice().sort(printingSortCmp);let chosen=null,bestDiff=null;sorted.forEach(p=>{const d=Math.abs((p.marketPrice||0)-(it.price||0));if(bestDiff===null||d<bestDiff-1e-9){bestDiff=d;chosen=p}});if(!chosen)chosen=sorted.find(p=>!p.subType||p.subType==='Normal')||sorted[0];const storedPrice=it.price||0;it.subType=chosen.subType||'';changed=true;migReview.push({itemId:it.id,name:it.name,number:chosen.number||'',productId:it.productId,subType:chosen.subType||'Normal',storedPrice:storedPrice,price:chosen.marketPrice||0,catId:pc.catId,groupId:pc.groupId,groupName:pc.groupName||''})});if(changed){migPending=migPending.concat(migReview);migReview=[];migBannerOff=false;saveState();setTimeout(showMigSummary,400)}return changed}
@@ -2342,23 +2344,49 @@ function fetchTextWithTimeout(url,ms){
  const timer=setTimeout(()=>{try{ctl.abort()}catch(e){}},ms);
  return fetch(url,{signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(t=>{clearTimeout(timer);return t},e=>{clearTimeout(timer);throw e});
 }
-async function tcgFetchText(url,validate){
- const jina=()=>fetchTextWithTimeout('https://r.jina.ai/'+url,7000).then(stripJinaWrapper);
- const tries=[
-  jina,
-  ()=>fetchTextWithTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(url),7000),
-  ()=>fetchTextWithTimeout('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url),7000),
-  ()=>new Promise(res=>setTimeout(res,1500)).then(jina),
-  ()=>fetchTextWithTimeout(url,7000)
+async function tcgFetchText(url,validate,opts){
+ // Route health is environment-dependent (device probe 2026-12-06:
+ // the same build + routes loaded BLK perfectly from a datacenter
+ // browser while the phone's in-app browser failed every set CSV),
+ // so the chain is a best-effort ladder, never the guarantee — the
+ // cache-first + index fallback in loadProductsFor is. The ladder
+ // is still made as strong as it can be: every route attempted in
+ // order, a failure on one route (including a bare "Failed to
+ // fetch") NEVER short-circuits the chain, and the whole chain is
+ // retried ONCE after a short delay before failure is declared.
+ // Set CSVs run ~500KB, so CSV pulls get generous 20s per-route
+ // timeouts (the small JSON pulls keep 9s), and two independent
+ // CORS routes (corsproxy.io, cors.lol) join Jina / allorigins /
+ // CodeTabs. Every attempt logs route, ms, and bytes-or-error to
+ // the console so the next failure is diagnosable from evidence.
+ const isCsv=/\.csv($|\?)/i.test(url)||!!(opts&&opts.large);
+ const timeoutMs=isCsv?20000:9000;
+ const jina=()=>fetchTextWithTimeout('https://r.jina.ai/'+url,timeoutMs).then(stripJinaWrapper);
+ const routes=[
+  {name:'jina',run:jina},
+  {name:'allorigins',run:()=>fetchTextWithTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(url),timeoutMs)},
+  {name:'codetabs',run:()=>fetchTextWithTimeout('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url),timeoutMs)},
+  {name:'corsproxy',run:()=>fetchTextWithTimeout('https://corsproxy.io/?url='+encodeURIComponent(url),timeoutMs)},
+  {name:'corslol',run:()=>fetchTextWithTimeout('https://api.cors.lol/?url='+encodeURIComponent(url),timeoutMs)},
+  {name:'jina-retry',run:()=>new Promise(res=>setTimeout(res,1500)).then(jina)},
+  {name:'direct',run:()=>fetchTextWithTimeout(url,timeoutMs)}
  ];
  let lastErr=null;
- for(const attempt of tries){
-  try{
-   const text=await attempt();
-   if(!text||!text.trim())throw new Error('Empty response');
-   if(validate&&!validate(text))throw new Error('Unexpected response format');
-   return text;
-  }catch(e){lastErr=e}
+ for(let pass=1;pass<=2;pass++){
+  for(const route of routes){
+   const started=Date.now();
+   try{
+    const text=await route.run();
+    if(!text||!text.trim())throw new Error('Empty response');
+    if(validate&&!validate(text))throw new Error('Unexpected response format');
+    try{console.info('[tcgFetch] route='+route.name+' ok ms='+(Date.now()-started)+' bytes='+text.length+' pass='+pass+' url='+url)}catch(e){}
+    return text;
+   }catch(e){
+    lastErr=e;
+    try{console.warn('[tcgFetch] route='+route.name+' FAIL ms='+(Date.now()-started)+' pass='+pass+' url='+url+' error='+String((e&&e.message)||e))}catch(e2){}
+   }
+  }
+  if(pass<2){try{console.warn('[tcgFetch] full chain failed for '+url+' — retrying the chain once after a short delay')}catch(e){}await new Promise(res=>setTimeout(res,1200))}
  }
  throw lastErr||new Error('network error');
 }
@@ -2399,16 +2427,22 @@ function showUndoToast(){const el=document.getElementById('toast');if(!el)return
 // and a category's groups load when that category is expanded there
 // (loadGroupsFor below). The Game grouping is our own mapping (not in
 // tcgcsv) — MASTER_GAMES above.
+const CATS_LS_KEY='mai-collector-cats';
 function loadLiveCategories(){
  if(categoryCache.status==='loading'&&categoryCache.promise)return categoryCache.promise;
  if(categoryCache.status==='ready')return Promise.resolve(true);
  categoryCache.status='loading';
  const promise=tcgFetchText('https://tcgcsv.com/tcgplayer/categories',t=>{try{JSON.parse(t);return true}catch(e){return false}}).then(t=>{
   const j=JSON.parse(t);liveCats=j.results||[];
-  categoryCache.status='ready';
+  categoryCache.status='ready';categoryCache.fromCache=false;
+  try{localStorage.setItem(CATS_LS_KEY,JSON.stringify(liveCats))}catch(e){} // durable copy: the catalog must also open OFFLINE (device probe: it error-screened first, then recovered on Retry)
   refreshGames(); // live names may sharpen any standalone category labels
   return true;
- }).catch(e=>{categoryCache.status='error';categoryCache.error=String((e&&e.message)||e);return false});
+ }).catch(e=>{
+  // Offline / route failure with a durable copy on this device: the
+  // catalog opens from cache instead of error-screening.
+  try{const cached=JSON.parse(localStorage.getItem(CATS_LS_KEY)||'null');if(Array.isArray(cached)&&cached.length){liveCats=cached;categoryCache.status='ready';categoryCache.fromCache=true;refreshGames();return true}}catch(e2){}
+  categoryCache.status='error';categoryCache.error=String((e&&e.message)||e);return false});
  categoryCache.promise=promise;
  return promise;
 }
@@ -2453,10 +2487,14 @@ function sortGroupList(list,mode){
  return arr;
 }
 // A category's groups list is cached for the whole session once it has
-// loaded — in memory, and mirrored to sessionStorage so it also survives
-// the webview reloading the page. Going back to a category therefore
-// never re-fetches it; only the error box's Retry clears the cache.
+// loaded — in memory, mirrored to sessionStorage so it also survives
+// the webview reloading the page, AND mirrored to localStorage so the
+// catalog opens from cache offline / after an app restart too (the
+// session-only mirror died with the tab, same as the set cache did).
+// Going back to a category therefore never re-fetches it; only the
+// error box's Retry clears the cache.
 const GROUP_STORE_PREFIX='mai-collector-groups-';
+const GROUP_LS_PREFIX='mai-collector-groups-ls-';
 function loadGroupsFor(catId){
  if(isCustomCatId(catId)){ // custom game: its sets are local data, never a network pull
   const g=customCollections.find(x=>customCatId(x)===String(catId));
@@ -2467,7 +2505,7 @@ function loadGroupsFor(catId){
  if(c&&c.status==='ready')return Promise.resolve(true);
  if(c&&c.status==='loading'&&c.promise)return c.promise;
  try{
-  const raw=sessionStorage.getItem(GROUP_STORE_PREFIX+catId);
+  const raw=sessionStorage.getItem(GROUP_STORE_PREFIX+catId)||localStorage.getItem(GROUP_LS_PREFIX+catId);
   if(raw){const cached=JSON.parse(raw);if(Array.isArray(cached)){groupCache[catId]={status:'ready',groups:cached};syncFolderTree();if(currentPanel==='tracker')Promise.resolve().then(()=>renderTracker());return Promise.resolve(true)}}
  }catch(e){}
  const promise=tcgFetchText('https://tcgcsv.com/tcgplayer/'+catId+'/groups',t=>{try{JSON.parse(t);return true}catch(e){return false}}).then(t=>{const j=JSON.parse(t);
@@ -2478,6 +2516,7 @@ function loadGroupsFor(catId){
   // scan matches and the "Belongs to" list show the name, not the id.
   Object.keys(productCache).forEach(k=>{const pc=productCache[k];if(pc&&String(pc.catId)===String(catId)&&!pc.groupName){const g=groups.find(x=>String(x.groupId)===String(pc.groupId));if(g)pc.groupName=g.name}});
   try{sessionStorage.setItem(GROUP_STORE_PREFIX+catId,JSON.stringify(groups))}catch(e){}
+  try{localStorage.setItem(GROUP_LS_PREFIX+catId,JSON.stringify(groups))}catch(e){}
   if(nav.group&&!nav.group.name){const g=groups.find(x=>String(x.groupId)===String(nav.group.groupId));if(g)nav.group={groupId:g.groupId,name:g.name,abbreviation:g.abbreviation||''}}
   if(currentPanel==='tracker')renderTracker();
   syncFolderTree(); // the downloaded category gets its folder + category.json in the background
@@ -2494,14 +2533,190 @@ function parseProductsCSV(t){
  return products;
 }
 const PRODUCT_STORE_PREFIX='mai-collector-products-';
+// ---------- Durable set cache (offline-first) ----------
+// The set cache used to live ONLY in sessionStorage. sessionStorage
+// dies with the tab/webview and is quota-tiny, so after the app was
+// closed (or the webview recycled) a set that had loaded fine — BLK
+// at 12:34 — had NO local copy at 13:38, and one failed live pull
+// became the "Couldn't load this set" error screen. The cache now
+// has three layers, written together on every successful pull:
+//   1. sessionStorage (fast, synchronous, same-tab — as before),
+//   2. localStorage (synchronous, survives app restarts; an LRU
+//      index evicts the oldest OTHER set when the quota bites),
+//   3. IndexedDB ('mai-collector-sets', store 'sets') — the durable
+//      large store, big enough for many BLK-sized sets (405
+//      printings), unaffected by the web-storage quota.
+// Reads are cache-first: memory → session → localStorage
+// (synchronous, so the binder renders in the same paint) →
+// IndexedDB (async) → live pull. A cache hit renders immediately
+// and revalidates in the background (stale-while-revalidate); a
+// failed revalidation keeps the cached binder on screen with an
+// "Offline — prices as of …" pill, never an error screen. With no
+// cache at all, a failed pull falls back to the built-in index
+// shard for the set (indexProductsFor below); the error screen is
+// only for no cache + no index rows + failed pull.
+const SET_LS_PREFIX='mai-collector-lsp-';
+const SET_LS_INDEX='mai-collector-lsp-index';
+const SET_IDB_DB='mai-collector-sets';
+let cacheNoticeShown=false;
+let persistRequested=false;
+function requestPersistentStorage(){
+ if(persistRequested)return;persistRequested=true;
+ try{
+  if(navigator.storage&&navigator.storage.persist){
+   const done=p=>{if(!p){try{navigator.storage.persist().catch(()=>{})}catch(e){}}};
+   if(navigator.storage.persisted)navigator.storage.persisted().then(done).catch(()=>done(false));else done(false);
+  }
+ }catch(e){}
+}
+function setIdbOpen(){
+ return new Promise(res=>{
+  try{
+   const rq=indexedDB.open(SET_IDB_DB,1);
+   rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('sets')}catch(e){}};
+   rq.onsuccess=()=>res(rq.result);
+   rq.onerror=()=>res(null);
+  }catch(e){res(null)}
+ });
+}
+async function setIdbGet(key){
+ const db=await setIdbOpen();if(!db)return null;
+ return new Promise(res=>{try{const rq=db.transaction('sets','readonly').objectStore('sets').get(key);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null)}catch(e){res(null)}});
+}
+async function setIdbPut(key,val){
+ const db=await setIdbOpen();if(!db)return false;
+ return new Promise(res=>{try{const rq=db.transaction('sets','readwrite').objectStore('sets').put(val,key);rq.onsuccess=()=>res(true);rq.onerror=()=>res(false)}catch(e){res(false)}});
+}
+async function setIdbClear(){
+ const db=await setIdbOpen();if(!db)return;
+ return new Promise(res=>{try{const rq=db.transaction('sets','readwrite').objectStore('sets').clear();rq.onsuccess=()=>res(true);rq.onerror=()=>res(false)}catch(e){res(false)}});
+}
+function lsIndexRead(){try{const j=JSON.parse(localStorage.getItem(SET_LS_INDEX)||'[]');return Array.isArray(j)?j:[]}catch(e){return[]}}
+function lsIndexTouch(key,at){
+ try{const idx=lsIndexRead().filter(x=>x&&x.key!==key);idx.push({key:key,at:at||Date.now()});localStorage.setItem(SET_LS_INDEX,JSON.stringify(idx))}catch(e){}
+}
+function lsCacheWrite(key,products,at){
+ const payload=JSON.stringify({at:at||0,products:products});
+ try{localStorage.setItem(SET_LS_PREFIX+key,payload);lsIndexTouch(key,at);return true}catch(e){}
+ // Quota: evict the oldest OTHER cached sets, retrying after each.
+ const victims=lsIndexRead().filter(x=>x&&x.key!==key).sort((a,b)=>(a.at||0)-(b.at||0));
+ for(const v of victims){
+  try{localStorage.removeItem(SET_LS_PREFIX+v.key)}catch(e){}
+  try{localStorage.setItem(SET_LS_INDEX,JSON.stringify(lsIndexRead().filter(x=>x.key!==v.key)))}catch(e){}
+  try{localStorage.setItem(SET_LS_PREFIX+key,payload);lsIndexTouch(key,at);return true}catch(e){}
+ }
+ return false;
+}
+function unwrapCachedProducts(raw){
+ if(!raw)return null;
+ try{
+  const parsed=JSON.parse(raw);
+  if(Array.isArray(parsed)&&parsed.length)return {products:parsed,at:0}; // legacy bare-array writes
+  if(parsed&&Array.isArray(parsed.products)&&parsed.products.length)return {products:parsed.products,at:+parsed.at||0};
+ }catch(e){}
+ return null;
+}
+function readSyncSetCache(key){
+ try{const hit=unwrapCachedProducts(sessionStorage.getItem(PRODUCT_STORE_PREFIX+key));if(hit)return hit}catch(e){}
+ try{const hit=unwrapCachedProducts(localStorage.getItem(SET_LS_PREFIX+key));if(hit)return hit}catch(e){}
+ return null;
+}
+// Writes all three cache layers. The session + localStorage writes
+// run synchronously; the returned promise resolves true when at
+// least one DURABLE layer (localStorage or IndexedDB) holds the
+// set. If every durable write fails (quota / storage blocked), the
+// user gets ONE honest notice per session instead of the app
+// silently pretending offline will work.
+async function cacheSetProducts(key,products,at){
+ at=at||Date.now();
+ try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+key,JSON.stringify({at:at,products:products}))}catch(e){/* session layer is best-effort */}
+ const lsOk=lsCacheWrite(key,products,at);
+ const idbOk=await setIdbPut(key,{at:at,products:products});
+ if(!lsOk&&!idbOk&&!cacheNoticeShown){
+  cacheNoticeShown=true;
+  toast('This set loaded, but offline caching couldn’t save it on this device (storage full or blocked) — it will need a connection to reopen.');
+  try{console.warn('[setCache] durable write failed for '+key+' — offline reopen is NOT guaranteed for this set')}catch(e){}
+ }
+ return lsOk||idbOk;
+}
+// Products built from the built-in index shard for one set: one
+// product per printing (the shard stores a card's printings as one
+// row's subTypes list), in set-number order, prices 0 — the binder
+// shows "No price yet" (prices pending) until the live list lands.
+// Marks file by productId + subType, exactly as with live products,
+// so a copy marked from the index IS the same printing once prices
+// arrive. Returns [] when the shard has no rows for the set.
+async function indexProductsFor(cat,group){
+ try{await loadIndexShards()}catch(e){}
+ const out=[];
+ (typeof indexEntries!=='undefined'?indexEntries:[]).forEach(e=>{
+  if(String(e.catId)!==String(cat.id)||String(e.groupId)!==String(group.groupId))return;
+  const subs=(e.subTypes&&e.subTypes.length)?e.subTypes:[''];
+  subs.forEach(st=>out.push({productId:e.productId,name:e.name,cleanName:'',imageUrl:'',marketPrice:0,subType:st,rarity:'',number:e.number||'',power:'',cost:'',traits:'',indexOnly:true}));
+ });
+ out.sort((a,b)=>{const na=a.number||'ZZZZ',nb=b.number||'ZZZZ';return na.localeCompare(nb,undefined,{numeric:true})||String(a.productId).localeCompare(String(b.productId),undefined,{numeric:true})||printingSortCmp(a,b)||a.name.localeCompare(b.name)});
+ return out;
+}
+// Stale-while-revalidate: a ready entry that came from cache or the
+// index gets ONE background live pull per session (plus explicit
+// retries on reconnect / foreground via retryPendingSets). Success
+// swaps the fresh list in and re-renders; failure just marks the
+// entry stale — the cached binder stays on screen.
+const setRevalidated={},setRevalidating={};
+function revalidateSet(cat,group,force){
+ const key=cat.id+':'+group.groupId;
+ const c=productCache[key];
+ if(!c||c.status!=='ready')return Promise.resolve(c||null);
+ if(setRevalidating[key])return setRevalidating[key];
+ if(setRevalidated[key]&&!force)return Promise.resolve(c);
+ setRevalidated[key]=true;
+ const wasIndex=!!c.indexOnly;
+ const p=tcgFetchText('https://tcgcsv.com/tcgplayer/'+cat.id+'/'+group.groupId+'/ProductsAndPrices.csv',t=>t.split('\n',1)[0].indexOf('productId')>-1).then(async t=>{
+  const products=parseProductsCSV(t);
+  markPricesPulled();
+  productCache[key]={status:'ready',products:products,catId:cat.id,groupId:group.groupId,groupName:group.name||c.groupName||'',source:'live',pulledAt:Date.now()};
+  await cacheSetProducts(key,products);
+  storeGroupCsv(cat.id,group.groupId,group.name||'',t);syncFolderTree();
+  migrateLegacyItemsFor(productCache[key]);
+  scans.forEach(s=>{if(!s.match&&(s.name||'').trim())applyMatch(s)});
+  if(currentPanel==='tracker')renderTracker();
+  if(currentPanel==='sealed')renderSealed();
+  if(currentPanel==='scan')renderScans();
+  if(wasIndex)toast('Live prices loaded for '+(group.name||'this set')+'.');
+  return productCache[key];
+ }).catch(e=>{
+  const cur=productCache[key];
+  if(cur&&cur.status==='ready'){cur.stale=true;try{console.warn('[setCache] background revalidation failed for '+key+': '+String((e&&e.message)||e)+' — keeping the cached copy on screen')}catch(e2){}}
+  if(currentPanel==='tracker')renderTracker();
+  return cur||null;
+ });
+ setRevalidating[key]=p;
+ const done=()=>{delete setRevalidating[key]};
+ if(p.then)p.then(done,done);
+ return p;
+}
+// Reconnect / foreground retry for every set still showing cached or
+// index-only data: the queued full pull the index fallback promises.
+function retryPendingSets(){
+ Object.keys(productCache).forEach(k=>{
+  const pc=productCache[k];
+  if(!pc||pc.status!=='ready'||(!pc.indexOnly&&!pc.stale))return;
+  delete setRevalidated[k];
+  revalidateSet({id:pc.catId},{groupId:pc.groupId,name:pc.groupName||''});
+ });
+}
 function loadProducts(){
  if(nav.cat&&nav.group)loadProductsFor(nav.cat,nav.group);
 }
-// Loads one set's card list and returns a promise that settles when the
-// list is ready (or has failed) — the scanner awaits this for the set
-// the user is standing in, so a scan taken the moment a group opens
-// still matches that set instead of finding an empty cache.
-function loadProductsFor(cat,group){
+// Loads one set's card list and returns a promise that settles when
+// the list is ready (or has failed) — the scanner awaits this for
+// the set the user is standing in, so a scan taken the moment a
+// group opens still matches that set instead of finding an empty
+// cache. Offline-first: cache renders first (see the durable-cache
+// note above), the live pull revalidates behind it, and the index
+// shard is the fallback before any error screen.
+function loadProductsFor(cat,group,opts){
+ opts=opts||{};
  if(isCustomGroupId(group.groupId)){ // custom set: cards are local data, never a network pull
   const pc=primeCustomSet(cat.id,group.groupId);
   if(pc)return Promise.resolve(pc);
@@ -2514,29 +2729,76 @@ function loadProductsFor(cat,group){
   return Promise.resolve(emptyPc);
  }
  const key=cat.id+':'+group.groupId;const c=productCache[key];
- if(c&&(c.status==='loading'||c.status==='ready'))return c.promise||Promise.resolve(c);
- // Cache-once-opened: a set already pulled this session (or in a prior
- // page load in this tab) comes straight from sessionStorage — no fetch.
- try{
-  const raw=sessionStorage.getItem(PRODUCT_STORE_PREFIX+key);
-  if(raw){const cached=JSON.parse(raw);if(Array.isArray(cached)&&cached.length){productCache[key]={status:'ready',products:cached,catId:cat.id,groupId:group.groupId,groupName:group.name||''};restorePriceStatus(); // these prices came from a real pull — the header must not claim otherwise
-if(typeof maybeAutoRefreshPrices==='function')maybeAutoRefreshPrices('set'); // set-open trigger: cached prices from a previous day start the daily background pull (they stay on screen while it runs)
-migrateLegacyItemsFor(productCache[key]);syncFolderTree();if(currentPanel==='tracker')Promise.resolve().then(()=>{renderTracker()});if(currentPanel==='sealed')Promise.resolve().then(()=>renderSealed());return Promise.resolve(productCache[key])}}
- }catch(e){}
+ if(!opts.force){
+  if(c&&c.status==='loading')return c.promise||Promise.resolve(c);
+  if(c&&c.status==='ready'){
+   if(c.source!=='live')revalidateSet(cat,group); // cached / index copy on screen — refresh it behind the binder
+   return Promise.resolve(c);
+  }
+  // Synchronous durable caches first: the binder renders in this
+  // same paint, before any network answer can arrive.
+  const syncHit=readSyncSetCache(key);
+  if(syncHit){
+   productCache[key]={status:'ready',products:syncHit.products,catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'cache',pulledAt:syncHit.at||0,stale:false};
+   restorePriceStatus(); // these prices came from a real pull — the header must not claim otherwise
+   requestPersistentStorage();
+   if(typeof maybeAutoRefreshPrices==='function')maybeAutoRefreshPrices('set'); // set-open trigger: cached prices from a previous day start the daily background pull (they stay on screen while it runs)
+   migrateLegacyItemsFor(productCache[key]);syncFolderTree();
+   if(currentPanel==='tracker')Promise.resolve().then(()=>{renderTracker()});
+   if(currentPanel==='sealed')Promise.resolve().then(()=>renderSealed());
+   revalidateSet(cat,group); // stale-while-revalidate
+   return Promise.resolve(productCache[key]);
+  }
+ }
  productCache[key]={status:'loading',catId:cat.id,groupId:group.groupId,groupName:group.name||''};
- const promise=tcgFetchText('https://tcgcsv.com/tcgplayer/'+cat.id+'/'+group.groupId+'/ProductsAndPrices.csv',t=>t.split('\n',1)[0].indexOf('productId')>-1).then(t=>{
-  markPricesPulled(); // opening a set pulls its prices fresh — the header pill and the Settings note must say so
-  const products=parseProductsCSV(t);
-  productCache[key]={status:'ready',products:products,catId:cat.id,groupId:group.groupId,groupName:group.name||''};binderPage=0;
-  try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+key,JSON.stringify(products))}catch(e){/* quota: in-memory cache still makes re-opening instant this session */}
-  storeGroupCsv(cat.id,group.groupId,group.name||'',t);syncFolderTree(); // the set's source file + parsed source land in its group folder
-  if(currentPanel==='tracker')renderTracker();
-  if(currentPanel==='sealed')renderSealed();
-  migrateLegacyItemsFor(productCache[key]);
-  // Any set load re-runs matching for unmatched scans (B3).
-  scans.forEach(s=>{if(!s.match&&(s.name||'').trim())applyMatch(s)});if(currentPanel==='scan')renderScans();
-  return productCache[key];
- }).catch(e=>{productCache[key]={status:'error',error:String((e&&e.message)||e),catId:cat.id,groupId:group.groupId,groupName:group.name||''};if(currentPanel==='tracker')renderTracker();if(currentPanel==='scan')renderScans();return productCache[key]});
+ const promise=(async()=>{
+  // IndexedDB durable cache: slower than the sync layers but still
+  // no network — a hit renders the binder, then revalidates live.
+  if(!opts.force){
+   const idbHit=await setIdbGet(key);
+   if(idbHit&&Array.isArray(idbHit.products)&&idbHit.products.length){
+    productCache[key]={status:'ready',products:idbHit.products,catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'cache',pulledAt:+idbHit.at||0,stale:false};
+    try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+key,JSON.stringify({at:+idbHit.at||0,products:idbHit.products}))}catch(e){}
+    restorePriceStatus();requestPersistentStorage();
+    migrateLegacyItemsFor(productCache[key]);syncFolderTree();
+    if(currentPanel==='tracker')renderTracker();
+    if(currentPanel==='sealed')renderSealed();
+    revalidateSet(cat,group);
+    return productCache[key];
+   }
+  }
+  try{
+   const t=await tcgFetchText('https://tcgcsv.com/tcgplayer/'+cat.id+'/'+group.groupId+'/ProductsAndPrices.csv',x=>x.split('\n',1)[0].indexOf('productId')>-1);
+   markPricesPulled(); // opening a set pulls its prices fresh — the header pill and the Settings note must say so
+   const products=parseProductsCSV(t);
+   productCache[key]={status:'ready',products:products,catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'live',pulledAt:Date.now()};binderPage=0;
+   requestPersistentStorage();
+   await cacheSetProducts(key,products); // durable: survives reload + SW update; a total write failure surfaces the one-time notice inside
+   storeGroupCsv(cat.id,group.groupId,group.name||'',t);syncFolderTree(); // the set's source file + parsed source land in its group folder
+   if(currentPanel==='tracker')renderTracker();
+   if(currentPanel==='sealed')renderSealed();
+   migrateLegacyItemsFor(productCache[key]);
+   // Any set load re-runs matching for unmatched scans (B3).
+   scans.forEach(s=>{if(!s.match&&(s.name||'').trim())applyMatch(s)});if(currentPanel==='scan')renderScans();
+   return productCache[key];
+  }catch(e){
+   // The live pull failed. Last resorts before the error screen:
+   // the built-in index shard for this set (markable pockets,
+   // prices pending, live pull queued for reconnect/foreground).
+   const idxProducts=await indexProductsFor(cat,group);
+   if(idxProducts.length){
+    productCache[key]={status:'ready',products:idxProducts,catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'index',indexOnly:true,stale:true,error:String((e&&e.message)||e)};
+    try{console.warn('[setCache] live pull failed for '+key+' ('+String((e&&e.message)||e)+') — rendering the built-in index for this set; live pull queued for reconnect/foreground')}catch(e2){}
+    if(currentPanel==='tracker')renderTracker();
+    if(currentPanel==='sealed')renderSealed();
+    return productCache[key];
+   }
+   productCache[key]={status:'error',error:String((e&&e.message)||e),catId:cat.id,groupId:group.groupId,groupName:group.name||''};
+   if(currentPanel==='tracker')renderTracker();
+   if(currentPanel==='scan')renderScans();
+   return productCache[key];
+  }
+ })();
  productCache[key].promise=promise;
  return promise;
 }
@@ -3137,7 +3399,7 @@ function renderAddMenu(){
  body.querySelectorAll('[data-addcat-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.addcatToggle;addOpenCats[id]=!addOpenCats[id];if(addOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
  body.querySelectorAll('[data-addgroup]').forEach(b=>b.onclick=()=>{const parts=b.dataset.addgroup.split(':');const gc=groupCache[parts[0]];const gr=gc&&gc.groups?gc.groups.find(x=>String(x.groupId)===parts[1]):null;if(gr){addGroup(parts[0],gr);toast('Set added — it’s in Collection under its category now.')}});
  body.querySelectorAll('[data-addgroup-del]').forEach(b=>b.onclick=()=>{const parts=b.dataset.addgroupDel.split(':');const gc=groupCache[parts[0]];const gr=gc&&gc.groups?gc.groups.find(x=>String(x.groupId)===parts[1]):null;confirmAction(`Remove “${gr?gr.name:'this set'}” from your Collection list? Cards you’ve already collected stay in your totals.`,()=>removeGroup(parts[0],parts[1]))});
- body.querySelectorAll('[data-addretry]').forEach(b=>b.onclick=()=>{const id=b.dataset.addretry;delete groupCache[id];try{sessionStorage.removeItem(GROUP_STORE_PREFIX+id)}catch(e){}renderAddMenu();loadGroupsFor(id).then(()=>renderAddMenu())});
+ body.querySelectorAll('[data-addretry]').forEach(b=>b.onclick=()=>{const id=b.dataset.addretry;delete groupCache[id];try{sessionStorage.removeItem(GROUP_STORE_PREFIX+id)}catch(e){}try{localStorage.removeItem(GROUP_LS_PREFIX+id)}catch(e){}renderAddMenu();loadGroupsFor(id).then(()=>renderAddMenu())});
  wireAddMenuSections(body);
 }
 // Wiring for the local sections of the Add menu (Games bulk actions
@@ -3168,6 +3430,32 @@ async function addAllSetsForGame(name){
 }
 document.getElementById('addSearch').addEventListener('input',e=>{addSearch=e.target.value;renderAddMenu()});
 
+// ---------- In-app browser / webview hint ----------
+// Route health is environment-dependent: David's failure happened in
+// an in-app browser whose storage is EMPTY (his collection and set
+// cache live in the installed app / Chrome) and whose network path
+// refused the set CSVs, while the same build loaded fine elsewhere.
+// When this page is running in a webview / in-app browser AND its
+// storage holds no collection at all, load failures get a prominent
+// pointer to where the user's data actually lives — on the set-load
+// error state as well as the first-run banner. Detection is UA-based
+// (FB/IG/Messenger in-app markers, the Android WebView "; wv"
+// marker) and standalone (installed) mode is never flagged.
+function isInAppBrowser(){
+ try{
+  const standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+  if(standalone)return false;
+  const ua=navigator.userAgent||'';
+  return /FBAN|FBAV|Instagram|Messenger|; wv\)|WebView|Line\/|Snapchat|TikTok|musical_ly/i.test(ua);
+ }catch(e){return false}
+}
+function storageLooksEmpty(){
+ try{return !(typeof items!=='undefined'&&items&&items.length)&&!(typeof userCatalog!=='undefined'&&userCatalog&&userCatalog.groups&&userCatalog.groups.length)&&!(typeof customCollections!=='undefined'&&customCollections&&customCollections.length)}catch(e){return false}
+}
+function inAppHintHTML(){
+ if(!isInAppBrowser()||!storageLooksEmpty())return '';
+ return `<div class="notice" style="margin-top:8px;border-color:var(--accent)"><b>Open in your installed app or Chrome — collections and cache live there</b><p>This in-app browser’s storage is empty: none of your collection or saved sets are here, and its network path just failed to load this set. Open mAI collector from your home screen (or in Chrome), where your collection and cached sets live, and this set opens from its saved copy.</p></div>`;
+}
 function renderTracker(){
  document.body.classList.toggle('in-set',currentPanel==='tracker'&&!!nav.group);
  try{if(nav.group&&window.innerWidth<700&&screen.orientation&&screen.orientation.lock){const pr=screen.orientation.lock('portrait');if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}
@@ -3195,10 +3483,10 @@ function renderTracker(){
   if(isCustomSet)primeCustomSet(nav.cat.id,nav.group.groupId); // custom sets are local — always ready, never fetched
   const key=nav.cat.id+':'+nav.group.groupId;const pc=productCache[key];
   const view='binder'; // Collection is binder-only — there is no List view or view toggle any more
-  let inner='';let below='';let useFit=false;let headA='',headB='',fbBar='';
+  let inner='';let below='';let useFit=false;let headA='',headB='',fbBar='',statusBar='';
   headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback>← Back</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div>${isCustomSet?`<span class="pill set-price" style="min-width:0">Your set · prices are manual</span>`:`<button type="button" class="pill set-price" id="setPriceStatus">Prices —</button><button type="button" class="btn set-refresh" id="setRefreshBtn" title="Refresh prices">↻ Refresh prices</button>`}<button type="button" class="btn primary set-act" id="addItemBtn">${isCustomSet?'+ Add card':'+ Add item'}</button><button type="button" class="btn set-act" data-scanlink>📷 Scan a card</button><button type="button" class="btn set-iconbtn" id="setMenuBtn" aria-label="Open section menu" title="Menu">☰</button><button type="button" class="btn danger set-act" id="removeSetBtn">Remove set</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p><p id="loadSlowNote" hidden>Still loading — trying another route…</p></div>`;loadProducts();setTimeout(()=>{const n=document.getElementById('loadSlowNote');if(n&&nav.group)n.hidden=false},8000)}
-  else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>The live pull from tcgcsv failed (${esc(pc.error||'network error')}), so there’s nothing to show yet — this isn’t an empty set, it’s a failed load. Check your connection and try again.</p><p><button class="btn primary" data-retry-products>↻ Retry</button></p></div>`}
+  else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>The live pull from tcgcsv failed (${esc(pc.error||'network error')}), so there’s nothing to show yet — this isn’t an empty set, it’s a failed load. Check your connection and try again.</p><p><button class="btn primary" data-retry-products>↻ Retry</button></p></div>${inAppHintHTML()}`}
   else{
    const products=pc.products;
    migrateLegacyItemsFor(pc);
@@ -3230,6 +3518,11 @@ function renderTracker(){
    // display order (and through the sealed products in theirs).
    shownDetailList=shown.slice();sealedDetailList=sealedProds.slice();
    headB=`<div class="set-row-b"><span class="seg" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span><input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set"><span class="set-owned" title="Owned printings">${ownedCount}/${allSingles.length} · ${allSingles.length?Math.round(ownedCount/allSingles.length*100):0}% · ${money(ownedVal)}</span>${allSingles.length?`<button class="btn small set-dl" id="setListBtn" title="Download set list">↓ Set list</button>`:`<span class="set-owned">No card list yet</span>`}<button type="button" class="btn small" id="nextMissingBtn">Next missing ›</button><button type="button" class="chip ${cardFilter==='missing'?'on':''}" id="missingOnlyChip">Missing only</button><span class="filters-wrap"><button type="button" class="btn small" id="filtersBtn" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}</button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><span style="display:flex;gap:6px"><button type="button" class="btn small" data-bulkadd>Add all</button><button type="button" class="btn small danger" data-bulkremove>Remove all</button></span></span></span><button type="button" class="btn small" id="addAllBtn">Add all</button><button type="button" class="btn small danger" id="removeAllBtn">Remove all</button></div>`;
+   // Offline-first status bar: a set rendered from cache or from the
+   // built-in index says so in one slim line — the binder itself is
+   // fully usable either way, and the live list swaps in behind it.
+   if(pc.indexOnly)statusBar=`<div class="set-statusbar"><span><b>Showing the built-in index for this set</b> — the live list couldn’t be reached, so prices are pending. You can mark cards as usual; prices fill in automatically when the live list loads.</span><button type="button" class="btn" data-retry-live>↻ Retry live list</button></div>`;
+   else if(pc.stale)statusBar=`<div class="set-statusbar"><span><b>Offline — showing your saved copy of this set</b>${pc.pulledAt?` · prices as of ${esc(new Date(pc.pulledAt).toLocaleString())}`:''}. It refreshes itself when the live list is reachable.</span><button type="button" class="btn" data-retry-live>↻ Retry</button></div>`;
    // Empty-state selection (Push 1.1 repair): a CUSTOM set must never
    // reach the catalog "no numbered cards / sealed products" fallback —
    // that message describes a tcgcsv group, and a user-built set has no
@@ -3270,8 +3563,9 @@ function renderTracker(){
    }
   }
   body.innerHTML=`
-  ${migBannerHTML()}${manualBannerHTML()}${useFit?`<div class="setfit">`:''}${headA}${headB}${fbBar}${inner}${useFit?`</div>`:''}${below}`;
-  const rp=body.querySelector('[data-retry-products]');if(rp)rp.onclick=()=>{delete productCache[key];renderTracker()};
+  ${migBannerHTML()}${manualBannerHTML()}${useFit?`<div class="setfit">`:''}${headA}${headB}${statusBar}${fbBar}${inner}${useFit?`</div>`:''}${below}`;
+  const rp=body.querySelector('[data-retry-products]');if(rp)rp.onclick=()=>{loadProductsFor(nav.cat,nav.group,{force:true});renderTracker()};
+  const rlv=body.querySelector('[data-retry-live]');if(rlv)rlv.onclick=()=>{delete setRevalidated[key];revalidateSet(nav.cat,nav.group,true);toast('Retrying the live list for this set…')};
   if(document.body.classList.contains('full-binder')&&!useFit)exitFullBinder();
   const sbk=body.querySelector('[data-setback]');if(sbk)sbk.onclick=()=>goBack();
   const fbtn=body.querySelector('#filtersBtn');if(fbtn)fbtn.onclick=()=>{filtersOpen=!filtersOpen;const pop=body.querySelector('#filtersPop');if(pop)pop.hidden=!filtersOpen;fbtn.setAttribute('aria-expanded',String(filtersOpen))};
@@ -4539,7 +4833,7 @@ async function downloadSetList(){
 }
 
 // ---------- Settings wiring ----------
-(function(){const fb=document.getElementById('freeSpaceBtn');if(fb)fb.onclick=()=>{try{Object.keys(sessionStorage).filter(k=>k.indexOf('mai-collector-products-')===0||k.indexOf('mai-collector-groups-')===0).forEach(k=>sessionStorage.removeItem(k))}catch(e){}scans.forEach(sc=>{sc.thumb=null});Object.keys(productCache).forEach(k=>delete productCache[k]);Object.keys(groupCache).forEach(k=>delete groupCache[k]);saveState();updateStorageMeter();renderScans();toast('Freed cached set lists and scan photos. Your collection is untouched.')}})();
+(function(){const fb=document.getElementById('freeSpaceBtn');if(fb)fb.onclick=()=>{try{Object.keys(sessionStorage).filter(k=>k.indexOf('mai-collector-products-')===0||k.indexOf('mai-collector-groups-')===0).forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{Object.keys(localStorage).filter(k=>k.indexOf('mai-collector-lsp-')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}if(typeof setIdbClear==='function')setIdbClear();if(typeof setRevalidated!=='undefined')Object.keys(setRevalidated).forEach(k=>delete setRevalidated[k]);scans.forEach(sc=>{sc.thumb=null});Object.keys(productCache).forEach(k=>delete productCache[k]);Object.keys(groupCache).forEach(k=>delete groupCache[k]);saveState();updateStorageMeter();renderScans();toast('Freed cached set lists and scan photos. Your collection is untouched.')}})();
 document.getElementById('backupDlBtn').onclick=()=>{const data=currentPayload();download('mai-collector-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,1),'application/json');toast('Backup downloaded — keep the file somewhere safe.')};
 document.getElementById('backupRestoreBtn').onclick=()=>{const fi=document.getElementById('backupFileInput');if(fi)fi.click()};
 let pendingRestore=null;
@@ -4602,6 +4896,12 @@ const PRICES_AT_KEY='mai-collector-prices-at';
 function syncSetPrice(){
  try{
   const el=document.getElementById('setPriceStatus');if(!el)return;
+  // Set-level states outrank the global pill: an index-only set has
+  // no prices at all yet, and a stale cached set must say WHICH pull
+  // its prices are from — never a bare error or a false "up to date".
+  const spc=(typeof nav!=='undefined'&&nav.cat&&nav.group&&typeof productCache!=='undefined')?productCache[nav.cat.id+':'+nav.group.groupId]:null;
+  if(spc&&spc.indexOnly){el.textContent='Offline — index only · prices pending';return}
+  if(spc&&spc.status==='ready'&&spc.stale){const sat=spc.pulledAt||pricesPulledAt;el.textContent=sat?('Offline — prices as of '+new Date(sat).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — showing your saved copy';return}
   if(typeof navigator!=='undefined'&&navigator.onLine===false){el.textContent=pricesPulledAt?('Offline — prices as of '+new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — no prices pulled yet';return}
   const full=document.getElementById('lastRefresh');
   el.title=((full&&full.textContent)||'')+' · Source: tcgcsv · TCGplayer data';
@@ -4740,14 +5040,15 @@ async function refreshPricesCore(opts){
    const pc=productCache[t.key];
    if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
     changed+=mergeFreshPrices(pc,fresh);
+    if(pc.indexOnly){pc.indexOnly=false;pc.source='live';pc.stale=false;pc.pulledAt=Date.now()} // an index-only set just got its real list — prices have landed
    } else {
     // A tracked set not loaded yet this session: its fresh list
     // becomes the cached list, so opening it later today shows
     // these prices at once — and its owned items reprice now.
-    productCache[t.key]={status:'ready',products:fresh,catId:t.catId,groupId:t.groupId,groupName:t.groupName||''};
+    productCache[t.key]={status:'ready',products:fresh,catId:t.catId,groupId:t.groupId,groupName:t.groupName||'',source:'live',pulledAt:Date.now()};
     migrateLegacyItemsFor(productCache[t.key]);repriceItems(fresh);
    }
-   try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+t.key,JSON.stringify(productCache[t.key].products))}catch(e){}
+   await cacheSetProducts(t.key,productCache[t.key].products);
    storeGroupCsv(t.catId,t.groupId,t.groupName||'',txt); // folder mode: the set's source file refreshes with its prices, as on a normal open
    done++;
   }catch(e){failed++} // this set keeps its last good prices — nothing was written for it
@@ -4857,10 +5158,12 @@ async function adoptPendingSwPrices(){
   const pc=productCache[s.key];
   if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
    changed+=mergeFreshPrices(pc,s.products);
-   try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+s.key,JSON.stringify(pc.products))}catch(e){}
+   if(pc.indexOnly){pc.indexOnly=false;pc.source='live';pc.stale=false;pc.pulledAt=pend.at||Date.now()}
+   cacheSetProducts(s.key,pc.products,pend.at||Date.now());
   } else {
    const before=items.map(i=>i.price);repriceItems(s.products);items.forEach((it,i)=>{if(it.price!==before[i])changed++});
-   try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+s.key,JSON.stringify(s.products))}catch(e){} // seed the cache so opening this set shows the background-pulled prices at once
+   productCache[s.key]={status:'ready',products:s.products,catId:s.catId,groupId:s.groupId,groupName:'',source:'live',pulledAt:pend.at||Date.now()};
+   cacheSetProducts(s.key,s.products,pend.at||Date.now()); // seed the durable cache so opening this set shows the background-pulled prices at once
   }
   applied++;
  });
@@ -4898,6 +5201,7 @@ async function priceCheckCycle(reason){
  await adoptPendingSwPrices(); // background-pulled prices land first…
  maybeAutoRefreshPrices(reason); // …then the daily check pulls anything still stale
  postTargetsToSw(); // keep the worker's tracked-set list current
+ if(typeof retryPendingSets==='function')retryPendingSets(); // sets showing cache/index-only data get their queued live pull on reconnect / foreground
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')priceCheckCycle('foreground')});
 window.addEventListener('focus',()=>{priceCheckCycle('foreground')});
@@ -5043,6 +5347,10 @@ loadIndexShards();
 (function(){const gi=document.getElementById('globalSearch');if(gi){let gt=null;gi.addEventListener('input',()=>{clearTimeout(gt);gt=setTimeout(()=>globalSearchRun(gi.value),160)});gi.addEventListener('focus',()=>loadIndexShards())}})();
 refreshGames(); // build the Collection tree from THIS user's saved additions (empty for a first-time user)
 renderAll();
+// In-app browser with empty storage: strengthen the first-run banner
+// to say where the collection and cache actually live (the generic
+// banner only fired for FB/IG user agents and never mentioned data).
+(function(){try{if(isInAppBrowser()&&storageLooksEmpty()){const ib=document.getElementById('inappBanner');if(ib){ib.hidden=false;ib.innerHTML='<b>Open in your installed app or Chrome — collections and cache live there</b><p>This in-app browser starts with empty storage: your collection and your saved (cached) sets live in the installed app / Chrome where you created them, not here.</p>'}}}catch(e){}})();
 restorePriceStatus(); // if prices were already pulled this session (and are on screen), the header says so from the first paint
 // Nothing is preloaded. The catalog is fetched on demand only: the
 // categories list when the + Add menu opens, a category's groups when
