@@ -1,0 +1,46 @@
+name: Make app icons
+
+# Generate the five PWA icon PNGs from a source image uploaded to
+# assets/ (any .jpg/.jpeg/.png that is not an icon file). Artwork is
+# placed at 80% scale centered on a near-black canvas (maskable at
+# 72% for the adaptive-icon safe zone). The source image is removed
+# after generation. Run manually after uploading a new source image.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  make-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Generate icons from uploaded source image
+        run: |
+          SRC=$(ls assets/*.jpg assets/*.jpeg assets/*.png 2>/dev/null | grep -v -E 'icon|apple-touch|favicon' | head -n 1)
+          if [ -z "$SRC" ]; then echo "No source image found in assets/"; exit 1; fi
+          echo "Source: $SRC"
+          BG="#020100"
+          convert "$SRC" -resize 410x410 -background "$BG" -gravity center -extent 512x512 assets/icon-512.png
+          convert "$SRC" -resize 154x154 -background "$BG" -gravity center -extent 192x192 assets/icon-192.png
+          convert "$SRC" -resize 368x368 -background "$BG" -gravity center -extent 512x512 assets/icon-maskable-512.png
+          convert "$SRC" -resize 144x144 -background "$BG" -gravity center -extent 180x180 assets/apple-touch-icon.png
+          convert "$SRC" -resize 51x51 -background "$BG" -gravity center -extent 64x64 assets/favicon.png
+          rm "$SRC"
+          ls -l assets/*.png
+
+      - name: Commit generated icons
+        run: |
+          git config user.name "mAI collector data bot"
+          git config user.email "actions@github.com"
+          git add assets
+          if git diff --cached --quiet; then
+            echo "Icons unchanged — nothing to commit."
+          else
+            git commit -m "mAI collector: regenerate app icons at 80% scale"
+            git push origin main
+          fi
