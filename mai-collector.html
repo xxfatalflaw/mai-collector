@@ -13,9 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="mAI collector"/>
 <meta name="application-name" content="mAI collector"/>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png"/>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png"/>
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png"/>
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png"/>
 <title>mAI collector</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -749,7 +750,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.1 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -3170,14 +3171,39 @@ function qtyBtnsHTML(p,owned){
 // have art. buildSiblingArt maps each productId to its best sibling
 // image (Normal printing first), rebuilt on every binder render;
 // pocketArtHTML falls back to it before ever showing a placeholder.
+// Number sibling art (Push 1.4.1): the productId map could never
+// rescue the pattern printings it was built for — a pattern
+// printing is a SEPARATE productId (Snivy Master Ball is 642624,
+// base Snivy is 642450), so the map only ever pointed it at itself.
+// And its CSV imageUrl is non-empty but dead: TCGplayer has no
+// image for that product (imageCount 0) and the CDN 403s the URL
+// (verified live: 642624 → 403, sibling 642450 → 200), so the
+// pocket showed the placeholder despite having a URL.
+// buildSiblingArt now ALSO maps each collector NUMBER to the set's
+// art for that number — distinct URLs in printing-preference
+// order (Normal first) — and the fallback chain tries a
+// same-number sibling (any printing of that number) before
+// giving up on the pocket.
 let siblingArtMap={};
+let numberArtMap={};
 function buildSiblingArt(singles){
  siblingArtMap={};
- (singles||[]).slice().sort(printingSortCmp).forEach(p=>{if(p.imageUrl){const k=String(p.productId);if(!siblingArtMap[k])siblingArtMap[k]=p.imageUrl}});
+ numberArtMap={};
+ (singles||[]).slice().sort(printingSortCmp).forEach(p=>{
+  if(!p.imageUrl)return;
+  const k=String(p.productId);if(!siblingArtMap[k])siblingArtMap[k]=p.imageUrl;
+  if(p.number){const n=String(p.number);const a=numberArtMap[n]||(numberArtMap[n]=[]);if(!a.includes(p.imageUrl)&&a.length<4)a.push(p.imageUrl)}
+ });
+}
+function numberSiblingArt(p,exclude){
+ if(!p||!p.number)return '';
+ const a=numberArtMap[String(p.number)]||[];
+ return a.find(u=>u&&u!==exclude)||'';
 }
 // The image fallback chain, in order: the printing's own art → a
-// sibling printing's art (data-sib) → one retry of the original →
-// the styled placeholder. Never a broken-image icon.
+// same-number sibling's art (data-sib; a same-productId sibling if
+// no number sibling differs) → one retry of the original → the
+// styled placeholder. Never a broken-image icon.
 function pocketImgErr(img){
  const sib=img.getAttribute('data-sib');
  if(sib&&img.src!==sib){img.removeAttribute('data-sib');img.src=sib;return}
@@ -3186,8 +3212,9 @@ function pocketImgErr(img){
 }
 function pocketArtHTML(p,state){
  const sib=siblingArtMap[String(p.productId)]||'';
- const src=p.imageUrl||sib;
- const img=src?`<img src="${esc(src)}" alt="${esc(cleanDisplayName(p.name))}" loading="lazy" draggable="false"${sib&&src!==sib?` data-sib="${esc(sib)}"`:''} onerror="pocketImgErr(this)">`:'';
+ const src=p.imageUrl||sib||numberSiblingArt(p,'');
+ const fb=[numberSiblingArt(p,src),sib].find(u=>u&&u!==src)||'';
+ const img=src?`<img src="${esc(src)}" alt="${esc(cleanDisplayName(p.name))}" loading="lazy" draggable="false"${fb?` data-sib="${esc(fb)}"`:''} onerror="pocketImgErr(this)">`:'';
  const fallback=`<div class="pocket-empty pocket-fallback${src?'':' show'}"><span class="pocket-num">${esc(p.number||'—')}</span></div>`;
  return `<div class="pocket-art" data-detail="${esc(productKey(p))}" role="button" tabindex="0" aria-label="View ${esc(cleanDisplayName(p.name))}">${img}${fallback}</div>`;
 }
@@ -3380,7 +3407,7 @@ function renderCardDetail(){
  const facts=[p.number?('Number '+p.number):'',p.rarity||'',p.number?('Printing: '+(p.subType||'Normal')):(p.subType||''),setName].filter(Boolean).join(' · ');
  const idx=detailIndex();const multi=detailList.length>1;
  const enterCls=detailDir>0?' enter-next':detailDir<0?' enter-prev':'';
- const sibImg=(()=>{const pc3=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;if(!pc3||!pc3.products)return '';const sibs=pc3.products.filter(x=>String(x.productId)===String(p.productId)&&x.imageUrl).sort(printingSortCmp);const s=sibs.find(x=>x.imageUrl!==p.imageUrl)||sibs[0];return s?s.imageUrl:''})();
+ const sibImg=(()=>{const pc3=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;if(!pc3||!pc3.products)return numberSiblingArt(p,p.imageUrl||'');const sibs=pc3.products.filter(x=>x.imageUrl&&(String(x.productId)===String(p.productId)||(p.number&&String(x.number||'')===String(p.number)))).sort(printingSortCmp);const s=sibs.find(x=>x.imageUrl!==p.imageUrl)||sibs[0];return s?s.imageUrl:''})();
  const detailSrc=p.imageUrl||sibImg;
  body.innerHTML=`
  <div class="detail-stage${enterCls}" id="detailStage">
