@@ -4,8 +4,8 @@ name: Make app icons
 # (any .jpg/.jpeg/.png that is not an icon file), or restore the
 # most recent source image from git history if none is present.
 # The source's black margins are trimmed first; the trimmed artwork
-# is placed at 85% scale centered on a near-black canvas (maskable
-# at 72% for the adaptive-icon safe zone).
+# fills the full canvas (maskable at 72% for the adaptive-icon
+# safe zone).
 
 on:
   workflow_dispatch:
@@ -39,11 +39,11 @@ jobs:
           BG="#020100"
           convert "$SRC" -fuzz 8% -trim +repage /tmp/icon-trimmed.png
           identify /tmp/icon-trimmed.png
-          convert /tmp/icon-trimmed.png -resize 435x435 -background "$BG" -gravity center -extent 512x512 assets/icon-512.png
-          convert /tmp/icon-trimmed.png -resize 163x163 -background "$BG" -gravity center -extent 192x192 assets/icon-192.png
+          convert /tmp/icon-trimmed.png -resize 512x512 -background "$BG" -gravity center -extent 512x512 assets/icon-512.png
+          convert /tmp/icon-trimmed.png -resize 192x192 -background "$BG" -gravity center -extent 192x192 assets/icon-192.png
           convert /tmp/icon-trimmed.png -resize 368x368 -background "$BG" -gravity center -extent 512x512 assets/icon-maskable-512.png
-          convert /tmp/icon-trimmed.png -resize 153x153 -background "$BG" -gravity center -extent 180x180 assets/apple-touch-icon.png
-          convert /tmp/icon-trimmed.png -resize 54x54 -background "$BG" -gravity center -extent 64x64 assets/favicon.png
+          convert /tmp/icon-trimmed.png -resize 180x180 -background "$BG" -gravity center -extent 180x180 assets/apple-touch-icon.png
+          convert /tmp/icon-trimmed.png -resize 64x64 -background "$BG" -gravity center -extent 64x64 assets/favicon.png
           case "$SRC" in assets/*) rm "$SRC";; esac
           ls -l assets/*.png
 
@@ -55,6 +55,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Icons unchanged — nothing to commit."
           else
-            git commit -m "mAI collector: regenerate app icons, trimmed artwork at 85% scale"
+            git commit -m "mAI collector: regenerate app icons at full scale"
             git push origin main
           fi
