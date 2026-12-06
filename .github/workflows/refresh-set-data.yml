@@ -1,0 +1,44 @@
+name: Refresh hosted set data
+
+# Push 1.4: rebuild the same-origin hosted set data (assets/sets/**)
+# from tcgcsv on GitHub's runners, so the app never depends on
+# third-party CORS proxies for prices. Daily + on demand.
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-set-data
+  cancel-in-progress: false
+
+jobs:
+  build-set-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build hosted set data from tcgcsv
+        run: node tools/build-set-data.mjs
+
+      - name: Commit refreshed data (only if it changed)
+        run: |
+          git config user.name "mAI collector data bot"
+          git config user.email "actions@github.com"
+          git add assets/sets
+          if git diff --cached --quiet; then
+            echo "Set data unchanged — nothing to commit."
+          else
+            git commit -m "mAI collector: daily set data refresh"
+            git push origin main
+          fi
