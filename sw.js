@@ -14,7 +14,7 @@
    feature: the Firebase/pings worker code was removed with the
    Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
    one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v9';
+var CACHE = 'mai-collector-shell-v10';
 var SHELL = [
   './',
   './index.html',
@@ -163,46 +163,66 @@ function swStripJina(text) {
   if (i === -1) return text;
   return text.slice(i + marker.length).replace(/^\s+/, '');
 }
-function swFetchText(url, ms) {
+function swFetchText(url, ms, outerSignal) {
   var ctl = new AbortController();
   var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms);
+  var onOuter = function () { try { ctl.abort(); } catch (e) {} };
+  if (outerSignal) {
+    if (outerSignal.aborted) onOuter();
+    else if (outerSignal.addEventListener) outerSignal.addEventListener('abort', onOuter, { once: true });
+  }
+  function cleanup() { clearTimeout(timer); if (outerSignal && outerSignal.removeEventListener) outerSignal.removeEventListener('abort', onOuter); }
   return fetch(url, { signal: ctl.signal }).then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.text();
-  }).then(function (t) { clearTimeout(timer); return t; }, function (e) { clearTimeout(timer); throw e; });
+  }).then(function (t) { cleanup(); return t; }, function (e) { cleanup(); throw e; });
 }
-async function swTcgText(url, validate) {
-  // Same ladder as the page's tcgFetchText: 20s per-route timeouts
-  // (set CSVs run ~500KB), two extra independent CORS routes, no
-  // route failure aborts the chain, one full-chain retry, and a
-  // per-route console log (route, ms, bytes-or-error).
-  var MS = 20000;
-  var jina = function () { return swFetchText('https://r.jina.ai/' + url, MS).then(swStripJina); };
+function swRouteRace(url, validate, MS, pass) {
+  // Same parallel race as the page's tcgFetchText (Push 1.3): all
+  // routes start at once, the first valid response wins, losers are
+  // aborted, ~12s per-route timeout, per-route logging.
+  var jina = function (signal) { return swFetchText('https://r.jina.ai/' + url, MS, signal).then(swStripJina); };
   var tries = [
     { name: 'jina', run: jina },
-    { name: 'allorigins', run: function () { return swFetchText('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), MS); } },
-    { name: 'codetabs', run: function () { return swFetchText('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url), MS); } },
-    { name: 'corsproxy', run: function () { return swFetchText('https://corsproxy.io/?url=' + encodeURIComponent(url), MS); } },
-    { name: 'corslol', run: function () { return swFetchText('https://api.cors.lol/?url=' + encodeURIComponent(url), MS); } },
-    { name: 'jina-retry', run: function () { return new Promise(function (res) { setTimeout(res, 1500); }).then(jina); } },
-    { name: 'direct', run: function () { return swFetchText(url, MS); } }
+    { name: 'allorigins', run: function (s) { return swFetchText('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), MS, s); } },
+    { name: 'codetabs', run: function (s) { return swFetchText('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url), MS, s); } },
+    { name: 'corsproxy', run: function (s) { return swFetchText('https://corsproxy.io/?url=' + encodeURIComponent(url), MS, s); } },
+    { name: 'corslol', run: function (s) { return swFetchText('https://api.cors.lol/?url=' + encodeURIComponent(url), MS, s); } },
+    { name: 'jina-retry', run: function (s) { return new Promise(function (res, rej) { if (s && s.aborted) { rej(new Error('Aborted')); return; } var t = setTimeout(res, 1500); if (s && s.addEventListener) s.addEventListener('abort', function () { clearTimeout(t); rej(new Error('Aborted')); }, { once: true }); }).then(function () { return jina(s); }); } },
+    { name: 'direct', run: function (s) { return swFetchText(url, MS, s); } }
   ];
-  var lastErr = null;
-  for (var pass = 1; pass <= 2; pass++) {
-    for (var a = 0; a < tries.length; a++) {
+  return new Promise(function (resolve, reject) {
+    var settled = false, failures = 0, lastErr = null;
+    var controllers = tries.map(function () { return new AbortController(); });
+    tries.forEach(function (route, i) {
       var started = Date.now();
-      try {
-        var text = await tries[a].run();
+      route.run(controllers[i].signal).then(function (text) {
         if (!text || !text.trim()) throw new Error('Empty response');
         if (validate && !validate(text)) throw new Error('Unexpected response format');
-        try { console.info('[tcgFetch:sw] route=' + tries[a].name + ' ok ms=' + (Date.now() - started) + ' bytes=' + text.length + ' pass=' + pass + ' url=' + url); } catch (e) {}
-        return text;
-      } catch (e) {
-        lastErr = e;
-        try { console.warn('[tcgFetch:sw] route=' + tries[a].name + ' FAIL ms=' + (Date.now() - started) + ' pass=' + pass + ' url=' + url + ' error=' + String((e && e.message) || e)); } catch (e2) {}
-      }
+        if (settled) return;
+        settled = true;
+        try { console.info('[tcgFetch:sw] route=' + route.name + ' WINNER ms=' + (Date.now() - started) + ' bytes=' + text.length + ' pass=' + pass + ' url=' + url); } catch (e) {}
+        tries.forEach(function (other, j) { if (j !== i) { try { console.info('[tcgFetch:sw] route=' + other.name + ' aborted (lost race) pass=' + pass + ' url=' + url); } catch (e) {} try { controllers[j].abort(); } catch (e) {} } });
+        resolve(text);
+      }).catch(function (e) {
+        if (settled) return;
+        if (controllers[i].signal.aborted) return;
+        lastErr = e; failures++;
+        try { console.warn('[tcgFetch:sw] route=' + route.name + ' FAIL ms=' + (Date.now() - started) + ' pass=' + pass + ' url=' + url + ' error=' + String((e && e.message) || e)); } catch (e2) {}
+        if (failures >= tries.length) reject(lastErr || new Error('network error'));
+      });
+    });
+  });
+}
+async function swTcgText(url, validate) {
+  var MS = 12000;
+  var lastErr = null;
+  for (var pass = 1; pass <= 2; pass++) {
+    try { return await swRouteRace(url, validate, MS, pass); }
+    catch (e) {
+      lastErr = e;
+      if (pass < 2) await new Promise(function (r) { setTimeout(r, 1200); });
     }
-    if (pass < 2) await new Promise(function (r) { setTimeout(r, 1200); });
   }
   throw lastErr || new Error('network error');
 }
