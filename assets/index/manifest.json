@@ -1,0 +1,132 @@
+{
+ "built": "2026-12-06",
+ "version": 2,
+ "games": [
+  {
+   "file": "assets/index/pokemon.json",
+   "game": "Pok\u00e9mon",
+   "catIds": [
+    3
+   ],
+   "entries": 28257,
+   "sets": 215,
+   "bytes": 1710088,
+   "gzipBytes": 348060
+  },
+  {
+   "file": "assets/index/magic.json",
+   "game": "Magic: The Gathering",
+   "catIds": [
+    1
+   ],
+   "entries": 107808,
+   "sets": 431,
+   "bytes": 5829209,
+   "gzipBytes": 1481410
+  },
+  {
+   "file": "assets/index/yugioh.json",
+   "game": "Yu-Gi-Oh!",
+   "catIds": [
+    2
+   ],
+   "entries": 47013,
+   "sets": 617,
+   "bytes": 3130466,
+   "gzipBytes": 674309
+  },
+  {
+   "file": "assets/index/onepiece.json",
+   "game": "One Piece",
+   "catIds": [
+    68
+   ],
+   "entries": 7314,
+   "sets": 87,
+   "bytes": 409444,
+   "gzipBytes": 83239
+  },
+  {
+   "file": "assets/index/lorcana.json",
+   "game": "Lorcana",
+   "catIds": [
+    71
+   ],
+   "entries": 3630,
+   "sets": 20,
+   "bytes": 244807,
+   "gzipBytes": 63769
+  },
+  {
+   "file": "assets/index/digimon.json",
+   "game": "Digimon",
+   "catIds": [
+    63
+   ],
+   "entries": 9592,
+   "sets": 105,
+   "bytes": 551935,
+   "gzipBytes": 111701
+  },
+  {
+   "file": "assets/index/dragonball-super.json",
+   "game": "Dragon Ball Super CCG",
+   "catIds": [
+    27
+   ],
+   "entries": 11807,
+   "sets": 101,
+   "bytes": 823363,
+   "gzipBytes": 185529
+  },
+  {
+   "file": "assets/index/dragonball.json",
+   "game": "Dragon Ball Super Fusion World",
+   "catIds": [
+    80
+   ],
+   "entries": 4374,
+   "sets": 51,
+   "bytes": 254334,
+   "gzipBytes": 44509
+  },
+  {
+   "file": "assets/index/gundam.json",
+   "game": "Gundam",
+   "catIds": [
+    86
+   ],
+   "entries": 2201,
+   "sets": 27,
+   "bytes": 129427,
+   "gzipBytes": 28732
+  },
+  {
+   "file": "assets/index/flesh-and-blood.json",
+   "game": "Flesh and Blood",
+   "catIds": [
+    62
+   ],
+   "entries": 10866,
+   "sets": 110,
+   "bytes": 766782,
+   "gzipBytes": 149805
+  },
+  {
+   "file": "assets/index/riftbound.json",
+   "game": "Riftbound",
+   "catIds": [
+    89
+   ],
+   "entries": 1805,
+   "sets": 13,
+   "bytes": 97361,
+   "gzipBytes": 24839
+  }
+ ],
+ "totals": {
+  "entries": 234667,
+  "bytes": 13947216,
+  "gzipBytes": 3195902
+ }
+}
