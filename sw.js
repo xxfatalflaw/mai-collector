@@ -10,9 +10,11 @@
    worker can pull fresh prices while the app is closed (see the
    bottom of this file) and stashes them in IndexedDB for the page
    to adopt — it cannot write the page's own storage. Price refresh
-   never shows notifications; mAI pings push notifications are a
-   separate feature handled at the bottom of this file. */
-var CACHE = 'mai-collector-shell-v4';
+   never shows notifications. (Push 1 ships no push-notification
+   feature: the Firebase/pings worker code was removed with the
+   Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
+   one from an earlier build, is simply left untouched.) */
+var CACHE = 'mai-collector-shell-v8';
 var SHELL = [
   './',
   './index.html',
@@ -21,7 +23,19 @@ var SHELL = [
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',
-  './assets/apple-touch-icon.png'
+  './assets/apple-touch-icon.png',
+  './assets/index/manifest.json',
+  './assets/index/pokemon.json',
+  './assets/index/magic.json',
+  './assets/index/yugioh.json',
+  './assets/index/onepiece.json',
+  './assets/index/lorcana.json',
+  './assets/index/digimon.json',
+  './assets/index/dragonball-super.json',
+  './assets/index/dragonball.json',
+  './assets/index/gundam.json',
+  './assets/index/flesh-and-blood.json',
+  './assets/index/riftbound.json'
 ];
 
 self.addEventListener('install', function (event) {
@@ -246,102 +260,4 @@ self.addEventListener('message', function (event) {
   if (d.type === 'mai-price-targets') {
     event.waitUntil(Promise.all([swIdbSet('targets', d.targets || []), swIdbSet('pricesAt', d.pricesAt || 0)]));
   }
-});
-
-/* ---------- mAI pings (Firebase Cloud Messaging) ----------
-   The same worker also receives push for mAI pings, via the
-   Firebase compat SDK loaded below. The config values are public
-   client values (same ones the page uses). The sender Worker sends
-   notification messages, which the browser displays on its own in
-   the background; the handler here only displays data-only
-   messages itself, so nothing ever shows twice. A tapped ping is
-   stashed in the 'mai-pings-db' IndexedDB inbox (a worker cannot
-   write the page's localStorage) and the page files it into the
-   in-app ping history on its next open / foreground. If the
-   Firebase scripts can't load (offline first install), everything
-   above — shell cache and price sync — keeps working untouched. */
-try {
-  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-  if (typeof firebase !== 'undefined' && firebase.messaging) {
-    if (!firebase.apps || !firebase.apps.length) {
-      firebase.initializeApp({
-        apiKey: 'AIzaSyBWePP76QLpQnQJ-1HdWxsqDwHKWVFwDkY',
-        authDomain: 'mai-collector.firebaseapp.com',
-        projectId: 'mai-collector',
-        storageBucket: 'mai-collector.firebasestorage.app',
-        messagingSenderId: '192419768162',
-        appId: '1:192419768162:web:7857386bad3a7ee611ee3b'
-      });
-    }
-    var maiMessaging = firebase.messaging();
-    maiMessaging.onBackgroundMessage(function (payload) {
-      // Notification messages are displayed by the browser/FCM
-      // automatically — only data-only payloads need a manual show.
-      if (payload && payload.notification) return;
-      var d = (payload && payload.data) || {};
-      return self.registration.showNotification(d.title || 'mAI pings', {
-        body: d.body || '',
-        icon: './assets/icon-192.png',
-        badge: './assets/icon-192.png',
-        data: { topic: d.topic || '', url: d.url || '' }
-      });
-    });
-  }
-} catch (e) { /* pings unavailable in this worker — prices/shell unaffected */ }
-
-var PING_DB = 'mai-pings-db';
-function pingIdbOpen() {
-  return new Promise(function (res) {
-    try {
-      var rq = indexedDB.open(PING_DB, 1);
-      rq.onupgradeneeded = function () { try { rq.result.createObjectStore('kv'); } catch (e) {} };
-      rq.onsuccess = function () { res(rq.result); };
-      rq.onerror = function () { res(null); };
-    } catch (e) { res(null); }
-  });
-}
-function pingInboxAdd(entry) {
-  return pingIdbOpen().then(function (db) {
-    if (!db) return false;
-    return new Promise(function (res) {
-      try {
-        var store = db.transaction('kv', 'readwrite').objectStore('kv');
-        var get = store.get('inbox');
-        get.onsuccess = function () {
-          var arr = Array.isArray(get.result) ? get.result : [];
-          arr.push(entry);
-          var put = store.put(arr.slice(-50), 'inbox');
-          put.onsuccess = function () { res(true); };
-          put.onerror = function () { res(false); };
-        };
-        get.onerror = function () { res(false); };
-      } catch (e) { res(false); }
-    });
-  });
-}
-self.addEventListener('notificationclick', function (event) {
-  var n = event.notification;
-  var d = n.data || {};
-  var entry = {
-    title: n.title || 'mAI pings',
-    body: n.body || '',
-    topic: d.topic || (d.FCM_MSG && d.FCM_MSG.data && d.FCM_MSG.data.topic) || '',
-    url: d.url || (d.FCM_MSG && d.FCM_MSG.data && d.FCM_MSG.data.url) || '',
-    at: Date.now()
-  };
-  try { n.close(); } catch (e) {}
-  event.waitUntil(
-    pingInboxAdd(entry).then(function () {
-      return self.clients.matchAll({ includeUncontrolled: true, type: 'window' }).then(function (cls) {
-        for (var i = 0; i < cls.length; i++) {
-          try { cls[i].postMessage({ type: 'mai-ping-click', ping: entry }); } catch (e) {}
-          if ('focus' in cls[i]) return cls[i].focus();
-        }
-        var target = entry.url || './#pings';
-        if (self.clients.openWindow) return self.clients.openWindow(target);
-        return null;
-      });
-    })
-  );
 });
