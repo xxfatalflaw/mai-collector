@@ -1055,6 +1055,23 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
 .set-search-row input[type=text]{flex:1 1 auto;min-width:0;min-height:38px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 12px;font-size:13px}
 .set-search-row .btn{flex:0 0 auto;min-height:38px}
 .set-menu-head{padding:6px 12px 2px;font-size:12px;font-weight:700;color:var(--muted)}
+/* Push 1.4.12 — the binder header carries NO prices pill at all
+   (David: "Don't show time pill. Hide manual price refresh in the
+   menu"). Row A is exactly: fixed ☰ · ‹ Back · set title · Mark ·
+   ⋯. With no pill spending width, the title takes every free pixel
+   (flex:1 1 auto, min-width:0, single-line ellipsis only as a last
+   resort), so a typical title — "ME06: Delta Reign" — renders
+   WHOLE at 412px and at 360px. Back, Mark and ⋯ stay flex:none:
+   always full-size, fully inside the viewport, always tappable,
+   and the row never scrolls sideways. Price status did not vanish:
+   the as-of time rides in the ⋯ menu's header line ("0/228
+   collected · $0.00 · Prices 4:20 AM") and manual refresh is the
+   menu's "Refresh prices" item; Home keeps its informational
+   prices line in the top bar. The .set-price rules above are now
+   unused by the header and stay only so nothing else that ever
+   referenced the class breaks. */
+.set-menu-head{white-space:normal;line-height:1.45}
+.set-menu-item.refreshing{opacity:.6}
 </style>
 </head>
 <body>
@@ -1138,7 +1155,7 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.11 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.12 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -3064,7 +3081,7 @@ function loadHostedManifest(){
   const m=JSON.parse(t);
   if(!m||typeof m!=='object'||!m.games)throw new Error('bad hosted manifest');
   hostedManifest=m;hostedBuiltISO=m.built||'';
-  try{const l=document.getElementById('lastRefresh');if(l&&!(typeof refreshing!=='undefined'&&refreshing)&&(!(typeof pricesPulledAt!=='undefined'&&pricesPulledAt)||pricesAreStale()))l.textContent='Prices: hosted data as of '+hostedBuiltLabel(hostedBuiltISO)+' · live pull upgrades when reachable'}catch(e){}
+  try{const l=document.getElementById('lastRefresh');if(l&&!(typeof refreshing!=='undefined'&&refreshing)&&(!(typeof pricesPulledAt!=='undefined'&&pricesPulledAt)||pricesAreStale()))l.textContent='Prices: hosted data as of '+hostedBuiltLabel(hostedBuiltISO)+' · Refresh prices re-checks the hosted data'}catch(e){}
   const el=document.getElementById('setDataBuilt');
   if(el)el.textContent='Set data built '+(hostedBuiltISO?new Date(hostedBuiltISO).toLocaleDateString([],{year:'numeric',month:'short',day:'numeric'}):'—')+' · hosted same-origin in this app, rebuilt daily from tcgcsv.';
   try{console.info('[hosted] manifest ok built='+hostedBuiltISO+' games='+Object.keys(m.games).length)}catch(e){}
@@ -3128,6 +3145,52 @@ function fetchHostedGroups(catId){
   if(!j||!Array.isArray(j.groups))throw new Error('bad hosted groups file');
   return j.groups.map(r=>({groupId:r[0],name:r[1]||'',abbreviation:r[2]||'',publishedOn:r[3]||''}));
  }).catch(e=>{try{console.info('[hosted] groups for cat '+catId+' unavailable: '+String((e&&e.message)||e))}catch(e2){}return null});
+}
+// ---------- Cache-busted hosted refresh (Push 1.4.12) ----------
+// A manual Refresh must re-read the hosted files, not the copies
+// the service worker / memo already hold: every URL below carries
+// a one-off ?cb= stamp, so the worker's stale-while-revalidate
+// cache (keyed by full URL) misses and the fetch goes to the
+// network for the current hosted build. refreshHostedManifest
+// resolves the fresh manifest (and moves hostedBuiltISO, the
+// as-of stamp the ⋯ menu header and the Home line read), or null
+// when the hosted origin is unreachable — that null is the app's
+// TRUE-offline signal: hosted data is same-origin, so if it cannot
+// be fetched, nothing can. fetchHostedSetFresh does the same for
+// one set's JSON and, on success, replaces the memoised copy so
+// later ordinary loads see the refreshed data too; on failure it
+// returns null and leaves the previous copy untouched.
+function refreshHostedManifest(){
+ const url='assets/sets/manifest.json?cb='+Date.now();
+ return fetchTextWithTimeout(url,8000).then(t=>{
+  const m=JSON.parse(t);
+  if(!m||typeof m!=='object'||!m.games)throw new Error('bad hosted manifest');
+  hostedManifest=m;hostedBuiltISO=m.built||'';hostedManifestPromise=Promise.resolve(m);
+  const el=document.getElementById('setDataBuilt');
+  if(el)el.textContent='Set data built '+(hostedBuiltISO?new Date(hostedBuiltISO).toLocaleDateString([],{year:'numeric',month:'short',day:'numeric'}):'—')+' · hosted same-origin in this app, rebuilt daily from tcgcsv.';
+  try{console.info('[hosted] manifest refreshed built='+hostedBuiltISO)}catch(e){}
+  return m;
+ }).catch(e=>{try{console.info('[hosted] manifest refresh failed: '+String((e&&e.message)||e))}catch(e2){}return null});
+}
+async function fetchHostedSetFresh(cat,group){
+ const slug=hostedSlugForCat(cat&&cat.id);
+ if(!slug||!group||group.groupId==null)return null;
+ const key=cat.id+':'+group.groupId;
+ const url='assets/sets/'+slug+'/'+encodeURIComponent(String(group.groupId))+'.json?cb='+Date.now();
+ for(let attempt=1;attempt<=2;attempt++){
+  try{
+   const text=await fetchTextWithTimeout(url,8000);
+   const h=parseHostedSetText(text);
+   if(!h.products.length)throw new Error('empty hosted set');
+   hostedSetMemo[key]=Promise.resolve(h);
+   try{console.info('[hosted] set '+key+' refreshed bytes='+text.length+' rows='+h.products.length+' built='+h.built)}catch(e){}
+   return h;
+  }catch(e){
+   try{console.info('[hosted] set '+key+' refresh attempt '+attempt+' failed: '+String((e&&e.message)||e))}catch(e2){}
+   if(attempt<2)await new Promise(res=>setTimeout(res,300));
+  }
+ }
+ return null;
 }
 // ---------- Durable set cache (offline-first) ----------
 // The set cache used to live ONLY in sessionStorage. sessionStorage
@@ -3334,7 +3397,11 @@ function revalidateSet(cat,group,force){
    return productCache[key];
   }catch(e){
    const cur2=productCache[key];
-   if(cur2&&cur2.status==='ready'){cur2.stale=true;cur2.pullError=String((e&&e.message)||e);try{console.warn('[setCache] background live revalidation failed for '+key+': '+String((e&&e.message)||e)+' — keeping the '+(cur2.source||'current')+' copy on screen')}catch(e2){}}
+   // Push 1.4.12: a failed LIVE upgrade must not flip a set that is
+   // showing current HOSTED data to Offline — hosted is the primary
+   // copy, live is only an upgrade. Hosted copies stay non-stale;
+   // cache/index copies still mark stale as before.
+   if(cur2&&cur2.status==='ready'){if(cur2.source==='hosted'){cur2.stale=false;cur2.pullError=String((e&&e.message)||e)}else{cur2.stale=true;cur2.pullError=String((e&&e.message)||e)}try{console.warn('[setCache] background live revalidation failed for '+key+': '+String((e&&e.message)||e)+' — keeping the '+(cur2.source||'current')+' copy on screen')}catch(e2){}}
    if(currentPanel==='tracker')renderTracker();
    return cur2||null;
   }
@@ -4758,7 +4825,13 @@ function renderTracker(){
   // pill + Mark toggle + ⋯ — that is all. Scan lives in the fixed
   // ☰ drawer; Search / Grid / Filters / Missing only / Set list /
   // Add item / Add all / Remove all live in the ⋯ menu below.
-  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div>${isCustomSet?`<span class="pill set-price" title="Your set — prices are manual">Your set</span>`:`<button type="button" class="pill set-price" id="setPriceStatus" title="Refresh prices"><span class="set-price-ico" aria-hidden="true">↻</span><span class="set-price-txt">—</span></button>`}<button type="button" class="chip mark-toggle${markMode?' on':''}" id="markModeBtn" aria-pressed="${markMode}" title="Mark mode — tap a pocket to mark it collected; long-press opens the card">Mark</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
+  // Push 1.4.12: the prices pill is GONE from the header entirely
+  // (David: "Don't show time pill. Hide manual price refresh in
+  // the menu") — Row A is ‹ Back + title + Mark + ⋯ and nothing
+  // else, so the title gets the pill's old width and renders whole
+  // at phone widths. Manual refresh is the ⋯ menu's "Refresh
+  // prices" item and the as-of time is in the menu's header line.
+  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div><button type="button" class="chip mark-toggle${markMode?' on':''}" id="markModeBtn" aria-pressed="${markMode}" title="Mark mode — tap a pocket to mark it collected; long-press opens the card">Mark</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p><p id="loadSlowNote" hidden>Still loading — trying another route…</p></div>`;loadProducts();setTimeout(()=>{const n=document.getElementById('loadSlowNote');if(n&&nav.group)n.hidden=false},8000)}
   else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>Both ways to load it failed — this isn’t an empty set, it’s a failed load. The built-in index shard couldn’t be read (${esc(pc.shardError||'unavailable')}), and the live pull from tcgcsv failed too (${esc(pc.error||'network error')}). Check your connection and try again.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-retry-products>↻ Retry</button><button class="btn" data-retry-shard>↻ Retry shard</button></p></div>${inAppHintHTML()}`}
@@ -4803,7 +4876,7 @@ function renderTracker(){
    // its Sort / Show / Rarity / Dim-missing controls inline inside
    // the menu; the menu's own Add all / Remove all carry the same
    // IDs (and confirms) the Row B buttons used to.
-   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="set-menu-head">${ownedCount}/${allSingles.length} collected · ${money(ownedVal)}</div><button type="button" class="set-menu-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="set-menu-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="set-menu-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="set-menu-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="set-menu-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="set-menu-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="set-menu-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
+   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="set-menu-head">${ownedCount}/${allSingles.length} collected · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="set-menu-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="set-menu-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="set-menu-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="set-menu-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="set-menu-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="set-menu-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="set-menu-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="set-menu-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -4875,11 +4948,14 @@ function renderTracker(){
   // registered once below (closeSetMenu).
   const dots=body.querySelector('#setDotsBtn');if(dots)dots.onclick=e=>{e.stopPropagation();menuOpen=!menuOpen;const m=body.querySelector('#setMenu');if(m)m.hidden=!menuOpen;dots.setAttribute('aria-expanded',String(menuOpen))};
   body.querySelectorAll('.set-menu-item').forEach(b=>{if(b.id==='filtersBtn')return;b.addEventListener('click',()=>{menuOpen=false;const m=body.querySelector('#setMenu');if(m)m.hidden=true;if(dots)dots.setAttribute('aria-expanded','false')})});
-  // The prices pill IS the refresh control (Push 1.4.3): tapping it
-  // runs the same refreshPrices the old button did — syncSetPrice
-  // shows the spinning ↻ + "Prices refreshing…" state while it runs
-  // and the honest result (fresh stamp, or prior prices kept) after.
-  const sps=body.querySelector('#setPriceStatus');if(sps){syncSetPrice();sps.onclick=()=>{if(typeof refreshing!=='undefined'&&refreshing)return;refreshPrices()}}
+  // Manual price refresh lives in the ⋯ menu (Push 1.4.12): its
+  // "Refresh prices" item runs the same refreshPrices the top-bar
+  // and Settings buttons run — hosted-data primary (see
+  // refreshPricesCore) — and the result lands as the menu header's
+  // as-of line, the Home prices line, and a "Prices refreshed"
+  // toast. The generic menu-item closer above has already closed
+  // the menu by the time this runs, which is the feedback path.
+  const rpb=body.querySelector('#refreshPricesBtn');if(rpb)rpb.onclick=()=>{if(typeof refreshing!=='undefined'&&refreshing)return;refreshPrices()}
   // Bottom-bar missing hunt (Push 1.4.5, was page jumps in 1.4.4):
   // First missing opens the single-card close-up of the first
   // uncollected printing in the current sort order; Next missing
@@ -6257,48 +6333,48 @@ document.getElementById('slabSort').onchange=()=>{renderSlabs();saveState()};doc
 // after prices have already loaded.
 let pricesPulledAt=0;
 const PRICES_AT_KEY='mai-collector-prices-at';
-// Compact price status for the set view's Row A (Push 1.4.11): the
-// visible text is just the local time ("3:25 AM"), "Offline",
-// "Stale", "Refreshing…" or "Pending" — the full status wording
-// rides along as the pill's title / aria-label and on tap (toast,
-// wired in renderTracker). A
-// MutationObserver on the pill keeps the short form in step with
-// every status write — manual refresh, auto-refresh, stale notes.
+// Push 1.4.12: there is NO prices pill in the binder header any
+// more, so there is nothing for syncSetPrice to paint there — it
+// stays as a no-op seam for its existing callers (the lastRefresh
+// MutationObserver below and the online/offline handlers), which
+// now get their visible updates from renderTracker / renderAll:
+// the as-of time is recomputed into the ⋯ menu's header line on
+// every render (binderMenuPriceLabel) and the true-offline state
+// is the saved-copy banner (statusBar), also render-driven.
 function syncSetPrice(){
  try{
-  const el=document.getElementById('setPriceStatus');if(!el)return;
-  // Push 1.4.3: the pill is a button carrying a ↻ icon span and a
-  // text span — state text goes to the text span so the icon (and
-  // its spin animation, via the .refreshing class) survives writes.
-  const txt=el.querySelector('.set-price-txt');
-  const setT=s=>{if(txt)txt.textContent=s;else el.textContent=s};
-  // Push 1.4.11: visible label is COMPACT (time only / "Offline");
-  // the full wording goes to the tooltip AND the accessible label.
-  const setP=(short,full)=>{setT(short);el.title=full;el.setAttribute('aria-label',full)};
-  el.classList.toggle('refreshing',typeof refreshing!=='undefined'&&!!refreshing);
-  // While a refresh runs, the pill says so — it IS the refresh
-  // control now, so its feedback outranks the steady-state labels
-  // below (the ↻ icon spins via the .refreshing class as well).
-  if(typeof refreshing!=='undefined'&&refreshing){setP('Refreshing…','Prices refreshing — tap to refresh prices');return}
-  // Set-level states outrank the global pill: an index-only set has
-  // no prices at all yet, and a stale cached set must say WHICH pull
-  // its prices are from — never a bare error or a false "up to date".
-  const spc=(typeof nav!=='undefined'&&nav.cat&&nav.group&&typeof productCache!=='undefined')?productCache[nav.cat.id+':'+nav.group.groupId]:null;
-  if(spc&&spc.indexOnly){setP((typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline':'Pending',(typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline — index only: this set has no prices yet · tap to refresh prices':'Index — prices pending · tap to refresh prices');return}
-  if(spc&&spc.status==='ready'&&spc.source==='hosted'){const hb=spc.hostedBuilt?new Date(spc.hostedBuilt):null;const ht=hb&&!isNaN(hb)?hb.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';setP(ht||'Hosted','Prices from the app’s hosted set data (built '+(spc.hostedBuilt||'—')+', from tcgcsv) — tap to refresh: a live pull upgrades them to up to date when the network allows.');return}
-  // Push 1.4.11: the pill label is COMPACT by default — just the
-  // time online ("4:20 AM" beside the ↻ icon), just "Offline"
-  // offline — because at phone width the longer labels ("Prices
-  // 4:20 AM", "Offline · 4:20 AM") ellipsised the set TITLE down
-  // to "ME06: Del…". The full wording rides in the pill's title
-  // and aria-label (and the tap toast) instead.
-  if(spc&&spc.status==='ready'&&spc.stale){const sat=spc.pulledAt||pricesPulledAt;setP('Offline','Offline — prices as of '+(sat?new Date(sat).toLocaleString():'your last pull')+' · tap to refresh prices');return}
-  if(typeof navigator!=='undefined'&&navigator.onLine===false){setP('Offline','Offline — prices as of '+(pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'never pulled')+' · tap to refresh prices');return}
-  const full=document.getElementById('lastRefresh');
-  const fullTxt='Tap to refresh prices · '+((full&&full.textContent)||'')+' · Source: tcgcsv · TCGplayer data';
-  if(pricesPulledAt){const t=new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});setP(pricesAreStale()?'Stale':t,pricesAreStale()?('Prices stale — last pulled '+new Date(pricesPulledAt).toLocaleString()+' · '+fullTxt):('Prices up to date — pulled '+new Date(pricesPulledAt).toLocaleString()+' · '+fullTxt));return}
-  setP('No prices',fullTxt);
+  const el=document.getElementById('setPriceStatus');if(!el)return; // no pill since 1.4.12 — nothing to sync
  }catch(e){}
+}
+// As-of label for the binder ⋯ menu's header line (Push 1.4.12),
+// e.g. "Prices 4:20 AM". The manifest's build stamp is a full
+// timestamp, so hosted prices read as a TIME; a date-only build
+// stamp (per-set files carry "2026-12-06") reads as a DATE rather
+// than inventing a time of day. Offline wording appears here only
+// when the open set is genuinely stale (hosted unreachable at the
+// last refresh — see refreshPricesCore), never because a direct
+// tcgcsv attempt failed behind good hosted data.
+function hostedAsOfShort(iso){
+ if(!iso)return '';
+ const s=String(iso);
+ const d=new Date(s);
+ if(isNaN(d))return s.slice(0,10);
+ if(s.length>10)return 'Prices '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ return 'Prices '+d.toLocaleDateString([],{month:'short',day:'numeric'});
+}
+function binderMenuPriceLabel(pc,isCustom){
+ try{
+  if(isCustom)return 'Your set — prices are manual';
+  if(typeof refreshing!=='undefined'&&refreshing)return 'Prices refreshing…';
+  if(!pc||pc.status!=='ready')return 'Prices loading…';
+  if(pc.indexOnly)return 'Prices pending';
+  if(pc.stale){const sat=pc.pulledAt||pricesPulledAt;return 'Offline — prices as of '+(sat?new Date(sat).toLocaleString():'your last pull')}
+  if(pc.source==='hosted'){const lbl=hostedAsOfShort(hostedBuiltISO||pc.hostedBuilt);if(lbl)return lbl}
+  if(pricesPulledAt){const t=new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return pricesAreStale()?('Prices stale · '+t):('Prices '+t)}
+  if(hostedBuiltISO){const lbl2=hostedAsOfShort(hostedBuiltISO);if(lbl2)return lbl2}
+  if(pc.source==='hosted'&&pc.hostedBuilt){const lbl3=hostedAsOfShort(pc.hostedBuilt);if(lbl3)return lbl3}
+  return 'Prices not pulled yet';
+ }catch(e){return 'Prices'}
 }
 (function(){const l=document.getElementById('lastRefresh');if(l&&window.MutationObserver)new MutationObserver(()=>syncSetPrice()).observe(l,{childList:true,characterData:true,subtree:true})})();
 function paintPriceStatus(){
@@ -6345,18 +6421,22 @@ function restorePriceStatus(){
  }
 }
 // ---------- Price refresh (real) ----------
-// Every price pull — the manual Refresh buttons and the daily
-// auto-refresh below — runs through refreshPricesCore, which
-// re-pulls the ProductsAndPrices.csv for every OPENED or TRACKED set
-// and merges PRICES ONLY: each product's market price and the stored
-// price of every owned item matched by productId are updated in
-// place. Quantities, collected/trade check-offs, filing, sealed
-// items, slab prices and settings are never touched — a refresh
-// cannot move or erase collection work, and it never changes the
-// saved data's shape. The old prices stay on screen while a set is
-// being pulled; a set whose pull fails keeps its old prices
-// untouched, and the "last pulled" stamp only advances when at
-// least one set actually came back.
+// Every price pull — the manual Refresh controls (top bar,
+// Settings, and the binder ⋯ menu's "Refresh prices") and the
+// daily auto-refresh below — runs through refreshPricesCore.
+// Push 1.4.12: the refresh is HOSTED-FIRST — it re-fetches the
+// hosted same-origin manifest + set JSONs (cache-busted) for every
+// OPENED or TRACKED set and merges PRICES ONLY: each product's
+// market price and the stored price of every owned item matched by
+// productId are updated in place. A direct tcgcsv pull survives
+// only as a silent last resort for sets hosted data can't serve.
+// Quantities, collected/trade check-offs, filing, sealed items,
+// slab prices and settings are never touched — a refresh cannot
+// move or erase collection work, and it never changes the saved
+// data's shape. The old prices stay on screen while a set is being
+// pulled; a set that can't be refreshed keeps its old prices
+// untouched, and Offline is declared only when the hosted origin
+// itself was unreachable and nothing could be applied.
 let refreshing=false;
 let autoPriceAttemptAt=0; // last auto-refresh attempt (ms) — a failed auto pull backs off instead of retrying on every foreground flicker
 const AUTO_PRICE_RETRY_MS=15*60*1000;
@@ -6418,62 +6498,97 @@ async function refreshPricesCore(opts){
  opts=opts||{};
  if(refreshing)return null;
  const targets=collectPriceTargets();
- if(!targets.length)return {empty:true,changed:0,done:0,failed:0,total:0};
+ if(!targets.length)return {empty:true,changed:0,done:0,failed:0,total:0,hostedDone:0,liveDone:0,hostedReachable:false};
  refreshing=true;
  const label=document.getElementById('lastRefresh');
  if(label)label.textContent=opts.auto
   ?'Prices: auto-refreshing '+targets.length+' tracked set'+(targets.length===1?'':'s')+'…'
   :'Prices: refreshing '+targets.length+' set'+(targets.length===1?'':'s')+'…';
- let changed=0,done=0,failed=0,liveDone=0;
+ // Push 1.4.12 — HOSTED DATA IS THE REFRESH. Step 0: re-fetch the
+ // hosted manifest (cache-busted). It is same-origin, so its
+ // success/failure is the reachability truth for the whole
+ // refresh: manifest back = hosted data is current and any set
+ // that re-applies from it has refreshed, full stop; manifest
+ // unreachable = true offline territory, where (and only where)
+ // the Offline state may appear.
+ const man=await refreshHostedManifest();
+ const hostedReachable=!!man;
+ let changed=0,done=0,failed=0,liveDone=0,hostedDone=0;
  for(let i=0;i<targets.length;i++){
   const t=targets[i];
-  if(i>0)await new Promise(r=>setTimeout(r,650)); // stagger the pulls so a long tracked list doesn't hammer tcgcsv / the proxies at once
+  let applied=false;
+  // Primary: the hosted same-origin set JSON, cache-busted.
   try{
-   const txt=await tcgFetchText('https://tcgcsv.com/tcgplayer/'+t.catId+'/'+t.groupId+'/ProductsAndPrices.csv',x=>x.split('\n',1)[0].indexOf('productId')>-1);
-   const fresh=parseProductsCSV(txt);
-   const pc=productCache[t.key];
-   if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
-    changed+=mergeFreshPrices(pc,fresh);
-    if(pc.indexOnly){pc.indexOnly=false;pc.source='live';pc.stale=false;pc.pulledAt=Date.now()} // an index-only set just got its real list — prices have landed
-   } else {
-    // A tracked set not loaded yet this session: its fresh list
-    // becomes the cached list, so opening it later today shows
-    // these prices at once — and its owned items reprice now.
-    productCache[t.key]={status:'ready',products:fresh,catId:t.catId,groupId:t.groupId,groupName:t.groupName||'',source:'live',pulledAt:Date.now()};
-    migrateLegacyItemsFor(productCache[t.key]);repriceItems(fresh);
-   }
-   await cacheSetProducts(t.key,productCache[t.key].products);
-   storeGroupCsv(t.catId,t.groupId,t.groupName||'',txt); // folder mode: the set's source file refreshes with its prices, as on a normal open
-   done++;liveDone++;
-  }catch(e){
-   // Live route failed for this set: the hosted same-origin copy is
-   // the refresh fallback (Push 1.4) — if it is newer than what the
-   // set currently shows, it lands as the set's prices ("as of" the
-   // hosted build) instead of the set simply failing.
-   let hostedApplied=false;
-   try{
-    const h=await fetchHostedSet({id:t.catId},{groupId:t.groupId});
-    if(h&&h.products.length){
-     const pc=productCache[t.key];
-     if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
-      if(pc.indexOnly||(h.builtTs||0)>=(pc.pulledAt||0)){changed+=mergeFreshPrices(pc,h.products);pc.indexOnly=false;pc.source='hosted';pc.hostedBuilt=h.built;pc.stale=false;pc.pulledAt=h.builtTs||pc.pulledAt||Date.now();hostedApplied=true}
-     } else if(!pc||pc.status!=='ready'){
-      productCache[t.key]={status:'ready',products:h.products,catId:t.catId,groupId:t.groupId,groupName:t.groupName||h.name||'',source:'hosted',hostedBuilt:h.built,pulledAt:h.builtTs||Date.now()};
-      migrateLegacyItemsFor(productCache[t.key]);repriceItems(h.products);hostedApplied=true;
+   const h=await fetchHostedSetFresh({id:t.catId},{groupId:t.groupId});
+   if(h&&h.products.length){
+    const pc=productCache[t.key];
+    if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
+     if(pc.source==='live'&&!pc.indexOnly&&(pc.pulledAt||0)>(h.builtTs||0)){
+      // A live pull newer than the hosted build is already on
+      // screen — refreshing must never downgrade it. This set
+      // counts as refreshed (its prices were checked against the
+      // hosted build and are newer), values untouched.
+      pc.stale=false;applied=true;
+     } else {
+      changed+=mergeFreshPrices(pc,h.products);
+      pc.indexOnly=false;pc.source='hosted';pc.hostedBuilt=h.built;pc.stale=false;pc.pulledAt=h.builtTs||pc.pulledAt||Date.now();
+      await cacheSetProducts(t.key,pc.products,pc.pulledAt);
+      applied=true;
      }
-     if(hostedApplied)await cacheSetProducts(t.key,productCache[t.key].products,productCache[t.key].pulledAt);
+    } else {
+     productCache[t.key]={status:'ready',products:h.products,catId:t.catId,groupId:t.groupId,groupName:t.groupName||h.name||'',source:'hosted',hostedBuilt:h.built,pulledAt:h.builtTs||Date.now()};
+     migrateLegacyItemsFor(productCache[t.key]);repriceItems(h.products);
+     await cacheSetProducts(t.key,productCache[t.key].products,productCache[t.key].pulledAt);
+     applied=true;
     }
-   }catch(e2){}
-   if(hostedApplied)done++;else failed++;
-  } // a set that got neither keeps its last good prices — nothing was written for it
+    if(applied)hostedDone++;
+   }
+  }catch(e){/* hosted miss for this set — the silent fallback below decides */}
+  if(!applied){
+   // Silent last resort ONLY: a direct tcgcsv pull for a set the
+   // hosted data doesn't cover (or couldn't serve). It writes NO
+   // status text and sets NO stale flag — its failure is swallowed
+   // here, so it can never flip the app to Offline behind good
+   // hosted data; the caller decides Offline purely from
+   // hostedReachable + the overall result.
+   try{
+    const txt=await tcgFetchText('https://tcgcsv.com/tcgplayer/'+t.catId+'/'+t.groupId+'/ProductsAndPrices.csv',x=>x.split('\n',1)[0].indexOf('productId')>-1);
+    const fresh=parseProductsCSV(txt);
+    const pc=productCache[t.key];
+    if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
+     changed+=mergeFreshPrices(pc,fresh);
+     if(pc.indexOnly){pc.indexOnly=false;pc.source='live'}pc.stale=false;pc.pulledAt=Date.now();
+    } else {
+     productCache[t.key]={status:'ready',products:fresh,catId:t.catId,groupId:t.groupId,groupName:t.groupName||'',source:'live',pulledAt:Date.now()};
+     migrateLegacyItemsFor(productCache[t.key]);repriceItems(fresh);
+    }
+    await cacheSetProducts(t.key,productCache[t.key].products);
+    try{storeGroupCsv(t.catId,t.groupId,t.groupName||'',txt)}catch(e){}
+    applied=true;liveDone++;
+   }catch(e){/* silent by design — see above */}
+  }
+  if(applied)done++;else failed++;
  }
  refreshing=false;
- if(liveDone)markPricesFresh(); // the "up to date" stamp only moves when a LIVE pull actually landed — hosted-only refreshes keep their honest "as of" date
+ if(liveDone)markPricesFresh(); // the "up to date" stamp only moves when a LIVE pull actually landed — hosted refreshes keep their honest manifest "as of" time
+ // True offline ONLY: nothing applied AND the hosted origin itself
+ // was unreachable. Mark the ready sets stale so the binder shows
+ // the existing saved-copy banner ("Offline — showing your saved
+ // copy of this set · prices as of …"); when hosted data loaded
+ // for anything, no set is marked stale by a refresh.
+ if(!done&&failed&&!hostedReachable){
+  targets.forEach(t=>{const pc=productCache[t.key];if(pc&&pc.status==='ready')pc.stale=true});
+ }
  postTargetsToSw();
- return {empty:false,changed:changed,done:done,failed:failed,total:targets.length,liveDone:liveDone};
+ return {empty:false,changed:changed,done:done,failed:failed,total:targets.length,liveDone:liveDone,hostedDone:hostedDone,hostedReachable:hostedReachable,manifestBuilt:hostedBuiltISO};
 }
 // Manual Refresh: a force-refresh — it pulls now regardless of when
-// the last pull was.
+// the last pull was. Push 1.4.12: success is a HOSTED refresh — the
+// status line names the hosted build's as-of stamp and the user
+// gets a "Prices refreshed" confirmation (toast + status line).
+// Total failure splits honestly: hosted unreachable = Offline
+// (saved-copy banner, set by refreshPricesCore); hosted reachable
+// but a set unserved = prices kept, no Offline claim.
 async function refreshPrices(){
  if(refreshing)return;
  if(!collectPriceTargets().length){
@@ -6483,14 +6598,26 @@ async function refreshPrices(){
  const r=await refreshPricesCore({auto:false});
  if(!r)return;
  const stamp=new Date().toLocaleString();
+ const asOf=r.manifestBuilt?new Date(r.manifestBuilt).toLocaleString():'';
  if(r.done&&!r.failed){
-  setPriceStatus('Prices: refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Last refresh '+stamp+': re-pulled '+r.done+' tracked set'+(r.done===1?'':'s')+' from tcgcsv, '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Quantities and filing were not touched.');
+  if(r.liveDone&&!r.hostedDone){
+   setPriceStatus('Prices: refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Last refresh '+stamp+': re-pulled '+r.done+' tracked set'+(r.done===1?'':'s')+', '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Quantities and filing were not touched.');
+  } else {
+   setPriceStatus('Prices: refreshed · hosted data as of '+(asOf||stamp)+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Prices refreshed '+stamp+' from the app’s hosted set data'+(asOf?' (built '+asOf+')':'')+': '+r.done+' tracked set'+(r.done===1?'':'s')+' re-checked, '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Quantities and filing were not touched.');
+  }
+  toast('Prices refreshed'+(r.changed?' — '+r.changed+' price'+(r.changed===1?'':'s')+' changed':''));
   renderAll();
  } else if(r.done){
-  setPriceStatus('Prices: refreshed '+r.done+' of '+r.total+' sets '+stamp+' · '+r.failed+' failed — tap Refresh to retry those','Last refresh '+stamp+': re-pulled '+r.done+' of '+r.total+' tracked sets, '+r.changed+' prices changed. The sets that failed kept their previous prices — tap Refresh prices to retry them.');
+  setPriceStatus('Prices: refreshed '+r.done+' of '+r.total+' sets · hosted data as of '+(asOf||stamp)+' · '+r.failed+' kept their previous prices','Last refresh '+stamp+': '+r.done+' of '+r.total+' tracked sets refreshed from hosted data, '+r.changed+' prices changed. The rest kept their previous prices — tap Refresh prices to retry them.');
+  toast('Prices refreshed for '+r.done+' of '+r.total+' sets');
+  renderAll();
+ } else if(!r.hostedReachable){
+  setPriceStatus('Prices: offline — showing your last good prices · they’ll refresh when hosted data is reachable again','You’re offline: the app’s hosted price data couldn’t be reached, so nothing changed — your last good prices are still on screen, and the binder shows its saved copy. Prices refresh themselves when you’re back online.');
+  toast('Offline — showing your saved prices');
   renderAll();
  } else {
-  setPriceStatus('Prices: refresh failed — showing your last good prices. Check your connection and tap Refresh to retry.','The refresh didn’t come back from tcgcsv, so nothing changed — your last good prices are still on screen. Check your connection and tap Refresh prices to try again.');
+  setPriceStatus('Prices: refresh didn’t update any set — showing your last good prices','Hosted data answered, but no tracked set could be updated from it and the direct pull didn’t come back either, so nothing changed — your last good prices are still on screen. Tap Refresh prices to try again.');
+  toast('Refresh didn’t update any prices — your last good prices are still on screen');
  }
 }
 // ---------- Daily auto-refresh ----------
@@ -6528,7 +6655,8 @@ async function maybeAutoRefreshPrices(reason){
   renderAll();
  } else {
   const when=pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'';
-  setPriceStatus('Prices: stale — auto-refresh couldn’t reach tcgcsv'+(when?' · showing prices from '+when:'')+' · tap Refresh to retry','Auto-refresh couldn’t reach tcgcsv, so your last good prices are still on screen. It retries when you reopen the app, or tap Refresh prices now.');
+  setPriceStatus('Prices: stale — auto-refresh couldn’t reach the hosted price data'+(when?' · showing prices from '+when:'')+' · tap Refresh to retry','Auto-refresh couldn’t reach the app’s hosted price data, so your last good prices are still on screen. It retries when you reopen the app, or tap Refresh prices now.');
+  renderAll(); // Push 1.4.12: a true-offline auto-refresh surfaces the saved-copy banner refreshPricesCore marked
  }
 }
 // ---------- Service-worker background prices ----------
@@ -6619,8 +6747,8 @@ async function priceCheckCycle(reason){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')priceCheckCycle('foreground')});
 window.addEventListener('focus',()=>{priceCheckCycle('foreground')});
-window.addEventListener('online',()=>{autoPriceAttemptAt=0;priceCheckCycle('online');syncSetPrice()});
-window.addEventListener('offline',()=>{syncSetPrice()});
+window.addEventListener('online',()=>{autoPriceAttemptAt=0;priceCheckCycle('online');syncSetPrice();if(typeof currentPanel!=='undefined'&&currentPanel==='tracker'&&typeof nav!=='undefined'&&nav.group)renderTracker()});
+window.addEventListener('offline',()=>{syncSetPrice();if(typeof currentPanel!=='undefined'&&currentPanel==='tracker'&&typeof nav!=='undefined'&&nav.group)renderTracker()});
 if('serviceWorker' in navigator){try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='mai-prices-updated')adoptPendingSwPrices()})}catch(e){}}
 registerPriceSync();
 setTimeout(()=>priceCheckCycle('launch'),1200); // launch check, just after the first paint and the saved-state load have settled
