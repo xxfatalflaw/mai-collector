@@ -977,6 +977,41 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 #homeYourSets .ys-row{margin-bottom:6px}
 #homeYourSets .ys-row:last-child{margin-bottom:0}
 #homeYourSets .ys-empty{color:var(--muted);font-size:13px;margin:0}
+/* Push 1.4.10 — binder header Row A can NEVER overflow, at any
+   width or pill text. The 1.4.9 failure: the title carried
+   overflow-wrap:anywhere with flex-basis 170px, so once the fixed
+   ☰ + ‹ Back landed it collapsed into a narrow column and wrapped
+   per-character ("ME / 06: / Delt / a / Reig / n"); and the prices
+   pill was flex:0 0 auto + nowrap, so the long offline label
+   ("Offline — prices as of 4:20 AM") pushed Scan and ⋯ off the
+   right edge — horizontal page scroll, ⋯ untappable, card art
+   squeezed. The contract now: the row never wraps and clips
+   nothing it shouldn't; the title is the flexible item with
+   min-width:0 and single-line ellipsis (never per-character
+   wrap); the pill may shrink to a max-width with its text
+   ellipsised (its short labels come from syncSetPrice); Back,
+   Scan and ⋯ are flex:none — always full-size, fully inside the
+   viewport, always tappable. Row B gets the same no-overflow
+   treatment so the binder has no horizontal scroll anywhere, and
+   the binder fit maths (which measures the header's height) is
+   untouched — Row A stays exactly one row tall, so card art size
+   never depends on the header's state. */
+.set-row-a{flex-wrap:nowrap;overflow:hidden;max-width:100%}
+.set-title{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal}
+.set-row-a .set-price{flex:0 1 auto;min-width:0;max-width:min(46vw,260px);overflow:hidden;text-overflow:ellipsis}
+.set-price .set-price-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.set-price .set-price-ico{flex:0 0 auto}
+.set-row-a .set-back,.set-row-a .set-act,.set-row-a .set-iconbtn{flex:0 0 auto}
+.set-row-b{overflow:hidden;max-width:100%}
+.set-row-b input[type=text]{min-width:0}
+.set-owned{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Narrow phones: a slightly smaller title and tighter gaps buy
+   the title real letters back from the ellipsis in the worst
+   (longest-pill) state, without touching the row's height. */
+@media(max-width:560px){
+.set-row-a{gap:6px}
+.set-title{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -1060,7 +1095,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.9 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.10 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -4266,7 +4301,7 @@ function renderTrackerTree(body){
    const cOpen=treeOpen.cats[c.id]!==undefined?treeOpen.cats[c.id]:(treeOpen.games[g.name]===true||treeCatOpen(c));treeOpen.cats[c.id]=cOpen;treeOpen.games[g.name]=cOpen; // a tree left expanded at the old game level stays expanded; after that the category flag alone rules, so the row can still collapse
    const trackedCount=trackedGroupIds(c.id).size;
    const setCount=trackedCount?` · ${trackedCount} tracked`:'';
-   html+=`<div class="tnode"><button type="button" class="trow tcat tsolo" data-tcat="${c.id}" aria-expanded="${cOpen}"><span class="tchev">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span><span class="act-btn" data-action-btn data-act-kind="category" data-act-cat="${esc(String(c.id))}" data-act-name="${esc(c.display||c.name)}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(c.display||c.name)}">Action</span></button>`;
+   html+=`<div class="tnode"><button type="button" class="trow tcat tsolo" data-tcat="${c.id}" aria-expanded="${cOpen}"><span class="tchev">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span><span class="act-btn" data-action-btn data-act-kind="game" data-act-game="${esc(g.name)}" data-act-cats="${esc(String(c.id))}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(g.name)}">Action</span></button>`;
    if(cOpen){
     if(!gc)loadGroupsFor(c.id);
     html+=`<div class="tkids tk-group tk-flat">`;
@@ -6155,10 +6190,14 @@ function syncSetPrice(){
   // no prices at all yet, and a stale cached set must say WHICH pull
   // its prices are from — never a bare error or a false "up to date".
   const spc=(typeof nav!=='undefined'&&nav.cat&&nav.group&&typeof productCache!=='undefined')?productCache[nav.cat.id+':'+nav.group.groupId]:null;
-  if(spc&&spc.indexOnly){setT((typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline — index only · prices pending':'Index · prices pending');return}
+  if(spc&&spc.indexOnly){setT((typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline · index only':'Index · prices pending');return}
   if(spc&&spc.status==='ready'&&spc.source==='hosted'){setT('Prices as of '+(spc.hostedBuilt?hostedBuiltLabel(spc.hostedBuilt):'hosted data'));el.title='Prices from the app’s hosted set data (built '+(spc.hostedBuilt||'—')+', from tcgcsv) — tap to refresh: a live pull upgrades them to up to date when the network allows.';return}
-  if(spc&&spc.status==='ready'&&spc.stale){const sat=spc.pulledAt||pricesPulledAt;setT(sat?('Offline — prices as of '+new Date(sat).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — showing your saved copy');return}
-  if(typeof navigator!=='undefined'&&navigator.onLine===false){setT(pricesPulledAt?('Offline — prices as of '+new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — no prices pulled yet');return}
+  // Push 1.4.10: the offline pill label is SHORT ("Offline · 4:20 AM")
+  // — the long "Offline — prices as of …" wording overflowed header
+  // Row A and pushed Scan / ⋯ off screen. The full wording rides in
+  // the pill's title (and the tap toast) instead.
+  if(spc&&spc.status==='ready'&&spc.stale){const sat=spc.pulledAt||pricesPulledAt;el.title='Offline — prices as of '+(sat?new Date(sat).toLocaleString():'your last pull')+' · tap to refresh prices';setT(sat?('Offline · '+new Date(sat).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline · saved copy');return}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){el.title='Offline — prices as of '+(pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'never pulled')+' · tap to refresh prices';setT(pricesPulledAt?('Offline · '+new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline · no prices yet');return}
   const full=document.getElementById('lastRefresh');
   el.title='Tap to refresh prices · '+((full&&full.textContent)||'')+' · Source: tcgcsv · TCGplayer data';
   if(pricesPulledAt){const t=new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});setT((pricesAreStale()?'Prices stale · ':'Prices ')+t);return}
