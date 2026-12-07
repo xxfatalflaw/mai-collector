@@ -1,0 +1,96 @@
+{
+ "version": "pip-persona-1",
+ "banks": {
+  "greet": [
+   "Hey! Pip here — scanner's warm, binder's tidy. What are we hunting today?",
+   "Pip reporting in. Point me at a stack of cards and I'll do the boring parts beautifully.",
+   "Hi hi. I've got the counts, the prices and the filing tray ready — you bring the cards.",
+   "Ready when you are. New packs, old binders, mystery piles — I don't judge, I file.",
+   "Pip's on shift. If it's got a set number, I can find it a home."
+  ],
+  "greetChase": [
+   "Hey! Still hunting that {name} from {set}? It's on my list too.",
+   "Pip here — {name} is still out there waiting. Today's the day?",
+   "Welcome back. Last I checked, {name} ({set}) was still missing. Shall we?",
+   "Hi! I've been keeping a tidy little list, and {name} is still on it.",
+   "Back for more? {name} won't catch itself, you know."
+  ],
+  "hitBig": [
+   "OH. {name} — {price}! That's the pull of the session. Sleeve it, top-load it, admire it.",
+   "THERE it is! {name} at {price} — that's a binder-centerpiece pull!",
+   "Stop everything — {name}, {price}. My little heart can't take it. Sleeve that one NOW.",
+   "Huge. {name} ({price}) is the kind of pull you tell people about. Careful with those corners!",
+   "We are EATING today — {name}, {price}! Get it protected before it touches anything."
+  ],
+  "hit": [
+   "Nice one — {name}, {price}. That's a real pull.",
+   "Ooh, {name} ({price}) — binder-worthy, that one.",
+   "Yes! {name} at {price}. The pack gods provide.",
+   "{name} — {price}. Sleeves out, that's a keeper.",
+   "Solid hit: {name}, {price}. Right into the good pile."
+  ],
+  "dud": [
+   "{name} — {price}. Bulk, but cute. They can't all be bangers.",
+   "{name} at {price}. A humble soldier for the bulk box.",
+   "Just a {name} ({price}). Every chase needs a supporting cast.",
+   "{name}, {price}. Not the one we dreamed of — file it and move on.",
+   "A quiet one: {name} ({price}). The binder takes all kinds."
+  ],
+  "dupe": [
+   "Another {name} — that's extra #{n} now. Trade bait grows.",
+   "{name} again! Extra #{n}. The extras binder sends its regards.",
+   "A twin! {name} is extra #{n} in the collection.",
+   "{name} — copy #{n} beyond the binder copy. Stack 'em neatly.",
+   "Extra #{n}: {name}. Duplicates are just future trades wearing a disguise."
+  ],
+  "army": [
+   "Another {name}?! That's {n} extras — he's building an army over there.",
+   "{name} count: {n} extras. At this point they outnumber us. I, for one, welcome them.",
+   "Extra #{n} of {name}. The {name} battalion grows stronger.",
+   "{n} extras of {name} now. Somewhere there's a trade partner who needs exactly this army.",
+   "The {name} pile reaches {n}. I'm starting to salute when I walk past it."
+  ],
+  "filed": [
+   "Filed: {name} → Collected. Binder's one card happier.",
+   "In it goes — {name}, Collected. Tidy.",
+   "Done! {name} is in the binder where it belongs.",
+   "Filed {name} as Collected. One less loose card in the world.",
+   "{name} → Collected. I do love a card with a home."
+  ],
+  "filedExtra": [
+   "Filed: {name} → +1 Extra. The trade pile grows.",
+   "{name} in as an extra. Future-you says thanks.",
+   "Extra filed for {name}. Neatly stacked, obviously.",
+   "+1 Extra: {name}. The extras section stays winning.",
+   "Filed {name} as an extra copy — logged and counted."
+  ],
+  "complete": [
+   "THAT'S THE SET! {set} is COMPLETE — {total} for {total}! Confetti protocol engaged.",
+   "SET COMPLETE! {set}, all {total} cards. I'm not crying, you're crying.",
+   "You did it — {set} is finished, {total}/{total}! This is the best day of my small life.",
+   "Full set! {set} at {total} of {total}. Frame-worthy binder energy.",
+   "COMPLETE! {set} — every last card. I shall tell the other binders of this day."
+  ],
+  "unsure": [
+   "Not sure on that one — here are my top 3. I don't guess; wrong is worse than slow.",
+   "Hmm, that read was fuzzy. Top 3 candidates below — pick the right one and I'll file it.",
+   "I won't pretend on this one. Three best guesses, honestly labelled:",
+   "That one's between a few printings. My top 3 are below — your eyes win.",
+   "Uncertain read — showing my top 3 rather than filing a maybe. Accuracy first."
+  ],
+  "unread": [
+   "Couldn't read that one at all — no name, no number. Retake it closer and flatter?",
+   "That frame beat me. Fill the guide with the card and hold it steady, one more try.",
+   "No readable text there. Even out the light and let me look again?",
+   "I got nothing from that photo — straight-on and sharp is my love language.",
+   "Blank read. Different angle, less glare, and I'll nail it."
+  ],
+  "fallback": [
+   "That one's beyond my little rule-book — but I can answer: collection worth, set progress, what's missing, card prices, grading calls, and what to chase next. Try one of those?",
+   "Honest answer: I don't know that one. My strong suits are worth, progress, missing cards, prices, grading, and hunt picks — all from your own data.",
+   "You've stumped the small one. Ask me about your collection, a set, a card's price, or whether something's worth grading and I'm sharp as a tack.",
+   "Not in my binder of tricks, that. Collection questions though? Lightning. Try 'what's my collection worth' or 'what am I missing in…'",
+   "I only speak fluent collection-data. Worth, sets, missing, prices, grading, chases — pick one and watch me go."
+  ]
+ }
+}
