@@ -14,7 +14,7 @@
    feature: the Firebase/pings worker code was removed with the
    Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
    one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v20';
+var CACHE = 'mai-collector-shell-v21';
 var SHELL = [
   './',
   './index.html',
@@ -117,9 +117,9 @@ self.addEventListener('fetch', function (event) {
    'mai-price-targets' message below) and the worker keeps it in
    IndexedDB. On background sync / periodic sync — Chrome, an
    installed PWA, and only where the browser grants it — the worker
-   pulls fresh prices for those sets (staggered, through the same
-   CORS-proxy chain the page uses, since tcgcsv sends no CORS
-   header) and stashes them in IndexedDB as 'pending'. A service
+   pulls fresh prices for those sets (staggered; hosted same-origin
+   data first, then a direct tcgcsv fetch — never third-party
+   proxies) and stashes them in IndexedDB as 'pending'. A service
    worker cannot read or write the page's localStorage /
    sessionStorage, so it cannot push prices into the collection
    itself: the page adopts the pending prices (prices only) on its
@@ -165,12 +165,6 @@ function swIdbSet(key, val) {
     });
   });
 }
-function swStripJina(text) {
-  var marker = 'Markdown Content:';
-  var i = text.indexOf(marker);
-  if (i === -1) return text;
-  return text.slice(i + marker.length).replace(/^\s+/, '');
-}
 function swFetchText(url, ms, outerSignal) {
   var ctl = new AbortController();
   var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms);
@@ -186,17 +180,13 @@ function swFetchText(url, ms, outerSignal) {
   }).then(function (t) { cleanup(); return t; }, function (e) { cleanup(); throw e; });
 }
 function swRouteRace(url, validate, MS, pass) {
-  // Same parallel race as the page's tcgFetchText (Push 1.3): all
-  // routes start at once, the first valid response wins, losers are
-  // aborted, ~12s per-route timeout, per-route logging.
-  var jina = function (signal) { return swFetchText('https://r.jina.ai/' + url, MS, signal).then(swStripJina); };
+  // Direct fetch only — same policy as the page (Push 1.4.11): no
+  // third-party CORS proxies, so the tracked-set list in the URLs
+  // is never handed to outside proxy operators. tcgcsv's missing
+  // CORS header means this usually fails in a browser context;
+  // the hosted same-origin set data above is the primary path and
+  // a failed direct attempt just keeps the last good prices.
   var tries = [
-    { name: 'jina', run: jina },
-    { name: 'allorigins', run: function (s) { return swFetchText('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), MS, s); } },
-    { name: 'codetabs', run: function (s) { return swFetchText('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url), MS, s); } },
-    { name: 'corsproxy', run: function (s) { return swFetchText('https://corsproxy.io/?url=' + encodeURIComponent(url), MS, s); } },
-    { name: 'corslol', run: function (s) { return swFetchText('https://api.cors.lol/?url=' + encodeURIComponent(url), MS, s); } },
-    { name: 'jina-retry', run: function (s) { return new Promise(function (res, rej) { if (s && s.aborted) { rej(new Error('Aborted')); return; } var t = setTimeout(res, 1500); if (s && s.addEventListener) s.addEventListener('abort', function () { clearTimeout(t); rej(new Error('Aborted')); }, { once: true }); }).then(function () { return jina(s); }); } },
     { name: 'direct', run: function (s) { return swFetchText(url, MS, s); } }
   ];
   return new Promise(function (resolve, reject) {
@@ -272,9 +262,9 @@ function swPricesStale(ts) {
   return (Date.now() - ts) > 24 * 60 * 60 * 1000;
 }
 /* Push 1.4: the worker tries the hosted same-origin set JSON FIRST
-   (no proxy involved — the path that survives Tailscale and hostile
-   networks), and only falls back to the proxy chain for sets with
-   no hosted file. Hosted rows are the builder's compact arrays:
+   (the path that survives Tailscale and hostile networks), and
+   only falls back to a direct tcgcsv fetch for sets with no
+   hosted file. Hosted rows are the builder's compact arrays:
    [productId, subType, name, number, rarity, marketPrice, imageUrl,
    cleanName, power, cost, traits]. */
 var SW_HOSTED_SLUGS = { '3': 'pokemon', '1': 'magic', '2': 'yugioh', '68': 'onepiece', '71': 'lorcana', '63': 'digimon', '27': 'dragonball-super', '80': 'dragonball', '86': 'gundam', '62': 'flesh-and-blood', '89': 'riftbound' };

@@ -205,9 +205,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .pocket-ctl .pocket-toggle{height:19px;min-height:19px;font-size:10.5px}
 .pocket-ctl .pocket-qty{height:19px}
 .pocket-ctl .pocket-qty button{width:19px;height:19px;min-height:19px}
-.pocket.missing .pocket-art img{filter:grayscale(1);opacity:.55}
-.pocket.missing .pocket-info{opacity:.75}
-.prodthumb.missing-thumb{filter:grayscale(1);opacity:.55}
+.pocket.missing .pocket-art img{opacity:.55}
+.pocket.missing .pocket-info{opacity:1}
+.prodthumb.missing-thumb{opacity:.55}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:var(--card);color:var(--ink);border:1px solid var(--accent);border-radius:999px;padding:10px 16px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:90;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 /* The toast itself never takes taps (clicks pass through to the page),
@@ -218,7 +218,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .toast button{pointer-events:auto}
 .pocket-art img{width:100%;height:100%;object-fit:contain;border-radius:5px;background:var(--card);display:block;-webkit-user-drag:none;user-select:none}
 .pocket-art img.img-hide{display:none}
-.card-detail-img.missing-img{filter:grayscale(1);opacity:.6}
+/* Push 1.4.11: the close-up NEVER mutes a missing card — full
+   colour, full brightness; missing there is the banner + lines. */
+.detail-miss-banner{display:inline-block;background:rgba(10,6,20,.85);color:#fecaca;border:1px solid rgba(248,113,113,.65);border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+@media (prefers-color-scheme: light){.detail-miss-banner{color:#fca5a5}}
 .detail-stage{position:relative;touch-action:pan-y}
 .detail-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 84%,transparent);color:var(--ink);font-size:25px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:2;padding:0;box-shadow:var(--shadow)}
 .detail-nav.prev{left:8px}.detail-nav.next{right:8px}
@@ -308,24 +311,23 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .tkids.tk-group{margin-left:36px}
 .tkids.tk-group.tk-flat{margin-left:18px}
 .tarrow{color:var(--accent2);font-size:18px;margin-left:2px;flex:0 0 auto}
-/* Push 1.4.9 — Action buttons replace every swipe. One round
-   "Action" button sits at the right end of each set / category /
-   game row (Sets list + Add sheet); tapping it opens the single
-   shared popup menu (#actionMenu) anchored to the button. Set rows
-   in the Sets list pair a main open-button with the Action button
-   inside one .trow shell. */
-.act-btn{flex:0 0 auto;align-self:center;min-height:36px;min-width:64px;padding:5px 13px;border-radius:999px;border:1px solid var(--accent);background:var(--card2);color:var(--accent2);font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1.15;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.act-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
-.act-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Push 1.4.11 — banner-tap menus: there are NO per-row buttons.
+   The row banner itself is the menu trigger (class .banner-row,
+   attribute [data-banner]); tapping / clicking it, or pressing
+   Enter / Space while it is focused, opens the single shared
+   popup menu (#actionMenu) anchored to the row. The only things
+   left on a row are its name / meta, state chips ("Added",
+   tracked counts) and the expand chevron as a visual indicator. */
+.banner-row{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.banner-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.banner-row:hover{border-color:var(--accent)}}
 .action-menu{position:fixed;z-index:600;min-width:196px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
 .action-menu[hidden]{display:none}
 .action-item{display:block;width:100%;min-height:42px;padding:8px 12px;border:none;background:none;color:var(--ink);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
 .action-item:hover,.action-item:focus-visible{background:var(--card2);outline:none}
 .action-item.danger{color:var(--danger)}
-.trow.set-row{cursor:default}
-.set-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--ink);text-align:left;cursor:pointer;padding:0;min-height:40px;font:inherit}
-.set-main .tg-name{flex:1 1 auto}
-.set-main:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.trow.set-row{cursor:pointer}
+.set-row .tg-name{flex:1 1 auto;min-width:0}
 /* Push 1.4.8 — the Add sheet's own toast bar: the global toast sits
    under the modal dialog, so adds/removes made inside the sheet
    report here instead, with a reachable Undo button. */
@@ -829,18 +831,19 @@ body.binder-fit .book{height:100%}
 .binder-wrap{--foot:43px}
 .pocket-info{bottom:41px}
 }
-/* Missing vs collected (Push 1.4.3): missing art stays READABLE —
-   full colour at 85% saturation, no dim — inside a dashed border,
-   with a small "Missing" chip over the art's top-left corner.
-   Collected pockets keep the solid border and gain a ✓ disc at
-   the art's top-right. The old heavy grayscale + 55% dim survives
-   only behind the Filters → "Dim missing cards" toggle
-   (body.dim-missing, default OFF). */
+/* Missing vs collected (Push 1.4.11, David): in the BINDER a
+   missing card is a GHOST — art at 55% opacity over the dark
+   pocket, colours intact and readable (NO grayscale, NO
+   desaturation), inside a dashed border, with a small "Missing"
+   chip over the art's top-left corner — so owned (full
+   brightness, solid border, ✓ disc at the top-right) vs missing
+   reads instantly while flipping pages. The treatment is fixed:
+   there is no "Dim missing" setting any more. The single-card
+   close-up does NOT ghost: it renders full colour / brightness
+   and shows missing only via its Missing banner + lines. */
 .pocket.missing{border-style:dashed}
-.pocket.missing .pocket-art img{filter:saturate(.85);opacity:1}
+.pocket.missing .pocket-art img{filter:none;opacity:.55}
 .pocket.missing .pocket-info{opacity:1}
-body.dim-missing .pocket.missing .pocket-art img{filter:grayscale(.85);opacity:.55}
-body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 .binder-wrap[data-cols="3"] .pocket.missing .pocket-art{border-style:dashed}
 .pocket-check{position:absolute;top:4px;right:4px;z-index:2;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:var(--shadow);pointer-events:none}
 .pocket-miss{position:absolute;top:4px;left:4px;z-index:2;background:rgba(10,6,20,.85);color:#fecaca;border:1px solid rgba(248,113,113,.65);border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}
@@ -998,7 +1001,13 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
    never depends on the header's state. */
 .set-row-a{flex-wrap:nowrap;overflow:hidden;max-width:100%}
 .set-title{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal}
-.set-row-a .set-price{flex:0 1 auto;min-width:0;max-width:min(46vw,260px);overflow:hidden;text-overflow:ellipsis}
+.set-row-a .set-price{flex:0 0 auto;min-width:0;overflow:hidden}
+/* Push 1.4.11: the pill is COMPACT by default — its visible text is
+   just the time ("4:20 AM", with the ↻ icon in front) online, or
+   "Offline" offline; the full status wording rides in its title /
+   aria-label (set by syncSetPrice). It never shrinks or ellipsises
+   (flex:none at its compact content width), and the width it used
+   to spend on "Prices …" / "Offline · …" goes to the title. */
 .set-price .set-price-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .set-price .set-price-ico{flex:0 0 auto}
 .set-row-a .set-back,.set-row-a .set-act,.set-row-a .set-iconbtn{flex:0 0 auto}
@@ -1009,9 +1018,43 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
    the title real letters back from the ellipsis in the worst
    (longest-pill) state, without touching the row's height. */
 @media(max-width:560px){
-.set-row-a{gap:6px}
-.set-title{font-size:15px}
+.set-row-a{gap:4px}
+.set-title{font-size:14px}
+.set-row-a .mark-toggle{min-height:36px;padding:4px 9px;font-size:12px}
+/* The set code badge duplicates the title's own prefix ("ME06:")
+   and is the first thing sacrificed at phone width so a typical
+   title ("ME06: Delta Reign") fits WHOLE next to the compact
+   pill; it returns on wider screens. */
+.set-title .badge{display:none}
+.set-row-a .set-price{padding:4px 7px;font-size:11px;min-height:36px}
+.set-row-a .set-back{min-width:36px;min-height:40px}
+.set-row-a .set-iconbtn{min-width:40px;min-height:40px}
+.set-row-a [data-scanlink]{min-width:36px}
 }
+/* Push 1.4.11 — SLIM POCKETS + one-row header pieces. A pocket is
+   now ONLY the card art with the number · printing · price strip
+   over its bottom edge: the per-pocket Collected button and the
+   Extras stepper are GONE from pockets (marking lives in Mark
+   mode / the close-up), so the below-art chrome (--foot) drops
+   from 48/43/39px to just the pocket padding and the art grows
+   into every freed pixel — same exact-fit, no-scroll geometry,
+   bigger art. These rules sit last so they win over every earlier
+   pocket-chrome block (base, short-viewport, inner-screen docks). */
+.binder-wrap{--foot:8px}
+.binder-wrap[data-cols="3"]{--foot:8px}
+.pocket{grid-template-rows:minmax(0,1fr)}
+.binder-wrap[data-cols="3"] .pocket{grid-template-rows:minmax(0,1fr)}
+.pocket-info{bottom:3px}
+.binder-wrap[data-cols="3"] .pocket-info{bottom:3px}
+.pocket-hit{position:absolute;right:4px;bottom:24px;z-index:2;background:rgba(10,6,20,.85);color:#fbbf24;border:1px solid rgba(251,191,36,.7);border-radius:999px;padding:0 6px;font-size:10px;font-weight:800;line-height:1.6;pointer-events:none}
+.mark-toggle{flex:0 0 auto}
+@media(max-width:560px){.set-title{font-size:13.5px}.set-row-a .mark-toggle{padding:4px 7px}}
+body.mark-mode .pocket{border-color:var(--accent)}
+body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
+.set-search-row{display:flex;gap:6px;align-items:center;margin:0 0 4px;min-width:0}
+.set-search-row input[type=text]{flex:1 1 auto;min-width:0;min-height:38px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 12px;font-size:13px}
+.set-search-row .btn{flex:0 0 auto;min-height:38px}
+.set-menu-head{padding:6px 12px 2px;font-size:12px;font-weight:700;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1095,7 +1138,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.10 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.11 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -1104,7 +1147,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 
 <div id="swipeHint" aria-hidden="true">‹</div>
 
-<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set’s <b style="color:var(--ink)">Action</b> button to add or remove it — or use a category’s Action for Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:12px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
+<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set to add or remove it — or tap a category for Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:12px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
 
 <dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
 
@@ -1765,6 +1808,8 @@ let treeOpen={games:{},cats:{}};
 // of a set returns to the tree with exactly those rows expanded.
 let treeReturnGame=null,treeReturnCatId=null;
 let binderPage=0; let trackerView=null; let groupSearch="";
+let markMode=false; // Push 1.4.11: Mark mode — pocket taps toggle Collected instead of opening the close-up (session-only, default OFF)
+let searchOpen=false; // Push 1.4.11: the binder search row shows only when opened from the ⋯ menu (or while it holds text)
 // Slim sort / filter controls (session-only UI state; defaults match the
 // long-standing behaviour: groups newest-first, cards by set number,
 // Sealed / Slabs / Trade value high-to-low).
@@ -1772,7 +1817,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:false,dimMissing:false,installHintDismissed:false};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:false,installHintDismissed:false};
 // ---------- Persistence ----------
 // The collection's real home can be one data file in a folder on the
 // phone (see the phone-folder section below); localStorage is the
@@ -2674,29 +2719,19 @@ function parseCSV(text){
  const head=rows[0];
  return rows.slice(1).filter(r=>r.length>1||(r[0]&&r[0].trim())).map(r=>{const o={};head.forEach((h,idx)=>{o[h]=r[idx]||''});return o});
 }
-// ---------- tcgcsv fetching (browser-safe) ----------
-// tcgcsv.com sends no Access-Control-Allow-Origin header, so a direct
-// browser fetch is always refused even though the site answers fine
-// server-side. Every route below is a public CORS proxy that returns
-// the live tcgcsv body WITH the CORS header; each one was exercised
-// against the real endpoints (groups JSON and a set CSV) before being
-// put in this chain — Jina Reader, allorigins, and CodeTabs all return
-// the genuine data. Jina wraps the body in a short header block ending
-// in a line that reads exactly "Markdown Content:" — strip everything
-// up to and including that line, then parse the rest as JSON or CSV.
-// Chain: Jina → allorigins → CodeTabs → Jina once more after a wait
-// (a transient rate limit shouldn't drop to the weakest route) →
-// direct fetch last. A response only counts if it validates.
-// Every attempt carries a hard 10s timeout: a proxy that accepts the
-// connection and then never answers must fail the attempt and move on —
-// without it, one stalled route hung the binder on "Loading the full
-// set…" forever, with no error and no retry.
-function stripJinaWrapper(text){
- const marker='Markdown Content:';
- const i=text.indexOf(marker);
- if(i===-1)return text;
- return text.slice(i+marker.length).replace(/^\s+/,'');
-}
+// ---------- tcgcsv fetching (direct only) ----------
+// Live tcgcsv pulls go DIRECT to tcgcsv.com only. tcgcsv sends no
+// Access-Control-Allow-Origin header, so browsers refuse the
+// response on most networks — accepted on purpose: an earlier build
+// raced these URLs through public third-party CORS proxies, which
+// handed every set the user opened (and, in the service worker,
+// the whole tracked-set list) to outside proxy operators. The
+// app's primary data path is the hosted same-origin copy under
+// assets/sets/ (same data, rebuilt daily); the direct live attempt
+// below is a best-effort upgrade, and when it fails the app simply
+// keeps the hosted/index data it already has. Every attempt
+// carries a hard timeout so a stalled connection fails the attempt
+// instead of hanging the binder, and tcgFetchText retries once.
 function fetchTextWithTimeout(url,ms,outerSignal){
  const ctl=new AbortController();
  const timer=setTimeout(()=>{try{ctl.abort()}catch(e){}},ms);
@@ -2709,27 +2744,11 @@ function fetchTextWithTimeout(url,ms,outerSignal){
  return fetch(url,{signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(t=>{cleanup();return t},e=>{cleanup();throw e});
 }
 function tcgRouteRace(url,validate,timeoutMs,pass){
- // Parallel route racing (Push 1.3): every route starts at once and
- // the FIRST response that validates wins; the losers are aborted
- // immediately. The old serial ladder could spend minutes walking
- // 20s timeouts before a set's index fallback was even attempted —
- // on a hostile network path (e.g. Tailscale eating the requests)
- // the binder simply never painted. Racing caps one pass at the
- // per-route timeout (~12s), and tcgFetchText retries the whole
- // race once. Every route logs route / ms / bytes-or-error, the
- // winner is flagged, and aborted losers are logged as aborted.
- const jina=signal=>fetchTextWithTimeout('https://r.jina.ai/'+url,timeoutMs,signal).then(stripJinaWrapper);
+ // One direct attempt (the name is kept from the old multi-route
+ // race so callers and their logging stay the same). The promise
+ // machinery below is the race body with a single route: first —
+ // only — valid response wins, everything is timeout-capped.
  const routes=[
-  {name:'jina',run:jina},
-  {name:'allorigins',run:signal=>fetchTextWithTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(url),timeoutMs,signal)},
-  {name:'codetabs',run:signal=>fetchTextWithTimeout('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url),timeoutMs,signal)},
-  {name:'corsproxy',run:signal=>fetchTextWithTimeout('https://corsproxy.io/?url='+encodeURIComponent(url),timeoutMs,signal)},
-  {name:'corslol',run:signal=>fetchTextWithTimeout('https://api.cors.lol/?url='+encodeURIComponent(url),timeoutMs,signal)},
-  {name:'jina-retry',run:signal=>new Promise((res,rej)=>{
-    if(signal&&signal.aborted){rej(new Error('Aborted'));return}
-    const t=setTimeout(res,1500);
-    if(signal&&signal.addEventListener)signal.addEventListener('abort',()=>{clearTimeout(t);rej(new Error('Aborted'))},{once:true});
-   }).then(()=>jina(signal))},
   {name:'direct',run:signal=>fetchTextWithTimeout(url,timeoutMs,signal)}
  ];
  return new Promise((resolve,reject)=>{
@@ -2760,17 +2779,17 @@ function tcgRouteRace(url,validate,timeoutMs,pass){
  });
 }
 async function tcgFetchText(url,validate,opts){
- // App-wide (Push 1.3): set CSVs, categories, groups and price
- // refreshes ALL go through this one helper, so the parallel race,
- // the ~12s per-route timeout and the single whole-race retry apply
- // to every tcgcsv pull in the app — no set-specific paths.
+ // App-wide: set CSVs, categories, groups and price refreshes ALL
+ // go through this one helper, so the direct-only route, the ~12s
+ // timeout and the single retry apply to every tcgcsv pull in the
+ // app — no set-specific paths.
  const timeoutMs=12000;
  let lastErr=null;
  for(let pass=1;pass<=2;pass++){
   try{return await tcgRouteRace(url,validate,timeoutMs,pass)}
   catch(e){
    lastErr=e;
-   if(pass<2){try{console.warn('[tcgFetch] full race failed for '+url+' — retrying the race once after a short delay')}catch(e2){}await new Promise(res=>setTimeout(res,1200))}
+   if(pass<2){try{console.warn('[tcgFetch] direct fetch failed for '+url+' — retrying once after a short delay')}catch(e2){}await new Promise(res=>setTimeout(res,1200))}
   }
  }
  throw lastErr||new Error('network error');
@@ -2803,6 +2822,11 @@ function setProductQty(p,kind,delta){const it=ensureItemFor(p);
  }
  renderAll()}
 function toggleProductCollected(p){const it=ensureItemFor(p);const wasC=it.c,wasT=it.t;it.c=it.c>0?0:1;renderAll();if(wasC>0){lastUndo={itemId:it.id,c:wasC,t:wasT};toast('Removed from collection — tap Undo to restore');showUndoToast()}}
+// Mark mode's tap (Push 1.4.11): the same Collected flip, but
+// toast-free — the check / ghost flip and the live counts are the
+// feedback. Extras are never touched here; they live in the
+// close-up (or on a long-press, which opens the close-up).
+function markToggleCollected(p){const it=ensureItemFor(p);it.c=it.c>0?0:1;renderAll()}
 let lastUndo=null,undoTimer=null;
 function showUndoToast(){const el=document.getElementById('toast');if(!el)return;el.innerHTML='Removed from collection. <button type="button" id="undoBtn" style="margin-left:8px;min-height:28px;padding:2px 10px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';el.classList.add('show');const b=document.getElementById('undoBtn');if(b)b.onclick=()=>{if(lastUndo){const it=items.find(i=>i.id===lastUndo.itemId);if(it){it.c=lastUndo.c;it.t=lastUndo.t}lastUndo=null;renderAll();toast('Restored')}};if(undoTimer)clearTimeout(undoTimer);undoTimer=setTimeout(()=>{el.classList.remove('show');lastUndo=null},5000)}
 // The full categories list goes through the same tcgFetchText helper
@@ -3020,7 +3044,7 @@ const PRODUCT_STORE_PREFIX='mai-collector-products-';
 // by tools/build-set-data.mjs + the refresh-set-data workflow) and
 // loads from the app's OWN origin — no proxy in the critical path.
 // Load order per set: durable cache → hosted set JSON → index paint
-// → live proxy-chain upgrade. Hosted data carries FULL prices (it is
+// → live direct-fetch upgrade. Hosted data carries FULL prices (it is
 // a real product list, not the price-less index): the pill reads
 // "Prices as of <built date>" while hosted is the freshest copy, and
 // a successful live pull upgrades it to "up to date" and writes
@@ -3248,7 +3272,7 @@ async function indexProductsFor(cat,group){
 // retryPendingSets). Push 1.4 order inside the upgrade: hosted
 // same-origin data first (for index-painted or older cached copies —
 // it carries full prices and never touches a proxy), then the live
-// proxy-chain pull. Success swaps the fresher list in and
+// direct-fetch pull. Success swaps the fresher list in and
 // re-renders; failure just marks the entry stale — the copy on
 // screen (cache / hosted / index) stays, never an error screen.
 const setRevalidated={},setRevalidating={};
@@ -3283,7 +3307,7 @@ function revalidateSet(cat,group,force){
     }
    }catch(e){try{console.info('[hosted] upgrade skipped for '+key+': '+String((e&&e.message)||e))}catch(e2){}}
   }
-  // Stage B — live proxy-chain upgrade. Success is the freshest
+  // Stage B — live direct-fetch upgrade. Success is the freshest
   // possible copy ("up to date") and writes through to the cache.
   try{
    const t=await tcgFetchText('https://tcgcsv.com/tcgplayer/'+cat.id+'/'+group.groupId+'/ProductsAndPrices.csv',x=>x.split('\n',1)[0].indexOf('productId')>-1);
@@ -3515,10 +3539,10 @@ function qtyBtnsHTML(p,owned){
  return `<button type="button" class="pocket-toggle${collected?' on':''}" data-ptoggle="${key}" aria-pressed="${collected}">${collected?'✓ Collected':'＋ Collected'}</button><div class="pocket-qty"><span class="pq-label">Extras</span><button data-pq="${key}:t:-1" aria-label="Extras minus">−</button><strong>${tv}</strong><button data-pq="${key}:t:1" aria-label="Extras plus">+</button></div>`;
 }
 // Every pocket shows the card's art from the CSV imageUrl (TCGplayer CDN),
-// owned or not. A card that isn't collected yet stays readable —
-// full colour at 85% saturation in a dashed pocket with a "Missing"
-// chip (Push 1.4.3); the old heavy grayscale + dim is opt-in via the
-// Filters "Dim missing cards" toggle (body.dim-missing). Collected
+// owned or not. A card that isn't collected yet is a GHOST (Push
+// 1.4.11): art at 55% opacity, colours intact, in a dashed pocket
+// with a "Missing" chip — instantly distinct from a collected
+// pocket while flipping pages. Collected
 // pockets are full colour with a solid border and a ✓ disc. If the image is
 // missing or fails to load, the img hides itself (inline onerror) and
 // the number placeholder behind it shows instead — never a
@@ -3569,16 +3593,33 @@ function pocketImgErr(img){
  if(!img.getAttribute('data-retry')){img.setAttribute('data-retry','1');const s=img.src;if(s){img.src=s+(s.indexOf('?')>-1?'&':'?')+'retry=1';return}}
  img.classList.add('img-hide');img.style.display='none';const f=img.parentElement?img.parentElement.querySelector('.pocket-fallback'):null;if(f)f.classList.add('show');
 }
+// Chase / hit cards (Push 1.4.11): sleeve-worthy under the
+// protection thresholds — market price ≥ $2, OR a foil printing
+// (Holo / Reverse Holo / foil), OR a hit/top rarity. Hit pockets
+// carry a small ✦ sparkle marker; the close-up spells the
+// protection hint out in words.
+const HIT_RARITIES=['Ultra Rare','Secret Rare','Hyper Rare','Special Illustration Rare','Illustration Rare','Double Rare','Amazing Rare','Radiant Rare','ACE SPEC Rare','Shiny Rare','Rare Ultra','Mega Hyper Rare','Black White Rare'];
+function isFoilPrinting(p){return /holo|reverse|foil/i.test(String((p&&p.subType)||''))}
+function isTopRarity(p){const r=String((p&&p.rarity)||'');return HIT_RARITIES.indexOf(r)>-1||/illustration|secret|hyper/i.test(r)}
+function isHitCard(p){return !!p&&((+p.marketPrice||0)>=2||isFoilPrinting(p)||isTopRarity(p))}
+function protectionHint(p,owned){
+ if(!isHitCard(p))return '';
+ const price=+p.marketPrice||0;
+ const bits=[money(price)];if(isFoilPrinting(p))bits.push('foil');else if(p.rarity)bits.push(p.rarity);
+ let h=(price>=10?'Toploader-worthy':'Sleeve-worthy')+' — '+bits.join(' · ');
+ if(owned&&owned.t>0)h+=' · '+(price>=10?'Toploader for extras':'Sleeve your extras');
+ return h;
+}
 function pocketArtHTML(p,state){
  const sib=siblingArtMap[String(p.productId)]||'';
  const src=p.imageUrl||sib||numberSiblingArt(p,'');
  const fb=[numberSiblingArt(p,src),sib].find(u=>u&&u!==src)||'';
  const img=src?`<img src="${esc(src)}" alt="${esc(cleanDisplayName(p.name))}" loading="lazy" draggable="false"${fb?` data-sib="${esc(fb)}"`:''} onerror="pocketImgErr(this)">`:'';
  const fallback=`<div class="pocket-empty pocket-fallback${src?'':' show'}"><span class="pocket-num">${esc(p.number||'—')}</span></div>`;
- // State chip over the art (Push 1.4.3): collected gets a ✓ disc,
- // missing gets a small "Missing" pill — the distinction reads at a
- // glance without dimming the missing art away.
- const chip=state==='owned'?`<span class="pocket-check" aria-hidden="true">✓</span>`:`<span class="pocket-miss" aria-hidden="true">Missing</span>`;
+ // State chip over the art: collected gets a ✓ disc, missing gets
+ // a small "Missing" pill — with the ghost art (55% opacity) the
+ // distinction reads at a glance while flipping pages.
+ const chip=(state==='owned'?`<span class="pocket-check" aria-hidden="true">✓</span>`:`<span class="pocket-miss" aria-hidden="true">Missing</span>`)+(isHitCard(p)?`<span class="pocket-hit" aria-hidden="true">✦</span>`:``);
  return `<div class="pocket-art" data-detail="${esc(productKey(p))}" role="button" tabindex="0" aria-label="View ${esc(cleanDisplayName(p.name))}">${img}${fallback}${chip}</div>`;
 }
 // Narrow pockets can't fit "001/103 · Common" beside the price on
@@ -3629,15 +3670,18 @@ function pocketHTML(p){
  // the card name no longer takes a stacked line under the art; it
  // lives on the detail view that tapping the art opens. The height
  // the name line used to spend goes to the art instead.
- if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}<div class="pocket-info">${lineHTML}</div><div class="pocket-ctl">${qtyBtnsHTML(p,owned)}</div></div>`;
- return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}<div class="pocket-info">${lineHTML}</div><button class="btn pocket-add" data-padd="${esc(productKey(p))}">+ Collected</button></div>`;
+ // Push 1.4.11 slim pockets: art + the number/price strip ONLY —
+ // no Collected button, no Extras stepper in the pocket. Marking
+ // happens via Mark mode (tap toggles) or the close-up.
+ if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}<div class="pocket-info">${lineHTML}</div></div>`;
+ return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}<div class="pocket-info">${lineHTML}</div></div>`;
 }
 // Invisible skeleton pocket with the exact fixed dimensions of a real
 // one (art + info lines + footer block). The last binder page is padded
 // with these so every page renders at the same fixed size no matter how
 // many cards it holds.
 function blankPocketHTML(){
- return `<div class="pocket pocket-blank" aria-hidden="true"><div class="pocket-art"><div class="pocket-empty"></div></div><div class="pocket-info"><span class="pocket-num">&nbsp;</span></div><div class="pocket-blank-foot"></div></div>`;
+ return `<div class="pocket pocket-blank" aria-hidden="true"><div class="pocket-art"><div class="pocket-empty"></div></div><div class="pocket-info"><span class="pocket-num">&nbsp;</span></div></div>`;
 }
 function sealedProductHTML(p){
  const owned=findOwned(p);
@@ -3741,8 +3785,8 @@ function binderHTML(singles){
   const colW=(book?(vw-36)/2:(vw-10))/cols;
   // The 3x3 slim chrome (39px foot) applies in short viewports AND
   // on inner-class screens (short side >= 560), matching the CSS.
-  const footE=(cols===3&&(vh<=620||Math.min(vw,vh)>=560))?39:(vh<=620?43:48); // Push 1.4.3: overlay pocket labels cut the below-art chrome to 48 (43 short) for every grid
-  const bhE=document.body.classList.contains('full-binder')?vh-64:(Math.min(vw,vh)>=560?vh-146:vh-256); // Push 1.4.3/1.4.4: the two-row header + bottom bar reserve ~146px on inner screens, ~256px on phones (taller rows + status lines)
+  const footE=8; // Push 1.4.11: slim pockets — below-art chrome is just the pocket padding; the strip overlays the art
+  const bhE=document.body.classList.contains('full-binder')?vh-64:(Math.min(vw,vh)>=560?vh-110:vh-140); // Push 1.4.11: the ONE-row header + bottom bar reserve ~110px on inner screens, ~140px on phones
   let rowE=Math.max(70,(bhE-8)/3);
   
   const frameE=Math.max(96,(rowE-footE)*0.7159+8); // matches the CSS pocket-width floor: the info line's width, so narrow/tiny decisions use the pocket's real width
@@ -3852,12 +3896,14 @@ function renderCardDetail(){
  <button type="button" class="menu-fab" id="detailMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
  <nav class="detail-menu" id="detailMenu" aria-label="Sections" hidden><button type="button" class="menu-btn" data-dgoto="home">Home</button><button type="button" class="menu-btn" data-dgoto="tracker">Collection</button><button type="button" class="menu-btn" id="detailAddBtn">Add / Remove sets</button><button type="button" class="menu-btn" data-dgoto="scan">Scan a card</button><button type="button" class="menu-btn" data-dgoto="settings">Settings</button></nav>
  <div class="detail-stage${enterCls}" id="detailStage">
- ${detailSrc?`<img class="card-detail-img${has?'':' missing-img'}" src="${esc(detailSrc)}" alt="${esc(cleanDisplayName(p.name))}" draggable="false"${sibImg&&detailSrc!==sibImg?` data-sib="${esc(sibImg)}"`:''} onerror="pocketImgErr(this)" style="width:100%;max-height:44vh;object-fit:contain;background:var(--card2);border-radius:10px;display:block"><div class="pocket-empty pocket-fallback" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`:`<div class="pocket-empty" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`}
+ ${detailSrc?`<img class="card-detail-img" src="${esc(detailSrc)}" alt="${esc(cleanDisplayName(p.name))}" draggable="false"${sibImg&&detailSrc!==sibImg?` data-sib="${esc(sibImg)}"`:''} onerror="pocketImgErr(this)" style="width:100%;max-height:44vh;object-fit:contain;background:var(--card2);border-radius:10px;display:block"><div class="pocket-empty pocket-fallback" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`:`<div class="pocket-empty" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`}
  ${multi?`<button type="button" class="detail-nav prev" data-dnav="-1" aria-label="Previous card in this set" ${idx<=0?'disabled':''}>‹</button><button type="button" class="detail-nav next" data-dnav="1" aria-label="Next card in this set" ${idx>=detailList.length-1?'disabled':''}>›</button>`:''}
  </div>
  <h3 style="margin:12px 0 2px">${esc(cleanDisplayName(p.name))}</h3>
  <p style="color:var(--muted);font-size:13px;margin:0">${esc(facts)}</p>
  <p style="margin:8px 0 0"><span class="price" style="font-size:17px">${priceLabel(p.marketPrice)}</span> <span style="color:var(--muted);font-size:12.5px">TCGplayer market</span></p>
+ ${(()=>{const h=protectionHint(p,owned);return h?`<p style="margin:6px 0 0;font-size:13px"><span aria-hidden="true">✦</span> ${esc(h)}</p>`:''})()}
+ ${has?'':`<p style="margin:8px 0 0"><span class="detail-miss-banner">Missing</span></p>`}
  <p style="margin:6px 0 0;font-size:13.5px">${has?`${owned.c>0?`In your collection`:`Not in your collection`} · <b>${owned.t} extra${owned.t===1?'':'s'} beyond your collection copy</b> · owned value <b>${money(copies*p.marketPrice)}</b>`:`Not in your collection yet — this copy is <b>missing</b>.`}</p>
  ${(()=>{const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;const prs=pc2&&pc2.products?pc2.products.filter(x=>String(x.productId)===String(p.productId)).sort(printingSortCmp):[];const loc=(p.number||p.customCard)?('Binder · '+(setName||'Set')):'Sealed · '+(setName||'Set');let h='<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">Location: '+esc(loc)+'</p>';if(p.productId!=null)h+='<p style="margin:6px 0 0;font-size:12.5px"><a href="https://www.tcgplayer.com/product/'+esc(String(p.productId))+'" target="_blank" rel="noopener">Live price on TCGplayer \u2197</a></p>';if(prs.length>1){h+='<div style="margin-top:10px"><b style="font-size:13px">Printings of this card</b><div style="display:grid;gap:6px;margin-top:6px">'+prs.map(q=>{const qo=findOwned(q);const qc=qo?copiesOf(qo):0;const mine=owned&&String(q.subType||'')===String(p.subType||'');return '<div class="row" style="padding:7px 9px"><div class="grow"><b style="font-size:13px">'+esc(shortPrinting(q.subType||'Normal'))+'</b><small>'+priceLabel(q.marketPrice)+(qc?' · You have '+qc:' · Missing')+'</small></div>'+(mine?'<span class="badge">This one</span>':(owned&&owned.c>0?'<button type="button" class="btn small" data-dmove="'+esc(q.subType||'')+'">Move my copy</button>':''))+'</div>'}).join('')+'</div></div>'}if(owned&&p.number){h+='<div class="field" style="margin-top:10px;max-width:220px"><label>Condition</label><select id="detailCond">'+['NM','LP','MP','HP','DMG'].map(c=>'<option value="'+c+'"'+((owned.condition||'NM')===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div>'}return h})()}
  <div style="display:grid;gap:6px;margin-top:12px;max-width:300px">${has?qtyBtnsHTML(p,owned):`<button class="btn primary" data-dadd="${esc(productKey(p))}">+ Collected</button>`}</div>
@@ -3904,8 +3950,20 @@ function renderCardDetail(){
  // Preload the neighbours so a swipe lands on art that's already there.
  [detailList[idx-1],detailList[idx+1]].forEach(q=>{if(q&&q.imageUrl){const im=new Image();im.src=q.imageUrl}});
 }
+let lastPocketLongPress=0;
 function wireProductControls(body,products){
- body.querySelectorAll('[data-detail]').forEach(el=>{el.addEventListener('click',e=>{e.stopPropagation();const p=findProductByKey(products,el.dataset.detail);if(p)openCardDetail(p)});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const p=findProductByKey(products,el.dataset.detail);if(p)openCardDetail(p)}})});
+ body.querySelectorAll('[data-detail]').forEach(el=>{
+  const inPocket=!!(el.closest&&el.closest('.pocket'));
+  el.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-lastPocketLongPress<600)return;const p=findProductByKey(products,el.dataset.detail);if(!p)return;if(markMode&&inPocket){markToggleCollected(p);return}openCardDetail(p)});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const p=findProductByKey(products,el.dataset.detail);if(!p)return;if(markMode&&inPocket){markToggleCollected(p);return}openCardDetail(p)}});
+  if(inPocket){
+   // Long-press opens the close-up even in Mark mode — that is
+   // where Extras are adjusted.
+   let lpTimer=null;
+   el.addEventListener('pointerdown',()=>{lpTimer=setTimeout(()=>{lastPocketLongPress=Date.now();const p=findProductByKey(products,el.dataset.detail);if(p)openCardDetail(p)},550)},{passive:true});
+   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(lpTimer)clearTimeout(lpTimer);lpTimer=null},{passive:true}));
+  }
+ });
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');const p=findProductByKey(products,parts[0]);if(p)setProductQty(p,parts[1],+parts[2])});
  body.querySelectorAll('[data-ptoggle]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.ptoggle);if(p)toggleProductCollected(p)});
  body.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.padd);if(p)setProductQty(p,'c',1)});
@@ -3978,14 +4036,15 @@ function trackedGroupsHTML(catId){
   return{groupId:isNaN(+gid)?gid:+gid,name:(pc&&pc.groupName)||('Set '+gid),abbreviation:''};
  });
  const sorted=sortGroupList(list,'new');
- return sorted.map(gr=>`<div class="trow tgroup set-row"><button type="button" class="set-main" data-tgroup="${gr.groupId}" data-tcat="${catId}" data-tgname="${esc(gr.name||'')}" data-tgabbr="${esc(gr.abbreviation||'')}"><span class="tg-name">${esc(gr.name||'Set')}</span><span class="tg-meta">${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)?groupReleaseDate(gr):''}</span><span class="tarrow">›</span></button><button type="button" class="act-btn" data-action-btn data-act-kind="set" data-act-cat="${esc(String(catId))}" data-act-group="${esc(String(gr.groupId))}" data-act-name="${esc(gr.name||'Set')}" data-act-added="1" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(gr.name||'Set')}">Action</button></div>`).join('');
+ return sorted.map(gr=>`<div class="trow tgroup set-row banner-row" data-banner data-m-kind="set" data-m-cat="${esc(String(catId))}" data-m-group="${esc(String(gr.groupId))}" data-m-name="${esc(gr.name||'Set')}" data-m-added="1" tabindex="0" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(gr.name||'Set')} — tap for actions"><span class="tg-name">${esc(gr.name||'Set')}</span><span class="tg-meta">${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)?groupReleaseDate(gr):''}</span><span class="tarrow" aria-hidden="true">›</span></div>`).join('');
 }
-// ---------- Action popup (Push 1.4.9) ----------
-// Swipes are gone. Every set / category / game row carries one round
-// Action button; tapping it opens this one shared popup menu,
-// anchored to the button. The popup closes on an outside tap, on
-// Escape (refocusing the button), or after a choice; only one is
-// ever open. Items are real buttons: arrows move between them,
+// ---------- Row action popup (Push 1.4.11) ----------
+// No swipes, no per-row buttons: tapping the row BANNER itself
+// (any set / category / game row in the Sets list or the Add
+// sheet) opens this one shared popup menu, anchored to the row.
+// The popup closes on an outside tap, on Escape (refocusing the
+// row), or after a choice; only one is ever open. Rows are
+// focusable: Enter/Space opens, arrows move between items,
 // Enter/Space chooses. Removal everywhere keeps the set's marks
 // saved (re-adding restores them) and reports with an Undo toast.
 let actionAnchor=null;
@@ -4077,7 +4136,7 @@ function sheetGameRemoveAll(catIds,label){
   addMenuToast('Removed all sets of '+label+' — marks stay saved.',snap);
  },'Remove all sets?','Remove all sets');
 }
-// Your-own (custom) set add / remove, used by the Action popup on
+// Your-own (custom) set add / remove, used by the row popup on
 // the Add sheet's custom rows — same behaviour the old per-row
 // Add / Remove buttons had.
 function customAddSet(catId,groupId){
@@ -4094,7 +4153,7 @@ function customRemoveSet(catId,groupId){
  confirmAction('Remove “'+(f?f.set.name:'this set')+'” from your Collection list? The set, its cards, and your marks stay saved — it comes back if you re-add it.',()=>removeGroup(catId,groupId));
 }
 // Open a tracked set's binder — shared by the Sets-list row tap and
-// the Action popup's "Open set".
+// the row popup's "Open set".
 function openTrackedSet(catId,gid){
  const g=GAMES.find(x=>x.cats.some(c=>String(c.id)===String(catId)));if(!g)return;
  const cat=g.cats.find(c=>String(c.id)===String(catId));
@@ -4106,7 +4165,7 @@ function openTrackedSet(catId,gid){
  else{const pc=productCache[catId+':'+gid];if(pc&&pc.groupName)name=pc.groupName}}}
  nav.game=g.name;nav.cat=cat;
  nav.group={groupId:isNaN(+gid)?gid:+gid,name:name,abbreviation:abbr};
- visitedGroups[catId+':'+nav.group.groupId]=true;binderPage=0;trackerView=null;groupSearch="";continueTarget=null;
+ visitedGroups[catId+':'+nav.group.groupId]=true;binderPage=0;trackerView=null;groupSearch="";searchOpen=false;continueTarget=null;
  if(currentPanel!=='tracker')showPanel('tracker');
  renderTracker();pushHistory();
 }
@@ -4118,35 +4177,52 @@ function openSetFromSheet(catId,gid){
  const cd=document.getElementById('cardDialog');if(cd&&cd.open)cd.close();
  openTrackedSet(catId,gid);
 }
-// The popup's items for one Action button, by row kind and state.
+// Expand / collapse for a banner row, by the context that rendered
+// it (the row carries data-m-toggle + data-m-tkey + data-m-open).
+// Sets-list rows flip the tree's state; Add-sheet rows flip their
+// section's state and re-render the sheet. The menu's Show/Hide
+// item is the ONLY way rows expand now — the banner tap itself
+// opens the menu.
+function bannerToggle(btn){
+ const t=btn.dataset.mToggle,k=btn.dataset.mTkey;if(!t||k===undefined)return;
+ const open=btn.dataset.mOpen==='1';
+ if(t==='tree-game')toggleGameRow(k);
+ else if(t==='tree-cat'||t==='tree-solo')toggleCatRow(k);
+ else if(t==='add-cat'){addOpenCats[k]=!open;if(!open)loadGroupsFor(k).then(()=>renderAddMenu());renderAddMenu()}
+ else if(t==='mai-cat'){maiOpenCats[k]=!open;if(!open)loadGroupsFor(k).then(()=>renderAddMenu());renderAddMenu()}
+ else if(t==='mai-game'){maiOpenGames[k]=!open;renderAddMenu()}
+}
+// The popup's items for one banner row, by row kind and state.
 function actionItemsFor(btn){
- const kind=btn.dataset.actKind,catId=btn.dataset.actCat,groupId=btn.dataset.actGroup,name=btn.dataset.actName||'this set';
+ const kind=btn.dataset.mKind,catId=btn.dataset.mCat,groupId=btn.dataset.mGroup,name=btn.dataset.mName||'this set';
  const inSheet=!!(btn.closest&&btn.closest('#addDialog'));
  const items=[];
+ const showHide=()=>{if(btn.dataset.mToggle)items.push({label:btn.dataset.mOpen==='1'?'Hide sets':'Show sets',run:()=>bannerToggle(btn)})};
  if(kind==='set'){
-  const added=btn.dataset.actAdded==='1';
+  const added=btn.dataset.mAdded==='1';
   if(inSheet){
    if(added){items.push({label:'Remove set',danger:true,run:()=>addMenuRemoveSet(catId,groupId,name)});items.push({label:'Open set',run:()=>openSetFromSheet(catId,groupId)})}
    else items.push({label:'Add set',run:()=>addMenuAddSet(catId,groupId)});
   } else {
-   items.push({label:'Remove set',danger:true,run:()=>removeTrackedSet(catId,groupId,name)});
    items.push({label:'Open set',run:()=>openTrackedSet(catId,groupId)});
+   items.push({label:'Remove set',danger:true,run:()=>removeTrackedSet(catId,groupId,name)});
   }
   return items;
  }
  if(kind==='custom-set'){
-  const added=btn.dataset.actAdded==='1';
+  const added=btn.dataset.mAdded==='1';
   if(added){items.push({label:'Remove set',danger:true,run:()=>customRemoveSet(catId,groupId)});items.push({label:'Open set',run:()=>openSetFromSheet(catId,groupId)})}
   else items.push({label:'Add set',run:()=>customAddSet(catId,groupId)});
   return items;
  }
  if(kind==='category'){
+  showHide();
   const tracked=trackedGroupIds(catId).size;
   if(inSheet){
    items.push({label:'Add all sets',run:()=>addAllSetsForCategory(catId)});
    if(tracked)items.push({label:'Remove all sets',danger:true,run:()=>removeAllSetsForCategory(catId)});
   } else {
-   const label=btn.dataset.actName||'this category';
+   const label=btn.dataset.mName||'this category';
    items.push({label:'Add all sets',run:()=>treeAddAllSets([catId],label)});
    if(tracked)items.push({label:'Remove all sets',danger:true,run:()=>treeRemoveAllSets([catId],label)});
    items.push({label:'Remove category',danger:true,run:()=>{confirmAction('Remove “'+label+'” from your Collection list? Cards you’ve already collected stay in your totals.',()=>removeCat(catId))}});
@@ -4154,8 +4230,9 @@ function actionItemsFor(btn){
   return items;
  }
  if(kind==='game'){
-  const gameName=btn.dataset.actGame||'this game';
-  const catIds=(btn.dataset.actCats||'').split(',').filter(Boolean);
+  showHide();
+  const gameName=btn.dataset.mGame||'this game';
+  const catIds=(btn.dataset.mCats||'').split(',').filter(Boolean);
   const tracked=catIds.reduce((s,c)=>s+trackedGroupIds(c).size,0);
   if(inSheet){
    items.push({label:'Add all sets',run:()=>sheetGameAddAll(catIds,gameName)});
@@ -4169,23 +4246,26 @@ function actionItemsFor(btn){
  }
  return items;
 }
-// Action buttons are wired once, in the capture phase, so a tap on
-// one can never also toggle / open the row it sits in (some rows are
-// <button>s carrying a nested span.act-btn). Span buttons (inside
-// row <button>s) open on Enter/Space keydown as well.
+// Banner rows are wired once, in the capture phase, so a tap on a
+// row can never ALSO run the row's old direct behaviour (tree rows
+// toggle on click / pointerup — both check for [data-banner] and
+// stand down). Rows rendered as <button>s open via their native
+// click; rows rendered as <div>s (Add-sheet set rows) open on
+// Enter/Space keydown as well. Native-button rows get the same
+// keys for free through click.
 document.addEventListener('click',e=>{
- const b=e.target&&e.target.closest?e.target.closest('[data-action-btn]'):null;
+ const b=e.target&&e.target.closest?e.target.closest('[data-banner]'):null;
  if(!b)return;
  e.preventDefault();e.stopPropagation();
  openActionMenu(b,actionItemsFor(b));
 },true);
 document.addEventListener('keydown',e=>{
- const b=e.target&&e.target.closest?e.target.closest('[data-action-btn]'):null;
+ const b=e.target&&e.target.closest?e.target.closest('[data-banner]'):null;
  if(b&&b.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();openActionMenu(b,actionItemsFor(b))}
 },true);
 document.addEventListener('pointerdown',e=>{
  const m=actionMenuEl();if(!m||m.hidden)return;
- if(e.target&&e.target.closest&&(e.target.closest('#actionMenu')||e.target.closest('[data-action-btn]')))return;
+ if(e.target&&e.target.closest&&(e.target.closest('#actionMenu')||e.target.closest('[data-banner]')))return;
  closeActionMenu(false);
 },true);
 document.addEventListener('keydown',e=>{
@@ -4259,8 +4339,8 @@ function wireTreeTap(body){
  body.addEventListener('pointerdown',e=>{
   downKey=null;
   if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
-  // A tap on a row's Action button opens its popup — it must never toggle.
-  if(e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return;
+  // A tap on a banner row opens its popup menu — it must never toggle.
+  if(e.target&&e.target.closest&&e.target.closest('[data-banner]'))return;
   const row=e.target&&e.target.closest?e.target.closest('[data-tgame],[data-tcat],[data-tgroup]'):null;
   downKey=treeRowKey(row);downX=e.clientX;downY=e.clientY;
  },{passive:true});
@@ -4301,7 +4381,7 @@ function renderTrackerTree(body){
    const cOpen=treeOpen.cats[c.id]!==undefined?treeOpen.cats[c.id]:(treeOpen.games[g.name]===true||treeCatOpen(c));treeOpen.cats[c.id]=cOpen;treeOpen.games[g.name]=cOpen; // a tree left expanded at the old game level stays expanded; after that the category flag alone rules, so the row can still collapse
    const trackedCount=trackedGroupIds(c.id).size;
    const setCount=trackedCount?` · ${trackedCount} tracked`:'';
-   html+=`<div class="tnode"><button type="button" class="trow tcat tsolo" data-tcat="${c.id}" aria-expanded="${cOpen}"><span class="tchev">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span><span class="act-btn" data-action-btn data-act-kind="game" data-act-game="${esc(g.name)}" data-act-cats="${esc(String(c.id))}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(g.name)}">Action</span></button>`;
+   html+=`<div class="tnode"><button type="button" class="trow tcat tsolo banner-row" data-tcat="${c.id}" data-banner data-m-kind="game" data-m-game="${esc(g.name)}" data-m-cats="${esc(String(c.id))}" data-m-toggle="tree-solo" data-m-tkey="${esc(String(c.id))}" data-m-open="${cOpen?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(g.name)} — tap for actions"><span class="tchev" aria-hidden="true">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span></button>`;
    if(cOpen){
     if(!gc)loadGroupsFor(c.id);
     html+=`<div class="tkids tk-group tk-flat">`;
@@ -4312,7 +4392,7 @@ function renderTrackerTree(body){
    continue;
   }
   const gOpen=treeGameOpen(g);treeOpen.games[g.name]=gOpen; // write the rendered state back, so the stored state always matches the arrow on screen
-  html+=`<div class="tnode"><button type="button" class="trow tgame" data-tgame="${esc(g.name)}" aria-expanded="${gOpen}"><span class="tchev">${gOpen?'▾':'▸'}</span><span class="tg-name">${esc(g.name)}</span><span class="tg-meta">${g.cats.length} ${g.cats.length===1?'category':'categories'} · ${g.cats.map(c=>esc(c.display||c.name)).join(' · ')}</span><span class="act-btn" data-action-btn data-act-kind="game" data-act-game="${esc(g.name)}" data-act-cats="${esc(g.cats.map(c=>String(c.id)).join(','))}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(g.name)}">Action</span></button>`;
+  html+=`<div class="tnode"><button type="button" class="trow tgame banner-row" data-tgame="${esc(g.name)}" data-banner data-m-kind="game" data-m-game="${esc(g.name)}" data-m-cats="${esc(g.cats.map(c=>String(c.id)).join(','))}" data-m-toggle="tree-game" data-m-tkey="${esc(g.name)}" data-m-open="${gOpen?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(g.name)} — tap for actions"><span class="tchev" aria-hidden="true">${gOpen?'▾':'▸'}</span><span class="tg-name">${esc(g.name)}</span><span class="tg-meta">${g.cats.length} ${g.cats.length===1?'category':'categories'} · ${g.cats.map(c=>esc(c.display||c.name)).join(' · ')}</span></button>`;
   if(gOpen){
    html+=`<div class="tkids">`;
    for(const c of g.cats){
@@ -4320,7 +4400,7 @@ function renderTrackerTree(body){
     const cOpen=treeCatOpen(c);treeOpen.cats[c.id]=cOpen; // write the rendered state back, so the stored state always matches the arrow on screen
     const trackedCount=trackedGroupIds(c.id).size;
     const setCount=trackedCount?` · ${trackedCount} tracked`:'';
-    html+=`<div class="tnode"><button type="button" class="trow tcat" data-tcat="${c.id}" aria-expanded="${cOpen}"><span class="tchev">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span><span class="act-btn" data-action-btn data-act-kind="category" data-act-cat="${esc(String(c.id))}" data-act-name="${esc(c.display||c.name)}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(c.display||c.name)}">Action</span></button>`;
+    html+=`<div class="tnode"><button type="button" class="trow tcat banner-row" data-tcat="${c.id}" data-banner data-m-kind="category" data-m-cat="${esc(String(c.id))}" data-m-name="${esc(c.display||c.name)}" data-m-toggle="tree-cat" data-m-tkey="${esc(String(c.id))}" data-m-open="${cOpen?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(c.display||c.name)} — tap for actions"><span class="tchev" aria-hidden="true">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span></button>`;
     if(cOpen){
      // Only tracked sets show. The full groups list still loads in
      // the background (names / dates for the tracked rows sharpen
@@ -4342,12 +4422,12 @@ function renderTrackerTree(body){
  wireCollTabs(body);
  body.querySelectorAll('[data-addlink]').forEach(b=>b.onclick=()=>openAddMenu());
  body.querySelectorAll('[data-tgame]').forEach(b=>b.onclick=e=>{
-  if(e&&e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return; // the Action span's popup, never a toggle
+  if(e&&e.target&&e.target.closest&&e.target.closest('[data-banner]'))return; // the banner's popup menu, never a toggle
   if(treeTapGuardHit('g:'+b.dataset.tgame))return; // this tap already toggled on pointerup
   toggleGameRow(b.dataset.tgame);
  });
  body.querySelectorAll('[data-tcat]').forEach(b=>b.onclick=e=>{
-  if(e&&e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return; // the Action span's popup, never a toggle
+  if(e&&e.target&&e.target.closest&&e.target.closest('[data-banner]'))return; // the banner's popup menu, never a toggle
   if(treeTapGuardHit('c:'+b.dataset.tcat))return; // this tap already toggled on pointerup
   toggleCatRow(b.dataset.tcat);
  });
@@ -4363,7 +4443,7 @@ function renderTrackerTree(body){
 // (loadGroupsFor — cached after). Layout, top to bottom:
 // search box → mAI collection (what's already added) → Add your own
 // category → Categories. Every set / category / game row carries an
-// Action button whose popup holds its Add / Remove choices; every
+// banner whose popup holds its Add / Remove choices; every
 // add lands in userCatalog, saves to localStorage, and can be
 // removed again from here or from the tree.
 let addSearch="";let addOpenCats={};
@@ -4386,8 +4466,8 @@ function openAddMenu(){
  if(categoryCache.status!=='ready')loadLiveCategories().then(()=>renderAddMenu());
 }
 // Push 1.4.9: one set row of the Add sheet — name, meta, the
-// "Added" state chip, and one round Action button whose popup
-// holds Add set / Remove set (+ Open set when tracked).
+// "Added" state chip; the row banner itself is the trigger whose
+// popup holds Add set / Remove set (+ Open set when tracked).
 // Future-dated sets can't be added (tcgcsv lists them before their
 // card list exists), so an untracked one renders as a plain marked
 // row in its A→Z slot.
@@ -4396,7 +4476,7 @@ function addSetRowHTML(catId,gr){
  const meta=`${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)}`;
  const future=isFutureGroup(gr);
  if(future&&!added)return `<div class="row" style="padding:7px 9px;opacity:.75"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}Releases ${groupReleaseDate(gr)} · No card list yet</small></div><span class="badge">Not yet released</span></div>`;
- return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${meta}</small></div>${future?`<span class="badge">Not yet released</span>`:''}${added?`<span class="badge">Added</span>`:''}<button type="button" class="act-btn" data-action-btn data-act-kind="set" data-act-cat="${esc(String(catId))}" data-act-group="${esc(String(gr.groupId))}" data-act-name="${esc(gr.name||'Set')}" data-act-added="${added?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(gr.name||'Set')}">Action</button></div>`;
+ return `<div class="row banner-row" style="padding:7px 9px" data-banner data-m-kind="set" data-m-cat="${esc(String(catId))}" data-m-group="${esc(String(gr.groupId))}" data-m-name="${esc(gr.name||'Set')}" data-m-added="${added?'1':'0'}" tabindex="0" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(gr.name||'Set')} — tap for actions"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${meta}</small></div>${future?`<span class="badge">Not yet released</span>`:''}${added?`<span class="badge">Added</span>`:''}</div>`;
 }
 function addGroupRowsHTML(catId){
  const gc=groupCache[catId];
@@ -4449,16 +4529,16 @@ function maiCollectionHTML(){
    any=true;
    const key=String(c.id);
    const open=!!maiOpenCats[key]||(!!q&&shownSets.length>0);
-   let block=`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="trow tcat" style="margin-left:0;flex:1;min-width:0" data-mai-toggle="${esc(key)}" aria-expanded="${open}"><span class="tchev">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.display||c.name)}</span><span class="addcat-meta">${sets.length?sets.length+' set'+(sets.length===1?'':'s')+' tracked':'No sets tracked yet'}</span></span></button><button type="button" class="act-btn" data-action-btn data-act-kind="category" data-act-cat="${esc(key)}" data-act-name="${esc(c.display||c.name)}" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(c.display||c.name)}">Action</button></div>`;
+   let block=`<button type="button" class="trow tcat banner-row" style="margin-left:0;width:100%" data-banner data-m-kind="category" data-m-cat="${esc(key)}" data-m-name="${esc(c.display||c.name)}" data-m-toggle="mai-cat" data-m-tkey="${esc(key)}" data-m-open="${open?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(c.display||c.name)} — tap for actions"><span class="tchev" aria-hidden="true">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.display||c.name)}</span><span class="addcat-meta">${sets.length?sets.length+' set'+(sets.length===1?'':'s')+' tracked':'No sets tracked yet'}</span></span></button>`;
    if(open)block+=`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${shownSets.length?shownSets.map(gr=>addSetRowHTML(c.id,gr)).join(''):`<div class="tnote">No sets tracked in this category yet — add them from Categories below.</div>`}</div>`;
    catsHTML+=`<div class="tnode">${block}</div>`;
   }
   if(!catsHTML)continue;
   if(g.cats.length===1){h+=catsHTML;continue}
   const gOpen=!!maiOpenGames[g.name]||!!q;
-  h+=`<div class="tnode"><button type="button" class="trow tgame" style="margin-left:0" data-mai-gtoggle="${esc(g.name)}" aria-expanded="${gOpen}"><span class="tchev">${gOpen?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(g.name)}</span><span class="addcat-meta">${g.cats.length} categories</span></span><span class="act-btn" data-action-btn data-act-kind="game" data-act-game="${esc(g.name)}" data-act-cats="${esc(g.cats.map(c=>String(c.id)).join(','))}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(g.name)}">Action</span></button>${gOpen?`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${catsHTML}</div>`:''}</div>`;
+  h+=`<div class="tnode"><button type="button" class="trow tgame banner-row" style="margin-left:0;width:100%" data-banner data-m-kind="game" data-m-game="${esc(g.name)}" data-m-cats="${esc(g.cats.map(c=>String(c.id)).join(','))}" data-m-toggle="mai-game" data-m-tkey="${esc(g.name)}" data-m-open="${gOpen?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(g.name)} — tap for actions"><span class="tchev" aria-hidden="true">${gOpen?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(g.name)}</span><span class="addcat-meta">${g.cats.length} categories</span></span></button>${gOpen?`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${catsHTML}</div>`:''}</div>`;
  }
- if(!any)h+=`<div class="tnote">Nothing added yet — tap a set’s Action button under Categories below to add it, or use a category’s Action for Add all.</div>`;
+ if(!any)h+=`<div class="tnote">Nothing added yet — tap a set under Categories below to add it, or tap a category for Add all.</div>`;
  return h;
 }
 // ---------- Add-sheet actions (Push 1.4.8) ----------
@@ -4556,7 +4636,7 @@ function renderAddMenu(){
    const catId=customCatId(g);
    const setRows=g.sets.map(s=>{
     const added=isGroupAdded(catId,customGroupId(s));
-    return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(g.name)} — ${esc(s.name)}</b><small>Yours · ${s.cards.length} card${s.cards.length===1?'':'s'}${s.code?' · '+esc(s.code):''}</small></div>${added?`<span class="badge">Added</span>`:''}<button type="button" class="act-btn" data-action-btn data-act-kind="custom-set" data-act-cat="${esc(catId)}" data-act-group="${esc(customGroupId(s))}" data-act-name="${esc(s.name)}" data-act-added="${added?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(s.name)}">Action</button></div>`;
+    return `<div class="row banner-row" style="padding:7px 9px" data-banner data-m-kind="custom-set" data-m-cat="${esc(catId)}" data-m-group="${esc(customGroupId(s))}" data-m-name="${esc(s.name)}" data-m-added="${added?'1':'0'}" tabindex="0" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(s.name)} — tap for actions"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(g.name)} — ${esc(s.name)}</b><small>Yours · ${s.cards.length} card${s.cards.length===1?'':'s'}${s.code?' · '+esc(s.code):''}</small></div>${added?`<span class="badge">Added</span>`:''}</div>`;
    }).join('');
    return setRows+`<div class="row" style="padding:7px 9px"><div class="grow"><b style="font-size:13px">${esc(g.name)}</b><small>Yours</small></div><button class="btn small" data-custom-newset="${esc(g.id)}">+ New set in this game</button></div>`;
   }).join('');
@@ -4574,7 +4654,7 @@ function renderAddMenu(){
   body.innerHTML=h;
   wireAddMenuSections(body);
   body.querySelectorAll('[data-mai-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.maiToggle;maiOpenCats[id]=!maiOpenCats[id];if(maiOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
-  body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return;const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
+  body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('[data-banner]'))return;const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
   const rc=body.querySelector('#addRetryCats');if(rc)rc.onclick=()=>{categoryCache.status='idle';renderAddMenu();loadLiveCategories().then(()=>renderAddMenu())};
   return;
  }
@@ -4586,13 +4666,13 @@ function renderAddMenu(){
   const master=MASTER_GAMES.find(g=>g.cats.some(x=>String(x.id)===String(id)));
   const tracked=userCatalog.groups.filter(x=>String(x.catId)===String(id)).length;
   const open=!!addOpenCats[id]||(!!q&&((groupCache[id]&&groupCache[id].groups)||[]).some(g=>match(g.name)));
-  let row=`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="trow tcat" style="margin-left:0;flex:1;min-width:0" data-addcat-toggle="${id}" aria-expanded="${open}"><span class="tchev">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.name)}</span><span class="addcat-meta">${master?'Part of '+esc(master.name):'Category'}${tracked?' · '+tracked+' tracked':''}</span></span></button><button type="button" class="act-btn" data-action-btn data-act-kind="category" data-act-cat="${esc(String(id))}" data-act-name="${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(c.name)}">Action</button></div>`;
+  let row=`<button type="button" class="trow tcat banner-row" style="margin-left:0;width:100%" data-banner data-m-kind="category" data-m-cat="${esc(String(id))}" data-m-name="${esc(c.name)}" data-m-toggle="add-cat" data-m-tkey="${esc(String(id))}" data-m-open="${open?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(c.name)} — tap for actions"><span class="tchev" aria-hidden="true">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.name)}</span><span class="addcat-meta">${master?'Part of '+esc(master.name):'Category'}${tracked?' · '+tracked+' tracked':''}</span></span></button>`;
   if(open)row+=`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${addGroupRowsHTML(id)}</div>`;
   return `<div class="tnode">${row}</div>`;
  }).join('');
  body.innerHTML=h;
  body.querySelectorAll('[data-mai-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.maiToggle;maiOpenCats[id]=!maiOpenCats[id];if(maiOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
- body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return;const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
+ body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('[data-banner]'))return;const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
  body.querySelectorAll('[data-addcat-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.addcatToggle;addOpenCats[id]=!addOpenCats[id];if(addOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
  body.querySelectorAll('[data-addretry]').forEach(b=>b.onclick=async()=>{const id=b.dataset.addretry;delete groupCache[id];try{sessionStorage.removeItem(GROUP_STORE_PREFIX+id)}catch(e){}try{localStorage.removeItem(GROUP_LS_PREFIX+id)}catch(e){}renderAddMenu();await loadIndexShardForCat(isNaN(+id)?id:+id,{force:true});loadGroupsFor(id).then(()=>renderAddMenu())});
  wireAddMenuSections(body);
@@ -4674,7 +4754,11 @@ function renderTracker(){
   // (the prices pill stays up top — status belongs in the header;
   // its tap-to-refresh behavior is unchanged). Row B loses its
   // Next missing button to the binder bottom bar's left zone.
-  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div>${isCustomSet?`<span class="pill set-price">Your set · prices are manual</span>`:`<button type="button" class="pill set-price" id="setPriceStatus" title="Refresh prices"><span class="set-price-ico" aria-hidden="true">↻</span><span class="set-price-txt">Prices —</span></button>`}<button type="button" class="btn set-act" data-scanlink aria-label="Scan a card" title="Scan a card">📷 Scan a card</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
+  // Push 1.4.11 ONE-row header: ‹ Back + title + compact prices
+  // pill + Mark toggle + ⋯ — that is all. Scan lives in the fixed
+  // ☰ drawer; Search / Grid / Filters / Missing only / Set list /
+  // Add item / Add all / Remove all live in the ⋯ menu below.
+  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div>${isCustomSet?`<span class="pill set-price" title="Your set — prices are manual">Your set</span>`:`<button type="button" class="pill set-price" id="setPriceStatus" title="Refresh prices"><span class="set-price-ico" aria-hidden="true">↻</span><span class="set-price-txt">—</span></button>`}<button type="button" class="chip mark-toggle${markMode?' on':''}" id="markModeBtn" aria-pressed="${markMode}" title="Mark mode — tap a pocket to mark it collected; long-press opens the card">Mark</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p><p id="loadSlowNote" hidden>Still loading — trying another route…</p></div>`;loadProducts();setTimeout(()=>{const n=document.getElementById('loadSlowNote');if(n&&nav.group)n.hidden=false},8000)}
   else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>Both ways to load it failed — this isn’t an empty set, it’s a failed load. The built-in index shard couldn’t be read (${esc(pc.shardError||'unavailable')}), and the live pull from tcgcsv failed too (${esc(pc.error||'network error')}). Check your connection and try again.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-retry-products>↻ Retry</button><button class="btn" data-retry-shard>↻ Retry shard</button></p></div>${inAppHintHTML()}`}
@@ -4709,13 +4793,17 @@ function renderTracker(){
    // display order (and through the sealed products in theirs).
    shownDetailList=shown.slice();sealedDetailList=sealedProds.slice();
    applyContinueTarget(shown); // Push 1.4.3: a pending Continue target lands on its card's page here — after the filters/sort that shape `shown`, and after any binderPage=0 reset in the load path that produced this paint
-   headB=`<div class="set-row-b"><span class="seg" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span><input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set"><span class="set-owned" title="Owned printings">${ownedCount}/${allSingles.length} · ${money(ownedVal)}</span><button type="button" class="chip ${cardFilter==='missing'?'on':''}" id="missingOnlyChip">Missing only</button></div>`;
+   // Push 1.4.11: Row B is GONE. The search input appears only as
+   // this slim row under the header when opened from the ⋯ menu
+   // (or while it holds text); the count and Missing only moved
+   // into the ⋯ menu.
+   headB=(searchOpen||groupSearch)?`<div class="set-search-row"><input type="text" id="groupSearch" placeholder="Search this set…" value="${esc(groupSearch)}" aria-label="Search this set"><button type="button" class="btn" id="searchCloseBtn">Close</button></div>`:'';
    // The full ⋯ menu (ready state): Set list and Filters join Add
    // item, and Add all / Remove all. Filters expands
    // its Sort / Show / Rarity / Dim-missing controls inline inside
    // the menu; the menu's own Add all / Remove all carry the same
    // IDs (and confirms) the Row B buttons used to.
-   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="set-menu-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="set-menu-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label>Dim missing cards <input type="checkbox" id="cardDimChk" ${settings.dimMissing?'checked':''} aria-label="Dim missing cards"></label></span><button type="button" class="set-menu-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="set-menu-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
+   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="set-menu-head">${ownedCount}/${allSingles.length} collected · ${money(ownedVal)}</div><button type="button" class="set-menu-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="set-menu-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="set-menu-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="set-menu-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="set-menu-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="set-menu-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="set-menu-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -4762,7 +4850,7 @@ function renderTracker(){
    }
   }
   document.body.classList.toggle('binder-fit',!!useFit);
-  document.body.classList.toggle('dim-missing',!!settings.dimMissing);
+  document.body.classList.toggle('mark-mode',!!(nav.group&&markMode));
   // Fit accounting: when the one-screen fit box is in use, the
   // migration / manual banners render INSIDE .setfit (first flex
   // children), so a showing banner subtracts its height from the
@@ -4776,6 +4864,9 @@ function renderTracker(){
   const rlv=body.querySelector('[data-retry-live]');if(rlv)rlv.onclick=()=>{delete setRevalidated[key];revalidateSet(nav.cat,nav.group,true);toast('Retrying the live list for this set…')};
   if(document.body.classList.contains('full-binder')&&!useFit)exitFullBinder();
   const sbk=body.querySelector('[data-setback]');if(sbk)sbk.onclick=()=>goBack();
+  const mmb=body.querySelector('#markModeBtn');if(mmb)mmb.onclick=()=>{markMode=!markMode;renderTracker()};
+  const ssb=body.querySelector('#searchSetBtn');if(ssb)ssb.onclick=()=>{searchOpen=true;renderTracker();const n=document.getElementById('groupSearch');if(n){try{n.focus()}catch(e){}}};
+  const scb=body.querySelector('#searchCloseBtn');if(scb)scb.onclick=()=>{searchOpen=false;groupSearch='';binderPage=0;renderTracker()};
   const fbtn=body.querySelector('#filtersBtn');if(fbtn)fbtn.onclick=()=>{filtersOpen=!filtersOpen;const pop=body.querySelector('#filtersPop');if(pop)pop.hidden=!filtersOpen;fbtn.setAttribute('aria-expanded',String(filtersOpen));const chv=fbtn.querySelector('.sm-chev');if(chv)chv.textContent=filtersOpen?'▾':'▸'};
   // ⋯ set-actions menu (Push 1.4.3): the button toggles the panel;
   // tapping any item except Filters closes it (the item's own
@@ -4784,7 +4875,6 @@ function renderTracker(){
   // registered once below (closeSetMenu).
   const dots=body.querySelector('#setDotsBtn');if(dots)dots.onclick=e=>{e.stopPropagation();menuOpen=!menuOpen;const m=body.querySelector('#setMenu');if(m)m.hidden=!menuOpen;dots.setAttribute('aria-expanded',String(menuOpen))};
   body.querySelectorAll('.set-menu-item').forEach(b=>{if(b.id==='filtersBtn')return;b.addEventListener('click',()=>{menuOpen=false;const m=body.querySelector('#setMenu');if(m)m.hidden=true;if(dots)dots.setAttribute('aria-expanded','false')})});
-  const cdim=body.querySelector('#cardDimChk');if(cdim)cdim.onchange=()=>{settings.dimMissing=!!cdim.checked;document.body.classList.toggle('dim-missing',!!settings.dimMissing);saveState();renderTracker()};
   // The prices pill IS the refresh control (Push 1.4.3): tapping it
   // runs the same refreshPrices the old button did — syncSetPrice
   // shows the spinning ↻ + "Prices refreshing…" state while it runs
@@ -6167,10 +6257,11 @@ document.getElementById('slabSort').onchange=()=>{renderSlabs();saveState()};doc
 // after prices have already loaded.
 let pricesPulledAt=0;
 const PRICES_AT_KEY='mai-collector-prices-at';
-// Compact price status for the set view's Row A: a short local time
-// ("Prices 3:25 AM", "Prices stale · 3:25 AM", "Prices refreshing…")
-// mirrored from the header pill, whose full text rides along as the
-// pill's title and on tap (toast, wired in renderTracker). A
+// Compact price status for the set view's Row A (Push 1.4.11): the
+// visible text is just the local time ("3:25 AM"), "Offline",
+// "Stale", "Refreshing…" or "Pending" — the full status wording
+// rides along as the pill's title / aria-label and on tap (toast,
+// wired in renderTracker). A
 // MutationObserver on the pill keeps the short form in step with
 // every status write — manual refresh, auto-refresh, stale notes.
 function syncSetPrice(){
@@ -6181,27 +6272,32 @@ function syncSetPrice(){
   // its spin animation, via the .refreshing class) survives writes.
   const txt=el.querySelector('.set-price-txt');
   const setT=s=>{if(txt)txt.textContent=s;else el.textContent=s};
+  // Push 1.4.11: visible label is COMPACT (time only / "Offline");
+  // the full wording goes to the tooltip AND the accessible label.
+  const setP=(short,full)=>{setT(short);el.title=full;el.setAttribute('aria-label',full)};
   el.classList.toggle('refreshing',typeof refreshing!=='undefined'&&!!refreshing);
   // While a refresh runs, the pill says so — it IS the refresh
   // control now, so its feedback outranks the steady-state labels
   // below (the ↻ icon spins via the .refreshing class as well).
-  if(typeof refreshing!=='undefined'&&refreshing){setT('Prices refreshing…');return}
+  if(typeof refreshing!=='undefined'&&refreshing){setP('Refreshing…','Prices refreshing — tap to refresh prices');return}
   // Set-level states outrank the global pill: an index-only set has
   // no prices at all yet, and a stale cached set must say WHICH pull
   // its prices are from — never a bare error or a false "up to date".
   const spc=(typeof nav!=='undefined'&&nav.cat&&nav.group&&typeof productCache!=='undefined')?productCache[nav.cat.id+':'+nav.group.groupId]:null;
-  if(spc&&spc.indexOnly){setT((typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline · index only':'Index · prices pending');return}
-  if(spc&&spc.status==='ready'&&spc.source==='hosted'){setT('Prices as of '+(spc.hostedBuilt?hostedBuiltLabel(spc.hostedBuilt):'hosted data'));el.title='Prices from the app’s hosted set data (built '+(spc.hostedBuilt||'—')+', from tcgcsv) — tap to refresh: a live pull upgrades them to up to date when the network allows.';return}
-  // Push 1.4.10: the offline pill label is SHORT ("Offline · 4:20 AM")
-  // — the long "Offline — prices as of …" wording overflowed header
-  // Row A and pushed Scan / ⋯ off screen. The full wording rides in
-  // the pill's title (and the tap toast) instead.
-  if(spc&&spc.status==='ready'&&spc.stale){const sat=spc.pulledAt||pricesPulledAt;el.title='Offline — prices as of '+(sat?new Date(sat).toLocaleString():'your last pull')+' · tap to refresh prices';setT(sat?('Offline · '+new Date(sat).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline · saved copy');return}
-  if(typeof navigator!=='undefined'&&navigator.onLine===false){el.title='Offline — prices as of '+(pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'never pulled')+' · tap to refresh prices';setT(pricesPulledAt?('Offline · '+new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline · no prices yet');return}
+  if(spc&&spc.indexOnly){setP((typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline':'Pending',(typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline — index only: this set has no prices yet · tap to refresh prices':'Index — prices pending · tap to refresh prices');return}
+  if(spc&&spc.status==='ready'&&spc.source==='hosted'){const hb=spc.hostedBuilt?new Date(spc.hostedBuilt):null;const ht=hb&&!isNaN(hb)?hb.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';setP(ht||'Hosted','Prices from the app’s hosted set data (built '+(spc.hostedBuilt||'—')+', from tcgcsv) — tap to refresh: a live pull upgrades them to up to date when the network allows.');return}
+  // Push 1.4.11: the pill label is COMPACT by default — just the
+  // time online ("4:20 AM" beside the ↻ icon), just "Offline"
+  // offline — because at phone width the longer labels ("Prices
+  // 4:20 AM", "Offline · 4:20 AM") ellipsised the set TITLE down
+  // to "ME06: Del…". The full wording rides in the pill's title
+  // and aria-label (and the tap toast) instead.
+  if(spc&&spc.status==='ready'&&spc.stale){const sat=spc.pulledAt||pricesPulledAt;setP('Offline','Offline — prices as of '+(sat?new Date(sat).toLocaleString():'your last pull')+' · tap to refresh prices');return}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){setP('Offline','Offline — prices as of '+(pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'never pulled')+' · tap to refresh prices');return}
   const full=document.getElementById('lastRefresh');
-  el.title='Tap to refresh prices · '+((full&&full.textContent)||'')+' · Source: tcgcsv · TCGplayer data';
-  if(pricesPulledAt){const t=new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});setT((pricesAreStale()?'Prices stale · ':'Prices ')+t);return}
-  setT('Prices —');
+  const fullTxt='Tap to refresh prices · '+((full&&full.textContent)||'')+' · Source: tcgcsv · TCGplayer data';
+  if(pricesPulledAt){const t=new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});setP(pricesAreStale()?'Stale':t,pricesAreStale()?('Prices stale — last pulled '+new Date(pricesPulledAt).toLocaleString()+' · '+fullTxt):('Prices up to date — pulled '+new Date(pricesPulledAt).toLocaleString()+' · '+fullTxt));return}
+  setP('No prices',fullTxt);
  }catch(e){}
 }
 (function(){const l=document.getElementById('lastRefresh');if(l&&window.MutationObserver)new MutationObserver(()=>syncSetPrice()).observe(l,{childList:true,characterData:true,subtree:true})})();
