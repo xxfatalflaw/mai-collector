@@ -49,6 +49,16 @@ a{color:var(--accent2)}
 .homerow:hover{border-color:var(--accent)}
 .homerow .val{font-family:Outfit;font-weight:800;font-size:17px;color:var(--accent2);white-space:nowrap}
 .homerow .arrow{color:var(--accent2);font-size:18px}
+.continue-card{width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit;display:flex;align-items:center;gap:10px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.continue-card[hidden]{display:none}
+.continue-card *{-webkit-user-select:none;user-select:none;pointer-events:none}
+.continue-card:hover{border-color:var(--accent)}
+.continue-card:active,.continue-card.pressed{background:var(--card);border-color:var(--accent);transform:scale(.99)}
+.continue-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.continue-card .continue-main{flex:1;min-width:0}
+.continue-card .continue-title{font-weight:800;font-size:15px;display:block}
+.continue-card .continue-sub{display:block;margin:2px 0 0;color:var(--muted);font-size:13px;line-height:1.35}
+.continue-card .continue-arrow{color:var(--accent2);font-size:20px;flex:0 0 auto}
 .backbar{display:flex;align-items:center;gap:8px;margin:4px 0 0}
 .tracktop{display:flex;align-items:center;gap:8px;margin:3px 0 2px;min-width:0}
 .tracktop .backbar{margin:0;flex:0 0 auto}
@@ -630,6 +640,12 @@ body.full-binder .fb-bar{display:flex;position:relative;flex:0 0 auto;margin:0 2
 .review-banner{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin:0 0 10px;box-shadow:var(--shadow)}
 .review-banner .rb-text{flex:1 1 220px;font-size:13.5px;font-weight:600}
 .review-banner .rb-x{margin-left:auto;min-width:36px;min-height:36px;padding:2px 8px}
+/* Inside the one-screen set view the banner is a flex child of
+   .setfit (flex:0 0 auto via .setfit>*), so its height is spent
+   INSIDE the fit box: the binder wrap flexes shorter by exactly
+   the banner's height instead of the banner pushing the page past
+   the exact-fit height and bringing scrolling back. */
+.setfit .review-banner{margin:0 0 4px}
 /* Migration review sheet + catalog-match picker rows */
 .mig-list{max-height:56vh;overflow:auto;display:grid;gap:8px;margin-top:10px;padding-right:2px}
 .mig-group{font-family:Outfit,sans-serif;font-weight:700;font-size:13px;color:var(--accent2);margin-top:6px}
@@ -671,6 +687,210 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 .gresult .grow{flex:1;min-width:0}.gresult b{font-size:13.5px;display:block}.gresult small{color:var(--muted);font-size:12px;display:block}
 .owned-tag{color:#4ade80;font-weight:700}
 @media (prefers-color-scheme: light){.owned-tag{color:#15803d}}
+/* Push 1.4.3 — deterministic binder fit on fold inner screens.
+   The set view is measured, not guessed: JS keeps --app-h set to the
+   actual visible viewport height (visualViewport / innerHeight,
+   refreshed on resize + orientationchange), and the fit box is
+   exactly that tall. While a binder is on screen (body.binder-fit)
+   the page itself cannot scroll: the wrap's 60px bottom padding and
+   the page footer — the dead band David saw below the pagination —
+   leave the layout, the binder wrap flexes into every remaining
+   pixel between the header rows and the pagination, and the wrap
+   never scrolls internally. Dead space below the binder: the 2px
+   fit allowance only. Safe-area insets are spent INSIDE the fit box
+   (border-box), so pagination clears the gesture bar without
+   pushing the box past the viewport. */
+body.in-set .setfit{height:calc(var(--app-h,100dvh) - 2px)}
+body.binder-fit{overflow:hidden}
+body.binder-fit .wrap{padding-bottom:0}
+body.binder-fit footer{display:none}
+body.binder-fit .setfit{padding-top:max(6px,env(safe-area-inset-top,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+body.binder-fit .binder-wrap{overflow:hidden}
+body.binder-fit .binder-page{height:100%}
+body.binder-fit .book{height:100%}
+/* Inner-width header (Push 1.4.3): on inner-class screens (short
+   side >= 560 — an unfolded Fold in EITHER orientation) Row A and
+   Row B become two single, non-wrapping rows of compact pills and
+   icon tools, so the header is at most two rows tall and the binder
+   / spread gets every other pixel of height. At <= 900px wide the
+   Refresh and Scan buttons collapse to their icons (their labels
+   stay as title / aria-label), and the standalone Add all / Remove
+   all buttons leave Row B — both still live one tap away inside
+   the Filters popover (data-bulkadd / data-bulkremove). The title
+   and the search field are the flex items: they take whatever the
+   fixed tools leave, never pushing a control onto a third row. */
+@media (min-width:560px) and (min-height:560px){
+.set-row-a,.set-row-b{flex-wrap:nowrap;gap:5px;min-height:40px;margin:0 0 3px}
+.set-row-a .set-back{min-height:38px;padding:4px 9px;font-size:12.5px}
+.set-title{font-size:14.5px;flex:1 1 40px;min-width:0}
+.set-price{min-width:0;min-height:38px;padding:4px 8px;font-size:11.5px}
+.set-refresh{min-width:0;min-height:38px;padding:4px 9px;font-size:12px}
+.set-act{min-height:38px;padding:4px 9px;font-size:12px}
+.set-iconbtn{min-width:38px;min-height:38px;padding:4px}
+.set-row-b .chip{min-height:36px;padding:4px 8px;font-size:12px}
+.set-row-b .btn{min-height:36px;padding:4px 8px;font-size:12px}
+.set-row-b input[type=text]{min-height:36px;flex:1 1 48px;min-width:40px}
+.set-owned{font-size:11.5px}
+}
+@media (max-width:900px){
+.set-row-a [data-scanlink]{font-size:0;min-width:38px;padding:4px 6px}
+.set-row-a [data-scanlink]::after{content:"📷";font-size:15px;line-height:1}
+}
+@media(max-width:560px){
+.set-row-a .set-back{font-size:0;min-width:38px;padding:4px 6px}
+.set-row-a .set-back::after{content:"←";font-size:15px;line-height:1}
+}
+/* Push 1.4.3 (David 18:43–18:45) — two-row header with a ⋯ menu,
+   prices pill AS the refresh control, overlay pocket labels, and
+   the lighter missing-card treatment.
+   Header: Row A + Row B never wrap, at ANY width (phones included)
+   — Back, title, prices pill, Scan, ⋯ on Row A; grid toggle,
+   Search, owned, Missing only on Row B (Push 1.4.4 moved Next
+   missing to the binder bottom bar's left zone). Everything
+   occasional (Add item, Set list, Filters, Add all, Remove all,
+   Remove set) lives in the ⋯ dropdown (.set-menu), a proper menu:
+   ⋯ toggles it, an outside tap or any item tap closes it, and the
+   destructive items stay red with their existing confirms. Refresh
+   prices has NO separate button any more: the prices pill is the
+   control (↻ icon + state text; tapping runs refreshPrices, the
+   icon spins and the text reads "Prices refreshing…" via
+   syncSetPrice, and failure keeps the prior prices + honest pill). */
+.set-row-a,.set-row-b{flex-wrap:nowrap}
+.set-head{position:relative;flex:0 0 auto}
+.set-menu{position:absolute;top:48px;right:0;z-index:80;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;min-width:236px;max-width:calc(100vw - 20px)}
+.set-menu[hidden]{display:none}
+.set-menu-item{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:8px 12px;border:none;background:none;color:var(--ink);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.set-menu-item:hover{background:var(--card2)}
+.set-menu-item.danger{color:var(--danger)}
+.set-menu-item .sm-chev{margin-left:auto;color:var(--muted)}
+.set-menu-sep{height:1px;background:var(--line);margin:4px 6px}
+.set-menu .filters-pop{position:static;box-shadow:none;border:none;border-top:1px solid var(--line);border-radius:0;padding:9px 6px 4px;min-width:0}
+.set-price{min-width:0}
+.set-price .set-price-ico{display:inline-block;margin-right:5px}
+.set-price.refreshing .set-price-ico{animation:priceSpin .9s linear infinite}
+@keyframes priceSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.set-price.refreshing .set-price-ico{animation:none}}
+@media(max-width:420px){
+.set-row-b{gap:4px}
+.set-row-b .chip{padding:4px 6px;font-size:11.5px}
+.set-row-b .btn{padding:4px 6px;font-size:11.5px}
+.set-owned{font-size:11px}
+}
+/* Overlay pocket labels (all grids, all viewports): the number ·
+   printing · price line leaves the flow under the art and becomes
+   a translucent strip over the art's bottom edge — the name leaves
+   the pocket entirely (it is on the detail view, one tap on the
+   art). The freed ~28px of pocket chrome goes to the art: --foot
+   drops from 76 to 48 (43 in short viewports). The slim 3×3 dock
+   treatments keep their own higher-specificity geometry. */
+.pocket{grid-template-rows:minmax(0,1fr) 40px;position:relative}
+.pocket-info{position:absolute;left:3px;right:3px;bottom:45px;z-index:2;background:rgba(10,6,20,.82);border-radius:0 0 5px 5px;padding:1px 5px;min-height:0}
+.pocket-info b{display:none}
+.pocket-info .pocket-num{color:#ddd6fe}
+.pocket-info .pocket-price{color:#fff}
+.binder-wrap{--foot:48px}
+@media(max-height:620px){
+.binder-wrap{--foot:43px}
+.pocket-info{bottom:41px}
+}
+/* Missing vs collected (Push 1.4.3): missing art stays READABLE —
+   full colour at 85% saturation, no dim — inside a dashed border,
+   with a small "Missing" chip over the art's top-left corner.
+   Collected pockets keep the solid border and gain a ✓ disc at
+   the art's top-right. The old heavy grayscale + 55% dim survives
+   only behind the Filters → "Dim missing cards" toggle
+   (body.dim-missing, default OFF). */
+.pocket.missing{border-style:dashed}
+.pocket.missing .pocket-art img{filter:saturate(.85);opacity:1}
+.pocket.missing .pocket-info{opacity:1}
+body.dim-missing .pocket.missing .pocket-art img{filter:grayscale(.85);opacity:.55}
+body.dim-missing .pocket.missing .pocket-info{opacity:.75}
+.binder-wrap[data-cols="3"] .pocket.missing .pocket-art{border-style:dashed}
+.pocket-check{position:absolute;top:4px;right:4px;z-index:2;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:var(--shadow);pointer-events:none}
+.pocket-miss{position:absolute;top:4px;left:4px;z-index:2;background:rgba(10,6,20,.85);color:#fecaca;border:1px solid rgba(248,113,113,.65);border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}
+@media (prefers-color-scheme: light){.pocket-miss{color:#fca5a5}}
+/* Push 1.4.4 (David 18:57, corrected 18:58) — binder navigation
+   chrome redesign. The old pagination row (Prev / Page pill /
+   Next / Go to input / Go / Swipe hint) is gone. In its place, a
+   three-zone bottom bar (.binder-nav) sits under the binder inside
+   the exact-fit box:
+   - LEFT: "First missing" (#firstMissingBtn) — jumps to the page
+     holding the first uncollected printing (current sort order).
+   - RIGHT: "Next missing ›" (#nextMissingBtn) — jumps to the next
+     uncollected printing after the current page, wrapping to the
+     first missing when none remain ahead. Both missing buttons
+     are wired in renderTracker and disable when the set is
+     complete. No progress bar and no prices in this bar (final
+     layout, David 19:00): the prices pill stays in header Row A
+     (tap-to-refresh unchanged) and owned count/% stays in Row B.
+   - CENTRE: [Prev] [page label] [Next] — Prev/Next flank the page
+     number (David's correction: NOT on the binder edges). They are
+     compact circular data-turn buttons, so they share the swipe /
+     leaf-flip routing and the flip follows the direction pressed;
+     disabled (dimmed) at the first / last page (or first / last
+     spread in book mode, where they flip spreads). The page label
+     ("Page X of Y", or "Pages X–Y of Z" on a spread) is itself a
+     button: tapping it swaps in a compact numeric entry (input +
+     Go; Enter confirms, Esc / outside tap cancels, the value
+     clamps to 1..Y and lands on the containing spread in book
+     mode). */
+.bn-turn{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bn-turn:active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bn-turn[disabled]{opacity:.32;cursor:default}
+.bn-turn[disabled]:active{background:var(--card);color:var(--ink);border-color:var(--line)}
+.binder-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:4px;min-height:42px}
+.binder-nav .bn-left{display:flex;align-items:center;min-width:0;justify-self:start}
+.bn-missbtn{min-height:38px;padding:5px 12px;font-size:12.5px;white-space:nowrap}
+.bn-missbtn[disabled]{opacity:.45;cursor:default}
+.bn-center{display:flex;align-items:center;justify-content:center;justify-self:center;gap:5px}
+.bn-page{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:34px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.bn-page:active{border-color:var(--accent)}
+.bn-page[hidden]{display:none}
+.bn-goto{display:inline-flex;align-items:center;gap:5px}
+.bn-goto[hidden]{display:none}
+.bn-goto input[type=number]{width:60px;min-height:34px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 6px;font:inherit;font-size:13px;font-weight:700;text-align:center}
+.bn-goto .btn{min-height:34px;padding:3px 12px;font-size:12.5px}
+.bn-right{display:flex;align-items:center;min-width:0;justify-self:end}
+@media(max-height:620px){
+.binder-nav{min-height:38px;margin-top:2px}
+.bn-missbtn{min-height:34px}
+.bn-turn{width:32px;height:32px;min-width:32px;min-height:32px;font-size:20px}
+}
+/* Narrow bottom bar (max-width 420px): with a two-digit page label
+   ("Page 12 of 46") the three zones no longer fit at their default
+   sizes — at 412px the nowrap "Next missing ›" button's min-content
+   forced its 1fr track wider than the track's share, shoving it
+   into the centre zone's Next turn circle. Mirror the Row B
+   compaction (max-width:420px block above): tighter gaps, smaller
+   miss-button padding/font, a slimmer page pill, and 32px turn
+   circles, and cap the side tracks at minmax(0,1fr) so a side zone
+   can never grow into the centre. Maths at 11px: First missing
+   ≈79px, Next missing ≈86px, centre ≈ 32+3+84+3+32 = 154px; at
+   412px (nav ≈392px) each side track gets ≈115px, at 360px
+   (nav ≈340px) ≈89px — both buttons fit whole inside their track
+   at both widths, no overlap, and the miss buttons + page pill
+   keep 36px-tall tap targets (turn circles are 32px per spec).
+   A second step at 380px covers 360px-wide screens: measured in
+   a fallback (wide) font, "Next missing ›" is 93px at 11px and
+   the centre zone 158px, leaving only ≈87px per side track at
+   360px — the 10.5px step brings the button to ≈87px and the
+   centre to ≈153px (side tracks ≈89px), so it fits whole there
+   too; with the real (narrower) UI font there is slack at both
+   steps. */
+@media(max-width:420px){
+.binder-nav{gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.bn-missbtn{padding:4px 6px;font-size:11px;min-height:36px;min-width:0;max-width:100%}
+.bn-center{gap:3px}
+.bn-turn{width:32px;height:32px;min-width:32px;min-height:32px;font-size:19px}
+.bn-page{padding:4px 7px;font-size:11px;min-height:36px}
+.bn-goto{gap:3px}
+.bn-goto input[type=number]{width:48px;min-height:32px}
+.bn-goto .btn{min-height:32px;padding:3px 8px;font-size:11.5px}
+}
+@media(max-width:380px){
+.bn-missbtn{padding:4px 5px;font-size:10.5px}
+.bn-page{padding:4px 6px;font-size:10.5px}
+}
 </style>
 </head>
 <body>
@@ -686,7 +906,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <section class="panel active" id="panel-home">
 <div class="home-total" style="margin-top:14px"><div><small>Total collection value</small><strong id="homeTotal">$0.00</strong></div>
 <div id="homeEmptyNote" style="color:var(--muted);font-size:13px;max-width:460px">Start in 3 steps — 1) Add a set in Collection. 2) Tap the cards you own; each printing (Normal, Holo, Reverse Holo…) counts separately. 3) Prices update on their own. Tip: add mAI collector to your Home Screen so your collection is one tap away.</div></div>
-<div id="continueStrip" class="notice" style="margin-bottom:10px" hidden></div>
+<button type="button" id="continueStrip" class="notice continue-card" style="margin-bottom:10px" hidden aria-label="Continue where you left off"></button>
 <div class="hero-card" style="margin-bottom:10px"><h3 style="margin:0 0 6px;font-size:15px">Do I own it?</h3><input type="text" id="globalSearch" placeholder="Search every card — name or set number (e.g. Heracross, FB11-006)…" aria-label="Search your collection and the card index" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="globalResults" style="display:grid;gap:6px;margin-top:8px"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Searches your collection plus the built-in card index — no set needs to be loaded first. <span id="snapChange"></span></p></div>
 <div class="list">
 <button class="row homerow" data-goto="tracker"><span class="grow"><b>Collection</b><small id="homeTrackerSub">Nothing tracked yet</small></span><span class="val" id="homeTrackerVal">$0.00</span><span class="arrow">›</span></button>
@@ -750,7 +970,7 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.1 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.4 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -1424,10 +1644,10 @@ let binderPage=0; let trackerView=null; let groupSearch="";
 // long-standing behaviour: groups newest-first, cards by set number,
 // Sealed / Slabs / Trade value high-to-low).
 let groupSort="new", groupFilter="all";
-let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false;
+let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:false};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:false,dimMissing:false};
 // ---------- Persistence ----------
 // The collection's real home can be one data file in a folder on the
 // phone (see the phone-folder section below); localStorage is the
@@ -2088,7 +2308,7 @@ function pushHistory(){
  if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
-function showPanel(name){hideToast();if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu()}
+function showPanel(name){hideToast();if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu()}
 function applyState(s){
  nav.game=s.game||null;nav.cat=null;
  nav.group=null;
@@ -3158,9 +3378,11 @@ function qtyBtnsHTML(p,owned){
  return `<button type="button" class="pocket-toggle${collected?' on':''}" data-ptoggle="${key}" aria-pressed="${collected}">${collected?'✓ Collected':'＋ Collected'}</button><div class="pocket-qty"><span class="pq-label">Extras</span><button data-pq="${key}:t:-1" aria-label="Extras minus">−</button><strong>${tv}</strong><button data-pq="${key}:t:1" aria-label="Extras plus">+</button></div>`;
 }
 // Every pocket shows the card's art from the CSV imageUrl (TCGplayer CDN),
-// owned or not. Nothing is overlaid on the art: a card that isn't
-// collected yet is grayed out (grayscale + dimmed via .pocket.missing
-// in CSS) and returns to full colour once collected. If the image is
+// owned or not. A card that isn't collected yet stays readable —
+// full colour at 85% saturation in a dashed pocket with a "Missing"
+// chip (Push 1.4.3); the old heavy grayscale + dim is opt-in via the
+// Filters "Dim missing cards" toggle (body.dim-missing). Collected
+// pockets are full colour with a solid border and a ✓ disc. If the image is
 // missing or fails to load, the img hides itself (inline onerror) and
 // the number placeholder behind it shows instead — never a
 // broken-image icon. Tapping the art or the name opens the card
@@ -3216,7 +3438,11 @@ function pocketArtHTML(p,state){
  const fb=[numberSiblingArt(p,src),sib].find(u=>u&&u!==src)||'';
  const img=src?`<img src="${esc(src)}" alt="${esc(cleanDisplayName(p.name))}" loading="lazy" draggable="false"${fb?` data-sib="${esc(fb)}"`:''} onerror="pocketImgErr(this)">`:'';
  const fallback=`<div class="pocket-empty pocket-fallback${src?'':' show'}"><span class="pocket-num">${esc(p.number||'—')}</span></div>`;
- return `<div class="pocket-art" data-detail="${esc(productKey(p))}" role="button" tabindex="0" aria-label="View ${esc(cleanDisplayName(p.name))}">${img}${fallback}</div>`;
+ // State chip over the art (Push 1.4.3): collected gets a ✓ disc,
+ // missing gets a small "Missing" pill — the distinction reads at a
+ // glance without dimming the missing art away.
+ const chip=state==='owned'?`<span class="pocket-check" aria-hidden="true">✓</span>`:`<span class="pocket-miss" aria-hidden="true">Missing</span>`;
+ return `<div class="pocket-art" data-detail="${esc(productKey(p))}" role="button" tabindex="0" aria-label="View ${esc(cleanDisplayName(p.name))}">${img}${fallback}${chip}</div>`;
 }
 // Narrow pockets can't fit "001/103 · Common" beside the price on
 // one line — the rarity ellipsised mid-word ("Com…") and names were
@@ -3239,9 +3465,14 @@ let binderNarrow=false;
 // view). The number and the price are the last things to go, and
 // they never do: both are non-shrinking flex items (see .pocket-line).
 let binderTiny=false;
+// binderNoRar: frames under ~150px fit number + printing letter +
+// price but not the rarity too — the rarity span would squeeze to
+// an unreadable sliver instead of dropping cleanly (it still shows
+// in the card detail view).
+let binderNoRar=false;
 function pocketHTML(p){
  const owned=findOwned(p);const has=owned&&copiesOf(owned)>0;
- const rar=p.rarity?(binderTiny?'':(binderNarrow?shortRarity(p.rarity):p.rarity)):'';
+ const rar=p.rarity?((binderTiny||binderNoRar)?'':(binderNarrow?shortRarity(p.rarity):p.rarity)):'';
  const ncls=(binderNarrow?' pocket-narrow':'')+(binderTiny?' pocket-tiny':'');
  // Owned and missing pockets share ONE fixed layout (the .pocket grid:
  // flexible art, info lines, then a 40px control stack) — the toggle +
@@ -3254,17 +3485,22 @@ function pocketHTML(p){
  // entirely in binderTiny frames), and the price (non-shrinking,
  // never truncated). Sharing the line (and the slimmer 40px
  // control stack) hands the saved height to the art.
- const plabel=binderTiny?tinyPrinting(p.subType):shortPrinting(p.subType||'Normal');
+ const plabel=(binderTiny||binderNarrow)?tinyPrinting(p.subType):shortPrinting(p.subType||'Normal'); // narrow frames take the single-letter printing code (N / H / RH / PB / MB) — the full word ("Normal", "Holofoil") plus number + rarity + price overflows the overlay strip and ellipsises mid-word
  const lineHTML=`<div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}</span>${rar?`<span class="pocket-rar">· ${esc(rar)}</span>`:''}<span class="pocket-rar">· ${esc(plabel)}</span><span class="pocket-price">${priceLabel(p.marketPrice)}</span></div>`;
- if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}<div class="pocket-info">${lineHTML}<b title="${esc(p.name)}" data-detail="${esc(productKey(p))}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><div class="pocket-ctl">${qtyBtnsHTML(p,owned)}</div></div>`;
- return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}<div class="pocket-info">${lineHTML}<b title="${esc(p.name)}" data-detail="${esc(productKey(p))}" style="cursor:pointer">${esc(cleanDisplayName(p.name))}</b></div><button class="btn pocket-add" data-padd="${esc(productKey(p))}">+ Collected</button></div>`;
+ // Push 1.4.3: the pocket-info is ONLY this one line now, rendered
+ // as a translucent strip over the art's bottom edge (see CSS) —
+ // the card name no longer takes a stacked line under the art; it
+ // lives on the detail view that tapping the art opens. The height
+ // the name line used to spend goes to the art instead.
+ if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}<div class="pocket-info">${lineHTML}</div><div class="pocket-ctl">${qtyBtnsHTML(p,owned)}</div></div>`;
+ return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}<div class="pocket-info">${lineHTML}</div><button class="btn pocket-add" data-padd="${esc(productKey(p))}">+ Collected</button></div>`;
 }
 // Invisible skeleton pocket with the exact fixed dimensions of a real
 // one (art + info lines + footer block). The last binder page is padded
 // with these so every page renders at the same fixed size no matter how
 // many cards it holds.
 function blankPocketHTML(){
- return `<div class="pocket pocket-blank" aria-hidden="true"><div class="pocket-art"><div class="pocket-empty"></div></div><div class="pocket-info"><span class="pocket-num">&nbsp;</span><b>&nbsp;</b></div><div class="pocket-blank-foot"></div></div>`;
+ return `<div class="pocket pocket-blank" aria-hidden="true"><div class="pocket-art"><div class="pocket-empty"></div></div><div class="pocket-info"><span class="pocket-num">&nbsp;</span></div><div class="pocket-blank-foot"></div></div>`;
 }
 function sealedProductHTML(p){
  const owned=findOwned(p);
@@ -3280,15 +3516,51 @@ function pagePocketsHTML(singles,pageIdx,cols){
  while(slice.length<perPage)slice.push(null); // pad a short last page to a full page of fixed-size pockets
  return slice.map(p=>p?pocketHTML(p):blankPocketHTML()).join('');
 }
-// ONE page indicator only: Prev / Next around a "Page X of Y" pill.
-// (There used to be a dot per page as well — two indicators for the
-// same thing, and 18 dots on an 18-page set.) Beside it, a compact
-// page jumper: a select rebuilt with the binder on every render, so
-// its options always match the current page count (filters, search,
-// rarity, and the 3×3 / 4×3 grid all re-slice the pages) and its
-// selected option always matches the current page.
-function binderControlsHTML(pages){
- return `<div class="binder-controls"><button class="btn" data-turn="-1" ${binderPage===0?'disabled':''}>‹ Prev</button><span class="pill">Page ${binderPage+1} of ${pages}</span><button class="btn" data-turn="1" ${binderPage>=pages-1?'disabled':''}>Next ›</button><label class="binder-jump">Go to <input type="number" id="binderPageInput" min="1" max="${pages}" value="${binderPage+1}" inputmode="numeric" aria-label="Type a binder page number"></label><button type="button" class="btn" data-pagego>Go</button><span class="swipe-hint" style="color:var(--muted);font-size:11px">Swipe ↔</span></div>`;
+// Push 1.4.4: set-level completion for the bottom bar's missing
+// buttons — renderTracker parks the FULL set's owned/total here
+// before binderHTML runs (the header's owned count, unfiltered),
+// so First/Next missing disable exactly when the SET is complete
+// even while search/filters narrow the pages. binderControlsHTML
+// falls back to the displayed list when unset.
+let binderSetProgress=null;
+// Push 1.4.4 bottom bar — replaces the old pagination row with
+// three zones inside the exact-fit box (final layout, David
+// 19:00: no progress bar, no prices down here — the prices pill
+// stays in header Row A and owned count/% in Row B):
+//   LEFT   "First missing" (#firstMissingBtn): jumps to the page
+//          holding the first uncollected printing in the set, in
+//          the current sort order.
+//   RIGHT  "Next missing ›" (#nextMissingBtn): jumps to the next
+//          uncollected printing after the current page, wrapping
+//          to the first missing when none remain ahead. Both
+//          missing buttons disable when the set is complete.
+//   CENTRE [Prev] [page label] [Next]: Prev/Next are compact
+//          circular data-turn buttons flanking the page label, so
+//          the existing Prev/Next/swipe wiring drives them and the
+//          leaf flip follows the direction pressed; disabled
+//          (dimmed) at the first/last page — or first/last spread
+//          in book mode, where they flip spreads. The page label
+//          itself is a button: "Page X of Y" (single page) or the
+//          spread label in book mode ("Page 1 of Z" on the cover
+//          spread, "Pages X–Y of Z" on a two-page spread, "Page X
+//          of Z" for a lone last page). Tapping it swaps in the
+//          compact go-to entry (#binderGoto: number input + Go)
+//          — Enter confirms, Esc / outside tap cancels, and the
+//          value clamps to 1..pages and lands on the containing
+//          spread via flipBinderTo.
+function binderControlsHTML(pages,singles){
+ const book=isBookMode();
+ let label,prevDis,nextDis;
+ if(book){const s=spreadOfPage(binderPage);const lp=s===0?null:2*s-1,rp=s===0?0:2*s;label=s===0?`Page 1 of ${pages}`:(rp<pages?`Pages ${lp+1}–${rp+1} of ${pages}`:`Page ${lp+1} of ${pages}`);prevDis=s===0;nextDis=s>=spreadCount(pages)-1}
+ else{label=`Page ${binderPage+1} of ${pages}`;prevDis=binderPage===0;nextDis=binderPage>=pages-1}
+ let owned=0,total=0;
+ if(binderSetProgress&&binderSetProgress.total>0){owned=binderSetProgress.owned;total=binderSetProgress.total}
+ else if(singles){total=singles.length;owned=singles.filter(p=>{const o=findOwned(p);return o&&o.c>0}).length}
+ const setComplete=total>0&&owned>=total;
+ const missDis=setComplete?' disabled':'';
+ const leftZone=`<button type="button" class="btn bn-missbtn" id="firstMissingBtn"${missDis}>First missing</button>`;
+ const rightZone=`<button type="button" class="btn bn-missbtn" id="nextMissingBtn"${missDis}>Next missing ›</button>`;
+ return `<div class="binder-nav"><div class="bn-left">${leftZone}</div><div class="bn-center"><button type="button" class="bn-turn" data-turn="-1" aria-label="Previous page" title="Previous page" ${prevDis?'disabled':''}>‹</button><button type="button" class="bn-page" id="binderPageLabel" aria-haspopup="true" aria-label="${label} — tap to go to a page" title="Go to page">${label}</button><span class="bn-goto" id="binderGoto" hidden><input type="number" id="binderPageInput" min="1" max="${pages}" value="${binderPage+1}" inputmode="numeric" aria-label="Type a binder page number"><button type="button" class="btn" data-pagego>Go</button></span><button type="button" class="bn-turn" data-turn="1" aria-label="Next page" title="Next page" ${nextDis?'disabled':''}>›</button></div><div class="bn-right">${rightZone}</div></div>`;
 }
 // Book spread helpers (0-based page indices): spread 0 is the
 // inside cover (left) + page 1 (right); spread s ≥ 1 is pages
@@ -3310,7 +3582,7 @@ function bookHTML(singles,pages,cols){
  const s=spreadOfPage(binderPage);
  const leftIdx=s===0?null:2*s-1, rightIdx=s===0?0:2*s;
  return `<div class="binder-wrap book-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="book"><div class="book-page book-left">${bookPageHTML(singles,leftIdx,cols,pages)}</div><div class="book-spine" aria-hidden="true"></div><div class="book-page book-right">${bookPageHTML(singles,rightIdx,cols,pages)}</div></div></div>
- ${binderControlsHTML(pages)}`;
+ ${binderControlsHTML(pages,singles)}`;
 }
 function binderHTML(singles){
  buildSiblingArt(singles);
@@ -3332,16 +3604,16 @@ function binderHTML(singles){
   const colW=(book?(vw-36)/2:(vw-10))/cols;
   // The 3x3 slim chrome (39px foot) applies in short viewports AND
   // on inner-class screens (short side >= 560), matching the CSS.
-  const footE=(cols===3&&(vh<=620||Math.min(vw,vh)>=560))?39:(vh<=620?55:76);
-  const bhE=document.body.classList.contains('full-binder')?vh-64:vh-290;
+  const footE=(cols===3&&(vh<=620||Math.min(vw,vh)>=560))?39:(vh<=620?43:48); // Push 1.4.3: overlay pocket labels cut the below-art chrome to 48 (43 short) for every grid
+  const bhE=document.body.classList.contains('full-binder')?vh-64:(Math.min(vw,vh)>=560?vh-146:vh-256); // Push 1.4.3/1.4.4: the two-row header + bottom bar reserve ~146px on inner screens, ~256px on phones (taller rows + status lines)
   let rowE=Math.max(70,(bhE-8)/3);
   
   const frameE=Math.max(96,(rowE-footE)*0.7159+8); // matches the CSS pocket-width floor: the info line's width, so narrow/tiny decisions use the pocket's real width
   const frameW=Math.min(colW,frameE);
-  binderNarrow=frameW<170;binderTiny=frameW<118;}
+  binderNarrow=frameW<170;binderTiny=frameW<118;binderNoRar=frameW<140;}
  if(isBookMode())return bookHTML(singles,pages,cols);
  return `<div class="binder-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="binder-page" style="grid-template-columns:repeat(${cols},1fr)">${pagePocketsHTML(singles,binderPage,cols)}</div></div>
- ${binderControlsHTML(pages)}`;
+ ${binderControlsHTML(pages,singles)}`;
 }
 // After a swipe turns a binder page, the re-render swaps the pockets under
 // the finger/cursor — swallow the click that trails the swipe so it can't
@@ -3455,8 +3727,17 @@ function wireProductControls(body,products){
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');const p=findProductByKey(products,parts[0]);if(p)setProductQty(p,parts[1],+parts[2])});
  body.querySelectorAll('[data-ptoggle]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.ptoggle);if(p)toggleProductCollected(p)});
  body.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.padd);if(p)setProductQty(p,'c',1)});
+ // Push 1.4.4 go-to-page: the centre page label IS the jumper.
+ // Tapping it swaps the label for the compact numeric entry
+ // (#binderGoto); Go / Enter confirms (clamped to 1..pages, and
+ // flipBinderTo lands on the containing spread in book mode),
+ // Esc cancels, and an outside tap cancels via the document
+ // listener registered once below (closeBinderGoto).
  const pgo=body.querySelector('[data-pagego]');const pin=body.querySelector('#binderPageInput');
- if(pgo&&pin){const go=()=>{let v=parseInt(pin.value,10);if(isNaN(v))v=1;const wrap=body.querySelector('#binderWrap');const pages=wrap?Math.max(1,parseInt(wrap.dataset.pages||'1',10)||1):1;v=Math.min(Math.max(1,v),pages);flipBinderTo(v-1)};pgo.onclick=go;pin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})}
+ const plabel=body.querySelector('#binderPageLabel');const pgoto=body.querySelector('#binderGoto');
+ const closeGoto=()=>{if(pgoto)pgoto.hidden=true;if(plabel)plabel.hidden=false};
+ if(plabel&&pgoto&&pin)plabel.onclick=()=>{pgoto.hidden=false;plabel.hidden=true;pin.value=String(binderPage+1);try{pin.focus();pin.select()}catch(e){}};
+ if(pgo&&pin){const go=()=>{let v=parseInt(pin.value,10);if(isNaN(v))v=1;const wrap=body.querySelector('#binderWrap');const pages=wrap?Math.max(1,parseInt(wrap.dataset.pages||'1',10)||1):1;v=Math.min(Math.max(1,v),pages);closeGoto();flipBinderTo(v-1)};pgo.onclick=go;pin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape'){e.preventDefault();closeGoto();try{pin.blur()}catch(err){}}})}
  body.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{binderPage=+b.dataset.page;renderTracker()});
  body.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{binderTurn(+b.dataset.turn)});
  // Grid switch preserves position: it used to reset to Page 1, so
@@ -3663,7 +3944,7 @@ function renderTrackerTree(body){
   const gc=groupCache[catId];const gr=gc&&gc.status==='ready'?gc.groups.find(x=>String(x.groupId)===String(gid)):null;
   nav.game=g.name;nav.cat=cat;
   nav.group=gr?{groupId:gr.groupId,name:gr.name,abbreviation:gr.abbreviation||''}:{groupId:isNaN(+gid)?gid:+gid,name:b.dataset.tgname||'',abbreviation:b.dataset.tgabbr||''};
-  visitedGroups[catId+':'+nav.group.groupId]=true;binderPage=0;trackerView=null;groupSearch="";
+  visitedGroups[catId+':'+nav.group.groupId]=true;binderPage=0;trackerView=null;groupSearch="";continueTarget=null;
   renderTracker();pushHistory();
  });
 }
@@ -3847,6 +4128,7 @@ function renderTracker(){
  if(nav.cat&&nav.group&&!nav.group.name&&isCustomGroupId(nav.group.groupId)){const cf2=findCustomSet(nav.cat.id,nav.group.groupId);if(cf2){nav.group.name=cf2.set.name;if(cf2.set.code&&!nav.group.abbreviation)nav.group.abbreviation=cf2.set.code}}
  renderCrumbs();const body=document.getElementById('trackerBody');
  if(!nav.group){
+  document.body.classList.remove('binder-fit');
   renderTrackerTree(body);
  } else {
   treeReturnGame=nav.game;treeReturnCatId=nav.cat?nav.cat.id:null;
@@ -3855,8 +4137,22 @@ function renderTracker(){
   if(isCustomSet)primeCustomSet(nav.cat.id,nav.group.groupId); // custom sets are local — always ready, never fetched
   const key=nav.cat.id+':'+nav.group.groupId;const pc=productCache[key];
   const view='binder'; // Collection is binder-only — there is no List view or view toggle any more
-  let inner='';let below='';let useFit=false;let headA='',headB='',fbBar='',statusBar='';
-  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback>← Back</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div>${isCustomSet?`<span class="pill set-price" style="min-width:0">Your set · prices are manual</span>`:`<button type="button" class="pill set-price" id="setPriceStatus">Prices —</button><button type="button" class="btn set-refresh" id="setRefreshBtn" title="Refresh prices">↻ Refresh prices</button>`}<button type="button" class="btn primary set-act" id="addItemBtn">${isCustomSet?'+ Add card':'+ Add item'}</button><button type="button" class="btn set-act" data-scanlink>📷 Scan a card</button><button type="button" class="btn set-iconbtn" id="setMenuBtn" aria-label="Open section menu" title="Menu">☰</button><button type="button" class="btn danger set-act" id="removeSetBtn">Remove set</button></div>`;
+  let inner='';let below='';let useFit=false;let headA='',headB='',fbBar='',statusBar='',menuPanel='';
+  // Push 1.4.3 two-row header (David 18:43–18:45): Row A keeps Back,
+  // title + code, the prices pill, Scan, and the ⋯ menu button; Row B
+  // keeps the grid toggle, Search, owned count/value, and Missing
+  // only (Push 1.4.4: Next missing moved to the bottom bar). The
+  // prices pill IS the refresh control — its
+  // ↻ icon + state text (syncSetPrice) — there is no separate
+  // Refresh prices button in the header or the menu. Everything
+  // occasional lives in the ⋯ dropdown (menuPanel, below): Add item,
+  // Set list, Filters, Add all, Remove all, Remove set.
+  // Push 1.4.4: Row A is Back, title + code, prices pill, Scan, ⋯
+  // (the prices pill stays up top — status belongs in the header;
+  // its tap-to-refresh behavior is unchanged). Row B loses its
+  // Next missing button to the binder bottom bar's left zone.
+  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback>← Back</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div>${isCustomSet?`<span class="pill set-price">Your set · prices are manual</span>`:`<button type="button" class="pill set-price" id="setPriceStatus" title="Refresh prices"><span class="set-price-ico" aria-hidden="true">↻</span><span class="set-price-txt">Prices —</span></button>`}<button type="button" class="btn set-act" data-scanlink aria-label="Scan a card" title="Scan a card">📷 Scan a card</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
+  menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button><span class="set-menu-sep"></span><button type="button" class="set-menu-item danger" id="removeSetBtn" role="menuitem">Remove set</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p><p id="loadSlowNote" hidden>Still loading — trying another route…</p></div>`;loadProducts();setTimeout(()=>{const n=document.getElementById('loadSlowNote');if(n&&nav.group)n.hidden=false},8000)}
   else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>Both ways to load it failed — this isn’t an empty set, it’s a failed load. The built-in index shard couldn’t be read (${esc(pc.shardError||'unavailable')}), and the live pull from tcgcsv failed too (${esc(pc.error||'network error')}). Check your connection and try again.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-retry-products>↻ Retry</button><button class="btn" data-retry-shard>↻ Retry shard</button></p></div>${inAppHintHTML()}`}
   else{
@@ -3889,7 +4185,14 @@ function renderTracker(){
    // The enlarged card view swipes through the set in exactly this
    // display order (and through the sealed products in theirs).
    shownDetailList=shown.slice();sealedDetailList=sealedProds.slice();
-   headB=`<div class="set-row-b"><span class="seg" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span><input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set"><span class="set-owned" title="Owned printings">${ownedCount}/${allSingles.length} · ${allSingles.length?Math.round(ownedCount/allSingles.length*100):0}% · ${money(ownedVal)}</span>${allSingles.length?`<button class="btn small set-dl" id="setListBtn" title="Download set list">↓ Set list</button>`:`<span class="set-owned">No card list yet</span>`}<button type="button" class="btn small" id="nextMissingBtn">Next missing ›</button><button type="button" class="chip ${cardFilter==='missing'?'on':''}" id="missingOnlyChip">Missing only</button><span class="filters-wrap"><button type="button" class="btn small" id="filtersBtn" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}</button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><span style="display:flex;gap:6px"><button type="button" class="btn small" data-bulkadd>Add all</button><button type="button" class="btn small danger" data-bulkremove>Remove all</button></span></span></span><button type="button" class="btn small" id="addAllBtn">Add all</button><button type="button" class="btn small danger" id="removeAllBtn">Remove all</button></div>`;
+   applyContinueTarget(shown); // Push 1.4.3: a pending Continue target lands on its card's page here — after the filters/sort that shape `shown`, and after any binderPage=0 reset in the load path that produced this paint
+   headB=`<div class="set-row-b"><span class="seg" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span><input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set"><span class="set-owned" title="Owned printings">${ownedCount}/${allSingles.length} · ${money(ownedVal)}</span><button type="button" class="chip ${cardFilter==='missing'?'on':''}" id="missingOnlyChip">Missing only</button></div>`;
+   // The full ⋯ menu (ready state): Set list and Filters join Add
+   // item, Add all / Remove all, and Remove set. Filters expands
+   // its Sort / Show / Rarity / Dim-missing controls inline inside
+   // the menu; the menu's own Add all / Remove all carry the same
+   // IDs (and confirms) the Row B buttons used to.
+   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="set-menu-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="set-menu-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label>Dim missing cards <input type="checkbox" id="cardDimChk" ${settings.dimMissing?'checked':''} aria-label="Dim missing cards"></label></span><button type="button" class="set-menu-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="set-menu-item danger" id="removeAllBtn" role="menuitem">Remove all</button><span class="set-menu-sep"></span><button type="button" class="set-menu-item danger" id="removeSetBtn" role="menuitem">Remove set</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -3911,6 +4214,7 @@ function renderTracker(){
     else if(singles.length)emptyNotice=`<div class="notice"><b>No cards match these filters</b><p>Try Show: All cards, or a different rarity.</p></div>`;
     else emptyNotice=`<div class="notice"><b>No numbered cards in this group</b><p>This group has no cards with set numbers — its sealed products live under Collection → Sealed.</p></div>`;
    }
+   binderSetProgress={owned:ownedCount,total:allSingles.length}; // Push 1.4.4: full-set completion — the bottom bar's missing buttons disable when the set is complete
    inner=`
    ${shown.length?binderHTML(shown):emptyNotice}`;
    // Sealed / legacy render AFTER the one-screen fit box (below), never
@@ -3934,18 +4238,47 @@ function renderTracker(){
     below+=`<div style="margin-top:22px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Added by hand — not in a tracked set</h3><button type="button" class="btn small" data-handtoggle>${handSectionOpen?'Hide':'Show'}</button><button type="button" class="btn small danger" data-handremoveall>Remove all</button></div><p style="color:var(--muted);font-size:13px;margin:6px 0 8px">These were typed in by hand and aren’t linked to a catalog printing, so they don’t appear in the binder above. Match one to the catalog, move it into one of your own sets, or remove it.</p>${handSectionOpen?`<div class="cards">${handHere.map(it=>handItemCardHTML(it)).join('')}</div>`:''}</div>`;
    }
   }
+  document.body.classList.toggle('binder-fit',!!useFit);
+  document.body.classList.toggle('dim-missing',!!settings.dimMissing);
+  // Fit accounting: when the one-screen fit box is in use, the
+  // migration / manual banners render INSIDE .setfit (first flex
+  // children), so a showing banner subtracts its height from the
+  // binder area and the total stays exactly the fit height — no
+  // scroll returns. Outside the fit box they lead the view as
+  // before.
   body.innerHTML=`
-  ${migBannerHTML()}${manualBannerHTML()}${useFit?`<div class="setfit">`:''}${headA}${headB}${statusBar}${fbBar}${inner}${useFit?`</div>`:''}${below}`;
+  ${useFit?`<div class="setfit">`:''}${migBannerHTML()}${manualBannerHTML()}<div class="set-head">${headA}${headB}${menuPanel}</div>${statusBar}${fbBar}${inner}${useFit?`</div>`:''}${below}`;
   const rp=body.querySelector('[data-retry-products]');if(rp)rp.onclick=()=>{loadProductsFor(nav.cat,nav.group,{force:true});renderTracker()};
   const rsh=body.querySelector('[data-retry-shard]');if(rsh)rsh.onclick=async()=>{rsh.disabled=true;rsh.textContent='Retrying shard…';await loadIndexShardForCat(nav.cat?nav.cat.id:null,{force:true});delete productCache[key];loadProductsFor(nav.cat,nav.group);renderTracker()};
   const rlv=body.querySelector('[data-retry-live]');if(rlv)rlv.onclick=()=>{delete setRevalidated[key];revalidateSet(nav.cat,nav.group,true);toast('Retrying the live list for this set…')};
   if(document.body.classList.contains('full-binder')&&!useFit)exitFullBinder();
   const sbk=body.querySelector('[data-setback]');if(sbk)sbk.onclick=()=>goBack();
-  const fbtn=body.querySelector('#filtersBtn');if(fbtn)fbtn.onclick=()=>{filtersOpen=!filtersOpen;const pop=body.querySelector('#filtersPop');if(pop)pop.hidden=!filtersOpen;fbtn.setAttribute('aria-expanded',String(filtersOpen))};
-  const srf=body.querySelector('#setRefreshBtn');if(srf)srf.onclick=()=>refreshPrices();
-  const smn=body.querySelector('#setMenuBtn');if(smn)smn.addEventListener('click',e=>{e.stopPropagation();const mb=document.getElementById('menuBtn');if(mb)mb.click()});
-  const sps=body.querySelector('#setPriceStatus');if(sps){syncSetPrice();sps.onclick=()=>{const l=document.getElementById('lastRefresh');toast(((l&&l.textContent)||'Prices: not refreshed yet')+' · Source: tcgcsv · TCGplayer data')}}
-  const nmb=body.querySelector('#nextMissingBtn');if(nmb)nmb.onclick=()=>{const list=shownDetailList;const per=(settings.grid===4?4:3)*3;const idx=list.findIndex(p=>{const o=findOwned(p);return !(o&&o.c>0)});if(idx===-1){toast('Nothing missing in this set — complete!')}else{flipBinderTo(Math.floor(idx/per));toast('Jumped to the next missing card: '+cleanDisplayName(list[idx].name))}};
+  const fbtn=body.querySelector('#filtersBtn');if(fbtn)fbtn.onclick=()=>{filtersOpen=!filtersOpen;const pop=body.querySelector('#filtersPop');if(pop)pop.hidden=!filtersOpen;fbtn.setAttribute('aria-expanded',String(filtersOpen));const chv=fbtn.querySelector('.sm-chev');if(chv)chv.textContent=filtersOpen?'▾':'▸'};
+  // ⋯ set-actions menu (Push 1.4.3): the button toggles the panel;
+  // tapping any item except Filters closes it (the item's own
+  // handler — dialog, download, bulk action, confirm — still runs);
+  // an outside tap or Escape closes it via the document listeners
+  // registered once below (closeSetMenu).
+  const dots=body.querySelector('#setDotsBtn');if(dots)dots.onclick=e=>{e.stopPropagation();menuOpen=!menuOpen;const m=body.querySelector('#setMenu');if(m)m.hidden=!menuOpen;dots.setAttribute('aria-expanded',String(menuOpen))};
+  body.querySelectorAll('.set-menu-item').forEach(b=>{if(b.id==='filtersBtn')return;b.addEventListener('click',()=>{menuOpen=false;const m=body.querySelector('#setMenu');if(m)m.hidden=true;if(dots)dots.setAttribute('aria-expanded','false')})});
+  const cdim=body.querySelector('#cardDimChk');if(cdim)cdim.onchange=()=>{settings.dimMissing=!!cdim.checked;document.body.classList.toggle('dim-missing',!!settings.dimMissing);saveState();renderTracker()};
+  // The prices pill IS the refresh control (Push 1.4.3): tapping it
+  // runs the same refreshPrices the old button did — syncSetPrice
+  // shows the spinning ↻ + "Prices refreshing…" state while it runs
+  // and the honest result (fresh stamp, or prior prices kept) after.
+  const sps=body.querySelector('#setPriceStatus');if(sps){syncSetPrice();sps.onclick=()=>{if(typeof refreshing!=='undefined'&&refreshing)return;refreshPrices()}}
+  // Bottom-bar missing hunt (Push 1.4.4, final layout): First
+  // missing lands on the page holding the first uncollected
+  // printing in the current sort order; Next missing lands on the
+  // next uncollected printing on a page AFTER the current one,
+  // wrapping to the first missing when none remain ahead. Both
+  // buttons render disabled when the set is complete
+  // (binderControlsHTML); a filtered view with no missing in it
+  // gets the honest toast instead of a jump.
+  const missIdxs=()=>shownDetailList.map((p,i)=>{const o=findOwned(p);return (o&&o.c>0)?-1:i}).filter(i=>i>=0);
+  const missPer=()=> (settings.grid===4?4:3)*3;
+  const fmb=body.querySelector('#firstMissingBtn');if(fmb)fmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}flipBinderTo(Math.floor(m[0]/missPer()));toast('Jumped to the first missing card: '+cleanDisplayName(shownDetailList[m[0]].name))};
+  const nmb=body.querySelector('#nextMissingBtn');if(nmb)nmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}const per=missPer();const ahead=m.find(i=>Math.floor(i/per)>binderPage);const t=ahead!==undefined?ahead:m[0];flipBinderTo(Math.floor(t/per));toast('Jumped to the next missing card: '+cleanDisplayName(shownDetailList[t].name))};
   const moc=body.querySelector('#missingOnlyChip');if(moc)moc.onclick=()=>{cardFilter=cardFilter==='missing'?'all':'missing';binderPage=0;renderTracker()};
   const fbx=body.querySelector('[data-fbexit]');if(fbx)fbx.onclick=()=>exitFullBinder();
   const fj=body.querySelector('#fbPageJump');if(fj)fj.onchange=()=>{const pages=Math.max(1,parseInt(fj.dataset.pages||'1',10)||1);let v=parseInt(fj.value,10);if(isNaN(v))v=0;flipBinderTo(Math.min(Math.max(0,v),pages-1))};
@@ -4023,9 +4356,54 @@ function fbRelayout(){
  clearTimeout(fbRelayoutT);
  fbRelayoutT=setTimeout(()=>{if(currentPanel==='tracker'&&nav.group)renderTracker()},160);
 }
-window.addEventListener('resize',()=>{ /* measured-viewport fit: binder geometry derives from 100dvh + container units; JS-side narrow/tiny calls re-render above */ });
-window.addEventListener('resize',fbRelayout);
-window.addEventListener('orientationchange',()=>setTimeout(fbRelayout,60));
+// Push 1.4.3 measured viewport: --app-h always holds the ACTUAL
+// visible viewport height in px (visualViewport where available —
+// it tracks fold/unfold, browser chrome, and on-screen keyboards —
+// else innerHeight). The set-view fit box is sized from it, so the
+// binder fit is deterministic at any size: 673x841, 841x673,
+// 656x728, 728x656, ~700x700, 412x915. Re-measured on resize,
+// orientationchange, and visualViewport resize; fbRelayout then
+// re-renders so the JS narrow/tiny pocket calls match the new
+// geometry, and the CSS container units do the rest continuously.
+function measureViewport(){
+ try{
+  const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight||0;
+  if(h>0)document.documentElement.style.setProperty('--app-h',Math.round(h)+'px');
+ }catch(e){}
+}
+measureViewport();
+// ⋯ set-actions menu dismissal (Push 1.4.3): a tap anywhere outside
+// the menu and its ⋯ button — or Escape — closes it. Registered
+// once; the menu element itself is rebuilt on every render, so the
+// closer works off the live DOM + the menuOpen state variable.
+function closeSetMenu(){
+ if(!menuOpen)return;
+ menuOpen=false;
+ const m=document.getElementById('setMenu');if(m)m.hidden=true;
+ const d=document.getElementById('setDotsBtn');if(d)d.setAttribute('aria-expanded','false');
+}
+document.addEventListener('pointerdown',e=>{
+ if(!menuOpen)return;
+ if(e.target&&e.target.closest&&(e.target.closest('#setMenu')||e.target.closest('#setDotsBtn')))return;
+ closeSetMenu();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSetMenu()});
+// Go-to-page dismissal (Push 1.4.4): a tap anywhere outside the
+// open numeric entry (and outside the page label that opens it)
+// cancels it — the label comes back, no page change. Registered
+// once; works off the live DOM since the bar re-renders per page.
+function closeBinderGoto(){
+ const g=document.getElementById('binderGoto');if(!g||g.hidden)return;
+ g.hidden=true;const l=document.getElementById('binderPageLabel');if(l)l.hidden=false;
+}
+document.addEventListener('pointerdown',e=>{
+ const g=document.getElementById('binderGoto');if(!g||g.hidden)return;
+ if(e.target&&e.target.closest&&(e.target.closest('#binderGoto')||e.target.closest('#binderPageLabel')))return;
+ closeBinderGoto();
+},true);
+window.addEventListener('resize',()=>{measureViewport();fbRelayout()});
+window.addEventListener('orientationchange',()=>{measureViewport();setTimeout(()=>{measureViewport();fbRelayout()},60)});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',measureViewport);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full-binder')&&!document.querySelector('dialog[open]'))exitFullBinder()});
 // ---------- Binder page navigation ----------
 // Page changes are INSTANT on single-screen phones and the cover
@@ -4062,6 +4440,7 @@ function isBookMode(){
 // — the flip now covers inner portrait too, spreads included.
 function isInnerScreen(){return Math.min(window.innerWidth||0,window.innerHeight||0)>=560}
 function flipBinderTo(target){
+ continueTarget=null; // user navigation disarms a pending Continue target
  target=Math.max(0,target);
  if(isBookMode()){
   const wrap=document.getElementById('binderWrap');
@@ -4081,6 +4460,7 @@ function flipBinderTo(target){
 // moved, so the swipe handler knows whether to swallow the
 // click that trails the gesture.
 function binderTurn(dir){
+ continueTarget=null; // user navigation disarms a pending Continue target
  const wrap=document.getElementById('binderWrap');
  const pages=wrap?Math.max(1,parseInt(wrap.dataset.pages||'1',10)||1):1;
  if(isBookMode()){
@@ -5269,19 +5649,28 @@ const PRICES_AT_KEY='mai-collector-prices-at';
 function syncSetPrice(){
  try{
   const el=document.getElementById('setPriceStatus');if(!el)return;
+  // Push 1.4.3: the pill is a button carrying a ↻ icon span and a
+  // text span — state text goes to the text span so the icon (and
+  // its spin animation, via the .refreshing class) survives writes.
+  const txt=el.querySelector('.set-price-txt');
+  const setT=s=>{if(txt)txt.textContent=s;else el.textContent=s};
+  el.classList.toggle('refreshing',typeof refreshing!=='undefined'&&!!refreshing);
+  // While a refresh runs, the pill says so — it IS the refresh
+  // control now, so its feedback outranks the steady-state labels
+  // below (the ↻ icon spins via the .refreshing class as well).
+  if(typeof refreshing!=='undefined'&&refreshing){setT('Prices refreshing…');return}
   // Set-level states outrank the global pill: an index-only set has
   // no prices at all yet, and a stale cached set must say WHICH pull
   // its prices are from — never a bare error or a false "up to date".
   const spc=(typeof nav!=='undefined'&&nav.cat&&nav.group&&typeof productCache!=='undefined')?productCache[nav.cat.id+':'+nav.group.groupId]:null;
-  if(spc&&spc.indexOnly){el.textContent=(typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline — index only · prices pending':'Index · prices pending';return}
-  if(spc&&spc.status==='ready'&&spc.source==='hosted'){el.textContent='Prices as of '+(spc.hostedBuilt?hostedBuiltLabel(spc.hostedBuilt):'hosted data');el.title='Prices from the app’s hosted set data (built '+(spc.hostedBuilt||'—')+', from tcgcsv) — a live pull upgrades them to up to date when the network allows.';return}
-  if(spc&&spc.status==='ready'&&spc.stale){const sat=spc.pulledAt||pricesPulledAt;el.textContent=sat?('Offline — prices as of '+new Date(sat).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — showing your saved copy';return}
-  if(typeof navigator!=='undefined'&&navigator.onLine===false){el.textContent=pricesPulledAt?('Offline — prices as of '+new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — no prices pulled yet';return}
+  if(spc&&spc.indexOnly){setT((typeof navigator!=='undefined'&&navigator.onLine===false)?'Offline — index only · prices pending':'Index · prices pending');return}
+  if(spc&&spc.status==='ready'&&spc.source==='hosted'){setT('Prices as of '+(spc.hostedBuilt?hostedBuiltLabel(spc.hostedBuilt):'hosted data'));el.title='Prices from the app’s hosted set data (built '+(spc.hostedBuilt||'—')+', from tcgcsv) — tap to refresh: a live pull upgrades them to up to date when the network allows.';return}
+  if(spc&&spc.status==='ready'&&spc.stale){const sat=spc.pulledAt||pricesPulledAt;setT(sat?('Offline — prices as of '+new Date(sat).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — showing your saved copy');return}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){setT(pricesPulledAt?('Offline — prices as of '+new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'Offline — no prices pulled yet');return}
   const full=document.getElementById('lastRefresh');
-  el.title=((full&&full.textContent)||'')+' · Source: tcgcsv · TCGplayer data';
-  if(typeof refreshing!=='undefined'&&refreshing){el.textContent='Prices refreshing…';return}
-  if(pricesPulledAt){const t=new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});el.textContent=(pricesAreStale()?'Prices stale · ':'Prices ')+t;return}
-  el.textContent='Prices —';
+  el.title='Tap to refresh prices · '+((full&&full.textContent)||'')+' · Source: tcgcsv · TCGplayer data';
+  if(pricesPulledAt){const t=new Date(pricesPulledAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});setT((pricesAreStale()?'Prices stale · ':'Prices ')+t);return}
+  setT('Prices —');
  }catch(e){}
 }
 (function(){const l=document.getElementById('lastRefresh');if(l&&window.MutationObserver)new MutationObserver(()=>syncSetPrice()).observe(l,{childList:true,characterData:true,subtree:true})})();
@@ -5779,6 +6168,71 @@ applyMatch=function(s){
 };
 // ---------- Home: daily value snapshots + Continue strip ----------
 let valueSnaps=[];
+function continueSetForItem(it){
+ if(!it)return null;
+ if(it.catId!=null&&it.groupId!=null)return{catId:it.catId,groupId:it.groupId,productId:it.productId!=null?it.productId:null,subType:it.subType!=null?it.subType:null};
+ if(it.productId!=null){
+  try{for(const k of Object.keys(productCache)){const pc=productCache[k];if(pc&&pc.products&&pc.products.some(p=>String(p.productId)===String(it.productId)))return{catId:pc.catId,groupId:pc.groupId,productId:it.productId}}}catch(e){}
+  try{const e2=(typeof indexEntries!=='undefined'?indexEntries:[]).find(e=>e.productId!=null&&String(e.productId)===String(it.productId));if(e2&&e2.catId!=null&&e2.groupId!=null)return{catId:e2.catId,groupId:e2.groupId,productId:it.productId,groupName:e2.set||''}}catch(e){}
+ }
+ return null;
+}
+function continueResumeTarget(){
+ const sorted=items.slice().sort((a,b)=>b.id-a.id);
+ for(const it of sorted){const t=continueSetForItem(it);if(t)return t}
+ try{const sn=storedNavState();if(sn){if(sn.group&&typeof sn.group==='object'&&sn.group.id!=null&&sn.catId!=null)return{catId:sn.catId,groupId:sn.group.id,groupName:sn.group.name||'',abbr:sn.group.abbr||''};if(sn.catId!=null&&sn.groupId!=null)return{catId:sn.catId,groupId:sn.groupId}}}catch(e){}
+ return null;
+}
+// Continue target (Push 1.4.3 hardening): the recent card Continue
+// must land on, carried across the async set load. openContinue arms
+// it; renderTracker applies it (applyContinueTarget) AFTER the
+// display list is computed — which is after every loadProductsFor
+// paint path has run its binderPage=0 reset — so the reset can never
+// win, whether the set paints from cache, hosted data, the index, or
+// the live pull, and whether the card sits on page 1 or beyond it.
+// Any user page navigation (binderTurn / flipBinderTo) disarms it:
+// once David turns a page himself, the target has done its job.
+let continueTarget=null;
+function applyContinueTarget(shown){
+ if(!continueTarget||!nav.cat||!nav.group)return;
+ if(continueTarget.key!==String(nav.cat.id)+':'+String(nav.group.groupId))return;
+ if(!shown||!shown.length)return;
+ let idx=-1;
+ if(continueTarget.subType!=null)idx=shown.findIndex(p=>String(p.productId)===String(continueTarget.productId)&&String(p.subType||'')===String(continueTarget.subType));
+ if(idx<0)idx=shown.findIndex(p=>String(p.productId)===String(continueTarget.productId));
+ // Applied or not findable in this set's numbered list (e.g. a
+ // sealed product) — either way the target is spent: later renders
+ // of this set must not keep snapping back to it.
+ continueTarget=null;
+ if(idx>=0){const pp=(settings.grid===4?4:3)*3;binderPage=Math.floor(idx/pp)}
+}
+function openContinue(){
+ const t=continueResumeTarget();
+ if(!t){navigateTo('tracker');return}
+ let gameName=null,cat=null;
+ try{for(const g of GAMES){const c=g.cats.find(x=>String(x.id)===String(t.catId));if(c){cat=c;gameName=g.name;break}}}catch(e){}
+ let gname=t.groupName||'',gabbr=t.abbr||'';
+ try{const cf=findCustomSet(t.catId,t.groupId);if(cf){gname=gname||cf.set.name||'';gabbr=gabbr||cf.set.code||'';if(!gameName)gameName=cf.game.name;if(!cat)cat={id:t.catId,name:cf.game.name,display:undefined}}}catch(e){}
+ if(!cat){let info=null;try{info=catInfo(t.catId)}catch(e){}cat={id:(typeof t.catId==='string'&&isNaN(+t.catId))?t.catId:(isNaN(+t.catId)?t.catId:+t.catId),name:info?info.name:('Category '+t.catId),display:info?info.display:undefined};if(!gameName)gameName=info?(info.display||info.name):cat.name}
+ if(!gname){try{const ug=userCatalog.groups.find(x=>String(x.catId)===String(t.catId)&&String(x.groupId)===String(t.groupId));if(ug){gname=ug.name||'';gabbr=gabbr||ug.abbreviation||''}}catch(e){}}
+ if(!gname){try{const pc=productCache[String(t.catId)+':'+String(t.groupId)];if(pc&&pc.groupName)gname=pc.groupName}catch(e){}}
+ if(!gname){try{const gc=groupCache[t.catId];if(gc&&gc.status==='ready'){const g=gc.groups.find(x=>String(x.groupId)===String(t.groupId));if(g){gname=g.name||'';gabbr=gabbr||g.abbreviation||''}}}catch(e){}}
+ nav.game=gameName;nav.cat=cat;
+ nav.group={groupId:(typeof t.groupId==='string'&&isNaN(+t.groupId))?t.groupId:(isNaN(+t.groupId)?t.groupId:+t.groupId),name:gname,abbreviation:gabbr};
+ try{visitedGroups[cat.id+':'+nav.group.groupId]=true}catch(e){}
+ binderPage=0;trackerView=null;groupSearch="";
+ // Land on the recent card, not on whatever the last set view left
+ // behind: a leftover Missing-only filter (or a name/price sort, or
+ // a rarity filter) would hide or re-page the very card Continue is
+ // resuming to, so ALL of them reset alongside the search — and the
+ // target productId is armed for applyContinueTarget, which runs
+ // inside renderTracker once the set's list actually paints (the
+ // synchronous cache may not be loaded yet at tap time, and every
+ // async paint path resets binderPage=0 before it paints).
+ cardFilter='all';cardSort='number';cardRarity='all';
+ continueTarget=(t.productId!=null)?{key:String(cat.id)+':'+String(nav.group.groupId),productId:t.productId,subType:t.subType!=null?t.subType:null}:null;
+ showPanel('tracker');renderTracker();pushHistory();
+}
 function renderHomeExtras(){
  const cs=document.getElementById('continueStrip');
  if(cs){
@@ -5787,7 +6241,8 @@ function renderHomeExtras(){
   const recent=items.slice().sort((a,b)=>b.id-a.id).slice(0,3);
   if(recent.length)parts.push('Recent adds: '+recent.map(i=>esc(cleanDisplayName(i.name))).join(', '));
   if(scans.length)parts.push(scans.length+' scan'+(scans.length===1?'':'s')+' waiting in the tray');
-  if(parts.length){cs.hidden=false;cs.innerHTML='<b>Continue</b><p style="margin:2px 0 0">'+parts.join(' · ')+'</p>'}else cs.hidden=true;
+  if(parts.length){cs.hidden=false;cs.innerHTML='<span class="continue-main"><span class="continue-title">Continue</span><span class="continue-sub">'+parts.join(' · ')+'</span></span><span class="continue-arrow" aria-hidden="true">›</span>'}else cs.hidden=true;
+  if(!cs.dataset.wired){cs.dataset.wired='1';cs.addEventListener('click',function(ev){ev.preventDefault();openContinue()});cs.addEventListener('pointerdown',function(){cs.classList.add('pressed')});['pointerup','pointerleave','pointercancel'].forEach(function(en){cs.addEventListener(en,function(){cs.classList.remove('pressed')})})}
  }
  const sc=document.getElementById('snapChange');
  if(sc){
