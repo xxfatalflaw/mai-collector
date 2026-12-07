@@ -430,12 +430,12 @@ body:not(.full-binder) .setfit .binder-wrap{overflow:hidden}
 .binder-wrap[data-cols="3"] .pocket-num{color:#ddd6fe}
 .binder-wrap[data-cols="3"] .pocket-price{color:#fff}
 .binder-wrap[data-cols="3"] .pocket-blank .pocket-info{background:none}
-.binder-wrap[data-cols="3"] .pocket-ctl{display:flex;gap:3px;height:36px;width:148px;justify-self:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1px;align-items:stretch}
+.binder-wrap[data-cols="3"] .pocket-ctl{display:flex;gap:3px;height:36px;width:100%;max-width:148px;justify-self:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1px;align-items:stretch}
 .binder-wrap[data-cols="3"] .pocket-ctl .pocket-toggle{flex:1 1 auto;width:auto;height:auto;min-height:0;font-size:9.5px}
 .binder-wrap[data-cols="3"] .pocket-ctl .pocket-qty{height:auto;flex:0 0 auto;gap:3px}
 .binder-wrap[data-cols="3"] .pocket-ctl .pocket-qty .pq-label{display:none}
 .binder-wrap[data-cols="3"] .pocket-ctl .pocket-qty button{width:32px;height:32px;min-height:32px}
-.binder-wrap[data-cols="3"] .pocket>.pocket-add{height:36px;min-height:36px;width:148px;justify-self:center;font-size:11px}
+.binder-wrap[data-cols="3"] .pocket>.pocket-add{height:36px;min-height:36px;width:100%;max-width:148px;justify-self:center;font-size:11px}
 .binder-wrap[data-cols="3"] .pocket-blank-foot{height:36px}
 }
 }
@@ -891,6 +891,45 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 .bn-missbtn{padding:4px 5px;font-size:10.5px}
 .bn-page{padding:4px 6px;font-size:10.5px}
 }
+/* Push 1.4.5 — spread right-edge clipping fix (David's desktop
+   Chrome screenshot: the right page's third column ran past the
+   viewport edge, pockets and Extras steppers cut off). Root cause:
+   binder grid tracks were plain 1fr (= minmax(auto,1fr)), so a
+   track could not shrink below its pocket's min-content — the
+   Collected toggle's nowrap label plus the Extras stepper — and
+   in book mode the two pages' grids together forced the spread
+   wider than the binder wrap, the excess spilling off the right
+   edge. The geometry is now container-derived end to end: the
+   book is exactly the wrap's width, each page takes (wrap −
+   spine) / 2 via flex with min-width:0, the page grids use
+   minmax(0,1fr) tracks (set inline by binderHTML / bookPageHTML
+   / buildLeafPage), and pockets + their control stacks can
+   shrink to their track (min-width:0, max-width:100%) — the
+   Extras label ellipsises before any stepper can leave the
+   pocket. No horizontal overflow at any width. */
+.book{width:100%;max-width:100%;overflow:hidden}
+.book-page{overflow:hidden}
+.binder-wrap{max-width:100%}
+.binder-page{width:100%;max-width:100%}
+.binder-page>.pocket{min-width:0;max-width:100%}
+.pocket{min-width:0}
+.pocket-ctl{min-width:0;max-width:100%}
+.pocket-qty{min-width:0}
+.pocket-qty .pq-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pocket-toggle{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Detail view missing-card stepping (Push 1.4.5): a slim row
+   under the card facts — Prev missing / position / Next missing —
+   so First/Next missing from the binder bottom bar can keep
+   stepping card-by-card inside the close-up. */
+.detail-missnav{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.detail-missnav .btn{flex:0 0 auto}
+.detail-missnav .detail-pos{flex:1;text-align:center}
+/* Home install hint (Push 1.4.5): a dismissible notice under the
+   Home total — the Install app entry next to Settings'. */
+#installHint{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#installHint[hidden]{display:none}
+#installHint .ih-text{flex:1 1 220px;font-size:13.5px}
+#installHint .ih-text span{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -906,6 +945,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <section class="panel active" id="panel-home">
 <div class="home-total" style="margin-top:14px"><div><small>Total collection value</small><strong id="homeTotal">$0.00</strong></div>
 <div id="homeEmptyNote" style="color:var(--muted);font-size:13px;max-width:460px">Start in 3 steps — 1) Add a set in Collection. 2) Tap the cards you own; each printing (Normal, Holo, Reverse Holo…) counts separately. 3) Prices update on their own. Tip: add mAI collector to your Home Screen so your collection is one tap away.</div></div>
+<div class="notice" id="installHint" hidden style="margin-bottom:10px"><span class="ih-text"><b>Install mAI collector as an app</b><br><span>Put it on your home screen — it opens full-screen like an app, with your collection one tap away.</span></span><button type="button" class="btn primary" id="installHintBtn">Install app</button><button type="button" class="btn" id="installHintDismiss">Not now</button></div>
 <button type="button" id="continueStrip" class="notice continue-card" style="margin-bottom:10px" hidden aria-label="Continue where you left off"></button>
 <div class="hero-card" style="margin-bottom:10px"><h3 style="margin:0 0 6px;font-size:15px">Do I own it?</h3><input type="text" id="globalSearch" placeholder="Search every card — name or set number (e.g. Heracross, FB11-006)…" aria-label="Search your collection and the card index" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="globalResults" style="display:grid;gap:6px;margin-top:8px"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Searches your collection plus the built-in card index — no set needs to be loaded first. <span id="snapChange"></span></p></div>
 <div class="list">
@@ -970,7 +1010,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.4 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.5 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -985,7 +1025,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 
 <dialog id="slabDialog"><div class="in"><h3 style="margin-top:0" id="slabDialogTitle">Add a slab</h3><div style="display:grid;gap:10px"><div class="field"><label>Card name</label><input type="text" id="slabCard" placeholder="Type the card name"></div><div class="two"><div class="field"><label>Company</label><input type="text" id="slabCompany" value="PSA"></div><div class="field"><label>Grade</label><input type="text" id="slabGrade" value="10"></div></div><div class="field"><label>Cert # (optional)</label><input type="text" id="slabCert" placeholder="e.g. 81234567"></div><div class="field"><label>Price ($) — check recent eBay sold listings</label><input type="number" id="slabPrice" min="0" step="0.01" placeholder="0.00"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="slabCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="slabTrade" value="0" min="0"></div></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveSlabBtn">Save slab</button><button class="btn danger" id="deleteSlabBtn" style="display:none">Remove slab</button><button class="btn" onclick="document.getElementById('slabDialog').close()">Cancel</button></div></div></dialog>
 
-<dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Install mAI collector</h3><div style="display:grid;gap:14px;font-size:14px"><div><b>Android (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Tap the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Install app</b> (or “Add to Home screen”), then <b style="color:var(--ink)">Install</b>.</p></div><div><b>iPhone (Safari)</b><p style="color:var(--muted);margin:4px 0 0">Tap the Share button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>.</p></div><p style="color:var(--muted);margin:0">Once it’s installed, open mAI collector from your home screen and add your cards THERE. On iPhone, the Home Screen app keeps its own storage, separate from Safari — cards added in Safari will not appear in the installed app. Use Settings → Download backup in Safari first if you already added cards there, then Restore backup inside the installed app.</p></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="document.getElementById('installDialog').close()">Done</button></div></div></dialog>
+<dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Install mAI collector</h3><div style="display:grid;gap:14px;font-size:14px"><div><b>Computer (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Click the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Save and share</b> → <b style="color:var(--ink)">Install page as app…</b>, then <b style="color:var(--ink)">Install</b>. (An install icon may also appear at the right end of the address bar.)</p></div><div><b>Android (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Tap the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Install app</b> (or “Add to Home screen”), then <b style="color:var(--ink)">Install</b>.</p></div><div><b>iPhone (Safari)</b><p style="color:var(--muted);margin:4px 0 0">Tap the Share button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>.</p></div><p style="color:var(--muted);margin:0">Once it’s installed, open mAI collector from your home screen and add your cards THERE. On iPhone, the Home Screen app keeps its own storage, separate from Safari — cards added in Safari will not appear in the installed app. Use Settings → Download backup in Safari first if you already added cards there, then Restore backup inside the installed app.</p></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="document.getElementById('installDialog').close()">Done</button></div></div></dialog>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -1647,7 +1687,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:false,dimMissing:false};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:false,dimMissing:false,installHintDismissed:false};
 // ---------- Persistence ----------
 // The collection's real home can be one data file in a folder on the
 // phone (see the phone-folder section below); localStorage is the
@@ -3576,7 +3616,7 @@ function bookCoverHTML(){
 }
 function bookPageHTML(singles,pageIdx,cols,pages){
  if(pageIdx==null||pageIdx<0||pageIdx>=pages)return bookCoverHTML();
- return `<div class="binder-page" style="grid-template-columns:repeat(${cols},1fr)">${pagePocketsHTML(singles,pageIdx,cols)}</div>`;
+ return `<div class="binder-page" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${pagePocketsHTML(singles,pageIdx,cols)}</div>`;
 }
 function bookHTML(singles,pages,cols){
  const s=spreadOfPage(binderPage);
@@ -3612,7 +3652,7 @@ function binderHTML(singles){
   const frameW=Math.min(colW,frameE);
   binderNarrow=frameW<170;binderTiny=frameW<118;binderNoRar=frameW<140;}
  if(isBookMode())return bookHTML(singles,pages,cols);
- return `<div class="binder-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="binder-page" style="grid-template-columns:repeat(${cols},1fr)">${pagePocketsHTML(singles,binderPage,cols)}</div></div>
+ return `<div class="binder-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="binder-page" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${pagePocketsHTML(singles,binderPage,cols)}</div></div>
  ${binderControlsHTML(pages,singles)}`;
 }
 // After a swipe turns a binder page, the re-render swaps the pockets under
@@ -3650,10 +3690,39 @@ function openCardDetail(p){
  else if(nav.cat&&nav.group){const pc=productCache[nav.cat.id+':'+nav.group.groupId];if(pc&&pc.products)navList=pc.products.filter(x=>!!x.number===!!p.number)}
  detailList=navList?navList.slice():[p];
  detailFromBinder=navList===shownDetailList;
- detailDir=0;detailProduct=p;renderCardDetail();
+ detailDir=0;detailProduct=p;
+ // Push 1.4.5: park the binder on the page holding this card, so
+ // closing the close-up returns to that page even when the view
+ // was opened from First/Next missing (which may live pages away).
+ if(detailFromBinder&&currentPanel==='tracker'&&nav.group){
+  const i=detailList.findIndex(x=>productKey(x)===productKey(p));
+  const perPage=(settings.grid===4?4:3)*3;const page=Math.floor(Math.max(0,i)/perPage);
+  if(page!==binderPage){binderPage=page;renderTracker()}
+ }
+ renderCardDetail();
  const d=document.getElementById('cardDialog');if(d&&!d.open)d.showModal();
 }
 function detailIndex(){return detailList.findIndex(x=>detailProduct&&productKey(x)===productKey(detailProduct))}
+// Push 1.4.5: missing-card stepping inside the close-up. A
+// printing is missing when it has no collection copy (c === 0) —
+// the same test the binder bottom bar's First/Next missing use.
+function isMissingPrinting(p){const o=findOwned(p);return !(o&&o.c>0)}
+function detailMissingIndices(){return detailList.map((x,i)=>isMissingPrinting(x)?i:-1).filter(i=>i>=0)}
+function detailMissingStep(dir){
+ const cur=detailIndex();if(cur<0)return;
+ const miss=detailMissingIndices();
+ if(!miss.length){toast('No missing cards in this view.');return}
+ let t;
+ if(dir>0){t=miss.find(i=>i>cur);if(t===undefined)t=miss[0]}
+ else{const rev=miss.slice().reverse();t=rev.find(i=>i<cur);if(t===undefined)t=miss[miss.length-1]}
+ if(t===cur){toast('That is the only missing card in this view.');return}
+ detailDir=dir;detailProduct=detailList[t];
+ if(detailFromBinder&&currentPanel==='tracker'&&nav.group){
+  const perPage=(settings.grid===4?4:3)*3;const page=Math.floor(t/perPage);
+  if(page!==binderPage){binderPage=page;renderTracker()}
+ }
+ renderCardDetail();
+}
 function detailStep(dir){
  const i=detailIndex();if(i<0)return;
  const n=i+dir;if(n<0||n>=detailList.length)return;
@@ -3678,6 +3747,7 @@ function renderCardDetail(){
  const setName=(nav.group&&nav.group.name)||(nav.cat?(nav.cat.display||nav.cat.name):'');
  const facts=[p.number?('Number '+p.number):'',p.rarity||'',p.number?('Printing: '+(p.subType||'Normal')):(p.subType||''),setName].filter(Boolean).join(' · ');
  const idx=detailIndex();const multi=detailList.length>1;
+ const missList=detailMissingIndices();const missPos=missList.indexOf(idx);
  const enterCls=detailDir>0?' enter-next':detailDir<0?' enter-prev':'';
  const sibImg=(()=>{const pc3=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;if(!pc3||!pc3.products)return numberSiblingArt(p,p.imageUrl||'');const sibs=pc3.products.filter(x=>x.imageUrl&&(String(x.productId)===String(p.productId)||(p.number&&String(x.number||'')===String(p.number)))).sort(printingSortCmp);const s=sibs.find(x=>x.imageUrl!==p.imageUrl)||sibs[0];return s?s.imageUrl:''})();
  const detailSrc=p.imageUrl||sibImg;
@@ -3693,6 +3763,7 @@ function renderCardDetail(){
  ${(()=>{const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;const prs=pc2&&pc2.products?pc2.products.filter(x=>String(x.productId)===String(p.productId)).sort(printingSortCmp):[];const loc=(p.number||p.customCard)?('Binder · '+(setName||'Set')):'Sealed · '+(setName||'Set');let h='<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">Location: '+esc(loc)+'</p>';if(p.productId!=null)h+='<p style="margin:6px 0 0;font-size:12.5px"><a href="https://www.tcgplayer.com/product/'+esc(String(p.productId))+'" target="_blank" rel="noopener">Live price on TCGplayer \u2197</a></p>';if(prs.length>1){h+='<div style="margin-top:10px"><b style="font-size:13px">Printings of this card</b><div style="display:grid;gap:6px;margin-top:6px">'+prs.map(q=>{const qo=findOwned(q);const qc=qo?copiesOf(qo):0;const mine=owned&&String(q.subType||'')===String(p.subType||'');return '<div class="row" style="padding:7px 9px"><div class="grow"><b style="font-size:13px">'+esc(shortPrinting(q.subType||'Normal'))+'</b><small>'+priceLabel(q.marketPrice)+(qc?' · You have '+qc:' · Missing')+'</small></div>'+(mine?'<span class="badge">This one</span>':(owned&&owned.c>0?'<button type="button" class="btn small" data-dmove="'+esc(q.subType||'')+'">Move my copy</button>':''))+'</div>'}).join('')+'</div></div>'}if(owned&&p.number){h+='<div class="field" style="margin-top:10px;max-width:220px"><label>Condition</label><select id="detailCond">'+['NM','LP','MP','HP','DMG'].map(c=>'<option value="'+c+'"'+((owned.condition||'NM')===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div>'}return h})()}
  <div style="display:grid;gap:6px;margin-top:12px;max-width:300px">${has?qtyBtnsHTML(p,owned):`<button class="btn primary" data-dadd="${esc(productKey(p))}">+ Collected</button>`}</div>
  ${has&&p.number?`<p style="color:var(--muted);font-size:12px;margin:8px 0 0">Extras are copies beyond your collection copy. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p>`:''}
+ ${missList.length?`<div class="detail-missnav"><button type="button" class="btn" data-dmiss="-1">‹ Prev missing</button><span class="detail-pos">${missPos>=0?`Missing ${missPos+1} of ${missList.length}`:`${missList.length} missing in this set`}</span><button type="button" class="btn" data-dmiss="1">Next missing ›</button></div>`:''}
  <div class="detail-foot">${multi?`<button class="btn" data-dnav="-1" ${idx<=0?'disabled':''}>‹ Prev</button><span class="detail-pos">${idx+1} of ${detailList.length} · Swipe ↔</span><button class="btn" data-dnav="1" ${idx>=detailList.length-1?'disabled':''}>Next ›</button>`:''}<button class="btn" id="cardDetailClose">Close</button></div>`;
  detailDir=0;
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');setProductQty(p,parts[1],+parts[2]);renderCardDetail()});
@@ -3702,6 +3773,7 @@ function renderCardDetail(){
  body.querySelectorAll('[data-dmove]').forEach(b=>b.onclick=()=>{const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;const q=pc2?pc2.products.find(x=>String(x.productId)===String(p.productId)&&String(x.subType||'')===String(b.dataset.dmove)):null;const it=findOwned(p);if(!q||!it)return;it.subType=q.subType||'';it.price=q.marketPrice||it.price;detailProduct=q;saveState();renderAll();renderCardDetail();toast('Moved your copy to '+(q.subType||'Normal')+'.')});
  const dc=body.querySelector('#detailCond');if(dc)dc.onchange=()=>{const it=findOwned(p);if(it){it.condition=dc.value;saveState();toast('Condition saved: '+dc.value)}};
  body.querySelectorAll('[data-dnav]').forEach(b=>b.onclick=()=>{if(lastDetailSwipe&&Date.now()-lastDetailSwipe<400)return;detailStep(+b.dataset.dnav)});
+ body.querySelectorAll('[data-dmiss]').forEach(b=>b.onclick=()=>{if(lastDetailSwipe&&Date.now()-lastDetailSwipe<400)return;detailMissingStep(+b.dataset.dmiss)});
  const stage=body.querySelector('#detailStage');
  if(stage&&multi){
   // Set swipe: Pointer Events, like the binder page-turn, so a touch
@@ -4267,18 +4339,23 @@ function renderTracker(){
   // shows the spinning ↻ + "Prices refreshing…" state while it runs
   // and the honest result (fresh stamp, or prior prices kept) after.
   const sps=body.querySelector('#setPriceStatus');if(sps){syncSetPrice();sps.onclick=()=>{if(typeof refreshing!=='undefined'&&refreshing)return;refreshPrices()}}
-  // Bottom-bar missing hunt (Push 1.4.4, final layout): First
-  // missing lands on the page holding the first uncollected
-  // printing in the current sort order; Next missing lands on the
-  // next uncollected printing on a page AFTER the current one,
-  // wrapping to the first missing when none remain ahead. Both
-  // buttons render disabled when the set is complete
-  // (binderControlsHTML); a filtered view with no missing in it
-  // gets the honest toast instead of a jump.
+  // Bottom-bar missing hunt (Push 1.4.5, was page jumps in 1.4.4):
+  // First missing opens the single-card close-up of the first
+  // uncollected printing in the current sort order; Next missing
+  // opens the close-up of the next uncollected printing at or
+  // after the current page's first card — card-granular, so
+  // missing cards ON the current page count — wrapping to the
+  // first missing when none remain ahead. Inside the close-up,
+  // ‹ Prev missing / Next missing › step card-by-card
+  // (detailMissingStep), and closing returns to the binder page
+  // holding the last-viewed card (openCardDetail/detailMissingStep
+  // keep binderPage parked on it). Both buttons render disabled
+  // when the set is complete (binderControlsHTML); a filtered
+  // view with no missing in it gets the honest toast instead.
   const missIdxs=()=>shownDetailList.map((p,i)=>{const o=findOwned(p);return (o&&o.c>0)?-1:i}).filter(i=>i>=0);
   const missPer=()=> (settings.grid===4?4:3)*3;
-  const fmb=body.querySelector('#firstMissingBtn');if(fmb)fmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}flipBinderTo(Math.floor(m[0]/missPer()));toast('Jumped to the first missing card: '+cleanDisplayName(shownDetailList[m[0]].name))};
-  const nmb=body.querySelector('#nextMissingBtn');if(nmb)nmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}const per=missPer();const ahead=m.find(i=>Math.floor(i/per)>binderPage);const t=ahead!==undefined?ahead:m[0];flipBinderTo(Math.floor(t/per));toast('Jumped to the next missing card: '+cleanDisplayName(shownDetailList[t].name))};
+  const fmb=body.querySelector('#firstMissingBtn');if(fmb)fmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}openCardDetail(shownDetailList[m[0]])};
+  const nmb=body.querySelector('#nextMissingBtn');if(nmb)nmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}const per=missPer();const start=binderPage*per;const ahead=m.find(i=>i>=start);const t=ahead!==undefined?ahead:m[0];openCardDetail(shownDetailList[t])};
   const moc=body.querySelector('#missingOnlyChip');if(moc)moc.onclick=()=>{cardFilter=cardFilter==='missing'?'all':'missing';binderPage=0;renderTracker()};
   const fbx=body.querySelector('[data-fbexit]');if(fbx)fbx.onclick=()=>exitFullBinder();
   const fj=body.querySelector('#fbPageJump');if(fj)fj.onchange=()=>{const pages=Math.max(1,parseInt(fj.dataset.pages||'1',10)||1);let v=parseInt(fj.value,10);if(isNaN(v))v=0;flipBinderTo(Math.min(Math.max(0,v),pages-1))};
@@ -4526,7 +4603,7 @@ function pageFlipTo(target){
 function buildLeafPage(pageIdx,cols,pages){
  if(pageIdx==null||pageIdx<0||pageIdx>=pages){const d=document.createElement('div');d.innerHTML=bookCoverHTML();return d.firstElementChild}
  const d=document.createElement('div');d.className='binder-page';
- d.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+ d.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
  d.innerHTML=pagePocketsHTML(shownDetailList,pageIdx,cols);
  return d;
 }
@@ -6373,6 +6450,12 @@ initDataFile();
  var helpBtn=document.getElementById('installHelpBtn');
  var status=document.getElementById('installStatus');
  var dialog=document.getElementById('installDialog');
+ var hint=document.getElementById('installHint');
+ var hintBtn=document.getElementById('installHintBtn');
+ var hintDismiss=document.getElementById('installHintDismiss');
+ function hintDismissed(){
+  try{return typeof settings!=='undefined'&&!!settings.installHintDismissed}catch(e){return false}
+ }
  function isStandalone(){
   return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
  }
@@ -6383,13 +6466,19 @@ initDataFile();
   if(isStandalone()){
    if(topBtn)topBtn.hidden=true;
    if(setBtn)setBtn.style.display='none';
+   if(hint)hint.hidden=true;
    if(status)status.textContent="You're using the installed app — it opens from your home screen, full-screen.";
    return;
   }
-  // The header button appears only when the browser can actually
-  // install right now (its own prompt is ready), or on iPhone where
-  // install is a Share-sheet step the button can walk through.
-  if(topBtn)topBtn.hidden=!(deferredPrompt||isIOS());
+  // Push 1.4.5: the Install app entry is always visible when the
+  // app isn't installed yet — header button, Settings card, and
+  // the dismissible Home hint. Tapping any of them runs the
+  // browser's own install prompt when Chrome has offered one
+  // (beforeinstallprompt), and otherwise opens the exact
+  // per-platform steps (installDialog: desktop Chrome / Android
+  // Chrome / iOS Safari).
+  if(topBtn)topBtn.hidden=false;
+  if(hint)hint.hidden=hintDismissed();
  }
  window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();
@@ -6399,6 +6488,7 @@ initDataFile();
  window.addEventListener('appinstalled',function(){
   deferredPrompt=null;
   if(topBtn)topBtn.hidden=true;
+  if(hint)hint.hidden=true;
   if(setBtn)setBtn.style.display='none';
   if(status)status.textContent="Installed — look for mAI collector on your home screen.";
   if(typeof toast==='function')toast('mAI collector installed');
@@ -6416,6 +6506,11 @@ initDataFile();
  }
  if(topBtn)topBtn.addEventListener('click',startInstall);
  if(setBtn)setBtn.addEventListener('click',startInstall);
+ if(hintBtn)hintBtn.addEventListener('click',startInstall);
+ if(hintDismiss)hintDismiss.addEventListener('click',function(){
+  if(hint)hint.hidden=true;
+  try{if(typeof settings!=='undefined'){settings.installHintDismissed=true;if(typeof saveState==='function')saveState()}}catch(e){}
+ });
  if(helpBtn)helpBtn.addEventListener('click',function(){if(dialog&&!dialog.open)dialog.showModal()});
  if(window.matchMedia){
   var mq=window.matchMedia('(display-mode: standalone)');
@@ -6423,9 +6518,13 @@ initDataFile();
  }
  refreshInstallUI();
  if('serviceWorker' in window.navigator){
-  window.addEventListener('load',function(){
-   try{window.navigator.serviceWorker.register('sw.js').catch(function(){/* offline shell unavailable in this browser/host — the app still works online */})}catch(e){/* same — registration refused here */}
-  });
+  // Register immediately (Push 1.4.5): waiting for window load
+  // delayed the worker's install/activate — and with it Chrome's
+  // install offer — on slow first visits. sw.js sits beside this
+  // page so its scope covers the app; it has a fetch handler and
+  // claims clients on activate, so the page is controlled on the
+  // next navigation at the latest.
+  try{window.navigator.serviceWorker.register('sw.js').catch(function(){/* offline shell unavailable in this browser/host — the app still works online */})}catch(e){/* same — registration refused here */}
  }
 })();
 </script>
