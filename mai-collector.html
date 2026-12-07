@@ -1251,7 +1251,7 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.8.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.8.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -6114,7 +6114,7 @@ function noMatchHint(){
   if(pc&&pc.status==='error')return 'This set’s card list couldn’t load — fix the name, or pick a loaded set below.';
   return 'Loading this set’s card list so the scan can match it — or pick a set below once one is loaded.';
  }
- return Object.keys(productCache).some(k2=>productCache[k2]&&productCache[k2].status==='ready')?'Fix the name to match the card, or pick its set below.':'Open a set in Collection first so scans can match it, or pick a set below once one is loaded.';
+ return (indexEntries.length||Object.keys(productCache).some(k2=>productCache[k2]&&productCache[k2].status==='ready'))?'Fix the name to match the card, or pick its set below.':'The built-in card index is still loading — give it a moment, or pick a set below once one is loaded.';
 }
 // ----- Matching engine -----
 // Why this was rewritten: the old scorer returned 0.92 whenever the
@@ -6584,6 +6584,10 @@ async function scanNow(){
  // Kick off the current set's card list NOW so it loads while the
  // photo is being read, and is awaited before matching below.
  const ctxLoad=ensureScanContextProducts();
+ // Same for the built-in card index: a scan must be able to match
+ // cards from sets that were never opened, so the shards load
+ // alongside the photo read and are awaited (bounded) below.
+ const idxLoad=loadIndexShards();
  let cardCanvas;
  try{
   await loadOCR();
@@ -6604,6 +6608,7 @@ async function scanNow(){
   // Matching is pointless against a set list that hasn't landed yet:
   // give the current set's load a bounded chance to finish first.
   if(ctxLoad)await Promise.race([ctxLoad,new Promise(r=>setTimeout(r,6000))]);
+  if(idxLoad)await Promise.race([idxLoad,new Promise(r=>setTimeout(r,8000))]);
   decision=decideFromEvidence(ev);
  }catch(e){
   pushScan('',thumb);
@@ -7477,7 +7482,7 @@ function expandIndexShard(file,sh){
    indexEntries.push({name:r[0],number:r[1],set:st[1]||'',setCode:st[2]||'',catId:st[3]!=null?st[3]:(sh.catIds?sh.catIds[0]:null),groupId:st[0]!=null?st[0]:null,productId:r[3],subTypes:r[4]?String(r[4]).split('|'):[]});
   });
  }
- indexByName=null;
+ indexByName=null;indexByNumber=null;indexByToken=null;
 }
 function loadIndexShard(def,opts){
  opts=opts||{};
@@ -7569,11 +7574,11 @@ function ensureIndexByName(){
  return indexByName;
 }
 function indexMatchFor(name,number){
- const nn=normNum(number||extractCardNumber(name||'')||'');
+ const nn=numKey(number||extractCardNumber(name||'')||'');
  const nm=coreNameOf(name||'');
  let best=null;
  indexEntries.forEach(e=>{
-  if(nn&&normNum(e.number)===nn){if(!best||coreNameOf(e.name)===nm)best=e;return}
+  if(nn&&numKey(e.number)===nn){if(!best||coreNameOf(e.name)===nm)best=e;return}
   if(nm&&coreNameOf(e.name)===nm)best=e;
  });
  return best;
@@ -7593,6 +7598,111 @@ applyMatch=function(s){
  const im=matchFromIndex(s.name||'');
  if(im){s.match=im;s.name=im.name;s.via='index';return im}
  return null;
+};
+// ---------- Camera scans decide against the built-in index too ----------
+// THE scanner bug this fixes: the camera decision path
+// (ocrCardEvidence → decideFromEvidence) only ever matched against
+// productCache — the sets the user had already opened in Collection.
+// The built-in index was wired into typed names (applyMatch, above)
+// and into Search, but never into a camera scan, and scanNow never
+// loaded a single shard. Scanning from the Scan tab with no set open
+// — the normal way to scan — therefore matched against an empty
+// cache and could not find ANY card, however well the photo read.
+// Now the same evidence (set number first, then name, same
+// confidence rules as loaded sets) is tried against the index, whose
+// shards scanNow loads while the photo is being read. Index matches
+// carry no price or art (the shards never store them); prices fill
+// in when the set is opened, and the printing picker still applies.
+// Canonical number key: a fraction number ("001/103") must still hit
+// when the camera drops a leading zero ("1/103"), so fractions key
+// on their plain integer parts; code numbers (BT32-001) key on
+// their alphanumeric form, exactly like normNum.
+function numKey(s){
+ const m=String(s||'').match(/^\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*$/);
+ if(m)return parseInt(m[1],10)+'/'+parseInt(m[2],10);
+ return normNum(s);
+}
+// Lookup maps over the loaded index entries, built once per shard
+// set (expandIndexShard invalidates them as more shards land): by
+// canonical number, and by name token so a name read only scores
+// the entries that share a word with it instead of all ~234k.
+let indexByNumber=null,indexByToken=null;
+function ensureIndexMaps(){
+ if(!indexEntries.length)return false;
+ if(indexByNumber&&indexByToken)return true;
+ indexByNumber=new Map();indexByToken=new Map();
+ indexEntries.forEach(e=>{
+  const nk=numKey(e.number||'');
+  if(nk){if(!indexByNumber.has(nk))indexByNumber.set(nk,[]);indexByNumber.get(nk).push(e)}
+  nameTokens(coreNameOf(e.name)).forEach(w=>{if(!indexByToken.has(w))indexByToken.set(w,[]);indexByToken.get(w).push(e)});
+ });
+ return true;
+}
+function indexEntryMatchObj(e){
+ const subs=(e.subTypes&&e.subTypes.length)?e.subTypes:[''];
+ return {name:e.name,catId:e.catId,groupId:e.groupId!=null?e.groupId:null,groupName:e.set||'',productId:e.productId!=null?e.productId:null,subType:subs[0],number:e.number||'',price:0,rarity:'',imageUrl:'',printings:subs,setCode:e.setCode||''};
+}
+function indexFamKey(e){return coreNameOf(e.name)+'|'+normNum(e.number||'')}
+function bestIndexNameMatch(line){
+ const toks=nameTokens(coreNameOf(line));
+ if(!toks.length||!indexByToken)return null;
+ const counts=new Map();
+ toks.forEach(w=>{const bucket=indexByToken.get(w);if(bucket)bucket.forEach(e=>counts.set(e,(counts.get(e)||0)+1))});
+ if(!counts.size)return null;
+ const pool=[...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,500).map(x=>x[0]);
+ const scored=[];
+ pool.forEach(e=>{const s=matchScore(line,e.name);if(s>=0.4)scored.push({score:s,e:e})});
+ if(!scored.length)return null;
+ scored.sort((a,b)=>b.score-a.score);
+ const top=scored[0];
+ const rival=scored.find(x=>indexFamKey(x.e)!==indexFamKey(top.e));
+ const confident=top.score>=0.62&&(!rival||top.score-rival.score>=0.07);
+ const seen=new Set(),topCands=[];
+ scored.forEach(x=>{const k=indexFamKey(x.e);if(seen.has(k))return;seen.add(k);if(topCands.length<3)topCands.push(indexEntryMatchObj(x.e))});
+ const best=indexEntryMatchObj(top.e);best.score=top.score;
+ return {best:best,confident:confident,top:topCands};
+}
+function decideFromIndex(ev){
+ if(!indexEntries.length||!ensureIndexMaps())return null;
+ const read=(ev.lineCands.find(c=>c.strip==='bottom')||ev.lineCands.find(c=>c.strip==='top')||ev.lineCands[0]||{line:''}).line;
+ let bestLine=null;
+ ev.lineCands.forEach(c=>{
+  const bm=bestIndexNameMatch(c.line);
+  if(bm&&bm.best&&(!bestLine||bm.best.score>bestLine.bm.best.score))bestLine={bm:bm,line:c.line};
+ });
+ if(ev.number){
+  const hits=indexByNumber.get(numKey(ev.number))||[];
+  if(hits.length){
+   let best=null;
+   ev.lineCands.forEach(c=>{hits.forEach(e=>{const s=matchScore(c.line,e.name);if(!best||s>best.score)best={score:s,e:e,line:c.line}})});
+   if(best&&best.score>=0.5){
+    // Same guard as loaded sets: a confident, clearly different
+    // name read beats a possibly misread number.
+    const contradiction=bestLine&&bestLine.bm.confident&&bestLine.bm.best.score>=0.9&&String(bestLine.bm.best.productId)!==String(best.e.productId)&&matchScore(bestLine.line,best.e.name)<0.35;
+    if(!contradiction)return {match:indexEntryMatchObj(best.e),via:'number',name:best.e.name,candidates:null,readText:best.line};
+   } else {
+    const fams=new Map();
+    hits.forEach(e=>{const k=indexFamKey(e);if(!fams.has(k))fams.set(k,e)});
+    if(fams.size===1)return {match:indexEntryMatchObj(hits[0]),via:'number',name:hits[0].name,candidates:null,readText:read};
+    if(!bestLine)return {match:null,via:null,name:'',candidates:[...fams.values()].slice(0,3).map(indexEntryMatchObj),readText:read};
+   }
+  }
+ }
+ if(bestLine&&bestLine.bm.confident)return {match:bestLine.bm.best,via:'name',name:bestLine.bm.best.name,candidates:null,readText:bestLine.line};
+ return {match:null,via:null,name:'',candidates:bestLine?bestLine.bm.top:null,readText:read};
+}
+// The camera decision gets the index as its second scope: loaded
+// sets first (they carry prices and art), the built-in index when
+// no loaded set can place the card.
+const baseDecideFromEvidence=decideFromEvidence;
+decideFromEvidence=function(ev){
+ const d=baseDecideFromEvidence(ev);
+ if(d&&d.match)return d;
+ const di=decideFromIndex(ev);
+ if(!di)return d;
+ if(di.match)return di;
+ if(d&&(!d.candidates||!d.candidates.length)&&di.candidates&&di.candidates.length)d.candidates=di.candidates;
+ return d||di;
 };
 // ---------- Home: daily value snapshots + Continue strip ----------
 let valueSnaps=[];
