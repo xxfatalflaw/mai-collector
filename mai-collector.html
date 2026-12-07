@@ -1166,6 +1166,76 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 .print-opts input[type=radio]{width:18px;height:18px;accent-color:var(--accent)}
 .print-info{font-size:13.5px;margin:12px 0 0}
 .print-cut{font-size:12.5px;color:var(--muted);margin:4px 0 0;line-height:1.4}
+/* ============ Push 1.9.0 — BINDER VISUAL REBUILD ============
+   Calm, art-first pockets in the Rare Candy / Collectr pattern:
+   - NO STRETCH: the art box is locked to the true card ratio
+     63:88. --arth / --artw are set by fitBinderArt() from the
+     MEASURED binder wrap on every render (both dimensions are
+     derived from the one ratio, so the rendered box is within
+     rounding of 63/88 at any viewport — phone, split-screen,
+     unfolded Fold, spread); the cqh values below are only the
+     pre-measure fallback. The image itself is object-fit:contain
+     inside that box, so it can never be stretched either.
+   - NO DOTS: no dashed or dotted pocket borders anywhere. State
+     is a clean 2px SOLID outline — RED for missing, GREEN for
+     collected / extras-owned (Push 1.9.0 amendment: outlines are
+     state, not actions; destructive buttons keep their red).
+     Missing also keeps its ghost art + "Missing" chip, so state
+     never reads by colour alone, including mid-flip.
+   - CALM: art dominant, ONE quiet strip UNDER the art carrying
+     number · price only (name / rarity / printing live in the
+     close-up), hit sparkle small and borderless, extras badge
+     small. These rules sit last and override every earlier
+     pocket-chrome block, including the short-viewport and
+     inner-screen 3×3 dock treatments. */
+:root{--pocket-miss:#f0524f;--pocket-own:#2fbf71}
+@media (prefers-color-scheme: light){:root{--pocket-miss:#d92d20;--pocket-own:#159947}}
+.binder-wrap{--foot:33px;--arth:calc((100cqh - 14px)/3 - 33px);--artw:calc(var(--arth)*0.715909)}
+.binder-wrap[data-cols="3"],.binder-wrap[data-cols="4"]{--foot:33px}
+.pocket,.binder-wrap[data-cols="3"] .pocket,.binder-wrap[data-cols="4"] .pocket{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:4px;border-radius:10px;background:var(--card);overflow:hidden;height:100%;position:relative;grid-template-rows:none}
+.pocket.missing,.binder-wrap[data-cols="3"] .pocket.missing,.binder-wrap[data-cols="4"] .pocket.missing{border:2px solid var(--pocket-miss)}
+.pocket.owned,.binder-wrap[data-cols="3"] .pocket.owned,.binder-wrap[data-cols="4"] .pocket.owned{border:2px solid var(--pocket-own)}
+body.mark-mode .pocket.missing{border-color:var(--pocket-miss)}
+body.mark-mode .pocket.owned{border-color:var(--pocket-own)}
+body.mark-mode .pocket-art{box-shadow:none}
+.pocket.pocket-blank{border:2px solid transparent;background:transparent}
+.pocket-art,.binder-wrap[data-cols="3"] .pocket-art,.binder-wrap[data-cols="4"] .pocket-art{flex:0 0 auto;width:var(--artw);height:var(--arth);aspect-ratio:63/88;max-width:100%;margin:0 auto;border:none;border-radius:6px;background:transparent;overflow:hidden;position:relative}
+.pocket-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:6px;background:transparent}
+.pocket-art .pocket-empty{position:absolute;inset:0;height:auto;aspect-ratio:auto;border:1px solid var(--line);border-radius:6px}
+.pocket.missing .pocket-art img{opacity:.62;filter:saturate(.35) brightness(.72) contrast(1.03)}
+.pocket.missing .pocket-info{opacity:1}
+.pocket-info,.binder-wrap[data-cols="3"] .pocket-info,.binder-wrap[data-cols="4"] .pocket-info{position:static;flex:0 0 18px;height:18px;min-height:0;width:100%;background:none;border-radius:0;padding:0;display:flex;align-items:center;justify-content:center;z-index:auto}
+.pocket-info b{display:none}
+.pocket-line{justify-content:center;gap:5px;width:100%}
+.pocket-info .pocket-num{color:var(--muted);font-size:10.5px}
+.pocket-info .pocket-price{color:var(--ink);font-size:11px}
+.pocket-miss{top:5px;left:5px;background:rgba(12,8,24,.88);color:#f5f2ff;border:1px solid rgba(245,242,255,.4);border-radius:999px;padding:1px 6px;font-size:9px;letter-spacing:.04em}
+.pocket-hit{right:5px;bottom:5px;background:rgba(12,8,24,.55);color:#fbbf24;border:none;border-radius:999px;padding:0 4px;font-size:9px;line-height:1.5}
+.pocket-extra{top:6px;right:6px;bottom:auto;left:auto;background:rgba(12,8,24,.88);border:1px solid var(--accent);padding:0 5px;font-size:9.5px;line-height:1.5}
+.pocket-check{display:none}
+/* Filters row (Push 1.9.0): All · Owned · Missing · Hits chips
+   pinned above the grid, inside the fit box, counts on chips.
+   The choice persists in settings.binderFilter. */
+.binder-filters{display:flex;gap:6px;flex-wrap:nowrap;padding:3px 2px 1px;min-width:0}
+.binder-filters .bfilter{flex:1 1 0;min-width:0;min-height:32px;padding:4px 6px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.binder-filters .bfilter .bf-n{opacity:.75;font-weight:600;margin-left:3px}
+@media(max-height:620px){.binder-filters .bfilter{min-height:28px;font-size:11.5px}}
+/* Page scrubber + jump dropdown (Push 1.9.0): a slim drag track
+   under the bottom nav bar — drag (or pick a page) to jump; the
+   tap-the-label go-to entry in the centre zone stays. */
+.binder-scrub{display:flex;align-items:center;gap:10px;margin-top:1px;padding:0 2px;min-height:30px}
+.binder-scrub input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--accent);min-height:28px;margin:0;cursor:pointer}
+.binder-scrub .binder-jump{flex:0 0 auto;font-size:12px;color:var(--muted)}
+.binder-scrub select{min-height:28px;padding:0 6px;font-size:12px}
+@media(max-height:620px){.binder-scrub{min-height:26px}.binder-scrub input[type=range]{min-height:24px}}
+/* Push 1.9.0 — dashed-border sweep at pocket specificity: the
+   older 3×3 dock rule set a dashed style on the missing art box
+   at higher specificity than the block above, so it is retired
+   here at matching specificity; the close-up Missing banner
+   drops its dashed edge too (solid neutral chip). */
+.binder-wrap[data-cols="3"] .pocket.missing .pocket-art,.binder-wrap[data-cols="4"] .pocket.missing .pocket-art{border:none}
+.pocket.missing{border-style:solid}
+.detail-miss-banner{border-style:solid}
 </style>
 </head>
 <body>
@@ -1251,7 +1321,7 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.8.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.9.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2018,7 +2088,17 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all"};
+// Push 1.9.0: the binder filters row (All · Owned · Missing ·
+// Hits) is the SAME cardFilter the ⋯ menu and Filters popover
+// drive — one variable, three surfaces — and it now PERSISTS
+// across sessions in settings.binderFilter (applyLoadedData
+// restores it into cardFilter on load). Hits = the sleeve-worthy
+// rule (isHitCard); Missing = not owned (the hunter filter).
+function setBinderFilter(v){
+ if(['all','owned','missing','hits'].indexOf(v)===-1)v='all';
+ cardFilter=v;settings.binderFilter=v;binderPage=0;saveState();renderTracker();
+}
 // ---------- Per-printing price history + grading ladder (Push 1.8.0) ----------
 // Alongside the daily TOTAL snapshots (valueSnaps), printings in
 // tracked sets keep their own daily price points: priceHist maps
@@ -2661,6 +2741,8 @@ function applyLoadedData(d){
   if(settings.slabSort==='high')settings.slabSort='setnum';
   if(['setnum','high','low','name'].indexOf(settings.slabSort)===-1)settings.slabSort='setnum';
   if(['setorder','az','oldest'].indexOf(settings.addSetSort)===-1)settings.addSetSort='setorder'; // Push 1.8.1: Add-sheet set order
+  if(['all','owned','missing','hits'].indexOf(settings.binderFilter)===-1)settings.binderFilter='all'; // Push 1.9.0: persisted binder filter
+  cardFilter=settings.binderFilter;
   if(typeof d.itemSeq==='number'&&d.itemSeq>0)itemSeq=d.itemSeq;
   if(d.markedNeeds&&typeof d.markedNeeds==='object'&&!Array.isArray(d.markedNeeds)){try{markedNeeds=d.markedNeeds}catch(e){}}
   if(d.visitedGroups&&typeof d.visitedGroups==='object'&&!Array.isArray(d.visitedGroups))visitedGroups=d.visitedGroups;
@@ -4096,10 +4178,13 @@ function pocketArtHTML(p,state){
  const fb=[numberSiblingArt(p,src),sib].find(u=>u&&u!==src)||'';
  const img=src?`<img src="${esc(src)}" alt="${esc(cleanDisplayName(p.name))}" loading="lazy" draggable="false"${fb?` data-sib="${esc(fb)}"`:''} onerror="pocketImgErr(this)">`:'';
  const fallback=`<div class="pocket-empty pocket-fallback${src?'':' show'}"><span class="pocket-num">${esc(p.number||'—')}</span></div>`;
- // State chip over the art: collected gets a ✓ disc, missing gets
- // a small "Missing" pill — with the ghost art (55% opacity) the
- // distinction reads at a glance while flipping pages.
- const chip=(state==='owned'?`<span class="pocket-check" aria-hidden="true">✓</span>`:`<span class="pocket-miss" aria-hidden="true">Missing</span>`)+(isHitCard(p)?`<span class="pocket-hit" aria-hidden="true">✦</span>`:``);
+ // State on the art (Push 1.9.0): the pocket's 2px solid outline
+ // carries state (red = missing, green = owned) and the art
+ // itself backs it up — missing keeps the ghost treatment plus
+ // ONE small quiet "Missing" chip (never colour-only signalling,
+ // readable mid-flip); owned is full colour with no chip. The
+ // hit sparkle stays, smaller and borderless.
+ const chip=(state==='owned'?'':`<span class="pocket-miss" aria-hidden="true">Missing</span>`)+(isHitCard(p)?`<span class="pocket-hit" aria-hidden="true">✦</span>`:``);
  return `<div class="pocket-art" data-detail="${esc(productKey(p))}" role="button" tabindex="0" aria-label="View ${esc(cleanDisplayName(p.name))}">${img}${fallback}${chip}</div>`;
 }
 // Narrow pockets can't fit "001/103 · Common" beside the price on
@@ -4143,8 +4228,10 @@ function pocketHTML(p){
  // entirely in binderTiny frames), and the price (non-shrinking,
  // never truncated). Sharing the line (and the slimmer 40px
  // control stack) hands the saved height to the art.
- const plabel=(binderTiny||binderNarrow)?tinyPrinting(p.subType):shortPrinting(p.subType||'Normal'); // narrow frames take the single-letter printing code (N / H / RH / PB / MB) — the full word ("Normal", "Holofoil") plus number + rarity + price overflows the overlay strip and ellipsises mid-word
- const lineHTML=`<div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}</span>${rar?`<span class="pocket-rar">· ${esc(rar)}</span>`:''}<span class="pocket-rar">· ${esc(plabel)}</span><span class="pocket-price">${priceLabel(p.marketPrice)}</span></div>`;
+ // Push 1.9.0 calm strip: number · price ONLY, on its own line
+ // UNDER the art. Name, rarity and printing moved to the
+ // close-up — nothing else competes with the art in the pocket.
+ const lineHTML=`<div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}</span><span class="pocket-price">${priceLabel(p.marketPrice)}</span></div>`;
  // Push 1.4.3: the pocket-info is ONLY this one line now, rendered
  // as a translucent strip over the art's bottom edge (see CSS) —
  // the card name no longer takes a stacked line under the art; it
@@ -4224,7 +4311,44 @@ function binderControlsHTML(pages,singles){
  const missDis=setComplete?' disabled':'';
  const leftZone=`<button type="button" class="btn bn-missbtn" id="firstMissingBtn"${missDis}>First missing</button>`;
  const rightZone=`<button type="button" class="btn bn-missbtn" id="nextMissingBtn"${missDis}>Next missing ›</button>`;
- return `<div class="binder-nav"><div class="bn-left">${leftZone}</div><div class="bn-center"><button type="button" class="bn-turn" data-turn="-1" aria-label="Previous page" title="Previous page" ${prevDis?'disabled':''}>‹</button><button type="button" class="bn-page" id="binderPageLabel" aria-haspopup="true" aria-label="${label} — tap to go to a page" title="Go to page">${label}</button><span class="bn-goto" id="binderGoto" hidden><input type="number" id="binderPageInput" min="1" max="${pages}" value="${binderPage+1}" inputmode="numeric" aria-label="Type a binder page number"><button type="button" class="btn" data-pagego>Go</button></span><button type="button" class="bn-turn" data-turn="1" aria-label="Next page" title="Next page" ${nextDis?'disabled':''}>›</button></div><div class="bn-right">${rightZone}</div></div>`;
+ // Push 1.9.0 scrubber + jump dropdown: one drag track under the
+ // nav bar. In book mode it walks SPREADS (labelled by each
+ // spread's first page); single-page it walks pages. The centre
+ // tap-the-label go-to entry above stays as-is.
+ const scrubMax=book?spreadCount(pages):pages;
+ const scrubVal=(book?spreadOfPage(binderPage):binderPage)+1;
+ const jopts=Array.from({length:scrubMax},(_,i)=>`<option value="${i+1}"${i+1===scrubVal?' selected':''}>${book?('Page '+(spreadFirstPage(i)+1)):('Page '+(i+1))}</option>`).join('');
+ const scrub=`<div class="binder-scrub"><input type="range" id="binderScrub" min="1" max="${scrubMax}" step="1" value="${scrubVal}" aria-label="Drag to jump to a page"><label class="binder-jump">Page <select id="binderJumpSel" aria-label="Jump to a page">${jopts}</select></label></div>`;
+ return `<div class="binder-nav"><div class="bn-left">${leftZone}</div><div class="bn-center"><button type="button" class="bn-turn" data-turn="-1" aria-label="Previous page" title="Previous page" ${prevDis?'disabled':''}>‹</button><button type="button" class="bn-page" id="binderPageLabel" aria-haspopup="true" aria-label="${label} — tap to go to a page" title="Go to page">${label}</button><span class="bn-goto" id="binderGoto" hidden><input type="number" id="binderPageInput" min="1" max="${pages}" value="${binderPage+1}" inputmode="numeric" aria-label="Type a binder page number"><button type="button" class="btn" data-pagego>Go</button></span><button type="button" class="bn-turn" data-turn="1" aria-label="Next page" title="Next page" ${nextDis?'disabled':''}>›</button></div><div class="bn-right">${rightZone}</div></div>${scrubMax>1?scrub:''}`;
+}
+// Push 1.9.0 exact-fit art measurement: after every binder
+// render, measure the wrap the layout engine actually produced
+// and derive BOTH art dimensions from the single 63:88 ratio —
+// artH from the row height the wrap really has (minus the fixed
+// pocket chrome: 8px padding + 3px gap + 18px strip + 4px
+// outline), artW = artH × 63/88; when the column is the tighter
+// constraint the pair is re-derived the other way. Rounding is
+// to 0.1px, so the rendered art box sits within ~0.2% of true
+// card ratio at 360px, 412px and unfolded widths alike — and
+// because the vars live on the wrap, book leaves and the
+// single-page flip leaf (children of the wrap) inherit them.
+function fitBinderArt(){
+ const wrap=document.getElementById('binderWrap');if(!wrap)return;
+ const W=wrap.clientWidth,H=wrap.clientHeight;if(!W||!H)return;
+ const cols=parseInt(wrap.dataset.cols||'3',10)||3;
+ const book=!!wrap.querySelector('.book');
+ const gap=4,pad=3;
+ let pageW=W-pad*2;if(book)pageW=(pageW-26)/2;
+ const colW=(pageW-(cols-1)*gap)/cols;
+ const rowH=(H-pad*2-(3-1)*gap)/3;
+ let artH=rowH-33,artW=artH*63/88;
+ const maxW=colW-12; // pocket padding (8) + outline (4)
+ if(artW>maxW){artW=maxW;artH=artW*88/63}
+ if(!(artH>=20)||!(artW>=20))return;
+ artW=Math.round(artW*10)/10;artH=Math.round(artH*10)/10;
+ wrap.style.setProperty('--artw',artW+'px');
+ wrap.style.setProperty('--arth',artH+'px');
+ wrap.dataset.artRatio=(artW/artH).toFixed(4);
 }
 // Book spread helpers (0-based page indices): spread 0 is the
 // inside cover (left) + page 1 (right); spread s ≥ 1 is pages
@@ -4486,6 +4610,19 @@ function wireProductControls(body,products){
  if(pgo&&pin){const go=()=>{let v=parseInt(pin.value,10);if(isNaN(v))v=1;const wrap=body.querySelector('#binderWrap');const pages=wrap?Math.max(1,parseInt(wrap.dataset.pages||'1',10)||1):1;v=Math.min(Math.max(1,v),pages);closeGoto();flipBinderTo(v-1)};pgo.onclick=go;pin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape'){e.preventDefault();closeGoto();try{pin.blur()}catch(err){}}})}
  body.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{binderPage=+b.dataset.page;renderTracker()});
  body.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{binderTurn(+b.dataset.turn)});
+ // Push 1.9.0 scrubber + jump dropdown wiring: the range commits
+ // on 'change' (drag release) and mirrors into the dropdown while
+ // dragging; the dropdown jumps on pick. Book mode walks spreads
+ // (landing on each spread's first page, so the reader's place
+ // survives the fold), single-page walks pages — both through
+ // flipBinderTo, so the leaf flip follows the jump.
+ const jumpScrub=idx=>{if(isBookMode())flipBinderTo(spreadFirstPage(Math.max(0,idx)));else flipBinderTo(Math.max(0,idx))};
+ const scr=body.querySelector('#binderScrub'),jsel=body.querySelector('#binderJumpSel');
+ if(scr){
+  scr.addEventListener('input',()=>{if(jsel)jsel.value=scr.value});
+  scr.addEventListener('change',()=>jumpScrub((parseInt(scr.value,10)||1)-1));
+ }
+ if(jsel)jsel.onchange=()=>jumpScrub((parseInt(jsel.value,10)||1)-1);
  // Grid switch preserves position: it used to reset to Page 1, so
  // flipping 3×3 ↔ 4×3 (in the set view or inside Full binder) lost
  // the reader's place. Instead, remember the first card visible on
@@ -5282,7 +5419,7 @@ function renderTracker(){
   if(isCustomSet)primeCustomSet(nav.cat.id,nav.group.groupId); // custom sets are local — always ready, never fetched
   const key=nav.cat.id+':'+nav.group.groupId;const pc=productCache[key];
   const view='binder'; // Collection is binder-only — there is no List view or view toggle any more
-  let inner='';let below='';let useFit=false;let headA='',headB='',fbBar='',statusBar='',menuPanel='',progLine='';
+  let inner='';let below='';let useFit=false;let headA='',headB='',fbBar='',statusBar='',menuPanel='',progLine='',filtersRow='';
   // Push 1.4.3 two-row header (David 18:43–18:45): Row A keeps Back,
   // title + code, the prices pill, Scan, and the ⋯ menu button; Row B
   // keeps the grid toggle, Search, owned count/value, and Missing
@@ -5333,7 +5470,7 @@ function renderTracker(){
    // narrows, and the binder pages re-slice from the result.
    const rarities=[...new Set(allSingles.map(p=>p.rarity).filter(Boolean))].sort();
    if(cardRarity!=='all'&&rarities.indexOf(cardRarity)===-1)cardRarity='all';
-   let shown=singles.filter(p=>{if(cardFilter==='all')return true;const o=findOwned(p);const has=o&&copiesOf(o)>0;return cardFilter==='owned'?has:!has});
+   let shown=singles.filter(p=>{if(cardFilter==='all')return true;if(cardFilter==='hits')return isHitCard(p);const o=findOwned(p);const has=o&&copiesOf(o)>0;return cardFilter==='owned'?has:!has});
    if(cardRarity!=='all')shown=shown.filter(p=>p.rarity===cardRarity);
    shown=shown.slice();
    if(cardSort==='name')shown.sort((a,b)=>a.name.localeCompare(b.name));
@@ -5354,7 +5491,7 @@ function renderTracker(){
    // its Sort / Show / Rarity / Dim-missing controls inline inside
    // the menu; the menu's own Add all / Remove all carry the same
    // IDs (and confirms) the Row B buttons used to.
-   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button><button type="button" class="pop-item" id="printProxyBtn" role="menuitem">Print placeholders</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
+   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button><button type="button" class="pop-item" id="printProxyBtn" role="menuitem">Print placeholders</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option><option value="hits" ${cardFilter==='hits'?'selected':''}>Hits</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -5376,6 +5513,13 @@ function renderTracker(){
     else if(singles.length)emptyNotice=`<div class="notice"><b>No cards match these filters</b><p>Try Show: All cards, or a different rarity.</p></div>`;
     else emptyNotice=`<div class="notice"><b>No numbered cards in this group</b><p>This group has no cards with set numbers — its sealed products live under Collection → Sealed.</p></div>`;
    }
+   // Push 1.9.0 filters row: All · Owned · Missing · Hits with
+   // counts, pinned above the grid under the progress line.
+   // Counts read the set's full numbered list (allSingles) under
+   // the ONE counting rule — Hits counts isHitCard printings.
+   {const fc={all:allSingles.length,owned:0,missing:0,hits:0};
+    allSingles.forEach(p=>{const o=findOwned(p);if(o&&copiesOf(o)>0)fc.owned++;else fc.missing++;if(isHitCard(p))fc.hits++});
+    filtersRow=`<div class="binder-filters" role="group" aria-label="Filter binder cards">${[['all','All'],['owned','Owned'],['missing','Missing'],['hits','Hits']].map(([v,l])=>`<button type="button" class="chip bfilter${cardFilter===v?' on':''}" data-bfilter="${v}" aria-pressed="${cardFilter===v}">${l}<span class="bf-n">${fc[v]}</span></button>`).join('')}</div>`;}
    binderSetProgress={owned:prog.owned,total:prog.total!=null?prog.total:allSingles.length}; // Push 1.4.4: full-set completion — the bottom bar's missing buttons disable when the set is complete (Push 1.5.0: from setProgress, the one counting rule)
    inner=`
    ${shown.length?binderHTML(shown):emptyNotice}`;
@@ -5410,7 +5554,7 @@ function renderTracker(){
   // scroll returns. Outside the fit box they lead the view as
   // before.
   body.innerHTML=`
-  ${useFit?`<div class="setfit">`:''}${migBannerHTML()}${manualBannerHTML()}<div class="set-head">${headA}${headB}${menuPanel}</div>${progLine}${statusBar}${fbBar}${inner}${useFit?`</div>`:''}${below}`;
+  ${useFit?`<div class="setfit">`:''}${migBannerHTML()}${manualBannerHTML()}<div class="set-head">${headA}${headB}${menuPanel}</div>${progLine}${filtersRow}${statusBar}${fbBar}${inner}${useFit?`</div>`:''}${below}`;
   const rp=body.querySelector('[data-retry-products]');if(rp)rp.onclick=()=>{loadProductsFor(nav.cat,nav.group,{force:true});renderTracker()};
   const rsh=body.querySelector('[data-retry-shard]');if(rsh)rsh.onclick=async()=>{rsh.disabled=true;rsh.textContent='Retrying shard…';await loadIndexShardForCat(nav.cat?nav.cat.id:null,{force:true});delete productCache[key];loadProductsFor(nav.cat,nav.group);renderTracker()};
   const rlv=body.querySelector('[data-retry-live]');if(rlv)rlv.onclick=()=>{delete setRevalidated[key];revalidateSet(nav.cat,nav.group,true);toast('Retrying the live list for this set…')};
@@ -5452,7 +5596,9 @@ function renderTracker(){
   const missPer=()=> (settings.grid===4?4:3)*3;
   const fmb=body.querySelector('#firstMissingBtn');if(fmb)fmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}openCardDetail(shownDetailList[m[0]])};
   const nmb=body.querySelector('#nextMissingBtn');if(nmb)nmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}const per=missPer();const start=binderPage*per;const ahead=m.find(i=>i>=start);const t=ahead!==undefined?ahead:m[0];openCardDetail(shownDetailList[t])};
-  const moc=body.querySelector('#missingOnlyChip');if(moc)moc.onclick=()=>{cardFilter=cardFilter==='missing'?'all':'missing';binderPage=0;renderTracker()};
+  const moc=body.querySelector('#missingOnlyChip');if(moc)moc.onclick=()=>setBinderFilter(cardFilter==='missing'?'all':'missing');
+  body.querySelectorAll('[data-bfilter]').forEach(b=>b.onclick=()=>setBinderFilter(b.dataset.bfilter)); // Push 1.9.0 filters row
+  fitBinderArt(); // Push 1.9.0: lock the art boxes to the measured wrap (63:88) for this exact viewport
   const fbx=body.querySelector('[data-fbexit]');if(fbx)fbx.onclick=()=>exitFullBinder();
   const fj=body.querySelector('#fbPageJump');if(fj)fj.onchange=()=>{const pages=Math.max(1,parseInt(fj.dataset.pages||'1',10)||1);let v=parseInt(fj.value,10);if(isNaN(v))v=0;flipBinderTo(Math.min(Math.max(0,v),pages-1))};
   if(pc&&pc.status==='ready'){wireProductControls(body,pc.products)}
@@ -5460,7 +5606,7 @@ function renderTracker(){
   const gs=body.querySelector('#groupSearch');
   if(gs){gs.addEventListener('input',()=>{groupSearch=gs.value;binderPage=0;const pos=gs.selectionStart;renderTracker();const n=document.getElementById('groupSearch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}})}
   const csel=body.querySelector('#cardSortSel');if(csel)csel.onchange=()=>{cardSort=csel.value;binderPage=0;renderTracker()};
-  const cfil=body.querySelector('#cardFilterSel');if(cfil)cfil.onchange=()=>{cardFilter=cfil.value;binderPage=0;renderTracker()};
+  const cfil=body.querySelector('#cardFilterSel');if(cfil)cfil.onchange=()=>setBinderFilter(cfil.value);
   const crar=body.querySelector('#cardRaritySel');if(crar)crar.onchange=()=>{cardRarity=crar.value;binderPage=0;renderTracker()};
   body.querySelectorAll('[data-handmatch]').forEach(b=>b.onclick=()=>{loadIndexShards().then(()=>openMatchPicker(+b.dataset.handmatch))});
   body.querySelectorAll('[data-handmerge]').forEach(b=>b.onclick=()=>{const it=items.find(i=>i.id===+b.dataset.handmerge);if(!it)return;const m=findCatalogMatch(it);if(!m)return;const snap=snapshotBeforeAction();foldItemIntoCatalog(it,m);saveState();renderAll();showActionUndoToast('Merged “'+cleanDisplayName(it.name)+'” into its set.',snap)});
