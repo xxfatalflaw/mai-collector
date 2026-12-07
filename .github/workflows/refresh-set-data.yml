@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -38,7 +40,25 @@ jobs:
           git add assets/sets
           if git diff --cached --quiet; then
             echo "Set data unchanged — nothing to commit."
-          else
-            git commit -m "mAI collector: daily set data refresh"
-            git push origin main
+            exit 0
           fi
+          git commit -m "mAI collector: daily set data refresh"
+          # main may have advanced during the ~10 min build (deploys land
+          # often). Rebase the data-only commit onto the latest main and
+          # retry the push instead of failing on a non-fast-forward.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "Rebase onto origin/main conflicted — stopping."
+              exit 1
+            fi
+            if git push origin main; then
+              echo "Pushed refreshed set data on attempt $attempt."
+              exit 0
+            fi
+            echo "Push attempt $attempt rejected; retrying in 10s."
+            sleep 10
+          done
+          echo "Push failed after 3 attempts."
+          exit 1
