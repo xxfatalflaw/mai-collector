@@ -1114,6 +1114,8 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
 #jobBar{position:fixed;left:0;right:0;bottom:0;z-index:650;display:none;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 body.jb-on #jobBar{display:block}
 #jobBar .jb-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;gap:6px}
+body.no-companion #jobBar .jb-in{grid-template-columns:1fr 1fr 1.25fr 1fr}
+.camera-view.pip-on.just-scan .cam-controls{bottom:8px}
 .jb-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:5px 4px;border:1px solid transparent;border-radius:14px;background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
 .jb-btn svg{display:block}
 .jb-btn.on{color:var(--accent2)}
@@ -1172,6 +1174,27 @@ body.jb-on #jobBar{display:block}
 .pip-bar-side{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
 .pip-sess{font-size:11.5px;color:#c4b5fd;white-space:nowrap}
 .camera-view.pip-on .cam-controls{bottom:76px}
+/* Push 1.12.0 — companion OFF kill-switch (off = no Pip anywhere,
+   whatever the JS state says), Pip-bar clearance, and the
+   text-fit sweep: every label wraps or ellipsises INSIDE its own
+   container at phone and unfolded widths — nothing spills over a
+   border or covers a neighbour. */
+body.no-companion #pipBar,body.no-companion #pipDock{display:none!important}
+.camera-view.pip-on .cam-controls{bottom:106px}
+#pipBar{max-height:102px}
+.pip-caption{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pip-sess{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.jb-btn{min-width:0}
+.jb-btn span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){.jb-btn{font-size:11px;padding:5px 2px}}
+.cam-btn{overflow-wrap:anywhere}
+.pip-msg{min-width:0}
+.pip-bubble{min-width:0;overflow-wrap:anywhere}
+.pip-card .pc-name{overflow-wrap:anywhere}
+.toast{overflow-wrap:anywhere}
+.row b{overflow-wrap:anywhere}
+.pocket-grid .pocket{min-width:0}
+.pk-name,.pk-meta{overflow-wrap:anywhere;min-width:0}
 #pipDock{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px;margin-top:10px}
 .pip-dock-head{display:flex;gap:8px;align-items:center;font-size:13.5px}
 .pip-dock-sub{color:var(--muted);font-size:12px}
@@ -1396,7 +1419,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with a card and hold it steady — it captures itself when the frame turns green, or tap the view to capture right away.</span></div>
 <div class="frame" id="guideFrame" aria-hidden="true"></div><div id="pageGuide" aria-hidden="true"></div><div id="autoCount" aria-hidden="true" hidden></div>
 <div class="cam-top"><div class="cam-status" id="scanStatus" role="status">Getting the reader ready…</div><span class="ready-pill" id="scanReady" role="status">Getting ready…</span><button class="cam-clear" id="autoBtn" type="button">Auto capture: On</button><button class="cam-clear" id="clearSessionBtn" type="button">Clear session</button></div>
-<div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="pageModeBtn" type="button">Scan a page</button><button class="cam-btn" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button><button class="cam-btn" id="pipCamBtn" type="button">Pip: Off</button><button class="cam-btn" id="doubleBtn" type="button">✓ Double-Check</button></div>
+<div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="pageModeBtn" type="button">Scan a page</button><button class="cam-btn" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button><button class="cam-btn" id="pipCamBtn" type="button">Pip: Off</button><button class="cam-btn" id="justScanBtn" type="button" hidden>Just scan: Off</button><button class="cam-btn" id="doubleBtn" type="button">✓ Double-Check</button></div>
 <div id="pipBar" hidden><span class="pip-chip" id="pipBarChip" data-mood="idle"></span><div class="pip-bar-main"><div class="pip-bar-line"><b id="pipBarName">Pip</b><span id="pipBarPresence"></span></div><div class="pip-caption" id="pipCaption" role="status">Pip's here — show me a card.</div></div><div class="pip-bar-side"><span class="pip-sess" id="pipSessTotals"></span><button type="button" class="cam-clear" id="pipEndBtn">End session</button></div></div>
 </div>
 <input type="file" id="photoInput" accept="image/*" hidden>
@@ -1405,7 +1428,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <div class="scan-timing" id="scanTiming" role="status">Reader warming up…</div>
 </div>
 <div id="pipDock" hidden>
-<div class="pip-dock-head"><span class="pip-chip sm" id="pipDockChip" data-mood="idle"></span><b>Companion session</b><span class="pip-dock-sub" id="pipDockSub">Pip's work stream + talk — same thread as the Pip tab.</span></div>
+<div class="pip-dock-head"><span class="pip-chip sm" id="pipDockChip" data-mood="idle"></span><b>Companion session</b><span class="pip-dock-sub" id="pipDockSub">Pip's work stream + talk — same thread as the Pip tab.</span><button type="button" class="btn small" id="pipChatGo" style="margin-left:auto">Pip chat →</button></div>
 <div id="pipConfirm"></div>
 <div class="pip-thread compact" id="pipThreadCam"></div>
 <div class="pip-inputrow"><input type="text" id="pipInputCam" placeholder="Ask Pip — or talk while you rip…" aria-label="Message Pip from the camera"><button type="button" class="btn" id="pipMicCam" hidden aria-label="Speak your message"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button type="button" class="btn primary" id="pipSendCam">Send</button></div>
@@ -1484,7 +1507,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (Pip weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — Pip infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">Pip storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset Pip's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.11.1 (Pip companion) build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.12.0 (Pip is the scanner front door) build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1495,8 +1518,8 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <button type="button" class="jb-btn" data-jb="home" aria-label="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/></svg><span>Home</span></button>
 <button type="button" class="jb-btn" data-jb="tracker" aria-label="Collection"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16"/><circle cx="6" cy="8" r=".6" fill="currentColor"/><circle cx="6" cy="12" r=".6" fill="currentColor"/><circle cx="6" cy="16" r=".6" fill="currentColor"/></svg><span>Collection</span></button>
 <button type="button" class="jb-btn jb-scan" data-jb="scan" aria-label="Scan a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg><span>Scan</span></button>
+<button type="button" class="jb-btn jb-pip" id="jbPip" data-jb="pip" aria-label="Pip — Companion Camera"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.2-3.2 3-3.6.2 1.9-.9 3.3-3 3.6Z"/><circle cx="9.4" cy="12.8" r=".4" fill="currentColor"/><circle cx="14.6" cy="12.8" r=".4" fill="currentColor"/><path d="M9.2 16.2c.9.8 1.8 1.1 2.8 1.1s1.9-.3 2.8-1.1"/></svg><span>Pip</span></button>
 <button type="button" class="jb-btn" data-jb="search" aria-label="Search — do I own it?"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
-<button type="button" class="jb-btn" id="jbPip" data-jb="pip" aria-label="Pip — your collecting companion"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.2-3.2 3-3.6.2 1.9-.9 3.3-3 3.6Z"/><circle cx="9.4" cy="12.8" r=".4" fill="currentColor"/><circle cx="14.6" cy="12.8" r=".4" fill="currentColor"/><path d="M9.2 16.2c.9.8 1.8 1.1 2.8 1.1s1.9-.3 2.8-1.1"/></svg><span>Pip</span></button>
 </div></nav>
 
 <div id="swipeHint" aria-hidden="true">‹</div>
@@ -2153,11 +2176,11 @@ function snapshotBeforeAction(){
  try{localStorage.setItem('mai-collector-v1-preaction',JSON.stringify(currentPayload()))}catch(e){}
  return JSON.parse(JSON.stringify(items));
 }
-function showActionUndoToast(msg,snapshotItems){
+function showActionUndoToast(msg,snapshotItems,onUndo){
  const el=document.getElementById('toast');if(!el)return;
  el.innerHTML=esc(msg)+' <button type="button" id="actionUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
  el.classList.add('show');
- const b=document.getElementById('actionUndoBtn');if(b)b.onclick=()=>{items=snapshotItems;saveState();renderAll();toast('Restored.')};
+ const b=document.getElementById('actionUndoBtn');if(b)b.onclick=()=>{items=snapshotItems;saveState();renderAll();if(onUndo)try{onUndo()}catch(e){}toast('Restored.')};
  if(actionUndoTimer)clearTimeout(actionUndoTimer);actionUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
 }
 // ---------- Toast (small in-page status note) ----------
@@ -2261,7 +2284,10 @@ function setProgress(catId,groupId){
   value+=n*((priceOf&&priceOf[k]!=null)?priceOf[k]:(it.price||0));
  });
  const owned=ownedKeys.size;
- return {owned:owned,total:total,missing:total==null?null:Math.max(0,total-owned),pct:total?Math.round(owned/total*100):0,value:value,fromIndex:fromIndex,loaded:!!(pc&&pc.status==='ready')};
+ // Push 1.12.0 (inspection fix): percent is FLOORED and capped at
+ // 99 until the set is actually complete — 227/228 is 99%, never
+ // a rounded-up 100%.
+ return {owned:owned,total:total,missing:total==null?null:Math.max(0,total-owned),pct:total?(owned>=total?100:Math.min(99,Math.floor(owned/total*100))):0,value:value,fromIndex:fromIndex,loaded:!!(pc&&pc.status==='ready')};
 }
 // The banner progress cluster: ring + "x/y · pct% · $value", with
 // the index dot when the count came from the shard. Renders
@@ -2331,7 +2357,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",pipSpeak:false,pipChat:"helpful",pipFavGame:""};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -3134,7 +3160,7 @@ function toggleItemCollected(id){const it=items.find(i=>i.id===id);if(!it||it.ki
 let currentPanel='home';
 const panelDirty={tracker:true,sealed:true,slabs:true,scan:true,home:true,search:true,settings:true}; // Push 1.9.3: panels renderAll skipped while hidden re-render on show
 let historyStack=[];
-function snapshot(){return {panel:currentPanel,game:nav.game,catId:nav.cat?nav.cat.id:null,group:nav.group?{id:nav.group.groupId,name:nav.group.name||'',abbr:nav.group.abbreviation||''}:null}}
+function snapshot(){let p=currentPanel;if(p==='scan'){try{p=pipCamMode?'pip':'scan'}catch(e){p='scan'}}return {panel:p,game:nav.game,catId:nav.cat?nav.cat.id:null,group:nav.group?{id:nav.group.groupId,name:nav.group.name||'',abbr:nav.group.abbreviation||''}:null}}
 // ---------- Remember the current screen across a refresh ----------
 // Only the navigation position is kept (which section is open, plus the
 // Collection Game / Category / Group level) — never collection data. It is
@@ -3142,7 +3168,7 @@ function snapshot(){return {panel:currentPanel,game:nav.game,catId:nav.cat?nav.c
 // keeps, with a sessionStorage copy as a fallback for webviews that
 // reload the page from its original address. A refresh therefore
 // re-opens the same screen instead of falling back to Home.
-const NAV_PANELS=['home','tracker','scan','sealed','slabs','settings','search'];
+const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','search'];
 const PUSH2_PANELS=['trade','pings','sale','rip','rip-session','random-rip','show-day','showday','sources','curated','curated-sources','wts','iso','market','local-market'];
 const PUSH2_NOTE='That section is coming in the next push — Push 1 is Collection + scanner.';
 function push2Note(){setTimeout(()=>toast(PUSH2_NOTE),60)}
@@ -3272,7 +3298,12 @@ function applyState(s){
   nav.cat={id:isNaN(+s.catId)?s.catId:+s.catId,name:info?info.name:('Category '+s.catId),display:info?info.display:undefined};
  }
  if(nav.cat&&nav.group)visitedGroups[nav.cat.id+':'+nav.group.groupId]=true;
- showPanel(s.panel);renderTracker();
+ // Push 1.12.0: #pip is the Companion Camera — the scan panel with
+ // Pip on; #scan is the classic scanner with Pip off. Both doors
+ // share the one camera panel and engine.
+ const effPanel=s.panel==='pip'?'scan':s.panel;
+ showPanel(effPanel);renderTracker();
+ if(effPanel==='scan'){try{pipSetCamMode(s.panel==='pip')}catch(e){}}
  if(s.push2)push2Note();
 }
 function navigateTo(name){showPanel(name);pushHistory()}
@@ -3342,7 +3373,8 @@ function syncJobBar(){
  const inBinder=currentPanel==='tracker'&&!!nav.group;
  const hide=inBinder||currentPanel==='scan';
  document.body.classList.toggle('jb-on',!hide);
- const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed'||currentPanel==='slabs')?'tracker':currentPanel==='search'?'search':currentPanel==='scan'?'scan':currentPanel==='pip'?'pip':'';
+ let pipOn=false;try{pipOn=!!pipCamMode}catch(e){}
+ const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed'||currentPanel==='slabs')?'tracker':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
  bar.querySelectorAll('[data-jb]').forEach(b=>{
   const on=b.dataset.jb===active;
   b.classList.toggle('on',on);
@@ -3351,12 +3383,34 @@ function syncJobBar(){
 }
 (function(){
  const bar=document.getElementById('jobBar');if(!bar)return;
- bar.querySelectorAll('[data-jb]').forEach(b=>b.addEventListener('click',()=>navigateTo(b.dataset.jb)));
- // Push 1.9.1: hovering or focusing the Scan job starts the scanner
+ // Push 1.12.0: two scanner doors, one engine. Scan = the classic
+ // scanner exactly as before (Pip off); Pip = the Companion Camera
+ // (same panel, Pip on) — one tap lands camera-ready either way.
+ bar.querySelectorAll('[data-jb]').forEach(b=>b.addEventListener('click',()=>{
+  const j=b.dataset.jb;
+  if(j==='pip'){openCompanionCamera();return}
+  if(j==='scan'){openClassicScan();return}
+  navigateTo(j);
+ }));
+ // Push 1.9.1: hovering or focusing a scanner job starts the scanner
  // preload, so by the time the tap lands the reader is already warm.
- bar.querySelectorAll('[data-jb="scan"]').forEach(b=>{b.addEventListener('pointerenter',()=>{try{preloadScanner('hover')}catch(e){}});b.addEventListener('focus',()=>{try{preloadScanner('focus')}catch(e){}})});
+ bar.querySelectorAll('[data-jb="scan"],[data-jb="pip"]').forEach(b=>{b.addEventListener('pointerenter',()=>{try{preloadScanner('hover')}catch(e){}});b.addEventListener('focus',()=>{try{preloadScanner('focus')}catch(e){}})});
  const se=document.getElementById('homeSearchEntry');if(se)se.addEventListener('click',()=>navigateTo('search'));
 })();
+// Push 1.12.0 — the two scanner doors (hoisted; used by the job bar,
+// the Pip panel's Companion Camera button, and the #scan / #pip
+// deep links via applyState).
+function openCompanionCamera(){
+ if(typeof settings!=='undefined'&&settings.companionOn===false){openClassicScan();return}
+ navigateTo('scan');
+ try{pipSetCamMode(true)}catch(e){}
+ try{preloadScanner('pip');ensureCamera()}catch(e){}
+}
+function openClassicScan(){
+ navigateTo('scan');
+ try{if(pipCamMode)pipSetCamMode(false)}catch(e){}
+ try{preloadScanner('scan');ensureCamera()}catch(e){}
+}
 function syncMenu(){
  const m=document.getElementById('mainMenu');if(!m)return;
  m.querySelectorAll('[data-goto]').forEach(b=>{
@@ -3796,6 +3850,23 @@ function sortGroupList(list,mode){
 const GROUP_STORE_PREFIX='mai-collector-groups-';
 const GROUP_LS_PREFIX='mai-collector-groups-ls-';
 function applyLiveGroups(catId,groups){
+ // Push 1.12.0 (inspection fix): ONE name per set everywhere. The
+ // hosted groups list (same daily build as the index shards) is
+ // canonical; the live pull refreshes membership and dates but
+ // never renames a group the hosted list already names — ME06
+ // arrived from live as "30th Celebration" while hosted, the
+ // index, Home and Pip all called it "Delta Reign". Names stamped
+ // into the user's catalog from the live list are healed too.
+ const curG=groupCache[catId];
+ if(curG&&curG.groups&&curG.groups.length&&(curG.source==='hosted'||curG.source==='index')){
+  const canon={};curG.groups.forEach(g=>{canon[String(g.groupId)]=g});
+  groups=groups.map(g=>{const c=canon[String(g.groupId)];return c?Object.assign({},g,{name:c.name,abbreviation:c.abbreviation||g.abbreviation||''}):g});
+  try{
+   let healed=false;
+   if(typeof userCatalog!=='undefined'&&userCatalog&&Array.isArray(userCatalog.groups))userCatalog.groups.forEach(ug=>{if(String(ug.catId)===String(catId)){const c=canon[String(ug.groupId)];if(c&&ug.name!==c.name){ug.name=c.name;ug.abbreviation=c.abbreviation||ug.abbreviation||'';healed=true}}});
+   if(healed)saveState();
+  }catch(e){}
+ }
  groupCache[catId]={status:'ready',groups:groups,source:'live'};
  // Backfill set names onto product lists pulled while their set's
  // name was still unknown (e.g. a restored id-only navigation), so
@@ -6789,10 +6860,17 @@ function extractCardNumber(text){
 }
 function matchFromEvidence(number,lines,restrictKey){
  const target=normNum(number);if(!target)return {match:null};
+ // Push 1.12.0 (inspection fix): a BARE number ("141") also hits
+ // fraction-numbered printings ("141/103") by their base number —
+ // typed Add-by-name entries carry the bare collector number, and
+ // ranking across the widened hits is by name agreement (the gates
+ // below), so "Mega Rayquaza ex 141" settles on the Rayquaza
+ // 141/103, not on an unrelated card numbered a bare 141.
+ const widenBare=/^\d{1,3}[A-Z]?$/.test(target);
  const hits=[];
  (restrictKey?[restrictKey]:Object.keys(productCache)).forEach(k=>{
   const pc=productCache[k];if(!pc||pc.status!=='ready')return;
-  pc.products.forEach(p=>{if(p.number&&normNum(p.number)===target)hits.push({pc:pc,p:p})});
+  pc.products.forEach(p=>{if(!p.number)return;const pn=normNum(p.number);if(pn===target||(widenBare&&normNum(String(p.number).split('/')[0])===target))hits.push({pc:pc,p:p})});
  });
  if(!hits.length)return {match:null};
  // Push 1.9.3 — ZERO confident-wrong gate. A number read is only
@@ -6937,9 +7015,9 @@ function renderScans(){
  <span class="sf-row"><span>File as Collected <input type="number" min="0" value="${s.fc}" data-fc="${i}" style="width:64px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px"></span><span>Extras <input type="number" min="0" value="${s.ft}" data-ft="${i}" style="width:64px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px"></span><button class="btn small" data-del="${i}">Remove &amp; rescan</button></span></div></div></div>`}).join('');
  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{scans.splice(+b.dataset.del,1);renderScans()});
  el.querySelectorAll('[data-scan-toset]').forEach(b=>b.onclick=()=>{const s=scans[+b.dataset.scanToset];if(!s)return;openMoveToSet({draft:{name:(s.name||'').trim()||'Scanned card',price:0,c:s.fc>0?1:0,t:(s.fc>0?s.fc-1:0)+(s.ft||0),number:extractCardNumber(s.name||'')||''},scanIdx:+b.dataset.scanToset})});
- el.querySelectorAll('[data-cand]').forEach(b=>b.onclick=()=>{const parts=b.dataset.cand.split(':');const s=scans[+parts[0]];const c=s&&s.candidates?s.candidates[+parts[1]]:null;if(!c)return;s.match={name:c.name,catId:c.catId,groupId:c.groupId,groupName:c.groupName,productId:c.productId,subType:c.subType||'',number:c.number,price:c.price,rarity:c.rarity||'',imageUrl:c.imageUrl||''};s.name=c.name;s.candidates=null;s.via='picked';renderScans();updateStats()});
+ el.querySelectorAll('[data-cand]').forEach(b=>b.onclick=()=>{const parts=b.dataset.cand.split(':');const s=scans[+parts[0]];const c=s&&s.candidates?s.candidates[+parts[1]]:null;if(!c)return;s.match={name:c.name,catId:c.catId,groupId:c.groupId,groupName:c.groupName,productId:c.productId,subType:c.subType||'',number:c.number,price:c.price,rarity:c.rarity||'',imageUrl:c.imageUrl||''};s.name=c.name;s.candidates=null;s.via='picked';try{pipOnScan(s)}catch(e){}renderScans();updateStats()});
  el.querySelectorAll('[data-sprint]').forEach(sel=>sel.onchange=()=>{const s=scans[+sel.dataset.sprint];if(!s||!s.match)return;s.printingChosen=true;const pc2=productCache[s.match.catId+':'+s.match.groupId];const pr=pc2&&pc2.products?pc2.products.find(x=>String(x.productId)===String(s.match.productId)&&String(x.subType||'')===String(sel.value)):null;if(pr){s.match.subType=pr.subType||'';s.match.price=pr.marketPrice;s.match.imageUrl=pr.imageUrl||s.match.imageUrl;s.match.rarity=pr.rarity||s.match.rarity}renderScans();updateStats()});
- el.querySelectorAll('[data-sname]').forEach(inp=>inp.onchange=()=>{const s=scans[+inp.dataset.sname];s.name=inp.value;s.checked=false;const mt0=performance.now();applyMatch(s);noteNameScan(performance.now()-mt0,!!s.match);renderScans();updateStats()});
+ el.querySelectorAll('[data-sname]').forEach(inp=>inp.onchange=()=>{const s=scans[+inp.dataset.sname];s.name=inp.value;s.checked=false;const mt0=performance.now();applyMatch(s);noteNameScan(performance.now()-mt0,!!s.match);if(s.match||(s.candidates&&s.candidates.length))try{pipOnScan(s)}catch(e){}renderScans();updateStats()});
  el.querySelectorAll('[data-sset]').forEach(sel=>sel.onchange=async()=>{
   const s=scans[+sel.dataset.sset];
   if(String(sel.value).indexOf('load|')===0){const parts=sel.value.split('|');scanStatus('Loading that set so the scan can match…');await loadProductsFor({id:isNaN(+parts[1])?parts[1]:+parts[1]},{groupId:isNaN(+parts[2])?parts[2]:+parts[2],name:parts[3]||''});if(s.name&&s.name.trim())applyMatch(s);renderScans();updateStats();return}
@@ -7713,7 +7791,7 @@ function renderPageReview(){
  }
  const summary=pageSummary?`<div class="page-summary"><b>Page filed.</b> ${pageSummary.filed} card${pageSummary.filed===1?'':'s'} filed — ${pageSummary.newCount} new to the Collection, ${pageSummary.extraCount} extra ${pageSummary.extraCount===1?'copy':'copies'} — <b>${money(pageSummary.value)}</b> added.${pageSummary.best?` Best pull: <b>${esc(cleanDisplayName(pageSummary.best.name))}</b> · ${money(pageSummary.best.price)}.` :''}${pageSummary.held?` ${pageSummary.held} pocket${pageSummary.held===1?'':'s'} held back (set not opened yet) — they’re still on the sheet above.` :''}${pageSummary.blocked?` ${pageSummary.blocked} ticked pocket${pageSummary.blocked===1?'':'s'} still need a printing picked before they can file.` :''}<div style="color:var(--muted);font-size:12.5px;margin-top:6px">Per-pocket read times: ${pageSummary.timings.map(t=>'Pocket '+(t.idx+1)+' '+(t.ms/1000).toFixed(1)+'s').join(' · ')||'—'}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="pageNextBtn">Scan next page</button><button type="button" class="btn" id="pageDoneBtn">Done</button></div></div>`:'';
  const anyUnfiled=pagePockets.some(p=>p.status!=='filed');
- wrap.innerHTML=`<div class="section-head" style="margin-top:14px"><div><h2 style="font-size:17px">Page review · ${pageCols} × ${pageRows}</h2><p>Ticked pockets file together — new cards as Collected, copies you already own as +1 extra each. The running total counts ticked pockets only.</p>${sessLine}</div><span class="pill" id="pageRunTotal">Ticked: ${money(pageCheckedTotal())}</span></div>${cells}${pageFileMsg?`<p style="color:var(--muted);font-size:13px;margin:10px 0 0" role="status">${esc(pageFileMsg)}</p>`:''}${anyUnfiled&&pagePockets.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pageFileBtn">File page → Collection</button><button type="button" class="btn" id="pageDiscardBtn">Discard page</button></div>`:''}${summary}`;
+ wrap.innerHTML=`<div class="section-head" style="margin-top:14px"><div><h2 style="font-size:17px">Page review · ${pageCols} × ${pageRows}</h2><p>Ticked pockets file together — new cards as Collected, copies you already own as +1 extra each. The running total counts ticked pockets only.</p>${sessLine}</div><span class="pill" id="pageRunTotal">Ticked: ${money(pageCheckedTotal())}</span></div>${cells}${pageFileMsg?`<p style="color:var(--muted);font-size:13px;margin:10px 0 0" role="status">${esc(pageFileMsg)}</p>`:''}${anyUnfiled&&pagePockets.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pageFileBtn" ${pageCheckedTotal()>0?'':'disabled'}>File page → Collection</button><button type="button" class="btn" id="pageDiscardBtn">Discard page</button></div>`:''}${summary}`;
  wrap.querySelectorAll('[data-pcheck]').forEach(cb=>cb.onchange=()=>{const p=pagePockets[+cb.dataset.pcheck];if(!p)return;p.checked=cb.checked;renderPageReview()});
  wrap.querySelectorAll('[data-pcand]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pcand.split(':');const p=pagePockets[+parts[0]];const c=p&&p.candidates?p.candidates[+parts[1]]:null;if(!c)return;p.match={name:c.name,catId:c.catId,groupId:c.groupId,groupName:c.groupName,productId:c.productId,subType:c.subType||'',number:c.number,price:c.price,rarity:c.rarity||'',imageUrl:c.imageUrl||''};p.candidates=null;p.via='picked';p.status='match';p.checked=true;p.heldNote=false;renderPageReview()});
  wrap.querySelectorAll('[data-psprint]').forEach(sel=>sel.onchange=()=>{const p=pagePockets[+sel.dataset.psprint];if(!p||!p.match)return;p.printingChosen=true;const pr=pocketPrintings(p).find(x=>String(x.subType||'')===String(sel.value));if(pr){p.match.subType=pr.subType||'';p.match.price=pr.marketPrice;p.match.imageUrl=pr.imageUrl||p.match.imageUrl;p.match.rarity=pr.rarity||p.match.rarity}renderPageReview()});
@@ -7761,10 +7839,15 @@ function filePage(){
  pageSession.pages++;pageSession.filed+=filed;pageSession.value+=value;
  pageSummary={filed:filed,newCount:newCount,extraCount:extraCount,value:value,best:best,timings:timings,held:held,blocked:blocked.length};
  try{pipOnPageFiled(pageSummary)}catch(e){}
+ // Push 1.12.0: page pockets run the same post-filing layer as
+ // every other path (jokes, once-per-completion, hit memory).
+ if(pipCamMode&&settings.companionOn!==false&&settings.justScan!==true)fileable.forEach(p=>{if(p.status==='filed')try{pipAfterFile({name:p.match.name,price:p.match.price,catId:p.match.catId,groupId:p.match.groupId,subType:p.match.subType||'',rarity:p.match.rarity||''})}catch(e){}});
  pageFileMsg='';
  renderAll();
  renderPageReview();
- showActionUndoToast('Filed '+filed+' card'+(filed===1?'':'s')+' from this page ('+money(value)+' added).',snap);
+ // Push 1.12.0 (inspection fix): Undo also un-files the pockets
+ // on the sheet — no stale "Filed ✓" chips after a restore.
+ showActionUndoToast('Filed '+filed+' card'+(filed===1?'':'s')+' from this page ('+money(value)+' added).',snap,()=>{pagePockets.forEach(p=>{if(p.status==='filed'){p.status='match';p.checked=true;delete p.filedAs}});pageSummary=null;pageFileMsg='';renderPageReview()});
  scanStatus('Page filed: '+filed+' card'+(filed===1?'':'s')+', '+money(value)+' added. Scan the next page, or tap Done.');
 }
 function startPocketRetake(idx){
@@ -7951,7 +8034,7 @@ document.getElementById('autoBtn').onclick=()=>{settings.autoScan=settings.autoS
 document.getElementById('cancelScanBtn').onclick=()=>{const sels=[...document.querySelectorAll('[data-sel]')].filter(c=>c.checked).map(c=>+c.dataset.sel);scans=scans.filter((_,i)=>!sels.includes(i));renderScans()};
 document.getElementById('fileBtn').onclick=()=>{
  const sels=new Set([...document.querySelectorAll('[data-sel]')].filter(c=>c.checked).map(c=>+c.dataset.sel));
- const keep=[];const notes=[];let filed=0;
+ const keep=[];const notes=[];let filed=0;const fFiled=[];
  scans.forEach((s,i)=>{
   if(!sels.has(i)){keep.push(s);return}
   const m=s.match;
@@ -7968,6 +8051,7 @@ document.getElementById('fileBtn').onclick=()=>{
   if(!visitedGroups[key]&&!settings.autoCreate){s.held=true;keep.push(s);notes.push(`Scan ${i+1} matches ${m.groupName||'a set'} — a set you haven’t opened yet. Open it in Collection to file this scan there.`);return}
   const name=s.name.trim()||('Scanned card '+(i+1));
   const existing=m.productId!=null?items.find(x=>x.productId!=null&&printingKeyOf(x.productId,x.subType)===printingKeyOf(m.productId,m.subType)):items.find(x=>x.catId===m.catId&&x.groupId===m.groupId&&normName(x.name)===normName(name));
+  const wasOwnedT=!!(existing&&copiesOf(existing)>0);
   // Filing under the card rule: the first "Collected" copy collects
   // the card, any further Collected copies and all Trade copies are
   // extra copies — nothing is capped.
@@ -7977,11 +8061,16 @@ document.getElementById('fileBtn').onclick=()=>{
    if(m.price)existing.price=m.price;
   }
   else items.push({id:itemSeq++,name,kind:'single',sub:'pack',price:m.price||0,c:s.fc>0?1:0,t:(s.fc>0?s.fc-1:0)+s.ft,catId:m.catId,productId:m.productId!=null?m.productId:null,subType:m.subType||'',groupId:m.groupId});
+  fFiled.push({name:name,price:+m.price||0,wasOwned:wasOwnedT,catId:m.catId,groupId:m.groupId,subType:m.subType||'',rarity:m.rarity||''});
   filed++;
  });
  scans=keep;
  document.getElementById('fileMsg').textContent=(filed?`Filed ${filed} scan${filed===1?'':'s'} into Collection.`:'')+(notes.length?' '+notes.join(' '):'');
  renderAll();
+ // Push 1.12.0 (inspection fix): tray filings — Add-by-name scans
+ // included — count into the companion session (filed + value)
+ // and run the post-filing layer, same as camera filings.
+ if(fFiled.length){try{pipOnTrayFiled(fFiled)}catch(e){}}
 };
 
 // ---------- Sharing (download a sheet; nothing saved to collection) ----------
@@ -9539,7 +9628,7 @@ function pipSay(scn,vars){
 // 10,000 / ~3MB, importance + LRU eviction, pinned survive) +
 // session log. Raw transcripts are never stored — the chat thread
 // is display-only and capped.
-function pipMemDefault(){return {profile:{favGame:'',chase:{},ripStats:{sessions:0,filed:0,value:0,bestPull:null},jokes:[],weights:{add:0,extra:0,slab:0,open:0}},episodic:[],sessionLog:[]}}
+function pipMemDefault(){return {profile:{favGame:'',chase:{},ripStats:{sessions:0,filed:0,value:0,bestPull:null},jokes:[],celebrated:{},weights:{add:0,extra:0,slab:0,open:0}},episodic:[],sessionLog:[]}}
 let pipMem=pipMemDefault();
 const PIP_EPI_MAX=10000,PIP_EPI_BYTES=3*1024*1024;
 function pipBytes(x){try{return new Blob([typeof x==='string'?x:JSON.stringify(x)]).size}catch(e){return (typeof x==='string'?x:JSON.stringify(x||'')).length}}
@@ -9718,25 +9807,65 @@ function pipRunCardAction(m){
    m.done=true;
    pipMem.profile.weights[act==='extra'?'extra':'add']++;
    const wasExtra=act==='extra'||r.wasOwned;
-   pipPost('pip',pipSay(wasExtra?'filedExtra':'filed',{name:cleanDisplayName(card.name)}));
+   // Push 1.12.0 (inspection fix): wording follows the action —
+   // Collected says Collected — and Undo restores the review
+   // card's state too, so no stale "Done ✓" survives an undo.
+   pipPost('pip',pipSay(act==='extra'?'filedExtra':'filed',{name:cleanDisplayName(card.name)}));
    pipSessionNote({name:card.name,price:card.price,catId:card.catId,groupId:card.groupId},wasExtra?'extra':'new',r);
-   pipUndoToast('Filed '+cleanDisplayName(card.name)+'.',r.undo);
+   pipUndoToast('Filed '+cleanDisplayName(card.name)+'.',()=>{r.undo();m.done=false;m.confirm=null;renderPipThread()});
    pipAfterFile(card);
   } else pipPost('pip',r.reason||'Couldn’t file that one.');
  }
  renderPipThread();
 }
 function pipAfterFile(card){
- // Set-completion celebration + episodic memory for real moments.
+ // Post-filing layer for EVERY filing path (camera confirm, chat
+ // review cards, tray, page batch): the jokes layer, the
+ // once-per-completion celebration, hit narration, episodic memory.
  try{
+  const quiet=pipChatty()==='quiet';
+  // Jokes layer (Push 1.12.0): a dupe streak — 3+ extras of one
+  // printing — writes a running joke to the profile. Settings
+  // shows it (pipRenderMemView) and pipNarrateMatch calls it back
+  // when the next copy shows up.
+  try{
+   const own=findOwned({productId:card.productId,subType:card.subType||'',number:card.number||''});
+   if(own&&(own.t||0)>=3){
+    const k=printingKeyOf(card.productId,card.subType);
+    const jk=pipMem.profile.jokes.find(j=>j.key===k);
+    if(jk){jk.count=own.t;jk.at=Date.now()}else pipMem.profile.jokes.push({key:k,text:'the '+cleanDisplayName(card.name)+' army',count:own.t,at:Date.now()});
+   }
+  }catch(e){}
   const pr=setProgress(card.catId,card.groupId);
   if(pr&&pr.total&&pr.missing===0){
-   const s=trackedSetList().find(x=>String(x.catId)===String(card.catId)&&String(x.groupId)===String(card.groupId));
-   pipSetMood('celebrating');
-   pipPost('pip',pipSay('complete',{set:s?s.name:'That set',total:pr.total}),{kind:'flag'});
-   pipRemember('Completed the set '+(s?s.name:'')+' ('+pr.total+' cards).',['complete','set'],3,false);
+   // Celebration fires ONCE per completion (Push 1.12.0): the
+   // completion is recorded on the profile, so an extra filed
+   // into an already-complete set never re-fires it. Quiet mode
+   // suppresses the celebration line entirely — the completion
+   // is still recorded, silently.
+   if(!pipMem.profile.celebrated)pipMem.profile.celebrated={};
+   const ck=String(card.catId)+':'+String(card.groupId)+':'+pr.total;
+   if(!pipMem.profile.celebrated[ck]){
+    pipMem.profile.celebrated[ck]=Date.now();
+    const s=trackedSetList().find(x=>String(x.catId)===String(card.catId)&&String(x.groupId)===String(card.groupId));
+    if(!quiet){
+     pipSetMood('celebrating');
+     pipPost('pip',pipSay('complete',{set:s?s.name:'That set',total:pr.total}),{kind:'flag'});
+    }
+    pipRemember('Completed the set '+(s?s.name:'')+' ('+pr.total+' cards).',['complete','set'],3,false);
+   }
   }
-  if((+card.price||0)>=10||isHitCard({marketPrice:card.price,rarity:card.rarity||'',subType:card.subType||''}))pipRemember('Filed '+cleanDisplayName(card.name)+' ('+money(card.price)+')'+(card.setName?' from '+card.setName:'')+'.',['filed','card'],(+card.price||0)>=50?3:2,false);
+  const hitWorthy=(+card.price||0)>=10||isHitCard({marketPrice:card.price,rarity:card.rarity||'',subType:card.subType||''});
+  if(hitWorthy)pipRemember('Filed '+cleanDisplayName(card.name)+' ('+money(card.price)+')'+(card.setName?' from '+card.setName:'')+'.',['filed','card'],(+card.price||0)>=50?3:2,false);
+  // Big-hit filing narration (Push 1.12.0): filing a hit or a
+  // grading-worthy card gets the excited sleeve / grade call —
+  // in the camera this lands as the caption; Quiet stays terse.
+  if(hitWorthy&&!quiet&&pipCamMode&&settings.justScan!==true){
+   const v=gradeVerdict(+card.price||0),g=gradeSettings();
+   const call=(+card.price||0)>=g.floor?(' Grading call: '+v.verdict.toLowerCase()+' — break-even ≥'+money0(v.be)+' (est.).'):' Sleeve that one.';
+   pipSetMood('excited');
+   pipCaption(pipSay((+card.price||0)>=50||v.verdict==='Grade it'?'hitBig':'hit',{name:cleanDisplayName(card.name),price:money(card.price)})+call);
+  }
  }catch(e){}
  saveState();
 }
@@ -9786,25 +9915,42 @@ function renderPipSessionBits(){
  const pres=document.getElementById('pipBarPresence');if(pres)pres.textContent=maiConfigured()?(maiState.status==='ready'?'· Mai’s here too':maiState.status==='busy'?'· Mai’s busy — Pip’s on it':'· Mai’s away — Pip’s on it'):'';
 }
 function pipCaption(txt){pipLastCaption=txt;const cap=document.getElementById('pipCaption');if(cap)cap.textContent=txt}
+// Push 1.12.0 — "Just scan" quiet mode inside the Companion Camera:
+// Pip's chip / captions / dock hide and narration stops, leaving the
+// pure scanner (guide + timing + scan tray). The choice persists in
+// settings.justScan and survives leaving and re-entering the camera.
+function pipJustScanOn(){return pipCamMode&&settings.companionOn!==false&&settings.justScan===true}
+function pipChromeSync(){
+ const bar=document.getElementById('pipBar'),dock=document.getElementById('pipDock'),cv=document.getElementById('cameraView'),btn=document.getElementById('pipCamBtn'),jsb=document.getElementById('justScanBtn');
+ const js=pipJustScanOn();
+ if(bar)bar.hidden=!pipCamMode||js;
+ if(dock)dock.hidden=!pipCamMode||js;
+ if(cv){cv.classList.toggle('pip-on',pipCamMode&&!js);cv.classList.toggle('just-scan',js)}
+ if(btn)btn.textContent=pipCamMode?'Pip: On':'Pip: Off';
+ if(jsb){jsb.hidden=!pipCamMode;jsb.textContent=settings.justScan===true?'Just scan: On':'Just scan: Off'}
+}
 function pipSetCamMode(on){
  pipCamMode=!!on&&settings.companionOn!==false;
- const bar=document.getElementById('pipBar'),dock=document.getElementById('pipDock'),cv=document.getElementById('cameraView'),btn=document.getElementById('pipCamBtn');
- if(bar)bar.hidden=!pipCamMode;
- if(dock)dock.hidden=!pipCamMode;
- if(cv)cv.classList.toggle('pip-on',pipCamMode);
- if(btn)btn.textContent=pipCamMode?'Pip: On':'Pip: Off';
+ pipChromeSync();
  const chip=document.getElementById('pipBarChip');if(chip)chip.innerHTML=pipAvatarSVG('pip',22);
  const dchip=document.getElementById('pipDockChip');if(dchip)dchip.innerHTML=pipAvatarSVG('pip',18);
  if(pipCamMode){
   pipStartSession();
   pipLoadPack();pipLoadKnowledge();
-  pipCaption(pipSay('greet',{}));
+  if(!pipJustScanOn())pipCaption(pipSay('greet',{}));
   if(maiConfigured())pipMaiHealthCheck(true);
   renderPipThread();renderPipSessionBits();
  } else {
   if(pipSession&&pipSession.filed)pipEndSession(false);else pipSession=null;
   renderPipSessionBits();
  }
+ // Keep the URL hash + job bar honest about which door is open:
+ // Companion Camera reads #pip, classic Scan reads #scan.
+ try{
+  const snap=snapshot();const top=historyStack[historyStack.length-1];
+  if(top&&currentPanel==='scan'&&(top.panel==='scan'||top.panel==='pip'))top.panel=snap.panel;
+  persistNav();syncJobBar();
+ }catch(e){}
 }
 // Narration: facts first (name, price, calls), persona garnish
 // scaled by chattiness; terse while cards arrive rapidly.
@@ -9821,6 +9967,13 @@ function pipPatternNote(card){
   const r=ratio>=2.95&&ratio<=3.05?'≈3':('≈'+(Math.round(ratio*10)/10));
   return ' That '+shortPrinting(card.subType)+' printing runs '+r+'× the '+(base.subType?shortPrinting(base.subType):'Normal')+' ('+money(base.marketPrice)+') — pattern premium, straight from this set’s own prices.';
  }catch(e){return ''}
+}
+// Push 1.12.0 — joke callback: when a printing with a stored
+// running joke shows up again, Pip calls the joke back (the count
+// is the live extras count from the profile).
+function pipJokeCallback(card,copies,chatty){
+ if(chatty!=='entertainer'||!(copies>0))return '';
+ try{const jk=pipMem.profile.jokes.find(j=>j.key===printingKeyOf(card.productId,card.subType));if(!jk)return '';return ' And yes — '+jk.text+' stands at ×'+jk.count+'.'}catch(e){return ''}
 }
 function pipNarrateMatch(s){
  const m=s.match;if(!m)return '';
@@ -9844,10 +9997,10 @@ function pipNarrateMatch(s){
  if(card.price>=10)calls=' Toploader that one.';
  else if(isHitCard({marketPrice:card.price,rarity:card.rarity,subType:card.subType}))calls=' Sleeve that one.';
  if(v&&card.price>=g.floor&&(v.verdict==='Grade it'||v.verdict==='Grading candidate'))calls+=' Grading call: '+v.verdict.toLowerCase()+' — break-even ≥'+money0(v.be)+' · break-even grade '+(v.beGrade||'—')+' (est.).';
- return (chatty==='quiet'?line:(line+' '+head+'.'))+pipPatternNote(card)+calls+(copies>0?' You already have this one — filing makes it an extra.':' New for the binder!');
+ return (chatty==='quiet'?line:(line+' '+head+'.'))+pipPatternNote(card)+calls+(copies>0?' You already have this one — filing makes it an extra.':' New for the binder!')+pipJokeCallback(card,copies,chatty);
 }
 function pipOnScan(s){
- if(settings.companionOn===false||!pipCamMode||!s)return;
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true||!s)return;
  pipStartSession();
  if(s.match){
   const txt=pipNarrateMatch(s);
@@ -9911,27 +10064,28 @@ function pipConfirmScan(mode){
  let line;
  const chatty=pipChatty();
  const it2=findOwned({productId:m.productId,subType:m.subType||'',number:m.number||''});
- if(wasExtra&&it2&&it2.t>=3&&chatty==='entertainer')line=pipSay('army',{name:cleanDisplayName(card.name),n:it2.t});
- else if(wasExtra&&it2&&it2.t>=3&&chatty==='helpful')line='Filed — that’s extra #'+it2.t+' of '+cleanDisplayName(card.name)+'. Trade bait adds up.';
- else line=pipSay(wasExtra?'filedExtra':'filed',{name:cleanDisplayName(card.name)});
- if(wasExtra&&it2&&it2.t>=3){
-  const jk=pipMem.profile.jokes.find(j=>j.key===printingKeyOf(m.productId,m.subType));
-  if(jk){jk.count=it2.t;jk.at=Date.now()}else pipMem.profile.jokes.push({key:printingKeyOf(m.productId,m.subType),text:'the '+cleanDisplayName(card.name)+' army',count:it2.t,at:Date.now()});
- }
+ // Push 1.12.0 (inspection fix): the filed line names the ACTION
+ // taken — a Collected filing says Collected even when a copy was
+ // already owned; only an Extra filing says Extra. (The running
+ // joke for a 3+ extra streak is written by pipAfterFile now —
+ // one writer for every filing path.)
+ if(mode==='extra'&&it2&&it2.t>=3&&chatty==='entertainer')line=pipSay('army',{name:cleanDisplayName(card.name),n:it2.t});
+ else if(mode==='extra'&&it2&&it2.t>=3&&chatty==='helpful')line='Filed — that’s extra #'+it2.t+' of '+cleanDisplayName(card.name)+'. Trade bait adds up.';
+ else line=pipSay(mode==='extra'?'filedExtra':'filed',{name:cleanDisplayName(card.name)});
  pipCaption(line);
  pipPost('pip',line,{kind:'filed'});
  pipAfterFile({name:card.name,price:card.price,catId:m.catId,groupId:m.groupId,subType:m.subType||'',rarity:m.rarity||''});
  pipPending=null;renderPipConfirm();renderPipSessionBits();
 }
 function pipOnPageRead(got,unsure,empty){
- if(settings.companionOn===false||!pipCamMode)return;
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true)return;
  pipStartSession();
  const txt='That’s a binder page — I read '+got+' pocket'+(got===1?'':'s')+' clean'+(unsure?', '+unsure+' need your pick':'')+(empty?', '+empty+' empty skipped':'')+'. The review sheet below is where page pockets get confirmed — its File button files the batch and it counts toward our session.';
  pipCaption(txt);
  pipPost('pip',txt,{kind:'page'});
 }
 function pipOnPageFiled(sum){
- if(settings.companionOn===false||!pipCamMode||!sum||sum._pipCounted)return;
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true||!sum||sum._pipCounted)return;
  sum._pipCounted=true;
  pipStartSession();
  pipSession.filed+=sum.filed;pipSession.newCount+=sum.newCount;pipSession.extraCount+=sum.extraCount;pipSession.value+=sum.value;
@@ -9939,6 +10093,31 @@ function pipOnPageFiled(sum){
  const txt='Page filed: '+sum.filed+' card'+(sum.filed===1?'':'s')+' ('+sum.newCount+' new, '+sum.extraCount+' extra) · '+money(sum.value)+' added to the session.';
  pipCaption(txt);
  pipPost('pip',txt,{kind:'filed'});
+ renderPipSessionBits();
+}
+// Push 1.12.0 (inspection fix): tray filings (the scanned list's
+// File button — where Add-by-name scans land) count into the
+// companion session exactly like camera and page filings, run
+// the post-filing layer per card (jokes, completion, hits), and
+// a hit in the batch gets its excited sleeve / grade narration.
+function pipOnTrayFiled(list){
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true||!list||!list.length)return;
+ pipStartSession();
+ let value=0,newCount=0,extraCount=0,best=null;
+ list.forEach(c=>{value+=(+c.price||0);if(c.wasOwned)extraCount++;else newCount++;if(!best||(+c.price||0)>(+best.price||0))best=c});
+ pipSession.filed+=list.length;pipSession.newCount+=newCount;pipSession.extraCount+=extraCount;pipSession.value+=value;
+ if(best&&(!pipSession.best||(+best.price||0)>(+pipSession.best.price||0)))pipSession.best={name:best.name,price:+best.price||0};
+ const txt='Filed from the tray: '+list.length+' card'+(list.length===1?'':'s')+' ('+newCount+' new, '+extraCount+' extra) · '+money(value)+' added to the session.';
+ pipCaption(txt);
+ pipPost('pip',txt,{kind:'filed'});
+ if(best&&pipChatty()!=='quiet'){
+  const bv=gradeVerdict(+best.price||0),bg=gradeSettings();
+  if((+best.price||0)>=50||bv.verdict==='Grade it'||isHitCard({marketPrice:+best.price||0,rarity:best.rarity||'',subType:best.subType||''})){
+   pipSetMood('excited');
+   pipPost('pip',pipSay((+best.price||0)>=50||bv.verdict==='Grade it'?'hitBig':'hit',{name:cleanDisplayName(best.name),price:money(best.price)})+((+best.price||0)>=bg.floor?(' Grading call: '+bv.verdict.toLowerCase()+' — break-even ≥'+money0(bv.be)+' (est.).'):' Sleeve that one.'),{kind:'flag'});
+  }
+ }
+ list.forEach(c=>{try{pipAfterFile(c)}catch(e){}});
  renderPipSessionBits();
 }
 function pipNoteChaseOpen(p){
@@ -10043,11 +10222,31 @@ function pipRespond(raw){
   const top=mv[0];
   return {text:'Biggest mover you own: '+cleanDisplayName(top.name)+' is '+top.dir+' '+Math.round(Math.abs(top.pct)*100)+'% in your saved price history — now '+money(top.price)+'.'+(mv.length>1?' '+(mv.length-1)+' more moved too.':'')};
  }
+ // Push 1.12.0 (inspection fix): chase / hunt INTENT resolves
+ // BEFORE any card-name lookup — "chase" is also a card name
+ // (Cut to the Chase) and the name matcher must never win here.
+ // The answer carries the hunt pick AND the stored chase cards
+ // with their open counts.
+ if(/hunt pick|my chase cards|my chases|am i chasing|should i chase|should i hunt/.test(q)||(/what should i/.test(q)&&/(chase|hunt)/.test(q))){
+  const chases=Object.values(pipMem.profile.chase).sort((a,b)=>b.opens-a.opens);
+  const chaseTxt=chases.length?(' Your stored chase cards: '+chases.slice(0,4).map(c=>cleanDisplayName(c.name)+(c.setName?' ('+c.setName+')':'')+' — opened '+c.opens+'×').join(' · ')+'.'):' No stored chase cards yet — open a missing hit a few times and I’ll keep it on the list.';
+  const pick=huntPick();
+  if(!pick)return {text:'No hunt pick right now — either everything tracked is complete (in which case: wow) or the set lists are still loading.'+chaseTxt};
+  const c=pick.card;
+  return {text:'Hunt next: '+cleanDisplayName(c.name)+(c.number?' #'+c.number:'')+' from '+pick.set.name+' — '+money(c.marketPrice)+'. '+pick.why+'.'+chaseTxt,card:{name:c.name,number:c.number||'',subType:c.subType||'',price:+c.marketPrice||0,catId:pick.set.catId,groupId:pick.set.groupId,productId:c.productId,setName:pick.set.name,rarity:c.rarity||''}};
+ }
  const setRef=pipFindSet(raw);
  const cardRes=pipFindCard(raw);
  if(/collection|binder|everything i own/.test(q)&&/worth|value|how much/.test(q)){
   const t=totals(),tv=tabValues(),top=pipTopSetByValue();
-  return {text:'Your collection: '+money(t.v)+' across '+t.o+' items. Singles '+money(tv.tracker)+' ('+tv.trackerCount+') · sealed '+money(tv.sealed)+' · slabs '+money(tv.slab)+'.'+(top?' Biggest set: '+top.name+' at '+money(top.value)+'.':'')};
+  // Push 1.12.0 (inspection fix): the worth answer carries a
+  // sleeve / grade call on the biggest single, from the ladder.
+  let call='';
+  try{
+   let best=null;items.forEach(i=>{if(i.productId!=null&&copiesOf(i)>0&&(+i.price||0)>0&&(!best||(+i.price||0)>(+best.price||0)))best=i});
+   if(best){const v=gradeVerdict(+best.price),g=gradeSettings();call=' Biggest single: '+cleanDisplayName(best.name)+' at '+money(best.price)+' — '+((+best.price>=g.floor)?('grading call: '+v.verdict.toLowerCase()+' · break-even ≥'+money0(v.be)+' · break-even grade '+(v.beGrade||'—')+' (est.).'):'sleeve it and keep it raw — under your $'+g.floor+' grading floor.')}
+  }catch(e){}
+  return {text:'Your collection: '+money(t.v)+' across '+t.o+' items. Singles '+money(tv.tracker)+' ('+tv.trackerCount+') · sealed '+money(tv.sealed)+' · slabs '+money(tv.slab)+'.'+(top?' Biggest set: '+top.name+' at '+money(top.value)+'.':'')+call};
  }
  if(setRef&&( /how close|progress|complete|missing|need|left|finish/.test(q))){
   const pr=setProgress(setRef.catId,setRef.groupId);
@@ -10267,7 +10466,13 @@ function pipApplySettings(){
  const sc=document.getElementById('setCompanion');if(sc)sc.checked=on;
  const jb=document.getElementById('jbPip');if(jb)jb.style.display=on?'':'none';
  const cb=document.getElementById('pipCamBtn');if(cb)cb.style.display=on?'':'none';
+ // Push 1.12.0: companion OFF removes Pip EVERYWHERE — job-bar
+ // button, camera bar + dock (the body class is a CSS kill-switch
+ // on top of the JS state), and the in-camera Pip toggle.
+ document.body.classList.toggle('no-companion',!on);
  if(!on&&pipCamMode)pipSetCamMode(false);
+ if(!on){pipCamMode=false;try{pipChromeSync()}catch(e){}}
+ else{try{pipChromeSync()}catch(e){}}
  const pres=document.getElementById('setCompanionPresence');
  // Push 1.11.1 (inspection fix): the Mai option EXISTS in the picker
  // only once the Advanced bridge endpoint AND pairing token are both
@@ -10330,8 +10535,11 @@ function pipRenderStorage(){
  };
  const chat=document.getElementById('setPipChat');if(chat)chat.onchange=e=>{settings.pipChat=e.target.value;saveState();toast('Pip chattiness: '+e.target.selectedOptions[0].textContent)};
  const spk=document.getElementById('setPipSpeak');if(spk)spk.onchange=e=>{settings.pipSpeak=e.target.checked;saveState()};
- const bu=document.getElementById('setBridgeUrl');if(bu)bu.onchange=e=>{settings.bridgeUrl=e.target.value.trim();saveState();maiNoteShown='';pipApplySettings()};
- const bt=document.getElementById('setBridgeToken');if(bt)bt.onchange=e=>{settings.bridgeToken=e.target.value.trim();saveState();maiNoteShown='';pipApplySettings()};
+ // Push 1.12.0 (inspection fix): editing either bridge field
+ // clears the stale test result — a "Connected" line must never
+ // outlive the fields it was tested against.
+ const bu=document.getElementById('setBridgeUrl');if(bu)bu.onchange=e=>{settings.bridgeUrl=e.target.value.trim();saveState();maiNoteShown='';const tl=document.getElementById('bridgeTestLine');if(tl)tl.textContent='';pipApplySettings()};
+ const bt=document.getElementById('setBridgeToken');if(bt)bt.onchange=e=>{settings.bridgeToken=e.target.value.trim();saveState();maiNoteShown='';const tl=document.getElementById('bridgeTestLine');if(tl)tl.textContent='';pipApplySettings()};
  const tb=document.getElementById('bridgeTestBtn');
  if(tb)tb.onclick=async()=>{
   const line=document.getElementById('bridgeTestLine');
@@ -10346,9 +10554,13 @@ function pipRenderStorage(){
  const fj=document.getElementById('pipForgetJokes');if(fj)fj.onclick=()=>{pipMem.profile.jokes=[];saveState();pipRenderMemView();toast('Jokes forgotten. Pip is briefly less funny.')};
  const fr=document.getElementById('pipForgetRips');if(fr)fr.onclick=()=>{pipMem.episodic=[];pipMem.sessionLog=[];pipMem.profile.ripStats={sessions:0,filed:0,value:0,bestPull:null};saveState();pipRenderMemView();pipRenderStorage();renderPipPast();toast('Rip history forgotten.')};
  const fa=document.getElementById('pipForgetAll');if(fa)fa.onclick=()=>confirmAction('Reset everything Pip remembers? Favorites, chases, jokes, rip history and episodic notes all clear. Your collection is untouched.',()=>{pipMem=pipMemDefault();saveState();pipRenderMemView();pipRenderStorage();renderPipPast();toast('Pip’s memory is reset — a fresh little companion.')},'Reset Pip’s memory?','Reset');
- const jb=document.getElementById('jbPip');if(jb)jb.addEventListener('click',()=>setTimeout(pipPanelOpened,0));
- const cg=document.getElementById('pipCamGo');if(cg)cg.onclick=()=>{navigateTo('scan');pipSetCamMode(true)};
+ const cg=document.getElementById('pipCamGo');if(cg)cg.onclick=()=>openCompanionCamera();
  const cb=document.getElementById('pipCamBtn');if(cb)cb.onclick=()=>pipSetCamMode(!pipCamMode);
+ // Push 1.12.0: Just scan toggle + the dock's route back to the
+ // full Pip chat panel (the job-bar Pip button now opens the
+ // Companion Camera directly).
+ const jsb=document.getElementById('justScanBtn');if(jsb)jsb.onclick=()=>{settings.justScan=settings.justScan!==true;saveState();pipChromeSync();scanStatus(settings.justScan?'Just scan on — Pip is quiet: no chip, no captions, no narration. Guide, timing and filing work exactly as usual.':'Just scan off — Pip is back in the camera.')};
+ const pcg=document.getElementById('pipChatGo');if(pcg)pcg.onclick=()=>{navigateTo('pip');pipPanelOpened()};
  const eb=document.getElementById('pipEndBtn');if(eb)eb.onclick=()=>pipEndSession(true);
  const eb2=document.getElementById('pipEndBtn2');if(eb2)eb2.onclick=()=>pipEndSession(true);
  const send=document.getElementById('pipSend'),inp=document.getElementById('pipInput');
@@ -10457,7 +10669,7 @@ function renderVisiblePanel(){
  ['tracker','sealed','slabs','scan','home'].forEach(p=>{if(p!==currentPanel)panelDirty[p]=true});
 }
 function renderAll(){renderVisiblePanel();updateStats();saveState()}
-loadState();try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();
+loadState();try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
 primeAllCustomSets(); // custom sets are local data — their product lists exist from the first paint, so Home search and totals see them with no set opened
 try{takeDailySnapshot()}catch(e){}
 try{recordPriceHist(items.filter(i=>i&&i.productId!=null).map(i=>({productId:i.productId,subType:i.subType||'',marketPrice:i.price||0})))}catch(e){} // Push 1.8.0: day-one point for every owned printing, from its stored price
