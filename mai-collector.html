@@ -1024,7 +1024,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.6 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.7 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -3910,9 +3910,13 @@ function wireSwipeRemove(body){
  if(body._swipeWired)return;body._swipeWired=true;
  let drag=null;
  body.addEventListener('pointerdown',e=>{
+  // Push 1.4.7: a press on the revealed Remove button is the button's
+  // alone — checked FIRST, before any row logic, so the press can
+  // never close the row or start a drag. With the row held still,
+  // the click that follows stays on the button and fires it.
+  if(e.target&&e.target.closest&&e.target.closest('.swipe-remove'))return;
   const front=e.target&&e.target.closest?e.target.closest('.swipe-front'):null;
   if(!front)return;
-  if(e.target.closest('.swipe-remove'))return;
   // Pressing any other row springs an open row shut.
   const row=front.closest('.swipe-row');
   closeAllSwipeRows(row&&row.classList.contains('open')?row:null);
@@ -3957,6 +3961,34 @@ function wireSwipeRemove(body){
   const b=e.target&&e.target.closest?e.target.closest('[data-swipe-remove]'):null;
   if(!b)return;
   const row=b.closest('.swipe-row');if(row)openSwipeRowFn(row); // keyboard path: focusing Remove reveals it
+ });
+}
+// Push 1.4.7 — the Remove button's own pointer shield. Live check
+// (2026-12-06) found MOUSE clicks on the revealed Remove button
+// failing: the press reached the row handlers, the row closed on
+// pointer-down, and the click retargeted to the row front (closing
+// it or opening the set) — only keyboard Enter, which fires a click
+// with no pointer sequence, opened the confirm dialog. Each Remove
+// button is therefore wired directly at render time (see
+// renderTrackerTree): its pointerdown / pointerup stop at the
+// button, so no row handler — drag, tap-to-close, tree tap — ever
+// sees the press, the row stays exactly where it was, and the
+// button's own click opens the confirm dialog for mouse and touch
+// alike. stopPropagation on the click also keeps the delegated
+// body click handler above from firing a second time.
+function wireSwipeRemoveButton(b){
+ if(b._swipeBtnWired)return;b._swipeBtnWired=true;
+ const shield=e=>{e.stopPropagation()};
+ b.addEventListener('pointerdown',shield);
+ b.addEventListener('pointerup',shield);
+ b.addEventListener('click',e=>{
+  e.stopPropagation();
+  // Same id read-back as the delegated handler: ids come off the
+  // row's front button, never split-parsed off the data attribute.
+  const row=b.closest('.swipe-row');const front=row?row.querySelector('.swipe-front'):null;
+  if(!front)return;
+  closeSwipeRow(row);
+  removeTrackedSet(front.dataset.tcat,front.dataset.tgroup,b.dataset.swipeName||front.dataset.tgname||'this set');
  });
 }
 let setUndoTimer=null;
@@ -4015,6 +4047,7 @@ function wireTreeTap(body){
   if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
   // A tap on a row's Remove control removes — it must never toggle.
   if(e.target&&e.target.closest&&e.target.closest('.tremove'))return;
+  if(e.target&&e.target.closest&&e.target.closest('.swipe-remove'))return; // Push 1.4.7: a set row's swipe Remove button, likewise
   const row=e.target&&e.target.closest?e.target.closest('[data-tgame],[data-tcat],[data-tgroup]'):null;
   downKey=treeRowKey(row);downX=e.clientX;downY=e.clientY;
  },{passive:true});
@@ -4094,6 +4127,7 @@ function renderTrackerTree(body){
  body.innerHTML=html;
  wireTreeTap(body);
  wireSwipeRemove(body);
+ body.querySelectorAll('[data-swipe-remove]').forEach(wireSwipeRemoveButton); // Push 1.4.7: the button's own pointer shield
  wireCollTabs(body);
  body.querySelectorAll('[data-addlink]').forEach(b=>b.onclick=()=>openAddMenu());
  body.querySelectorAll('[data-tremove-game]').forEach(el=>el.addEventListener('click',e=>{
@@ -4112,7 +4146,8 @@ function renderTrackerTree(body){
   if(treeTapGuardHit('c:'+b.dataset.tcat))return; // this tap already toggled on pointerup
   toggleCatRow(b.dataset.tcat);
  });
- body.querySelectorAll('[data-tgroup]').forEach(b=>b.onclick=()=>{
+ body.querySelectorAll('[data-tgroup]').forEach(b=>b.onclick=e=>{
+  if(e&&e.target&&e.target.closest&&e.target.closest('.swipe-remove'))return; // Push 1.4.7: a click on Remove never navigates / closes via the row
   const wrap=b.closest('.swipe-row');
   if(wrap&&wrap.classList.contains('open')){closeSwipeRow(wrap);return} // tapping an open row springs it shut instead of opening the set
   if(swipeTapGuard(b))return; // this click trailed a swipe drag — it was not a tap
