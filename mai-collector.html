@@ -1358,7 +1358,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.9.3 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.9.4 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1547,6 +1547,53 @@ function printingSortCmp(a,b){return printingRank(a.subType)-printingRank(b.subT
 function shortPrinting(sub){if(!sub||sub==='Normal')return 'Normal';if(sub==='Holofoil')return 'Holo';if(sub==='Reverse Holofoil')return 'Rev Holo';return String(sub).replace(/\s+Pattern$/i,'').replace(/^Reverse\s+/i,'Rev ').replace(/Holofoil/g,'Holo')}
 function tinyPrinting(sub){if(!sub||sub==='Normal')return 'N';if(sub==='Holofoil')return 'H';if(sub==='Reverse Holofoil')return 'RH';if(/Pok\u00e9 Ball|Poke Ball/i.test(sub))return 'PB';if(/Master Ball/i.test(sub))return 'MB';return shortPrinting(sub).slice(0,3)}
 function findProductByKey(products,key){if(!products||key==null)return null;const exact=products.find(x=>productKey(x)===String(key));if(exact)return exact;const pid=String(key).split('|')[0];return products.find(x=>String(x.productId)===pid)||null}
+// ---------- ONE canonical row set per set (Push 1.9.4) ----------
+// Black Bolt root cause: a set's product list could accumulate the
+// SAME printing more than once — an index-painted row merged with
+// its hosted/live twin under a variant key, or a durable cache
+// written by an older merge — so the binder rendered duplicate
+// pockets (584 rows) while the counting rule's denominator and the
+// Missing $ sum walked the same inflated list (Missing $261k
+// against a ~$13.6k set). Every list that enters productCache or
+// the durable cache now passes through dedupePrintings: one row
+// per printingKey, the most complete row wins (priced, with art,
+// not an index placeholder). When a set context is passed, an
+// index placeholder row (subType '') that duplicates a real
+// printing of the same product + number collapses into that
+// printing, and any mark filed against the placeholder key moves
+// with it — so a healed list never orphans a collection copy.
+// Source priority is enforced by the callers: hosted data replaces
+// cache/index copies wholesale, cache reads heal through here, and
+// mergeFreshPrices assigns fresh fields into existing rows before
+// deduping, so the freshest row is always the survivor.
+function dedupePrintings(products,ctx){
+ if(!Array.isArray(products)||!products.length)return products;
+ const score=p=>(p.indexOnly?0:8)+(((+p.marketPrice)||0)>0?4:0)+(p.imageUrl?2:0)+(p.rarity?1:0);
+ const byKey=new Map(),order=[];
+ products.forEach(p=>{
+  if(!p||p.productId==null){order.push(p);return}
+  if(typeof p.subType==='string')p.subType=p.subType.trim();
+  const k=productKey(p);
+  if(!byKey.has(k)){byKey.set(k,p);order.push(k)}
+  else if(score(p)>score(byKey.get(k)))byKey.set(k,p);
+ });
+ let out=order.map(x=>(typeof x==='string'&&byKey.has(x))?byKey.get(x):x);
+ if(ctx){
+  const realTwin=new Map();
+  out.forEach(p=>{if(p&&p.productId!=null&&String(p.subType||'').trim()!=='')realTwin.set(String(p.productId)+'|'+String(p.number||''),p)});
+  out=out.filter(p=>{
+   if(!p||p.productId==null||String(p.subType||'').trim()!=='')return true;
+   const twin=realTwin.get(String(p.productId)+'|'+String(p.number||''));
+   if(!twin)return true;
+   try{
+    const oldKey=productKey(p);
+    items.forEach(it=>{if(it.productId!=null&&it.kind!=='sealed'&&printingKeyOf(it.productId,it.subType)===oldKey&&(it.catId==null||String(it.catId)===String(ctx.catId))&&(it.groupId==null||String(it.groupId)===String(ctx.groupId)))it.subType=twin.subType||''});
+   }catch(e){}
+   return false;
+  });
+ }
+ return out;
+}
 function repriceItems(fresh){const byKey={},byId={};(fresh||[]).forEach(p=>{byKey[productKey(p)]=p;byId[String(p.productId)]=p});items.forEach(it=>{if(it.productId==null)return;let f=null;if(it.kind==='sealed')f=byId[String(it.productId)];else if(it.subType!==undefined&&it.subType!==null)f=byKey[printingKeyOf(it.productId,it.subType)];if(f&&f.marketPrice!==it.price)it.price=f.marketPrice});try{recordPriceHist(fresh)}catch(e){}}
 let migReview=[];
 // Migration review (Push 1.1): reassignments no longer dump one giant
@@ -1862,7 +1909,7 @@ function bulkAddAll(){
  if(!nav.cat||!nav.group)return;
  const pc=productCache[nav.cat.id+':'+nav.group.groupId];
  if(!pc||pc.status!=='ready'){toast('This set hasn’t loaded yet — connect once to load its card list, then Add all works offline. No marks were changed.');return}
- const singles=pc.products.filter(p=>p.number||p.customCard);
+ const singles=pc.products.filter(p=>isNumberedPrinting(p)); // Push 1.9.4: Add all covers exactly the counting rule's printings — junk-number rows excluded
  if(!singles.length){toast(isCustomGroupId(nav.group.groupId)?'No cards in your set yet — add cards first, then Add all can mark them.':'No numbered cards in this set yet.');return}
  let value=0;
  singles.forEach(p=>{const o=findOwned(p);value+=(1+(o?o.t||0:0))*(p.marketPrice||0)});
@@ -2026,7 +2073,30 @@ function copiesOf(x){return x.kind==='sealed'?(x.c||0):(x.c>0?1:0)+(x.t||0)}
 // marks it with a subtle dot), never a different denominator. No
 // stored mark is read as anything but copiesOf, and none is ever
 // rewritten by counting.
-function isNumberedPrinting(p){return !!p&&p.productId!=null&&(!!p.number||!!p.customCard)}
+// Push 1.9.4: a collector number must actually look like one.
+// Malformed source rows carry fragments in the number field — the
+// built-in index holds Magic rows numbered "Thomas Denmark" (an
+// artist), "Duels 2010", "Jul-71" (a date), and David's Black Bolt
+// binder grew an "Rx2" pocket the same way. Such rows are NOT
+// printings: they never render as binder pockets and never enter
+// any count. The test is structural, not a format whitelist: the
+// number must carry a digit, must not be a Capitalized-word
+// fragment ("Rx2") or a Mon-YY date ("Jul-71"), and when it has a
+// suffix after a space the leading token must itself be a code.
+// Every real format in the shipped data passes — 001/086,
+// 002a/131, SWSH001, TG01/TG30, LOB-EN001, BT1-001, OP01-001,
+// Ex6-053 U, BT25-029 SR, P-360 PR, double-faced "1 // 5" and
+// "OMN001 // OMN002", Legend pairs "099/102 & 100/102".
+function isValidCardNumber(num){
+ const n=String(num==null?'':num).trim();
+ if(!n||!/\d/.test(n))return false;
+ if(/^[A-Z][a-z]+-/.test(n))return false; // Jul-71-style date fragment
+ const head=n.split(/\s+/)[0];
+ if(!/\d/.test(head)&&head.indexOf('-')===-1&&head.indexOf('/')===-1)return false; // "Duels 2010" — the leading word is no code
+ if(!/\s/.test(n)&&n.indexOf('-')===-1&&n.indexOf('/')===-1&&/^[A-Z][a-z]+\d+$/.test(n))return false; // Rx2-style word fragment
+ return true;
+}
+function isNumberedPrinting(p){return !!p&&p.productId!=null&&(isValidCardNumber(p.number)||!!p.customCard)}
 function setProgress(catId,groupId){
  const pc=productCache[String(catId)+':'+String(groupId)];
  let total=null,fromIndex=false,numberedKeys=null,priceOf=null;
@@ -2037,7 +2107,7 @@ function setProgress(catId,groupId){
   let n=0,seen=false;const keys=new Set();
   (typeof indexEntries!=='undefined'?indexEntries:[]).forEach(e=>{
    if(String(e.catId)!==String(catId)||String(e.groupId)!==String(groupId))return;
-   seen=true;if(!e.number||e.productId==null)return;
+   seen=true;if(!isValidCardNumber(e.number)||e.productId==null)return; // Push 1.9.4: malformed index numbers never count
    const subs=(e.subTypes&&e.subTypes.length)?e.subTypes:[''];
    subs.forEach(st=>{const k=printingKeyOf(e.productId,st);if(!keys.has(k)){keys.add(k);n++}});
   });
@@ -3056,7 +3126,8 @@ function pushHistory(){
  if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
-function showPanel(name){hideToast();if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed')renderSealed();else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras()}catch(e){}}if(name==='search'){const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
+function showPanel(name){hideToast();if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed')renderSealed();else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
+const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
 function applyState(s){
  nav.game=s.game||null;nav.cat=null;
  nav.group=null;
@@ -3683,7 +3754,7 @@ function parseProductsCSV(t){
  const rows=parseCSV(t);
  const products=rows.filter(r=>r.productId&&r.name).map(r=>({productId:r.productId,name:r.name,cleanName:r.cleanName||'',imageUrl:r.imageUrl||'',marketPrice:parseFloat(r.marketPrice)||parseFloat(r.midPrice)||0,subType:r.subTypeName||'',rarity:r.extRarity||'',number:r.extNumber||'',power:r.extPower||'',cost:r.extCost||'',traits:r.extCharacterTraits||''}));
  products.sort((a,b)=>{const na=a.number||'ZZZZ',nb=b.number||'ZZZZ';return na.localeCompare(nb,undefined,{numeric:true})||String(a.productId).localeCompare(String(b.productId),undefined,{numeric:true})||printingSortCmp(a,b)||a.name.localeCompare(b.name)});
- return products;
+ return dedupePrintings(products); // Push 1.9.4: live rows enter canonical — one row per printing
 }
 const PRODUCT_STORE_PREFIX='mai-collector-products-';
 // ---------- Hosted set data (Push 1.4, same-origin) ----------
@@ -3746,7 +3817,7 @@ function parseHostedSetText(text){
  if(!j||!Array.isArray(j.rows))throw new Error('bad hosted set file');
  const products=j.rows.map(r=>({productId:r[0],subType:r[1]||'',name:r[2]||'',number:r[3]||'',rarity:r[4]||'',marketPrice:+r[5]||0,imageUrl:r[6]||'',cleanName:r[7]||'',power:r[8]||'',cost:r[9]||'',traits:r[10]||''})).filter(p=>p.productId!=null&&p.name);
  products.sort((a,b)=>{const na=a.number||'ZZZZ',nb=b.number||'ZZZZ';return na.localeCompare(nb,undefined,{numeric:true})||String(a.productId).localeCompare(String(b.productId),undefined,{numeric:true})||printingSortCmp(a,b)||a.name.localeCompare(b.name)});
- return {products:products,built:j.built||'',builtTs:j.built?Date.parse(j.built):0,name:j.name||'',code:j.code||''};
+ return {products:dedupePrintings(products),built:j.built||'',builtTs:j.built?Date.parse(j.built):0,name:j.name||'',code:j.code||''}; // Push 1.9.4: hosted rows enter canonical — one row per printing
 }
 const hostedSetMemo={}; // key -> Promise<{products,built,builtTs,...}|null> (null = no hosted file for this set)
 function fetchHostedSet(cat,group){
@@ -3924,6 +3995,7 @@ function readSyncSetCache(key){
 // silently pretending offline will work.
 async function cacheSetProducts(key,products,at){
  at=at||Date.now();
+ products=dedupePrintings(products); // Push 1.9.4: the durable cache only ever stores the canonical row set
  try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+key,JSON.stringify({at:at,products:products}))}catch(e){/* session layer is best-effort */}
  const lsOk=lsCacheWrite(key,products,at);
  const idbOk=await setIdbPut(key,{at:at,products:products});
@@ -3959,7 +4031,7 @@ async function indexProductsResultFor(cat,group){
  });
  out.sort((a,b)=>{const na=a.number||'ZZZZ',nb=b.number||'ZZZZ';return na.localeCompare(nb,undefined,{numeric:true})||String(a.productId).localeCompare(String(b.productId),undefined,{numeric:true})||printingSortCmp(a,b)||a.name.localeCompare(b.name)});
  if(!out.length&&shardOk)shardError='The built-in index shard loaded, but it has no rows for this set';
- return {products:out,shardOk:shardOk,shardError:shardError};
+ return {products:dedupePrintings(out),shardOk:shardOk,shardError:shardError}; // Push 1.9.4: index paint enters canonical too
 }
 async function indexProductsFor(cat,group){
  const r=await indexProductsResultFor(cat,group);
@@ -4105,7 +4177,7 @@ function loadProductsFor(cat,group,opts){
   // same paint, before any network answer can arrive.
   const syncHit=readSyncSetCache(key);
   if(syncHit){
-   productCache[key]={status:'ready',products:syncHit.products,catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'cache',pulledAt:syncHit.at||0,stale:false};
+   productCache[key]={status:'ready',products:dedupePrintings(syncHit.products,{catId:cat.id,groupId:group.groupId}),catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'cache',pulledAt:syncHit.at||0,stale:false}; // Push 1.9.4: a cache written by an older merge heals on read — duplicates and placeholder twins collapse before anything renders or counts
    restorePriceStatus(); // these prices came from a real pull — the header must not claim otherwise
    requestPersistentStorage();
    if(typeof maybeAutoRefreshPrices==='function')maybeAutoRefreshPrices('set'); // set-open trigger: cached prices from a previous day start the daily background pull (they stay on screen while it runs)
@@ -4130,7 +4202,7 @@ function loadProductsFor(cat,group,opts){
   if(!opts.force){
    const idbHit=await setIdbGetQuick(key);
    if(idbHit&&Array.isArray(idbHit.products)&&idbHit.products.length){
-    productCache[key]={status:'ready',products:idbHit.products,catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'cache',pulledAt:+idbHit.at||0,stale:false};
+    productCache[key]={status:'ready',products:dedupePrintings(idbHit.products,{catId:cat.id,groupId:group.groupId}),catId:cat.id,groupId:group.groupId,groupName:group.name||'',source:'cache',pulledAt:+idbHit.at||0,stale:false}; // Push 1.9.4: same heal-on-read for the IndexedDB layer
     try{sessionStorage.setItem(PRODUCT_STORE_PREFIX+key,JSON.stringify({at:+idbHit.at||0,products:idbHit.products}))}catch(e){}
     restorePriceStatus();requestPersistentStorage();
     migrateLegacyItemsFor(productCache[key]);syncFolderTree();
@@ -4627,6 +4699,16 @@ function openCardDetail(p){
  }
  renderCardDetail();
  const d=document.getElementById('cardDialog');if(d&&!d.open)d.showModal();
+ resetDetailScroll(); // Push 1.9.4: every open starts at the top — the card's top is never clipped by a scroll position left over from the previous card
+}
+// Push 1.9.4: the close-up's scroll container (.in inside the
+// dialog) kept its scrollTop across opens and across card steps,
+// so a tall previous view opened the next card already scrolled —
+// its top off-screen. Every open and every step to another card
+// resets both scrollers to the top.
+function resetDetailScroll(){
+ const b=document.getElementById('cardDetailBody');if(b)b.scrollTop=0;
+ const d=document.getElementById('cardDialog');if(d)d.scrollTop=0;
 }
 function detailIndex(){return detailList.findIndex(x=>detailProduct&&productKey(x)===productKey(detailProduct))}
 // Push 1.4.5: missing-card stepping inside the close-up. A
@@ -4651,6 +4733,7 @@ function detailMissingStep(dir){
   if(page!==binderPage){binderPage=page;renderTracker()}
  }
  renderCardDetail();
+ resetDetailScroll(); // Push 1.9.4: stepping to another card starts at its top too
 }
 function detailStep(dir){
  const i=detailIndex();if(i<0)return;
@@ -4663,6 +4746,7 @@ function detailStep(dir){
   if(page!==binderPage){binderPage=page;renderTracker()}
  }
  renderCardDetail();
+ resetDetailScroll(); // Push 1.9.4: stepping to another card starts at its top too
 }
 document.addEventListener('keydown',e=>{
  const d=document.getElementById('cardDialog');if(!d||!d.open)return;
@@ -5648,7 +5732,7 @@ function renderTracker(){
   else{
    const products=pc.products;
    migrateLegacyItemsFor(pc);
-   const allSingles=isCustomSet?products.slice():products.filter(p=>p.number), sealedProds=isCustomSet?[]:products.filter(p=>!p.number);
+   const allSingles=isCustomSet?products.slice():products.filter(p=>isValidCardNumber(p.number)), sealedProds=isCustomSet?[]:products.filter(p=>!p.number); // Push 1.9.4: pockets are valid numbered printings only — junk-number rows render nowhere (not pockets, not sealed)
    const q=groupSearch.trim().toLowerCase();
    const singles=q?allSingles.filter(p=>p.name.toLowerCase().indexOf(q)>-1||String(p.number).toLowerCase().indexOf(q)>-1||String(p.subType||'').toLowerCase().indexOf(q)>-1||shortPrinting(p.subType||'').toLowerCase().indexOf(q)>-1):allSingles;
    const prog=setProgress(nav.cat.id,nav.group.groupId); // Push 1.5.0: the ⋯ header reads the ONE counting rule — numbered printings, copiesOf-owned (extras-only counts)
@@ -7346,7 +7430,7 @@ async function downloadSetList(){
  const pc=productCache[nav.cat.id+':'+nav.group.groupId];
  if(!pc||pc.status!=='ready')return;
  const setName=nav.group.name||pc.groupName||'Set';
- const singles=pc.products.filter(p=>p.number||p.customCard);
+ const singles=pc.products.filter(p=>isNumberedPrinting(p)); // Push 1.9.4: the download lists exactly the counting rule's printings
  if(!singles.length){toast('No card list yet for this set — nothing to download.');return}
  const rows=singles.map(p=>{
   const o=findOwned(p);
@@ -7780,7 +7864,23 @@ function mergeFreshPrices(pc,fresh){
  // number from the fresh row — not just a price — while the row
  // object (and every mark keyed to it) stays exactly where it was.
  pc.products.forEach(p=>{const f=byKey[productKey(p)];if(!f)return;if(f.marketPrice!==p.marketPrice)changed++;Object.assign(p,f);delete p.indexOnly});
- fresh.forEach(f=>{if(!pc.products.some(p=>productKey(p)===productKey(f)))pc.products.push(f)});
+ // Push 1.9.4: a fresh printing with no exact-key row may still be
+ // the real identity of an index-painted PLACEHOLDER row (same
+ // product + number, subType '') — the placeholder adopts the
+ // fresh row (fields AND subType, marks remapped) instead of the
+ // fresh row pushing in as a second copy of the printing. That
+ // twin was the duplication that inflated Black Bolt's binder and
+ // multiplied its Missing $.
+ fresh.forEach(f=>{
+  if(pc.products.some(p=>productKey(p)===productKey(f)))return;
+  const ph=pc.products.find(p=>String(p.productId)===String(f.productId)&&(p.subType||'')===''&&String(p.number||'')===String(f.number||''));
+  if(ph){
+   const oldKey=productKey(ph);
+   Object.assign(ph,f);delete ph.indexOnly;
+   items.forEach(it=>{if(it.productId!=null&&it.kind!=='sealed'&&printingKeyOf(it.productId,it.subType)===oldKey&&(it.catId==null||String(it.catId)===String(pc.catId))&&(it.groupId==null||String(it.groupId)===String(pc.groupId)))it.subType=f.subType||''});
+  } else pc.products.push(f);
+ });
+ pc.products=dedupePrintings(pc.products,{catId:pc.catId,groupId:pc.groupId}); // Push 1.9.4: after every merge the list IS the canonical row set — binder rows == counting denominator by construction
  const before=items.map(i=>i.price);repriceItems(fresh);items.forEach((it,i)=>{if(it.price!==before[i])changed++});
  return changed;
 }
@@ -8772,11 +8872,14 @@ function globalSearchRun(q){
   if(nl.indexOf(ql)===0)return 2;
   return 3;
  }
- items.forEach(i=>{if(i.name.toLowerCase().indexOf(ql)>-1||nameNumHit(i.name,i.productId!=null?extractCardNumber(i.name):null)||(i.productId!=null&&qn&&normNum(extractCardNumber(i.name)||'')===qn)){const k='it'+i.id;if(seen.has(k))return;seen.add(k);if(i.productId!=null){seenPrint.add(printingKeyOf(i.productId,i.subType));seenProd.add(String(i.productId))}const ct=(typeof continueSetForItem==='function')?continueSetForItem(i):null;rows.push({tier:tierFor(i.name,i.productId!=null?extractCardNumber(i.name):null),open:ct?{catId:ct.catId,groupId:ct.groupId,productId:i.productId!=null?i.productId:ct.productId,subType:i.subType!=null?i.subType:ct.subType,groupName:ct.groupName||''}:null,html:'<span class="grow"><b>'+esc(cleanDisplayName(i.name))+'</b><small><span class="owned-tag">You own it</span> · '+(i.kind==='sealed'?'Sealed':'Collection')+' · '+copiesOf(i)+' cop'+(copiesOf(i)===1?'y':'ies')+(i.t?' · '+i.t+' extra'+(i.t===1?'':'s'):'')+' · '+money(copiesOf(i)*(i.price||0))+'</small></span>'})}});
- Object.keys(productCache).forEach(k=>{const pc=productCache[k];if(!pc||pc.status!=='ready')return;pc.products.forEach(pr=>{if(!pr.number)return;if(pr.name.toLowerCase().indexOf(ql)===-1&&normNum(pr.number)!==qn&&!nameNumHit(pr.name,pr.number))return;const key=productKey(pr);if(seenPrint.has(key)||seen.has('p'+key))return;seen.add('p'+key);seenPrint.add(key);seenProd.add(String(pr.productId));const o=ownedFor(pr.productId,pr.subType);const oAny=!o?ownedAnyFor(pr.productId):null;rows.push({tier:tierFor(pr.name,pr.number),open:{catId:pc.catId,groupId:pc.groupId,productId:pr.productId,subType:pr.subType,groupName:pc.groupName||''},html:'<span class="grow"><b>'+esc(cleanDisplayName(pr.name))+'</b><small>'+esc(pr.number)+' · '+esc(shortPrinting(pr.subType||'Normal'))+' · '+esc(pc.groupName||'')+' · '+(o?'<span class="owned-tag">You own it</span> · '+copiesOf(o)+' cop'+(copiesOf(o)===1?'y':'ies'):oAny?'You own another printing of this card':'Missing')+' · '+priceLabel(pr.marketPrice)+'</small></span>'+(o?'':'<button type="button" class="btn small primary" data-gadd="'+esc(key)+'" data-gcat="'+esc(pc.catId)+'" data-ggroup="'+esc(pc.groupId)+'">+ Add</button>')})})});
+ items.forEach(i=>{if(i.name.toLowerCase().indexOf(ql)>-1||nameNumHit(i.name,i.productId!=null?extractCardNumber(i.name):null)||(i.productId!=null&&qn&&normNum(extractCardNumber(i.name)||'')===qn)){if(i.productId!=null&&i.kind!=='sealed'&&copiesOf(i)===0)return; // Push 1.9.4: a 0-copy stub (collect → un-mark leaves the record) never renders as an owned row and never claims the printing — the loaded-set / Index row below renders the same printing with its live status ("141 · Missing") instead of a stale "0 copies" shadow
+const k='it'+i.id;if(seen.has(k))return;seen.add(k);if(i.productId!=null){seenPrint.add(printingKeyOf(i.productId,i.subType));seenProd.add(String(i.productId))}const ct=(typeof continueSetForItem==='function')?continueSetForItem(i):null;rows.push({tier:tierFor(i.name,i.productId!=null?extractCardNumber(i.name):null),open:ct?{catId:ct.catId,groupId:ct.groupId,productId:i.productId!=null?i.productId:ct.productId,subType:i.subType!=null?i.subType:ct.subType,groupName:ct.groupName||''}:null,html:'<span class="grow"><b>'+esc(cleanDisplayName(i.name))+'</b><small><span class="owned-tag">You own it</span> · '+(i.kind==='sealed'?'Sealed':'Collection')+' · '+copiesOf(i)+' cop'+(copiesOf(i)===1?'y':'ies')+(i.t?' · '+i.t+' extra'+(i.t===1?'':'s'):'')+' · '+money(copiesOf(i)*(i.price||0))+'</small></span>'})}});
+ Object.keys(productCache).forEach(k=>{const pc=productCache[k];if(!pc||pc.status!=='ready')return;pc.products.forEach(pr=>{if(!isValidCardNumber(pr.number))return;if(pr.name.toLowerCase().indexOf(ql)===-1&&normNum(pr.number)!==qn&&!nameNumHit(pr.name,pr.number))return;const key=productKey(pr);if(seenPrint.has(key)||seen.has('p'+key))return;seen.add('p'+key);seenPrint.add(key);seenProd.add(String(pr.productId));const oRec=ownedFor(pr.productId,pr.subType);const o=(oRec&&copiesOf(oRec)>0)?oRec:null;const oAny=!o?ownedAnyFor(pr.productId):null; // Push 1.9.4: owned means copies > 0 — a 0-copy stub record reads as Missing here, never "You own it · 0 copies".
+rows.push({tier:tierFor(pr.name,pr.number),open:{catId:pc.catId,groupId:pc.groupId,productId:pr.productId,subType:pr.subType,groupName:pc.groupName||''},html:'<span class="grow"><b>'+esc(cleanDisplayName(pr.name))+'</b><small>'+esc(pr.number)+' · '+esc(shortPrinting(pr.subType||'Normal'))+' · '+esc(pc.groupName||'')+' · '+(o?'<span class="owned-tag">You own it</span> · '+copiesOf(o)+' cop'+(copiesOf(o)===1?'y':'ies'):oAny?'You own another printing of this card':'Missing')+' · '+priceLabel(pr.marketPrice)+'</small></span>'+(o?'':'<button type="button" class="btn small primary" data-gadd="'+esc(key)+'" data-gcat="'+esc(pc.catId)+'" data-ggroup="'+esc(pc.groupId)+'">+ Add</button>')})})});
  const gAdds=[];
  indexEntries.forEach(e=>{if(e.name.toLowerCase().indexOf(ql)===-1&&normNum(e.number||'')!==qn&&!nameNumHit(e.name,e.number))return;const key='ix'+(e.productId||e.name);if(seen.has(key))return;seen.add(key);const hintSub=e.productId!=null?subTypeHintFromName(e.name,(e.subTypes&&e.subTypes.length)?e.subTypes:['']):'';if(e.productId!=null&&(seenProd.has(String(e.productId))||seenPrint.has(printingKeyOf(e.productId,hintSub))))return; // Push 1.9.3 (A): a tracked/loaded row already covers this printing — the Index row would be a duplicate with a possibly staler status
- const o=e.productId!=null?(ownedFor(e.productId,hintSub)||ownedAnyFor(e.productId)):items.find(i=>normName(i.name)===normName(e.name)&&copiesOf(i)>0);let addBtn='';if(!o&&e.productId!=null){const subs=(e.subTypes&&e.subTypes.length)?e.subTypes:[''];gAdds.push({productId:e.productId,subType:subTypeHintFromName(e.name,subs),catId:e.catId,groupId:e.groupId!=null?e.groupId:null,name:e.name});addBtn='<button type="button" class="btn small primary" data-giadd="'+(gAdds.length-1)+'">+ Add</button>'}rows.push({tier:tierFor(e.name,e.number),open:(e.productId!=null&&e.groupId!=null)?{catId:e.catId,groupId:e.groupId,productId:e.productId,subType:subTypeHintFromName(e.name,(e.subTypes&&e.subTypes.length)?e.subTypes:['']),groupName:e.set||''}:null,html:'<span class="grow"><b>'+esc(e.name)+'</b><small>'+esc(e.number||'')+' · '+esc(e.set||e.setCode||'')+' · Index · '+(o?'<span class="owned-tag">You own it</span>':'Not in your collection yet')+'</small></span>'+addBtn})});
+ const oRecI=e.productId!=null?ownedFor(e.productId,hintSub):null;const o=e.productId!=null?((oRecI&&copiesOf(oRecI)>0)?oRecI:ownedAnyFor(e.productId)):items.find(i=>normName(i.name)===normName(e.name)&&copiesOf(i)>0);let addBtn=''; // Push 1.9.4: same copies>0 rule in the Index tier — a stub never makes a row read "You own it".
+if(!o&&e.productId!=null){const subs=(e.subTypes&&e.subTypes.length)?e.subTypes:[''];gAdds.push({productId:e.productId,subType:subTypeHintFromName(e.name,subs),catId:e.catId,groupId:e.groupId!=null?e.groupId:null,name:e.name});addBtn='<button type="button" class="btn small primary" data-giadd="'+(gAdds.length-1)+'">+ Add</button>'}rows.push({tier:tierFor(e.name,e.number),open:(e.productId!=null&&e.groupId!=null)?{catId:e.catId,groupId:e.groupId,productId:e.productId,subType:subTypeHintFromName(e.name,(e.subTypes&&e.subTypes.length)?e.subTypes:['']),groupName:e.set||''}:null,html:'<span class="grow"><b>'+esc(e.name)+'</b><small>'+esc(e.number||'')+' · '+esc(e.set||e.setCode||'')+' · Index · '+(o?'<span class="owned-tag">You own it</span>':'Not in your collection yet')+'</small></span>'+addBtn})});
  rows.sort((a,b)=>a.tier-b.tier);
  // Push 1.5.0: result rows OPEN. Owned or not, tapping a row
  // opens that card's close-up in its set (openSearchCard) — the
