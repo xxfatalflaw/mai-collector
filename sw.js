@@ -14,7 +14,7 @@
    feature: the Firebase/pings worker code was removed with the
    Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
    one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v30';
+var CACHE = 'mai-collector-shell-v31';
 var SHELL = [
   './',
   './index.html',
@@ -63,7 +63,9 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        return key === CACHE ? null : caches.delete(key);
+        // Push 1.9.3: the activation wipe is scoped to THIS app's
+        // own caches — other apps sharing the origin keep theirs.
+        return (key === CACHE || key.indexOf('mai-collector') !== 0) ? null : caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
   );
