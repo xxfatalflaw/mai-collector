@@ -1121,6 +1121,30 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 .fr-tile.on::after{content:"✓";position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
 .fr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .fr-skip{margin-left:auto}
+/* ============ Push 1.7.0 — progress line, spread cover, print ============ */
+/* Binder progress line: slim, always visible under the one-row
+   header, INSIDE the .setfit box (a flex child), so the exact-fit
+   maths subtracts its height from the binder area automatically. */
+.set-progress-line{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:3px 2px 1px;line-height:1.3}
+.set-progress-line b{color:var(--ink)}
+/* Extras badge on pockets with extras > 0 (Push 1.7.0). */
+.pocket-extra{position:absolute;left:4px;bottom:24px;z-index:2;background:rgba(10,6,20,.88);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:0 6px;font-size:10px;font-weight:800;line-height:1.6;pointer-events:none}
+/* Spread cover (Push 1.7.0): set art cover on spread 1's left page. */
+.book-cover-art{max-width:62%;max-height:30%;object-fit:contain;border-radius:6px;display:block;background:var(--card)}
+.book-cover-stats{display:grid;gap:2px;font-size:12.5px;color:var(--muted);line-height:1.35}
+.book-cover-stats b{color:var(--ink)}
+.book-cover-chase{font-size:12px;color:var(--muted);line-height:1.35;max-width:92%}
+.book-cover-chase b{color:var(--accent2)}
+/* Hunt-next "why this card" line (Push 1.7.0). */
+.hunt-why{color:var(--muted);font-size:12.5px;display:block;margin-top:3px;line-height:1.35}
+/* Print placeholders dialog (Push 1.7.0). */
+.print-opts{display:grid;gap:10px;margin-top:12px}
+.print-opts fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 10px 8px;margin:0}
+.print-opts legend{font-weight:700;font-size:12.5px;padding:0 4px}
+.print-opts label{display:inline-flex;align-items:center;gap:6px;margin-right:10px;font-size:13.5px;min-height:36px;cursor:pointer}
+.print-opts input[type=radio]{width:18px;height:18px;accent-color:var(--accent)}
+.print-info{font-size:13.5px;margin:12px 0 0}
+.print-cut{font-size:12.5px;color:var(--muted);margin:4px 0 0;line-height:1.4}
 </style>
 </head>
 <body>
@@ -1205,7 +1229,7 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.6.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.7.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1235,6 +1259,7 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 <dialog id="confirmDialog"><div class="in"><h3 style="margin-top:0" id="confirmTitle">Remove this?</h3><p style="color:var(--muted);margin:0" id="confirmMsg"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn danger" id="confirmYes">Remove</button><button class="btn" id="confirmNo">Cancel</button></div></div></dialog>
 <dialog id="migDialog"><div class="in"><h3 style="margin-top:0">Review matched printings</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Older marks were matched to exact printings using the price you had saved. Check each one — if a copy landed on the wrong printing, move it. Nothing here blocks the binder; close this and come back any time.</p><div class="mig-list" id="migBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="migAllOk">All look right</button><button class="btn" id="migClose">Close</button></div></div></dialog>
 <dialog id="matchDialog"><div class="in"><h3 style="margin-top:0" id="matchTitle">Match to catalog</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="matchNote"></p><div class="mig-list" id="matchBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="matchClose">Cancel</button></div></div></dialog>
+<dialog id="printDialog"><div class="in"><h3 style="margin-top:0">Print placeholders</h3><p style="color:var(--muted);font-size:13.5px;margin:0" id="printSetName">Binder placeholders at true card size (2.5″ × 3.5″), 9 per sheet, with cut guides.</p><div class="print-opts"><fieldset><legend>Cards</legend><label><input type="radio" name="printScope" value="missing" checked> Missing only</label><label><input type="radio" name="printScope" value="whole"> Whole set</label><label><input type="radio" name="printScope" value="hits"> Hits only</label></fieldset><fieldset><legend>Paper</legend><label><input type="radio" name="printPaper" value="letter" checked> Letter</label><label><input type="radio" name="printPaper" value="a4"> A4</label></fieldset><fieldset><legend>Order</legend><label><input type="radio" name="printOrder" value="stack" checked> Stack-cut</label><label><input type="radio" name="printOrder" value="simple"> Simple</label></fieldset></div><p class="print-info" id="printSheetInfo" role="status"></p><p class="print-cut" id="printCutHint"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="printGoBtn">Download PDF</button><button type="button" class="btn" id="printCancelBtn">Cancel</button></div></div></dialog>
 <dialog id="moveSetDialog"><div class="in"><h3 style="margin-top:0">Move to my set</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="moveSetNote">Pick one of your own sets — the card becomes part of that set, with its marks, extras, and price kept. Or create a new game + set below.</p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Your sets</label><select id="moveSetSel"></select></div><div class="field"><label>…or new game name</label><input type="text" id="moveSetGame" placeholder="e.g. My Little Pony"></div><div class="field"><label>…and its first set name</label><input type="text" id="moveSetName" placeholder="e.g. Enterplay"></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="moveSetGo">Move it</button><button class="btn" id="moveSetCancel">Cancel</button></div></div></dialog>
 <dialog id="customCardDialog"><div class="in"><h3 style="margin-top:0" id="customCardTitle">Add a card</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="ccName" placeholder="Card name"></div><div class="two"><div class="field"><label>Collector number</label><input type="text" id="ccNumber" placeholder="e.g. 12 or P-03"></div><div class="field"><label>Rarity (optional)</label><input type="text" id="ccRarity" placeholder="e.g. Rare"></div></div><div class="field"><label>Price ($) — yours to set</label><input type="number" id="ccPrice" min="0" step="0.01" value="0"></div></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="ccSave">Save card</button><button class="btn danger" id="ccDelete" style="display:none">Remove card</button><button class="btn" id="ccCancel">Cancel</button></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px"><h4 style="margin:0 0 6px">Bulk add — paste a checklist</h4><p style="color:var(--muted);font-size:13px;margin:0 0 8px">One card per line: <b style="color:var(--ink)">Name | Number | Price</b> — the number and price are optional.</p><textarea id="ccBulk" rows="6" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="Twilight Sparkle | 1 | 2.50&#10;Pinkie Pie | 2 | 1.25&#10;Rainbow Dash | 3"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="ccBulkAdd">Add these cards</button></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0" id="ccBulkNote"></p></div></div></dialog>
 <dialog id="customSetDialog"><div class="in"><h3 style="margin-top:0">Your own game + set</h3><p style="color:var(--muted);margin:0;font-size:13.5px">For games the catalog doesn't carry. Name the game (e.g. My Little Pony) and a set inside it — you add the cards yourself, with your own prices. It gets its own binder, just like a catalog set.</p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Game name</label><input type="text" id="csGame" placeholder="e.g. My Little Pony"></div><div class="field"><label>Set name</label><input type="text" id="csName" placeholder="e.g. Enterplay"></div><div class="field"><label>Set code (optional)</label><input type="text" id="csCode" placeholder="e.g. MLP-EN"></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="csCreate">Create</button><button class="btn" id="csCancel">Cancel</button></div></div></dialog>
@@ -1906,14 +1931,31 @@ function setProgress(catId,groupId){
 // The banner progress cluster: ring + "x/y · pct% · $value", with
 // the index dot when the count came from the shard. Renders
 // nothing when neither the set nor the index can count it yet.
-function progressRingSVG(pct){
- const c=(2*Math.PI*9).toFixed(1),off=(2*Math.PI*9*(1-Math.max(0,Math.min(100,pct))/100)).toFixed(1);
- return `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="13" cy="13" r="9" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 13 13)"/></svg>`;
+function progressRingSVG(pct,size){
+ if(!size){
+  const c=(2*Math.PI*9).toFixed(1),off=(2*Math.PI*9*(1-Math.max(0,Math.min(100,pct))/100)).toFixed(1);
+  return `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="13" cy="13" r="9" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 13 13)"/></svg>`;
+ }
+ const ctr=size/2,r=ctr-4,circ=2*Math.PI*r,off=circ*(1-Math.max(0,Math.min(100,pct))/100);
+ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${ctr}" cy="${ctr}" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="${ctr}" cy="${ctr}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${ctr} ${ctr})"/></svg>`;
 }
 function setProgressHTML(catId,groupId,pr){
  pr=pr||setProgress(catId,groupId);
  if(!pr||pr.total==null)return '';
  return `<span class="setprog">${progressRingSVG(pr.pct)}<span class="setprog-txt"><b>${pr.owned}/${pr.total}</b> · ${pr.pct}%${pr.value>0?' · '+money(pr.value):''}${pr.fromIndex?'<span class="idx-dot" role="img" aria-label="Count from the built-in index — this set hasn’t loaded yet" title="Count from the built-in index — this set hasn’t loaded yet"></span>':''}</span></span>`;
+}
+// Binder progress line (Push 1.7.0): "x/y · % · Owned $ ·
+// Missing $" from the ONE counting rule (setProgress), rendered
+// under the one-row header inside the fit box on every set render
+// — so it updates live as marks change (every mark path ends in
+// renderAll → renderTracker). Missing $ needs the set's products
+// loaded; until then it shows "—" rather than a wrong number.
+function binderProgressLineHTML(){
+ if(!nav.cat||!nav.group)return '';
+ const pr=setProgress(nav.cat.id,nav.group.groupId);
+ if(!pr||pr.total==null)return `<div class="set-progress-line" role="status">Loading counts…</div>`;
+ const mv=(typeof setMissingValue==='function')?setMissingValue(nav.cat.id,nav.group.groupId):null;
+ return `<div class="set-progress-line" role="status"><b>${pr.owned}/${pr.total}</b><span aria-hidden="true">·</span><span>${pr.pct}%</span><span aria-hidden="true">·</span><span>Owned <b>${money(pr.value)}</b></span><span aria-hidden="true">·</span><span>Missing <b>${mv!=null?money(mv):'—'}</b></span>${pr.fromIndex?'<span class="idx-dot" role="img" aria-label="Count from the built-in index" title="Count from the built-in index"></span>':''}</div>`;
 }
 function capSealedTrade(obj){if(obj.kind==='sealed'&&(obj.t||0)>(obj.c||0))obj.t=obj.c||0}
 function sealedTypeOf(name){const n=String(name||'').toLowerCase();if(/bundle/.test(n))return 'bundle';if(/\btin\b/.test(n))return 'tin';if(/blister/.test(n))return 'blister';if(/\bcase\b/.test(n))return 'case';if(/box/.test(n))return 'box';if(/pack/.test(n))return 'pack';return 'box'}
@@ -3000,11 +3042,23 @@ function setProductQty(p,kind,delta){const it=ensureItemFor(p);
  }
  renderAll()}
 function toggleProductCollected(p){const it=ensureItemFor(p);const wasC=it.c,wasT=it.t;it.c=it.c>0?0:1;renderAll();if(wasC>0){lastUndo={itemId:it.id,c:wasC,t:wasT};toast('Removed from collection — tap Undo to restore');showUndoToast()}}
-// Mark mode's tap (Push 1.4.11): the same Collected flip, but
-// toast-free — the check / ghost flip and the live counts are the
-// feedback. Extras are never touched here; they live in the
-// close-up (or on a long-press, which opens the close-up).
-function markToggleCollected(p){const it=ensureItemFor(p);it.c=it.c>0?0:1;try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}renderAll()}
+// Mark mode's tap (Push 1.4.11; tap-CYCLE in Push 1.7.0): each
+// tap advances the pocket one step — missing → collected → +1
+// extra → +1 extra per further tap — with a haptic tick per tap
+// and no toast (the pocket state, the extras badge, and the
+// progress line are the feedback). The cycle NEVER un-marks:
+// un-marking is a distinct path — long-press (or a plain tap
+// outside Mark mode) opens the close-up, whose Collected toggle
+// removes the mark and offers Undo (toggleProductCollected →
+// showUndoToast). An extras-only printing (c=0, t>0) is owned, so
+// its next tap collects it and keeps its extras.
+function markToggleCollected(p){
+ const it=ensureItemFor(p);const c=it.c>0,t=it.t||0;
+ if(!c)it.c=1;      // missing (or extras-only) → collected
+ else it.t=t+1;     // collected → +1 extra, then +1 per tap
+ try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
+ renderAll();
+}
 let lastUndo=null,undoTimer=null;
 function showUndoToast(){const el=document.getElementById('toast');if(!el)return;el.innerHTML='Removed from collection. <button type="button" id="undoBtn" style="margin-left:8px;min-height:28px;padding:2px 10px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';el.classList.add('show');const b=document.getElementById('undoBtn');if(b)b.onclick=()=>{if(lastUndo){const it=items.find(i=>i.id===lastUndo.itemId);if(it){it.c=lastUndo.c;it.t=lastUndo.t}lastUndo=null;renderAll();toast('Restored')}};if(undoTimer)clearTimeout(undoTimer);undoTimer=setTimeout(()=>{el.classList.remove('show');lastUndo=null},5000)}
 // The full categories list goes through the same tcgFetchText helper
@@ -3901,8 +3955,11 @@ function pocketHTML(p){
  // Push 1.4.11 slim pockets: art + the number/price strip ONLY —
  // no Collected button, no Extras stepper in the pocket. Marking
  // happens via Mark mode (tap toggles) or the close-up.
- if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}<div class="pocket-info">${lineHTML}</div></div>`;
- return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}<div class="pocket-info">${lineHTML}</div></div>`;
+ // Push 1.7.0: pockets with extras carry a "+N" badge so the
+ // Mark-mode tap-cycle's extra steps are visible at a glance.
+ const xbadge=(has&&owned.t>0)?`<span class="pocket-extra" aria-hidden="true">+${owned.t}</span>`:'';
+ if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
+ return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
 }
 // Invisible skeleton pocket with the exact fixed dimensions of a real
 // one (art + info lines + footer block). The last binder page is padded
@@ -3978,13 +4035,31 @@ function binderControlsHTML(pages,singles){
 function spreadOfPage(p){return Math.floor((p+1)/2)}
 function spreadFirstPage(s){return s<=0?0:2*s-1}
 function spreadCount(pages){return Math.max(1,Math.ceil((pages+1)/2))}
-function bookCoverHTML(){
+// Spread cover (Push 1.7.0): spread 1's left page is the set's
+// art cover — set name, top chase card art, a progress ring, and
+// hunt stats (missing count, missing $, cheapest missing chase).
+// The end cover (a lone last page's right side) keeps the plain
+// title treatment with an "End of the binder" line.
+function bookCoverHTML(end){
  const nm=(nav.group&&nav.group.name)||'Set';
  const ab=nav.group&&nav.group.abbreviation;
- return `<div class="book-cover"><div class="book-cover-in"><div class="book-cover-title">${esc(nm)}</div>${ab?`<div class="book-cover-sub">${esc(ab)}</div>`:''}</div></div>`;
+ if(end||!nav.cat||!nav.group)return `<div class="book-cover"><div class="book-cover-in"><div class="book-cover-title">${esc(nm)}</div>${ab?`<div class="book-cover-sub">${esc(ab)}</div>`:''}${end?`<div class="book-cover-sub">End of the binder</div>`:''}</div></div>`;
+ const catId=nav.cat.id,groupId=nav.group.groupId;
+ const cover=(typeof setCoverCard==='function')?setCoverCard(catId,groupId):null;
+ const pr=setProgress(catId,groupId);
+ const mv=(typeof setMissingValue==='function')?setMissingValue(catId,groupId):null;
+ let chase=null;
+ const pc=productCache[String(catId)+':'+String(groupId)];
+ if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){
+  const miss=pc.products.filter(p=>isNumberedPrinting(p)&&isMissingPrinting(p));
+  const hits=miss.filter(isHitCard).sort((a,b)=>(+a.marketPrice||0)-(+b.marketPrice||0));
+  chase=hits[0]||null;
+ }
+ return `<div class="book-cover"><div class="book-cover-in">${cover&&cover.art?`<img class="book-cover-art" src="${esc(cover.art)}" alt="${esc(cleanDisplayName(cover.card.name))}" onerror="this.style.display='none'">`:''}<div class="book-cover-title">${esc(nm)}</div>${ab?`<div class="book-cover-sub">${esc(ab)}</div>`:''}${pr.total!=null?`${progressRingSVG(pr.pct,64)}<div class="book-cover-stats"><span><b>${pr.owned}/${pr.total}</b> · ${pr.pct}% collected</span><span>Missing <b>${pr.missing}</b>${mv!=null?' · <b>'+money(mv)+'</b> to finish':''}</span><span>Owned <b>${money(pr.value)}</b></span></div>${chase?`<div class="book-cover-chase">Cheapest missing chase: <b>${esc(cleanDisplayName(chase.name))}</b>${chase.number?' '+esc(chase.number):''} · ${priceLabel(chase.marketPrice)}</div>`:`<div class="book-cover-chase">No missing chase cards — nice.</div>`}`:''}</div></div>`;
 }
 function bookPageHTML(singles,pageIdx,cols,pages){
- if(pageIdx==null||pageIdx<0||pageIdx>=pages)return bookCoverHTML();
+ if(pageIdx==null)return bookCoverHTML(false);
+ if(pageIdx<0||pageIdx>=pages)return bookCoverHTML(true);
  return `<div class="binder-page" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${pagePocketsHTML(singles,pageIdx,cols)}</div>`;
 }
 function bookHTML(singles,pages,cols){
@@ -4988,7 +5063,7 @@ function renderTracker(){
   if(isCustomSet)primeCustomSet(nav.cat.id,nav.group.groupId); // custom sets are local — always ready, never fetched
   const key=nav.cat.id+':'+nav.group.groupId;const pc=productCache[key];
   const view='binder'; // Collection is binder-only — there is no List view or view toggle any more
-  let inner='';let below='';let useFit=false;let headA='',headB='',fbBar='',statusBar='',menuPanel='';
+  let inner='';let below='';let useFit=false;let headA='',headB='',fbBar='',statusBar='',menuPanel='',progLine='';
   // Push 1.4.3 two-row header (David 18:43–18:45): Row A keeps Back,
   // title + code, the prices pill, Scan, and the ⋯ menu button; Row B
   // keeps the grid toggle, Search, owned count/value, and Missing
@@ -5013,7 +5088,8 @@ function renderTracker(){
   // else, so the title gets the pill's old width and renders whole
   // at phone widths. Manual refresh is the ⋯ menu's "Refresh
   // prices" item and the as-of time is in the menu's header line.
-  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div><button type="button" class="chip mark-toggle${markMode?' on':''}" id="markModeBtn" aria-pressed="${markMode}" title="Mark mode — tap a pocket to mark it collected; long-press opens the card">Mark</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
+  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div><button type="button" class="chip mark-toggle${markMode?' on':''}" id="markModeBtn" aria-pressed="${markMode}" title="Mark mode — tap cycles missing → collected → +1 extra; long-press opens the card">Mark</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
+  progLine=binderProgressLineHTML(); // Push 1.7.0: slim progress line under the header, inside the fit box
   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p><p id="loadSlowNote" hidden>Still loading — trying another route…</p></div>`;loadProducts();setTimeout(()=>{const n=document.getElementById('loadSlowNote');if(n&&nav.group)n.hidden=false},8000)}
   else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>Both ways to load it failed — this isn’t an empty set, it’s a failed load. The built-in index shard couldn’t be read (${esc(pc.shardError||'unavailable')}), and the live pull from tcgcsv failed too (${esc(pc.error||'network error')}). Check your connection and try again.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-retry-products>↻ Retry</button><button class="btn" data-retry-shard>↻ Retry shard</button></p></div>${inAppHintHTML()}`}
@@ -5059,7 +5135,7 @@ function renderTracker(){
    // its Sort / Show / Rarity / Dim-missing controls inline inside
    // the menu; the menu's own Add all / Remove all carry the same
    // IDs (and confirms) the Row B buttons used to.
-   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
+   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button><button type="button" class="pop-item" id="printProxyBtn" role="menuitem">Print placeholders</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -5115,7 +5191,7 @@ function renderTracker(){
   // scroll returns. Outside the fit box they lead the view as
   // before.
   body.innerHTML=`
-  ${useFit?`<div class="setfit">`:''}${migBannerHTML()}${manualBannerHTML()}<div class="set-head">${headA}${headB}${menuPanel}</div>${statusBar}${fbBar}${inner}${useFit?`</div>`:''}${below}`;
+  ${useFit?`<div class="setfit">`:''}${migBannerHTML()}${manualBannerHTML()}<div class="set-head">${headA}${headB}${menuPanel}</div>${progLine}${statusBar}${fbBar}${inner}${useFit?`</div>`:''}${below}`;
   const rp=body.querySelector('[data-retry-products]');if(rp)rp.onclick=()=>{loadProductsFor(nav.cat,nav.group,{force:true});renderTracker()};
   const rsh=body.querySelector('[data-retry-shard]');if(rsh)rsh.onclick=async()=>{rsh.disabled=true;rsh.textContent='Retrying shard…';await loadIndexShardForCat(nav.cat?nav.cat.id:null,{force:true});delete productCache[key];loadProductsFor(nav.cat,nav.group);renderTracker()};
   const rlv=body.querySelector('[data-retry-live]');if(rlv)rlv.onclick=()=>{delete setRevalidated[key];revalidateSet(nav.cat,nav.group,true);toast('Retrying the live list for this set…')};
@@ -5180,6 +5256,7 @@ function renderTracker(){
   body.querySelectorAll('[data-bulkremove]').forEach(b=>b.onclick=()=>bulkRemoveAll());
   const ab=document.getElementById('addItemBtn');if(ab)ab.onclick=()=>{if(isCustomSet)openCustomCardDialog(null);else openItemDialog(null)};
   const slb=document.getElementById('setListBtn');if(slb)slb.onclick=()=>downloadSetList();
+  const ppb=body.querySelector('#printProxyBtn');if(ppb)ppb.onclick=()=>openPrintDialog();
  }
  wireMigBanner(body);wireManualBanner(body);
  body.querySelectorAll('[data-scanlink]').forEach(b=>b.onclick=()=>showTab('scan'));
@@ -5401,7 +5478,7 @@ function pageFlipTo(target){
 // beneath a turning leaf are built from the same display-order
 // list the binder is showing (shownDetailList).
 function buildLeafPage(pageIdx,cols,pages){
- if(pageIdx==null||pageIdx<0||pageIdx>=pages){const d=document.createElement('div');d.innerHTML=bookCoverHTML();return d.firstElementChild}
+ if(pageIdx==null||pageIdx<0||pageIdx>=pages){const d=document.createElement('div');d.innerHTML=bookCoverHTML(pageIdx!=null);return d.firstElementChild}
  const d=document.createElement('div');d.className='binder-page';
  d.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
  d.innerHTML=pagePocketsHTML(shownDetailList,pageIdx,cols);
@@ -6464,6 +6541,192 @@ async function downloadSetList(){
  }
 }
 
+// ---------- Proxy placeholders printing (Push 1.7.0) ----------
+// Binder ⋯ → "Print placeholders": true-card-size (63×88mm)
+// placeholders, 9 per sheet (3×3) on Letter or A4, cut guides on
+// every sheet, via the same jsPDF path as the set list. Scopes:
+// Missing only / Whole set / Hits only. Orders: Simple (sequential
+// 9 per page) or STACK-CUT — imposed so a stack of printed sheets
+// goes through a paper cutter ONCE and comes off already in set
+// order (David: "sorted by how someone would grab a stack and use
+// with a paper cutter so all numbers are in order for them when
+// they're cut").
+// === PROXY-IMPOSITION-BEGIN ===
+// Stack-cut imposition: for S sheets and 9 piles, card n (1-based,
+// in set order) goes on sheet s=(n−1) mod S at pile
+// p=floor((n−1)/S), pile p mapped row-major to (col,row). Stacking
+// all sheets in order, cutting the stack into 3 column strips,
+// then each strip into 3 rows, and concatenating the 9 piles in
+// row-major order yields cards 1..N in order with zero sorting.
+// proxyLayout returns sheets of 9 slots holding 0-based card
+// indices (−1 = empty slot on a short last sheet).
+function proxySheetsFor(n){return Math.max(1,Math.ceil(n/9))}
+function proxyLayout(count,order){
+ const S=proxySheetsFor(count);const sheets=[];
+ for(let s=0;s<S;s++){
+  const sheet=[];
+  for(let p=0;p<9;p++){
+   const idx=(order==='stack')?(p*S+s):(s*9+p);
+   sheet.push(idx<count?idx:-1);
+  }
+  sheets.push(sheet);
+ }
+ return sheets;
+}
+// The physical cut, simulated: stack the sheets in order, cut
+// into 3 column strips, cut each strip into 3 rows, then read the
+// 9 piles in row-major order (top sheet to bottom within a pile).
+function simulateStackCut(sheets){
+ const out=[];
+ for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+  const p=row*3+col;
+  for(let s=0;s<sheets.length;s++){const v=sheets[s][p];if(v!=null&&v>=0)out.push(v+1)}
+ }
+ return out;
+}
+// Self-test: the stack-cut simulation must return exactly 1..N,
+// and the simple layout must read 1..N page by page — asserted
+// for several N on both paper sizes (paper size changes only the
+// sheet margins, never the imposition, but the requirement is
+// proven for both). Runs once at load; the result is on
+// window.maiProxySelfTest and in the console.
+function proxySelfTest(){
+ const Ns=[9,10,25,100,228],papers=['letter','a4'],results=[];
+ for(const paper of papers)for(const n of Ns){
+  const seq=simulateStackCut(proxyLayout(n,'stack'));
+  const stackOk=seq.length===n&&seq.every((v,i)=>v===i+1);
+  const flat=[];proxyLayout(n,'simple').forEach(sh=>sh.forEach(v=>{if(v>=0)flat.push(v+1)}));
+  const simpleOk=flat.length===n&&flat.every((v,i)=>v===i+1);
+  results.push({paper:paper,n:n,stackCut:stackOk,simple:simpleOk});
+ }
+ const pass=results.every(r=>r.stackCut&&r.simple);
+ try{console.info('[proxy-print] stack-cut simulation '+(pass?'PASS':'FAIL')+' — 1..N for N=9,10,25,100,228 on letter + a4')}catch(e){}
+ return {pass:pass,results:results};
+}
+// === PROXY-IMPOSITION-END ===
+try{window.maiProxySelfTest=proxySelfTest()}catch(e){}
+let printCtx=null; // {setName, singles} captured when the dialog opens
+function openPrintDialog(){
+ if(!nav.cat||!nav.group)return;
+ const pc=productCache[nav.cat.id+':'+nav.group.groupId];
+ if(!pc||pc.status!=='ready'){toast('This set is still loading — try again in a moment.');return}
+ const singles=pc.products.filter(isNumberedPrinting);
+ if(!singles.length){toast('No numbered cards in this set to print.');return}
+ printCtx={setName:nav.group.name||pc.groupName||'Set',singles:singles};
+ const sn=document.getElementById('printSetName');if(sn)sn.textContent='Binder placeholders for '+printCtx.setName+' — true card size (2.5″ × 3.5″), 9 per sheet, cut guides on every sheet.';
+ updatePrintInfo();
+ const d=document.getElementById('printDialog');if(d&&!d.open)d.showModal();
+}
+function printChoice(name){const el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:''}
+function printScopeCards(scope){
+ if(!printCtx)return [];
+ if(scope==='whole')return printCtx.singles.slice();
+ if(scope==='hits')return printCtx.singles.filter(isHitCard);
+ return printCtx.singles.filter(p=>isMissingPrinting(p));
+}
+function updatePrintInfo(){
+ if(!printCtx)return;
+ const scope=printChoice('printScope')||'missing';
+ const paper=printChoice('printPaper')||'letter';
+ const order=printChoice('printOrder')||'stack';
+ const n=printScopeCards(scope).length;
+ const S=proxySheetsFor(n);
+ const info=document.getElementById('printSheetInfo');
+ if(info)info.textContent=n?`${n} placeholder${n===1?'':'s'} · ${S} sheet${S===1?'':'s'} (${paper==='a4'?'A4':'Letter'})`:'No cards in that scope for this set.';
+ const hint=document.getElementById('printCutHint');
+ if(hint)hint.textContent=!n?'':(order==='stack'?'Stack sheets in order → cut columns → cut rows → piles read in order. Cards come off the cutter already in set order — no sorting.':'Sheets print in set order, 9 at a time — cut one sheet at a time.');
+ const go=document.getElementById('printGoBtn');if(go)go.disabled=!n;
+}
+['printScope','printPaper','printOrder'].forEach(nm=>{document.querySelectorAll('input[name="'+nm+'"]').forEach(r=>r.addEventListener('change',updatePrintInfo))});
+(function(){const go=document.getElementById('printGoBtn');if(go)go.onclick=()=>{const d=document.getElementById('printDialog');if(d&&d.open)d.close();generateProxyPDF()};const cb=document.getElementById('printCancelBtn');if(cb)cb.onclick=()=>{const d=document.getElementById('printDialog');if(d&&d.open)d.close()}})();
+// Ghosted art for a placeholder: the card's own art, washed out
+// on an offscreen canvas so the slot reads as "this belongs here"
+// without pretending to be the card. Best-effort — a blocked or
+// offline image simply leaves the numbered ghost box the PDF
+// draws instead; the name / number / price text always prints.
+async function proxyGhostArt(p){
+ const url=p.imageUrl||(typeof numberSiblingArt==='function'?numberSiblingArt(p,''):'')||'';
+ if(!url)return null;
+ try{
+  const ctl=('AbortController' in window)?new AbortController():null;
+  const to=ctl?setTimeout(()=>{try{ctl.abort()}catch(e){}},3000):null;
+  const r=await fetch(url,{mode:'cors',signal:ctl?ctl.signal:undefined});
+  if(to)clearTimeout(to);
+  if(!r.ok)return null;
+  const blob=await r.blob();if(!blob||!/^image\//.test(blob.type||''))return null;
+  const objUrl=URL.createObjectURL(blob);
+  try{
+   const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('image failed'));im.src=objUrl});
+   const cv=document.createElement('canvas');cv.width=240;cv.height=216;
+   const cx=cv.getContext('2d');cx.fillStyle='#ffffff';cx.fillRect(0,0,240,216);
+   const sc=Math.max(240/(img.width||240),216/(img.height||216));const dw=(img.width||240)*sc,dh=(img.height||216)*sc;
+   cx.drawImage(img,(240-dw)/2,(216-dh)/2,dw,dh);
+   cx.fillStyle='rgba(255,255,255,0.58)';cx.fillRect(0,0,240,216);
+   return cv.toDataURL('image/jpeg',0.8);
+  }finally{URL.revokeObjectURL(objUrl)}
+ }catch(e){return null}
+}
+function drawProxyCard(doc,p,x,y,artData,showMissing,setName){
+ doc.setDrawColor(70,58,110);doc.setLineWidth(0.35);doc.rect(x,y,63,88);
+ if(artData){try{doc.addImage(artData,'JPEG',x+1.5,y+1.5,60,54)}catch(e){artData=null}}
+ if(!artData){
+  doc.setDrawColor(190,185,212);doc.setLineWidth(0.2);doc.rect(x+1.5,y+1.5,60,54);
+  doc.setFontSize(17);doc.setFont(undefined,'bold');doc.setTextColor(150,145,178);
+  doc.text(String(p.number||'—'),x+31.5,y+31,{align:'center'});
+  doc.setFont(undefined,'normal');doc.setTextColor(20,15,40);
+ }
+ if(showMissing){
+  doc.setFillColor(22,15,42);doc.rect(x+1.5,y+1.5,21,5.6,'F');
+  doc.setFontSize(7);doc.setFont(undefined,'bold');doc.setTextColor(255,255,255);
+  doc.text('MISSING',x+3.2,y+5.5);
+  doc.setFont(undefined,'normal');doc.setTextColor(20,15,40);
+ }
+ let ty=y+59.5;
+ doc.setFontSize(9);doc.setFont(undefined,'bold');
+ const nameLines=doc.splitTextToSize(cleanDisplayName(p.name),59.5).slice(0,2);
+ doc.text(nameLines,x+1.7,ty);ty+=nameLines.length*3.5+0.8;
+ doc.setFont(undefined,'normal');doc.setFontSize(7.5);
+ doc.text((p.number||'')+' · '+setName,x+1.7,ty);ty+=3.6;
+ doc.text((p.rarity?p.rarity+' · ':'')+shortPrinting(p.subType||'Normal'),x+1.7,ty);ty+=4.4;
+ doc.setFontSize(9.5);doc.setFont(undefined,'bold');doc.text(money(p.marketPrice),x+1.7,ty);doc.setFont(undefined,'normal');
+}
+async function generateProxyPDF(){
+ if(!printCtx)return;
+ const scope=printChoice('printScope')||'missing';
+ const paper=printChoice('printPaper')||'letter';
+ const order=printChoice('printOrder')||'stack';
+ const cards=printScopeCards(scope);
+ if(!cards.length){toast('Nothing to print for that scope.');return}
+ toast('Building your placeholders PDF…');
+ let JsPDF;
+ try{JsPDF=await loadJsPDF()}catch(e){toast('The PDF tool couldn’t load — check your connection and try again.');return}
+ const art={};
+ await Promise.all(cards.map(async(p,i)=>{art[i]=await proxyGhostArt(p)}));
+ const doc=new JsPDF({unit:'mm',format:paper==='a4'?'a4':'letter',orientation:'portrait'});
+ const pw=paper==='a4'?210:215.9,ph=paper==='a4'?297:279.4;
+ const cw=63,ch=88,x0=(pw-cw*3)/2,y0=(ph-ch*3)/2;
+ const sheets=proxyLayout(cards.length,order);
+ sheets.forEach((sheet,si)=>{
+  if(si>0)doc.addPage(paper==='a4'?'a4':'letter','portrait');
+  // Cut guides on every sheet: dashed lines through the margins
+  // at every grid boundary, so a guillotine follows them through
+  // the whole stack.
+  doc.setDrawColor(175,170,198);doc.setLineWidth(0.2);
+  try{doc.setLineDashPattern([2,2],0)}catch(e){}
+  for(let ci=0;ci<=3;ci++){const gx=x0+ci*cw;doc.line(gx,3,gx,ph-3)}
+  for(let ri=0;ri<=3;ri++){const gy=y0+ri*ch;doc.line(3,gy,pw-3,gy)}
+  try{doc.setLineDashPattern([],0)}catch(e){}
+  doc.setTextColor(20,15,40);
+  sheet.forEach((idx,pos)=>{
+   if(idx==null||idx<0)return;
+   drawProxyCard(doc,cards[idx],x0+(pos%3)*cw,y0+Math.floor(pos/3)*ch,art[idx],scope==='missing'||isMissingPrinting(cards[idx]),printCtx.setName);
+  });
+ });
+ const base=setListFileBase(printCtx.setName)+'-placeholders';
+ doc.save(base+'.pdf');
+ toast(`Placeholders downloaded — look for ${base}.pdf in your downloads (${sheets.length} sheet${sheets.length===1?'':'s'}).`);
+}
+
 // ---------- Settings wiring ----------
 (function(){const fb=document.getElementById('freeSpaceBtn');if(fb)fb.onclick=()=>{try{Object.keys(sessionStorage).filter(k=>k.indexOf('mai-collector-products-')===0||k.indexOf('mai-collector-groups-')===0).forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{Object.keys(localStorage).filter(k=>k.indexOf('mai-collector-lsp-')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}if(typeof setIdbClear==='function')setIdbClear();if(typeof setRevalidated!=='undefined')Object.keys(setRevalidated).forEach(k=>delete setRevalidated[k]);scans.forEach(sc=>{sc.thumb=null});Object.keys(productCache).forEach(k=>delete productCache[k]);Object.keys(groupCache).forEach(k=>delete groupCache[k]);saveState();updateStorageMeter();renderScans();toast('Freed cached set lists and scan photos. Your collection is untouched.')}})();
 document.getElementById('backupDlBtn').onclick=()=>{const data=currentPayload();download('mai-collector-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,1),'application/json');toast('Backup downloaded — keep the file somewhere safe.')};
@@ -7337,24 +7600,26 @@ function huntPick(){
  if(!sets.length)return null;
  const withPr=sets.map(s=>({s:s,pr:setProgress(s.catId,s.groupId)})).filter(x=>x.pr.total!=null&&x.pr.total>0&&x.pr.missing>0);
  if(!withPr.length)return null;
- withPr.sort((a,b)=>(b.pr.pct-a.pr.pct)||(b.pr.owned-a.pr.owned));
+ // Push 1.7.0: ties on % break toward the set with the FEWEST
+ // missing cards — the set you can actually finish soonest.
+ withPr.sort((a,b)=>(b.pr.pct-a.pr.pct)||((a.pr.missing==null?9999:a.pr.missing)-(b.pr.missing==null?9999:b.pr.missing))||(b.pr.owned-a.pr.owned));
  const closest=withPr[0].s;
  const pc=productCache[String(closest.catId)+':'+String(closest.groupId)];
  if(pc&&pc.status==='ready'){
   const missing=pc.products.filter(p=>isNumberedPrinting(p)&&isMissingPrinting(p));
   const hits=missing.filter(isHitCard).sort((a,b)=>(+a.marketPrice||0)-(+b.marketPrice||0));
-  if(hits.length)return {set:closest,card:hits[0]};
+  if(hits.length)return {set:closest,card:hits[0],why:'Cheapest chase in your closest set'};
  }
  let big=null;
  withPr.forEach(x=>{
   const c2=productCache[String(x.s.catId)+':'+String(x.s.groupId)];
   if(!c2||c2.status!=='ready')return;
-  c2.products.forEach(p=>{if(isNumberedPrinting(p)&&isMissingPrinting(p)&&isHitCard(p)&&(!big||(+p.marketPrice||0)>(+big.card.marketPrice||0)))big={set:x.s,card:p}});
+  c2.products.forEach(p=>{if(isNumberedPrinting(p)&&isMissingPrinting(p)&&isHitCard(p)&&(!big||(+p.marketPrice||0)>(+big.card.marketPrice||0)))big={set:x.s,card:p,why:'The biggest chase you’re missing anywhere'}});
  });
  if(big)return big;
  if(pc&&pc.status==='ready'){
   const missing=pc.products.filter(p=>isNumberedPrinting(p)&&isMissingPrinting(p));
-  if(missing.length)return {set:closest,card:missing[0]};
+  if(missing.length)return {set:closest,card:missing[0],why:'Next card up in your closest set'};
  }
  return null;
 }
@@ -7369,7 +7634,7 @@ function renderHunt(){
  if(!art&&p.number){const pc=productCache[String(pick.set.catId)+':'+String(pick.set.groupId)];if(pc&&pc.products){const sib=pc.products.find(x=>x.number===p.number&&x.imageUrl);if(sib)art=sib.imageUrl}}
  const pr=setProgress(pick.set.catId,pick.set.groupId);
  hero.hidden=false;
- hero.innerHTML=`<span class="hunt-art">${art?`<img src="${esc(art)}" alt="${esc(cleanDisplayName(p.name))}" onerror="this.style.display='none'">`:''}<span class="hunt-tag">Hunt next</span></span><span class="hunt-body"><span class="hunt-name">${esc(cleanDisplayName(p.name))}</span><span class="hunt-sub">${esc(pick.set.name||'Set')}${p.number?' · '+esc(p.number):''}${p.subType?' · '+esc(shortPrinting(p.subType)):''} · ${pr.owned}/${pr.total} collected</span><span class="hunt-foot"><span class="hunt-price">${priceLabel(p.marketPrice)}</span><span class="hunt-cta">Open in the binder ›</span></span></span>`;
+ hero.innerHTML=`<span class="hunt-art">${art?`<img src="${esc(art)}" alt="${esc(cleanDisplayName(p.name))}" onerror="this.style.display='none'">`:''}<span class="hunt-tag">Hunt next</span></span><span class="hunt-body"><span class="hunt-name">${esc(cleanDisplayName(p.name))}</span><span class="hunt-sub">${esc(pick.set.name||'Set')}${p.number?' · '+esc(p.number):''}${p.subType?' · '+esc(shortPrinting(p.subType)):''} · ${pr.owned}/${pr.total} collected</span>${pick.why?`<span class="hunt-why">${esc(pick.why)} — this set is ${pr.pct}% complete with ${pr.missing} to go.</span>`:''}<span class="hunt-foot"><span class="hunt-price">${priceLabel(p.marketPrice)}</span><span class="hunt-cta">Open in the binder ›</span></span></span>`;
  hero.onclick=()=>openSearchCard(pick.set.catId,pick.set.groupId,p.productId,p.subType,pick.set.name||'');
 }
 // Push 1.6.0 — "Your sets" as art tiles: cover = the set's top
