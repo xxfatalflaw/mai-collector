@@ -1,0 +1,62 @@
+{
+ "version": "pip-knowledge-pokemon-1",
+ "source": "Derived at build time from the app\u2019s own hosted set data (tcgcsv prices) \u2014 priciest printings per set, no hand-written lore.",
+ "sets": {
+  "24380": {
+   "name": "ME01: Mega Evolution",
+   "code": "MEG",
+   "catId": 3,
+   "count": 310,
+   "topChase": {
+    "name": "Mega Lucario ex - 188/132",
+    "number": "188/132",
+    "price": 166.78
+   },
+   "topByPrice": [
+    {
+     "name": "Mega Lucario ex - 188/132",
+     "number": "188/132",
+     "price": 166.78
+    },
+    {
+     "name": "Mega Lucario ex - 179/132",
+     "number": "179/132",
+     "price": 145.29
+    },
+    {
+     "name": "Mega Gardevoir ex - 178/132",
+     "number": "178/132",
+     "price": 140.03
+    }
+   ]
+  },
+  "24325": {
+   "name": "SV: Black Bolt",
+   "code": "BLK",
+   "catId": 3,
+   "count": 405,
+   "topChase": {
+    "name": "Victini - 171/086",
+    "number": "171/086",
+    "price": 565.24
+   },
+   "topByPrice": [
+    {
+     "name": "Victini - 171/086",
+     "number": "171/086",
+     "price": 565.24
+    },
+    {
+     "name": "Zekrom ex - 172/086",
+     "number": "172/086",
+     "price": 505.83
+    },
+    {
+     "name": "Zekrom ex - 166/086",
+     "number": "166/086",
+     "price": 189.23
+    }
+   ]
+  }
+ }
+}
