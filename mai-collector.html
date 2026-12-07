@@ -31,7 +31,7 @@ button,select,input[type=text],input[type=number]{min-height:44px}
 a{color:var(--accent2)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 10px 60px}
 .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1180px;margin:0 auto;padding:4px 8px;min-height:34px;display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.topbar-in{max-width:1180px;margin:0 auto;padding:4px 8px 4px 52px;min-height:34px;display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:6px;min-width:0;flex:0 0 auto}.mark{width:28px;height:28px;min-height:28px;border-radius:7px;background:#241842;display:grid;place-items:center;flex:0 0 auto;font-size:26px;font-weight:900;line-height:1;color:#fff;-webkit-text-fill-color:#fff}.mark span{color:#fff;-webkit-text-fill-color:#fff;font-weight:900;line-height:1}
 .brand b{font-family:Outfit;font-size:14px;white-space:nowrap}.brand span{display:none}
 .top-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0;justify-content:flex-end}
@@ -67,7 +67,20 @@ a{color:var(--accent2)}
 .back-btn{display:inline-flex;align-items:center;gap:5px;min-height:25px;padding:2px 8px;font-size:12px}
 .mark{border:1px solid #34265f;cursor:pointer;padding:0}
 .mark:hover{background:#34265f}
-.menu{position:absolute;top:calc(100% + 6px);left:10px;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;z-index:50}
+.menu{position:fixed;top:48px;left:max(8px,calc(50% - 582px));min-width:216px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;z-index:700}
+/* Push 1.4.9 — ONE fixed hamburger in the same top-left spot on
+   every screen. #menuBtn lives directly under <body> (out of the
+   top bar, which the binder view hides) and is position:fixed, so
+   its box is identical on Home, Collection, binder, Sealed, Slabs,
+   Settings and scan. The card close-up is a modal <dialog> (top
+   layer), so it carries its own twin (.menu-fab in the dialog, at
+   the same fixed coordinates). Left matches the centred 1180px
+   column's left padding edge at wide widths. */
+.menu-fab{position:fixed;top:6px;left:max(8px,calc(50% - 582px));width:36px;height:36px;min-height:36px;border-radius:9px;background:#241842;border:1px solid #34265f;display:grid;place-items:center;flex:0 0 auto;cursor:pointer;padding:0;z-index:700;color:#fff}
+.menu-fab:hover{background:#34265f}
+.menu-fab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.detail-menu{position:fixed;top:48px;left:max(8px,calc(50% - 582px));min-width:216px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;z-index:60}
+.detail-menu[hidden]{display:none}
 .menu[hidden]{display:none}
 .menu-btn{display:block;width:100%;min-height:40px;padding:8px 12px;border:none;background:none;color:var(--ink);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
 .menu-btn:hover{background:var(--card2)}
@@ -295,37 +308,24 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .tkids.tk-group{margin-left:36px}
 .tkids.tk-group.tk-flat{margin-left:18px}
 .tarrow{color:var(--accent2);font-size:18px;margin-left:2px;flex:0 0 auto}
-.tremove{color:var(--danger);font-size:11.5px;font-weight:700;border:1px solid var(--line);background:var(--card2);border-radius:7px;padding:3px 7px;flex:0 0 auto;line-height:1.2;white-space:nowrap}
-/* Push 1.4.6 — swipe-to-remove on tracked set rows: the row sits in a
-   .swipe-row shell with a red Remove action parked behind its right
-   edge. A horizontal drag (touch or mouse) slides the front row left
-   to reveal it; the front keeps touch-action:pan-y so vertical list
-   scrolling is never hijacked. Rows spring back on release unless
-   dragged past half the action width, and only one row stays open. */
-.swipe-row{position:relative;overflow:hidden;border-radius:12px}
-.swipe-remove{position:absolute;top:0;right:0;bottom:0;width:92px;border:none;border-radius:0;background:#dc2626;color:#fff;font-weight:800;font-size:14px;cursor:pointer;z-index:0;padding:0}
-@media (prefers-color-scheme: light){.swipe-remove{background:#b91c1c}}
-.swipe-remove:focus-visible{outline:2px solid #fff;outline-offset:-3px}
-.swipe-front{position:relative;z-index:1;transition:transform .22s ease;touch-action:pan-y}
-.swipe-row.open .swipe-front{transform:translateX(-92px)}
-.swipe-row.dragging .swipe-front{transition:none}
-@media(prefers-reduced-motion:reduce){.swipe-front{transition:none}}
-/* Push 1.4.8 — two-way swipe on Add-sheet set rows: drag RIGHT
-   reveals a green Add parked behind the left edge, drag LEFT a red
-   Remove behind the right edge; releasing past the threshold commits
-   the action and the row springs back (no latched open state). The
-   front keeps touch-action:pan-y, so vertical scrolling of the sheet
-   is never hijacked. The parked actions are real buttons: keyboard
-   focus slides the front aside to reveal the focused one. */
-.aswipe-row{position:relative;overflow:hidden;border-radius:11px}
-.aswipe-act{position:absolute;top:0;bottom:0;width:84px;border:none;border-radius:0;color:#fff;font-weight:800;font-size:14px;cursor:pointer;z-index:0;padding:0}
-.aswipe-act.add{left:0;background:#16a34a}
-.aswipe-act.rem{right:0;background:#dc2626}
-@media (prefers-color-scheme: light){.aswipe-act.add{background:#15803d}.aswipe-act.rem{background:#b91c1c}}
-.aswipe-act:focus-visible{outline:2px solid #fff;outline-offset:-3px}
-.aswipe-front{position:relative;z-index:1;transition:transform .22s ease;touch-action:pan-y}
-.aswipe-row.dragging .aswipe-front{transition:none}
-@media(prefers-reduced-motion:reduce){.aswipe-front{transition:none}}
+/* Push 1.4.9 — Action buttons replace every swipe. One round
+   "Action" button sits at the right end of each set / category /
+   game row (Sets list + Add sheet); tapping it opens the single
+   shared popup menu (#actionMenu) anchored to the button. Set rows
+   in the Sets list pair a main open-button with the Action button
+   inside one .trow shell. */
+.act-btn{flex:0 0 auto;align-self:center;min-height:36px;min-width:64px;padding:5px 13px;border-radius:999px;border:1px solid var(--accent);background:var(--card2);color:var(--accent2);font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1.15;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.act-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.act-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.action-menu{position:fixed;z-index:600;min-width:196px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
+.action-menu[hidden]{display:none}
+.action-item{display:block;width:100%;min-height:42px;padding:8px 12px;border:none;background:none;color:var(--ink);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.action-item:hover,.action-item:focus-visible{background:var(--card2);outline:none}
+.action-item.danger{color:var(--danger)}
+.trow.set-row{cursor:default}
+.set-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--ink);text-align:left;cursor:pointer;padding:0;min-height:40px;font:inherit}
+.set-main .tg-name{flex:1 1 auto}
+.set-main:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 /* Push 1.4.8 — the Add sheet's own toast bar: the global toast sits
    under the modal dialog, so adds/removes made inside the sheet
    report here instead, with a reachable Undo button. */
@@ -406,7 +406,7 @@ body:not(.full-binder) .setfit .binder-wrap{overflow:hidden}
    keeps it) and the control stack shrinks to 36px. */
 @media(max-height:620px){
 .wrap{padding:0 6px 40px}
-.topbar-in{min-height:28px;height:auto;padding:2px 6px}
+.topbar-in{min-height:28px;height:auto;padding:2px 6px 2px 50px}
 .mark{width:22px;height:22px;min-height:22px}
 .brand b{font-size:12px}
 .topbar .pill{padding:2px 6px;font-size:10.5px}
@@ -543,8 +543,8 @@ body.in-set .topbar-in{display:none}
 body.in-set .topbar{background:transparent;border-bottom:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 body.in-set .tracktop{display:none}
 body.in-set .setfit{height:calc(100vh - 2px);height:calc(100dvh - 2px);padding-top:6px}
-.set-row-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px;margin:0 0 4px;min-width:0}
-.set-row-a .set-back{min-height:44px;padding:6px 14px;white-space:nowrap;flex:0 0 auto;font-size:14px}
+.set-row-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px;margin:0 0 4px;min-width:0;padding-left:46px}
+.set-row-a .set-back{min-height:44px;min-width:44px;padding:6px 10px;white-space:nowrap;flex:0 0 auto;font-size:20px;font-weight:800;line-height:1;display:grid;place-items:center}
 .set-title{flex:1 1 170px;min-width:0;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
 /* Stable header footprint across price states: the pill is a
    FIXED-width box (min-width sized for its longest text, "Prices
@@ -774,8 +774,7 @@ body.binder-fit .book{height:100%}
 .set-row-a [data-scanlink]::after{content:"📷";font-size:15px;line-height:1}
 }
 @media(max-width:560px){
-.set-row-a .set-back{font-size:0;min-width:38px;padding:4px 6px}
-.set-row-a .set-back::after{content:"←";font-size:15px;line-height:1}
+.set-row-a .set-back{min-width:38px;padding:4px 6px}
 }
 /* Push 1.4.3 (David 18:43–18:45) — two-row header with a ⋯ menu,
    prices pill AS the refresh control, overlay pocket labels, and
@@ -967,14 +966,27 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 #installHint[hidden]{display:none}
 #installHint .ih-text{flex:1 1 220px;font-size:13.5px}
 #installHint .ih-text span{color:var(--muted);font-size:13px}
+/* Home "Your sets" quick view (Push 1.4.9): compact block under the
+   Continue card — one row per tracked game/category with its
+   tracked-set count. Tapping a row opens that game's Sets list;
+   tapping the block (or its Add / Remove button) opens the
+   Add / Remove sets sheet. */
+#homeYourSets{cursor:pointer}
+#homeYourSets .ys-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#homeYourSets .ys-head h3{margin:0;font-size:15px}
+#homeYourSets .ys-row{margin-bottom:6px}
+#homeYourSets .ys-row:last-child{margin-bottom:0}
+#homeYourSets .ys-empty{color:var(--muted);font-size:13px;margin:0}
 </style>
 </head>
 <body>
+<button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
+<nav class="menu" id="mainMenu" aria-label="Sections" hidden><button type="button" class="menu-btn" data-goto="home">Home</button><button type="button" class="menu-btn" data-goto="tracker">Collection</button><button type="button" class="menu-btn" id="menuAddBtn">Add / Remove sets</button><button type="button" class="menu-btn" data-goto="scan">Scan a card</button><button type="button" class="menu-btn" data-goto="settings">Settings</button><button type="button" class="menu-btn" id="menuInstallBtn" hidden>Install app</button></nav>
+<div class="action-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
-<div class="brand"><button type="button" class="mark" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button><div><b>mAI collector</b><span>Scanner runs on this device</span></div></div>
+<div class="brand"><div><b>mAI collector</b><span>Scanner runs on this device</span></div></div>
 <div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="pill" id="lastRefresh">Prices: not refreshed yet</span><button type="button" class="btn primary" id="installBtn" hidden>Install app</button><button type="button" class="btn" id="refreshBtn">↻ Refresh prices</button></div>
 </div>
-<nav class="menu" id="mainMenu" aria-label="Sections" hidden><button type="button" class="menu-btn" data-goto="home">Home</button><button type="button" class="menu-btn" data-goto="tracker">Collection</button><button type="button" class="menu-btn" data-goto="settings">Settings</button></nav>
 </header>
 
 <div class="wrap"><div id="iosNotice" class="notice" hidden style="margin-top:10px"><b>Add to Home Screen first</b><p>Add mAI collector to your Home Screen first, then add your cards there — cards added in Safari won’t carry into the installed app.</p></div><div id="inappBanner" class="notice" hidden style="margin-top:10px"><b>Open in Chrome or Safari</b><p>For install, alerts, and camera, open this link in Chrome or Safari — this in-app browser can’t do those.</p></div>
@@ -984,6 +996,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <div id="homeEmptyNote" style="color:var(--muted);font-size:13px;max-width:460px">Start in 3 steps — 1) Add a set in Collection. 2) Tap the cards you own; each printing (Normal, Holo, Reverse Holo…) counts separately. 3) Prices update on their own. Tip: add mAI collector to your Home Screen so your collection is one tap away.</div></div>
 <div class="notice" id="installHint" hidden style="margin-bottom:10px"><span class="ih-text"><b>Install mAI collector as an app</b><br><span>Put it on your home screen — it opens full-screen like an app, with your collection one tap away.</span></span><button type="button" class="btn primary" id="installHintBtn">Install app</button><button type="button" class="btn" id="installHintDismiss">Not now</button></div>
 <button type="button" id="continueStrip" class="notice continue-card" style="margin-bottom:10px" hidden aria-label="Continue where you left off"></button>
+<div class="hero-card" id="homeYourSets" style="margin-bottom:10px" role="button" tabindex="0" aria-label="Your sets — tap to add or remove sets"></div>
 <div class="hero-card" style="margin-bottom:10px"><h3 style="margin:0 0 6px;font-size:15px">Do I own it?</h3><input type="text" id="globalSearch" placeholder="Search every card — name or set number (e.g. Heracross, FB11-006)…" aria-label="Search your collection and the card index" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="globalResults" style="display:grid;gap:6px;margin-top:8px"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Searches your collection plus the built-in card index — no set needs to be loaded first. <span id="snapChange"></span></p></div>
 <div class="list">
 <button class="row homerow" data-goto="tracker"><span class="grow"><b>Collection</b><small id="homeTrackerSub">Nothing tracked yet</small></span><span class="val" id="homeTrackerVal">$0.00</span><span class="arrow">›</span></button>
@@ -1047,7 +1060,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.8 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.9 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -1056,7 +1069,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 
 <div id="swipeHint" aria-hidden="true">‹</div>
 
-<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Swipe a set <b style="color:var(--ink)">right to add it</b>, <b style="color:var(--ink)">left to remove it</b> — or use a category’s Add all / Remove all buttons. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:12px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
+<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set’s <b style="color:var(--ink)">Action</b> button to add or remove it — or use a category’s Action for Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:12px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
 
 <dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
 
@@ -1157,7 +1170,7 @@ function trackedGroupIds(catId){
  (userCatalog.removed||[]).forEach(k=>{const parts=String(k).split(':');if(parts.length===2&&String(parts[0])===String(catId))ids.delete(String(parts[1]))});
  return ids;
 }
-function afterCatalogChange(){refreshGames();saveState();if(currentPanel==='tracker')renderTracker();const ad=document.getElementById('addDialog');if(ad&&ad.open)renderAddMenu()}
+function afterCatalogChange(){refreshGames();saveState();if(currentPanel==='tracker')renderTracker();if(typeof renderYourSets==='function')renderYourSets();const ad=document.getElementById('addDialog');if(ad&&ad.open)renderAddMenu()}
 function addGame(name){
  if(isGameAdded(name))return;
  userCatalog.games.push(name);
@@ -2453,6 +2466,10 @@ function syncMenu(){
   b.classList.toggle('on',on);
   if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
  });
+ // Install app rides in the drawer only while the header's own
+ // Install button is being offered (not installed / standalone).
+ const ib=document.getElementById('installBtn'),mi=document.getElementById('menuInstallBtn');
+ if(mi)mi.hidden=!ib||ib.hidden;
 }
 function closeMenu(){
  const m=document.getElementById('mainMenu'),btn=document.getElementById('menuBtn');
@@ -2469,6 +2486,14 @@ function closeMenu(){
   if(opening)syncMenu();
  });
  m.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',closeMenu));
+ // Add / Remove sets opens the Add sheet as an overlay over the
+ // current screen — closing the sheet returns to exactly this
+ // screen, scroll position and binder page untouched, because the
+ // sheet never navigates anywhere.
+ const ab=document.getElementById('menuAddBtn');
+ if(ab)ab.addEventListener('click',()=>{closeMenu();openAddMenu()});
+ const ib2=document.getElementById('menuInstallBtn');
+ if(ib2)ib2.addEventListener('click',()=>{closeMenu();const t=document.getElementById('installBtn');if(t)t.click()});
  document.addEventListener('click',e=>{
   if(!m.hidden&&!e.target.closest('#mainMenu')&&!e.target.closest('#menuBtn'))closeMenu();
  });
@@ -3789,6 +3814,8 @@ function renderCardDetail(){
  const sibImg=(()=>{const pc3=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;if(!pc3||!pc3.products)return numberSiblingArt(p,p.imageUrl||'');const sibs=pc3.products.filter(x=>x.imageUrl&&(String(x.productId)===String(p.productId)||(p.number&&String(x.number||'')===String(p.number)))).sort(printingSortCmp);const s=sibs.find(x=>x.imageUrl!==p.imageUrl)||sibs[0];return s?s.imageUrl:''})();
  const detailSrc=p.imageUrl||sibImg;
  body.innerHTML=`
+ <button type="button" class="menu-fab" id="detailMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
+ <nav class="detail-menu" id="detailMenu" aria-label="Sections" hidden><button type="button" class="menu-btn" data-dgoto="home">Home</button><button type="button" class="menu-btn" data-dgoto="tracker">Collection</button><button type="button" class="menu-btn" id="detailAddBtn">Add / Remove sets</button><button type="button" class="menu-btn" data-dgoto="scan">Scan a card</button><button type="button" class="menu-btn" data-dgoto="settings">Settings</button></nav>
  <div class="detail-stage${enterCls}" id="detailStage">
  ${detailSrc?`<img class="card-detail-img${has?'':' missing-img'}" src="${esc(detailSrc)}" alt="${esc(cleanDisplayName(p.name))}" draggable="false"${sibImg&&detailSrc!==sibImg?` data-sib="${esc(sibImg)}"`:''} onerror="pocketImgErr(this)" style="width:100%;max-height:44vh;object-fit:contain;background:var(--card2);border-radius:10px;display:block"><div class="pocket-empty pocket-fallback" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`:`<div class="pocket-empty" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`}
  ${multi?`<button type="button" class="detail-nav prev" data-dnav="-1" aria-label="Previous card in this set" ${idx<=0?'disabled':''}>‹</button><button type="button" class="detail-nav next" data-dnav="1" aria-label="Next card in this set" ${idx>=detailList.length-1?'disabled':''}>›</button>`:''}
@@ -3807,6 +3834,17 @@ function renderCardDetail(){
  const tg=body.querySelector('[data-ptoggle]');if(tg)tg.onclick=()=>{toggleProductCollected(p);renderCardDetail()};
  const add=body.querySelector('[data-dadd]');if(add)add.onclick=()=>{setProductQty(p,'c',1);renderCardDetail()};
  const cl=body.querySelector('#cardDetailClose');if(cl)cl.onclick=()=>document.getElementById('cardDialog').close();
+ // Push 1.4.9: the close-up carries the same fixed ☰ + drawer as
+ // every other screen (a modal dialog is a top layer, so the menu
+ // has to live inside it). Section picks close the close-up and
+ // navigate; Add / Remove stacks the sheet over the close-up, and
+ // Done returns right back to this card.
+ const dmb=body.querySelector('#detailMenuBtn'),dmn=body.querySelector('#detailMenu');
+ if(dmb&&dmn){
+  dmb.onclick=e=>{e.stopPropagation();const opening=dmn.hidden;dmn.hidden=!opening;dmb.setAttribute('aria-expanded',String(opening))};
+  dmn.querySelectorAll('[data-dgoto]').forEach(b=>b.onclick=()=>{const d=document.getElementById('cardDialog');if(d&&d.open)d.close();navigateTo(b.dataset.dgoto)});
+  const dab=body.querySelector('#detailAddBtn');if(dab)dab.onclick=()=>{dmn.hidden=true;dmb.setAttribute('aria-expanded','false');openAddMenu()};
+ }
  body.querySelectorAll('[data-dmove]').forEach(b=>b.onclick=()=>{const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;const q=pc2?pc2.products.find(x=>String(x.productId)===String(p.productId)&&String(x.subType||'')===String(b.dataset.dmove)):null;const it=findOwned(p);if(!q||!it)return;it.subType=q.subType||'';it.price=q.marketPrice||it.price;detailProduct=q;saveState();renderAll();renderCardDetail();toast('Moved your copy to '+(q.subType||'Normal')+'.')});
  const dc=body.querySelector('#detailCond');if(dc)dc.onchange=()=>{const it=findOwned(p);if(it){it.condition=dc.value;saveState();toast('Condition saved: '+dc.value)}};
  body.querySelectorAll('[data-dnav]').forEach(b=>b.onclick=()=>{if(lastDetailSwipe&&Date.now()-lastDetailSwipe<400)return;detailStep(+b.dataset.dnav)});
@@ -3905,116 +3943,229 @@ function trackedGroupsHTML(catId){
   return{groupId:isNaN(+gid)?gid:+gid,name:(pc&&pc.groupName)||('Set '+gid),abbreviation:''};
  });
  const sorted=sortGroupList(list,'new');
- return sorted.map(gr=>`<div class="swipe-row"><button type="button" class="swipe-remove" data-swipe-remove="${esc(String(catId))}:${esc(String(gr.groupId))}" data-swipe-name="${esc(gr.name||'Set')}" aria-label="Remove ${esc(gr.name||'Set')} from tracking">Remove</button><button type="button" class="trow tgroup swipe-front" data-tgroup="${gr.groupId}" data-tcat="${catId}" data-tgname="${esc(gr.name||'')}" data-tgabbr="${esc(gr.abbreviation||'')}"><span class="tg-name">${esc(gr.name||'Set')}</span><span class="tg-meta">${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)?groupReleaseDate(gr):''}</span><span class="tarrow">›</span></button></div>`).join('');
+ return sorted.map(gr=>`<div class="trow tgroup set-row"><button type="button" class="set-main" data-tgroup="${gr.groupId}" data-tcat="${catId}" data-tgname="${esc(gr.name||'')}" data-tgabbr="${esc(gr.abbreviation||'')}"><span class="tg-name">${esc(gr.name||'Set')}</span><span class="tg-meta">${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)?groupReleaseDate(gr):''}</span><span class="tarrow">›</span></button><button type="button" class="act-btn" data-action-btn data-act-kind="set" data-act-cat="${esc(String(catId))}" data-act-group="${esc(String(gr.groupId))}" data-act-name="${esc(gr.name||'Set')}" data-act-added="1" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(gr.name||'Set')}">Action</button></div>`).join('');
 }
-// ---------- Swipe to remove a tracked set (Push 1.4.6) ----------
-// Set removal lives HERE, in the Sets list — no longer in the binder's
-// ⋯ menu. A left swipe on a tracked set row reveals a red Remove
-// action; tapping it confirms first, then the set leaves tracking
-// with its collected/extras marks KEPT saved (Push 1.4.8: re-adding
-// the set restores them), and an Undo toast brings the set back
-// exactly. The drag only
-// engages when the gesture is clearly horizontal (|dx| past a 10px
-// threshold and dominant over |dy|); the front row keeps
-// touch-action:pan-y, so vertical scrolling is never hijacked and a
-// vertical drag simply scrolls the list (pointercancel resets us).
-// Rows spring back when swiped right, when another row opens, or when
-// the open row itself is tapped. The revealed Remove button is a real
-// <button>: keyboard focus on it opens its row, so the action is
-// reachable without any swipe.
-let openSwipeRow=null;
-let lastSwipeDrag={key:'',at:0};
-const SWIPE_W=92;
-function swipeKeyOf(front){return front?String(front.dataset.tcat)+':'+String(front.dataset.tgroup):''}
-function closeSwipeRow(row){if(!row)return;row.classList.remove('open');const f=row.querySelector('.swipe-front');if(f)f.style.transform='';if(openSwipeRow===row)openSwipeRow=null}
-function openSwipeRowFn(row){closeAllSwipeRows(row);row.classList.add('open');const f=row.querySelector('.swipe-front');if(f)f.style.transform='';openSwipeRow=row}
-function closeAllSwipeRows(except){document.querySelectorAll('.swipe-row.open').forEach(r=>{if(r!==except)closeSwipeRow(r)})}
-function swipeTapGuard(front){return lastSwipeDrag.key===swipeKeyOf(front)&&(Date.now()-lastSwipeDrag.at)<700}
-function wireSwipeRemove(body){
- if(body._swipeWired)return;body._swipeWired=true;
- let drag=null;
- body.addEventListener('pointerdown',e=>{
-  // Push 1.4.7: a press on the revealed Remove button is the button's
-  // alone — checked FIRST, before any row logic, so the press can
-  // never close the row or start a drag. With the row held still,
-  // the click that follows stays on the button and fires it.
-  if(e.target&&e.target.closest&&e.target.closest('.swipe-remove'))return;
-  const front=e.target&&e.target.closest?e.target.closest('.swipe-front'):null;
-  if(!front)return;
-  // Pressing any other row springs an open row shut.
-  const row=front.closest('.swipe-row');
-  closeAllSwipeRows(row&&row.classList.contains('open')?row:null);
-  if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
-  drag={front:front,row:row,startX:e.clientX,startY:e.clientY,active:false,base:row&&row.classList.contains('open')?-SWIPE_W:0};
- },{passive:true});
- body.addEventListener('pointermove',e=>{
-  if(!drag||!e.isPrimary)return;
-  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
-  if(!drag.active){
-   if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){drag.active=true;drag.row.classList.add('dragging');closeAllSwipeRows(drag.row)}
-   else if(Math.abs(dy)>10){drag=null;return}
-   else return;
+// ---------- Action popup (Push 1.4.9) ----------
+// Swipes are gone. Every set / category / game row carries one round
+// Action button; tapping it opens this one shared popup menu,
+// anchored to the button. The popup closes on an outside tap, on
+// Escape (refocusing the button), or after a choice; only one is
+// ever open. Items are real buttons: arrows move between them,
+// Enter/Space chooses. Removal everywhere keeps the set's marks
+// saved (re-adding restores them) and reports with an Undo toast.
+let actionAnchor=null;
+function actionMenuEl(){return document.getElementById('actionMenu')}
+function closeActionMenu(refocus){
+ const m=actionMenuEl();if(!m)return;
+ if(!m.hidden){m.hidden=true;m.innerHTML=''}
+ if(actionAnchor){actionAnchor.setAttribute('aria-expanded','false');if(refocus){try{actionAnchor.focus()}catch(e){}}}
+ actionAnchor=null;
+}
+function openActionMenu(anchor,items){
+ const m=actionMenuEl();if(!m||!items||!items.length)return;
+ if(actionAnchor===anchor&&!m.hidden){closeActionMenu(true);return}
+ closeActionMenu(false);
+ actionAnchor=anchor;anchor.setAttribute('aria-expanded','true');
+ // The popup must live in the same top layer as its anchor: inside
+ // the open <dialog> (Add sheet / card close-up) when the anchor is
+ // in there, else directly under <body>.
+ const dlg=anchor.closest?anchor.closest('dialog'):null;
+ (dlg||document.body).appendChild(m);
+ m.innerHTML=items.map((it,i)=>`<button type="button" class="action-item${it.danger?' danger':''}" role="menuitem" data-action-item="${i}">${esc(it.label)}</button>`).join('');
+ m.hidden=false;
+ items.forEach((it,i)=>{const b=m.querySelector('[data-action-item="'+i+'"]');if(b)b.onclick=()=>{closeActionMenu(false);it.run()}});
+ const r=anchor.getBoundingClientRect();const mw=m.offsetWidth,mh=m.offsetHeight;
+ let left=Math.min(Math.max(8,r.right-mw),Math.max(8,window.innerWidth-mw-8));
+ let top=r.bottom+6;if(top+mh>window.innerHeight-8)top=Math.max(8,r.top-mh-6);
+ m.style.left=left+'px';m.style.top=top+'px';
+ const first=m.querySelector('.action-item');if(first)first.focus();
+}
+// Catalog snapshots / Undo for the popup's bulk actions (the Sets
+// list reports through the global toast; the Add sheet has its own
+// addSnapshot/addMenuToast pair below).
+function catalogSnapshot(){return{items:JSON.parse(JSON.stringify(items)),catalog:JSON.parse(JSON.stringify(userCatalog))}}
+function catalogRestore(snap){items=snap.items;userCatalog=snap.catalog;refreshGames();saveState();renderAll()}
+let catUndoTimer=null;
+function catalogUndoToast(msg,snap){
+ const el=document.getElementById('toast');if(!el)return;
+ el.innerHTML=esc(msg)+' <button type="button" id="catUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
+ el.classList.add('show');
+ const b=document.getElementById('catUndoBtn');if(b)b.onclick=()=>{catalogRestore(snap);toast('Restored.')};
+ if(catUndoTimer)clearTimeout(catUndoTimer);catUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
+}
+// Untrack every tracked set in the given categories (keep-marks
+// tombstones, exactly like removeGroup). Returns how many left.
+function untrackSets(catIds){
+ let n=0;
+ catIds.forEach(catId=>{[...trackedGroupIds(catId)].forEach(gid=>{userCatalog.groups=userCatalog.groups.filter(y=>!(String(y.catId)===String(catId)&&String(y.groupId)===String(gid)));const rk=String(catId)+':'+String(gid);if(!Array.isArray(userCatalog.removed))userCatalog.removed=[];if(userCatalog.removed.indexOf(rk)===-1)userCatalog.removed.push(rk);n++})});
+ return n;
+}
+async function treeAddAllSets(catIds,label){
+ const snap=catalogSnapshot();snapshotBeforeAction();let added=0;
+ for(const catId of catIds){
+  await loadGroupsFor(catId);
+  const gc=groupCache[catId];if(!gc||gc.status!=='ready')continue;
+  if(!isCatAdded(catId)){const info=catInfo(catId);userCatalog.cats.push({id:isNaN(+catId)?catId:+catId,name:info?info.name:''})}
+  gc.groups.filter(gr=>!isFutureGroup(gr)).forEach(gr=>{if(isGroupAdded(catId,gr.groupId))return;userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''});if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(gr.groupId));added++});
+ }
+ if(added){afterCatalogChange();catalogUndoToast('Added '+added+' set'+(added===1?'':'s')+' of '+label+'.',snap)}
+ else toast('Every released set of '+label+' is already tracked.');
+}
+function treeRemoveAllSets(catIds,label){
+ const total=catIds.reduce((s,c)=>s+trackedGroupIds(c).size,0);
+ if(!total)return;
+ confirmAction('Remove all '+total+' tracked set'+(total===1?'':'s')+' of '+label+' from your Collection list? Your collected and extras marks stay saved and come back if you re-add the sets.',()=>{
+  const snap=catalogSnapshot();snapshotBeforeAction();
+  untrackSets(catIds);afterCatalogChange();
+  catalogUndoToast('Removed all sets of '+label+' — marks stay saved.',snap);
+ },'Remove all sets?','Remove all sets');
+}
+// Game-level Add all / Remove all for the mAI collection section's
+// game rows — one snapshot, one confirm, one toast across all of
+// the game's categories.
+async function sheetGameAddAll(catIds,label){
+ const snap=addSnapshot();snapshotBeforeAction();let added=0;
+ for(const catId of catIds){
+  await loadGroupsFor(catId);
+  const gc=groupCache[catId];if(!gc||gc.status!=='ready')continue;
+  if(!isCatAdded(catId)){const info=catInfo(catId);userCatalog.cats.push({id:isNaN(+catId)?catId:+catId,name:info?info.name:''})}
+  gc.groups.filter(gr=>!isFutureGroup(gr)).forEach(gr=>{if(isGroupAdded(catId,gr.groupId))return;userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''});if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(gr.groupId));added++});
+ }
+ afterCatalogChange();
+ addMenuToast(added?('Added '+added+' set'+(added===1?'':'s')+' of '+label+'.'):('Every released set of '+label+' is already tracked.'),added?snap:null);
+}
+function sheetGameRemoveAll(catIds,label){
+ const total=catIds.reduce((s,c)=>s+trackedGroupIds(c).size,0);if(!total)return;
+ confirmAction('Remove all '+total+' tracked set'+(total===1?'':'s')+' of '+label+' from your Collection list? Your collected and extras marks stay saved and come back if you re-add the sets.',()=>{
+  const snap=addSnapshot();snapshotBeforeAction();
+  untrackSets(catIds);afterCatalogChange();
+  addMenuToast('Removed all sets of '+label+' — marks stay saved.',snap);
+ },'Remove all sets?','Remove all sets');
+}
+// Your-own (custom) set add / remove, used by the Action popup on
+// the Add sheet's custom rows — same behaviour the old per-row
+// Add / Remove buttons had.
+function customAddSet(catId,groupId){
+ const f=findCustomSet(catId,groupId);if(!f)return;
+ const snap=addSnapshot();snapshotBeforeAction();
+ if(!userCatalog.cats.some(x=>String(x.id)===String(catId)))userCatalog.cats.push({id:catId,name:f.game.name});
+ if(!isGroupAdded(catId,groupId))userCatalog.groups.push({catId:catId,groupId:groupId,name:f.set.name,abbreviation:f.set.code||''});
+ if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(groupId));
+ afterCatalogChange();
+ addMenuToast('Set added — it’s in Collection under '+f.game.name+'.',snap);
+}
+function customRemoveSet(catId,groupId){
+ const f=findCustomSet(catId,groupId);
+ confirmAction('Remove “'+(f?f.set.name:'this set')+'” from your Collection list? The set, its cards, and your marks stay saved — it comes back if you re-add it.',()=>removeGroup(catId,groupId));
+}
+// Open a tracked set's binder — shared by the Sets-list row tap and
+// the Action popup's "Open set".
+function openTrackedSet(catId,gid){
+ const g=GAMES.find(x=>x.cats.some(c=>String(c.id)===String(catId)));if(!g)return;
+ const cat=g.cats.find(c=>String(c.id)===String(catId));
+ const gc=groupCache[catId];const gr=gc&&gc.status==='ready'?gc.groups.find(x=>String(x.groupId)===String(gid)):null;
+ let name='',abbr='';
+ if(gr){name=gr.name||'';abbr=gr.abbreviation||''}
+ else{const ug=userCatalog.groups.find(x=>String(x.catId)===String(catId)&&String(x.groupId)===String(gid));if(ug){name=ug.name||'';abbr=ug.abbreviation||''}
+ else{const cf=(typeof findCustomSet==='function')?findCustomSet(catId,gid):null;if(cf){name=cf.set.name||'';abbr=cf.set.code||''}
+ else{const pc=productCache[catId+':'+gid];if(pc&&pc.groupName)name=pc.groupName}}}
+ nav.game=g.name;nav.cat=cat;
+ nav.group={groupId:isNaN(+gid)?gid:+gid,name:name,abbreviation:abbr};
+ visitedGroups[catId+':'+nav.group.groupId]=true;binderPage=0;trackerView=null;groupSearch="";continueTarget=null;
+ if(currentPanel!=='tracker')showPanel('tracker');
+ renderTracker();pushHistory();
+}
+// "Open set" from inside the Add sheet (or the close-up under it):
+// close the sheet(s) first, then open the set — the sheet is an
+// overlay, so the screen underneath was never touched.
+function openSetFromSheet(catId,gid){
+ const ad=document.getElementById('addDialog');if(ad&&ad.open)ad.close();
+ const cd=document.getElementById('cardDialog');if(cd&&cd.open)cd.close();
+ openTrackedSet(catId,gid);
+}
+// The popup's items for one Action button, by row kind and state.
+function actionItemsFor(btn){
+ const kind=btn.dataset.actKind,catId=btn.dataset.actCat,groupId=btn.dataset.actGroup,name=btn.dataset.actName||'this set';
+ const inSheet=!!(btn.closest&&btn.closest('#addDialog'));
+ const items=[];
+ if(kind==='set'){
+  const added=btn.dataset.actAdded==='1';
+  if(inSheet){
+   if(added){items.push({label:'Remove set',danger:true,run:()=>addMenuRemoveSet(catId,groupId,name)});items.push({label:'Open set',run:()=>openSetFromSheet(catId,groupId)})}
+   else items.push({label:'Add set',run:()=>addMenuAddSet(catId,groupId)});
+  } else {
+   items.push({label:'Remove set',danger:true,run:()=>removeTrackedSet(catId,groupId,name)});
+   items.push({label:'Open set',run:()=>openTrackedSet(catId,groupId)});
   }
-  const x=Math.max(-SWIPE_W,Math.min(0,drag.base+dx));
-  drag.front.style.transform='translateX('+x+'px)';
- },{passive:true});
- const endDrag=e=>{
-  if(!drag)return;
-  const d=drag;drag=null;
-  if(!d.active)return;
-  d.row.classList.remove('dragging');
-  const dx=e&&typeof e.clientX==='number'?e.clientX-d.startX:0;
-  const x=d.base+dx;
-  lastSwipeDrag={key:swipeKeyOf(d.front),at:Date.now()}; // the click trailing this drag must not navigate / toggle
-  if(x<-SWIPE_W/2)openSwipeRowFn(d.row);else closeSwipeRow(d.row);
- };
- body.addEventListener('pointerup',endDrag,{passive:true});
- body.addEventListener('pointercancel',()=>{if(drag){drag.row.classList.remove('dragging');drag.front.style.transform='';drag=null}},{passive:true});
- body.addEventListener('click',e=>{
-  const b=e.target&&e.target.closest?e.target.closest('[data-swipe-remove]'):null;
-  if(!b)return;
-  e.stopPropagation();
-  // catId may itself contain ':' (custom sets: 'cust:<gid>'), so the
-  // ids are read back off the row's front button, never split-parsed.
-  const row=b.closest('.swipe-row');const front=row?row.querySelector('.swipe-front'):null;
-  if(!front)return;
-  closeSwipeRow(row);
-  removeTrackedSet(front.dataset.tcat,front.dataset.tgroup,b.dataset.swipeName||front.dataset.tgname||'this set');
- });
- body.addEventListener('focusin',e=>{
-  const b=e.target&&e.target.closest?e.target.closest('[data-swipe-remove]'):null;
-  if(!b)return;
-  const row=b.closest('.swipe-row');if(row)openSwipeRowFn(row); // keyboard path: focusing Remove reveals it
- });
+  return items;
+ }
+ if(kind==='custom-set'){
+  const added=btn.dataset.actAdded==='1';
+  if(added){items.push({label:'Remove set',danger:true,run:()=>customRemoveSet(catId,groupId)});items.push({label:'Open set',run:()=>openSetFromSheet(catId,groupId)})}
+  else items.push({label:'Add set',run:()=>customAddSet(catId,groupId)});
+  return items;
+ }
+ if(kind==='category'){
+  const tracked=trackedGroupIds(catId).size;
+  if(inSheet){
+   items.push({label:'Add all sets',run:()=>addAllSetsForCategory(catId)});
+   if(tracked)items.push({label:'Remove all sets',danger:true,run:()=>removeAllSetsForCategory(catId)});
+  } else {
+   const label=btn.dataset.actName||'this category';
+   items.push({label:'Add all sets',run:()=>treeAddAllSets([catId],label)});
+   if(tracked)items.push({label:'Remove all sets',danger:true,run:()=>treeRemoveAllSets([catId],label)});
+   items.push({label:'Remove category',danger:true,run:()=>{confirmAction('Remove “'+label+'” from your Collection list? Cards you’ve already collected stay in your totals.',()=>removeCat(catId))}});
+  }
+  return items;
+ }
+ if(kind==='game'){
+  const gameName=btn.dataset.actGame||'this game';
+  const catIds=(btn.dataset.actCats||'').split(',').filter(Boolean);
+  const tracked=catIds.reduce((s,c)=>s+trackedGroupIds(c).size,0);
+  if(inSheet){
+   items.push({label:'Add all sets',run:()=>sheetGameAddAll(catIds,gameName)});
+   if(tracked)items.push({label:'Remove all sets',danger:true,run:()=>sheetGameRemoveAll(catIds,gameName)});
+  } else {
+   items.push({label:'Add all sets',run:()=>treeAddAllSets(catIds,gameName)});
+   if(tracked)items.push({label:'Remove all sets',danger:true,run:()=>treeRemoveAllSets(catIds,gameName)});
+   items.push({label:'Remove game',danger:true,run:()=>{confirmAction('Remove “'+gameName+'” from your Collection list? Cards you’ve already collected stay in your totals.',()=>{const g=GAMES.find(x=>x.name===gameName);if(g&&g.solo)removeCat(g.cats[0].id);else removeGame(gameName)})}});
+  }
+  return items;
+ }
+ return items;
 }
-// Push 1.4.7 — the Remove button's own pointer shield. Live check
-// (2026-12-06) found MOUSE clicks on the revealed Remove button
-// failing: the press reached the row handlers, the row closed on
-// pointer-down, and the click retargeted to the row front (closing
-// it or opening the set) — only keyboard Enter, which fires a click
-// with no pointer sequence, opened the confirm dialog. Each Remove
-// button is therefore wired directly at render time (see
-// renderTrackerTree): its pointerdown / pointerup stop at the
-// button, so no row handler — drag, tap-to-close, tree tap — ever
-// sees the press, the row stays exactly where it was, and the
-// button's own click opens the confirm dialog for mouse and touch
-// alike. stopPropagation on the click also keeps the delegated
-// body click handler above from firing a second time.
-function wireSwipeRemoveButton(b){
- if(b._swipeBtnWired)return;b._swipeBtnWired=true;
- const shield=e=>{e.stopPropagation()};
- b.addEventListener('pointerdown',shield);
- b.addEventListener('pointerup',shield);
- b.addEventListener('click',e=>{
-  e.stopPropagation();
-  // Same id read-back as the delegated handler: ids come off the
-  // row's front button, never split-parsed off the data attribute.
-  const row=b.closest('.swipe-row');const front=row?row.querySelector('.swipe-front'):null;
-  if(!front)return;
-  closeSwipeRow(row);
-  removeTrackedSet(front.dataset.tcat,front.dataset.tgroup,b.dataset.swipeName||front.dataset.tgname||'this set');
- });
-}
+// Action buttons are wired once, in the capture phase, so a tap on
+// one can never also toggle / open the row it sits in (some rows are
+// <button>s carrying a nested span.act-btn). Span buttons (inside
+// row <button>s) open on Enter/Space keydown as well.
+document.addEventListener('click',e=>{
+ const b=e.target&&e.target.closest?e.target.closest('[data-action-btn]'):null;
+ if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ openActionMenu(b,actionItemsFor(b));
+},true);
+document.addEventListener('keydown',e=>{
+ const b=e.target&&e.target.closest?e.target.closest('[data-action-btn]'):null;
+ if(b&&b.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();openActionMenu(b,actionItemsFor(b))}
+},true);
+document.addEventListener('pointerdown',e=>{
+ const m=actionMenuEl();if(!m||m.hidden)return;
+ if(e.target&&e.target.closest&&(e.target.closest('#actionMenu')||e.target.closest('[data-action-btn]')))return;
+ closeActionMenu(false);
+},true);
+document.addEventListener('keydown',e=>{
+ const m=actionMenuEl();if(!m||m.hidden)return;
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeActionMenu(true)}
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  const items=[...m.querySelectorAll('.action-item')];if(!items.length)return;
+  e.preventDefault();
+  let i=items.indexOf(document.activeElement);
+  i=e.key==='ArrowDown'?(i+1)%items.length:(i-1+items.length)%items.length;
+  items[i].focus();
+ } else if(e.key==='Tab'){closeActionMenu(false)}
+});
+window.addEventListener('resize',()=>closeActionMenu(false));
+['addDialog','cardDialog'].forEach(id=>{const d=document.getElementById(id);if(d)d.addEventListener('cancel',e=>{const m=actionMenuEl();if(m&&!m.hidden){e.preventDefault();closeActionMenu(true)}})});
 let setUndoTimer=null;
 function removeTrackedSet(catId,groupId,name){
  const label=name||'this set';
@@ -4073,9 +4224,8 @@ function wireTreeTap(body){
  body.addEventListener('pointerdown',e=>{
   downKey=null;
   if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
-  // A tap on a row's Remove control removes — it must never toggle.
-  if(e.target&&e.target.closest&&e.target.closest('.tremove'))return;
-  if(e.target&&e.target.closest&&e.target.closest('.swipe-remove'))return; // Push 1.4.7: a set row's swipe Remove button, likewise
+  // A tap on a row's Action button opens its popup — it must never toggle.
+  if(e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return;
   const row=e.target&&e.target.closest?e.target.closest('[data-tgame],[data-tcat],[data-tgroup]'):null;
   downKey=treeRowKey(row);downX=e.clientX;downY=e.clientY;
  },{passive:true});
@@ -4116,7 +4266,7 @@ function renderTrackerTree(body){
    const cOpen=treeOpen.cats[c.id]!==undefined?treeOpen.cats[c.id]:(treeOpen.games[g.name]===true||treeCatOpen(c));treeOpen.cats[c.id]=cOpen;treeOpen.games[g.name]=cOpen; // a tree left expanded at the old game level stays expanded; after that the category flag alone rules, so the row can still collapse
    const trackedCount=trackedGroupIds(c.id).size;
    const setCount=trackedCount?` · ${trackedCount} tracked`:'';
-   html+=`<div class="tnode"><button type="button" class="trow tcat tsolo" data-tcat="${c.id}" aria-expanded="${cOpen}"><span class="tchev">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span><span class="tremove" data-tremove-cat="${c.id}" role="button" aria-label="Remove ${esc(c.display||c.name)} from your Collection">Remove</span></button>`;
+   html+=`<div class="tnode"><button type="button" class="trow tcat tsolo" data-tcat="${c.id}" aria-expanded="${cOpen}"><span class="tchev">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span><span class="act-btn" data-action-btn data-act-kind="category" data-act-cat="${esc(String(c.id))}" data-act-name="${esc(c.display||c.name)}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(c.display||c.name)}">Action</span></button>`;
    if(cOpen){
     if(!gc)loadGroupsFor(c.id);
     html+=`<div class="tkids tk-group tk-flat">`;
@@ -4127,7 +4277,7 @@ function renderTrackerTree(body){
    continue;
   }
   const gOpen=treeGameOpen(g);treeOpen.games[g.name]=gOpen; // write the rendered state back, so the stored state always matches the arrow on screen
-  html+=`<div class="tnode"><button type="button" class="trow tgame" data-tgame="${esc(g.name)}" aria-expanded="${gOpen}"><span class="tchev">${gOpen?'▾':'▸'}</span><span class="tg-name">${esc(g.name)}</span><span class="tg-meta">${g.cats.length} ${g.cats.length===1?'category':'categories'} · ${g.cats.map(c=>esc(c.display||c.name)).join(' · ')}</span><span class="tremove" data-tremove-game="${esc(g.name)}" role="button" aria-label="Remove ${esc(g.name)} from your Collection">Remove</span></button>`;
+  html+=`<div class="tnode"><button type="button" class="trow tgame" data-tgame="${esc(g.name)}" aria-expanded="${gOpen}"><span class="tchev">${gOpen?'▾':'▸'}</span><span class="tg-name">${esc(g.name)}</span><span class="tg-meta">${g.cats.length} ${g.cats.length===1?'category':'categories'} · ${g.cats.map(c=>esc(c.display||c.name)).join(' · ')}</span><span class="act-btn" data-action-btn data-act-kind="game" data-act-game="${esc(g.name)}" data-act-cats="${esc(g.cats.map(c=>String(c.id)).join(','))}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(g.name)}">Action</span></button>`;
   if(gOpen){
    html+=`<div class="tkids">`;
    for(const c of g.cats){
@@ -4135,7 +4285,7 @@ function renderTrackerTree(body){
     const cOpen=treeCatOpen(c);treeOpen.cats[c.id]=cOpen; // write the rendered state back, so the stored state always matches the arrow on screen
     const trackedCount=trackedGroupIds(c.id).size;
     const setCount=trackedCount?` · ${trackedCount} tracked`:'';
-    html+=`<div class="tnode"><button type="button" class="trow tcat" data-tcat="${c.id}" aria-expanded="${cOpen}"><span class="tchev">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span>${g.solo?'':`<span class="tremove" data-tremove-cat="${c.id}" role="button" aria-label="Remove ${esc(c.display||c.name)} from your Collection">Remove</span>`}</button>`;
+    html+=`<div class="tnode"><button type="button" class="trow tcat" data-tcat="${c.id}" aria-expanded="${cOpen}"><span class="tchev">${cOpen?'▾':'▸'}</span><span class="tg-name">${esc(c.display||c.name)}</span><span class="tg-meta">${setCount}</span><span class="act-btn" data-action-btn data-act-kind="category" data-act-cat="${esc(String(c.id))}" data-act-name="${esc(c.display||c.name)}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(c.display||c.name)}">Action</span></button>`;
     if(cOpen){
      // Only tracked sets show. The full groups list still loads in
      // the background (names / dates for the tracked rows sharpen
@@ -4154,51 +4304,31 @@ function renderTrackerTree(body){
  html+=`</div>`;
  body.innerHTML=html;
  wireTreeTap(body);
- wireSwipeRemove(body);
- body.querySelectorAll('[data-swipe-remove]').forEach(wireSwipeRemoveButton); // Push 1.4.7: the button's own pointer shield
  wireCollTabs(body);
  body.querySelectorAll('[data-addlink]').forEach(b=>b.onclick=()=>openAddMenu());
- body.querySelectorAll('[data-tremove-game]').forEach(el=>el.addEventListener('click',e=>{
-  e.stopPropagation();
-  const g=GAMES.find(x=>x.name===el.dataset.tremoveGame);
-  confirmAction(`Remove “${el.dataset.tremoveGame}” from your Collection list? Cards you’ve already collected stay in your totals.`,()=>{
-   if(g&&g.solo)removeCat(g.cats[0].id);else removeGame(el.dataset.tremoveGame);
-  });
- }));
- body.querySelectorAll('[data-tremove-cat]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();const c=GAMES.flatMap(g=>g.cats).find(x=>String(x.id)===String(el.dataset.tremoveCat));confirmAction(`Remove “${c?(c.display||c.name):'this category'}” from your Collection list? Cards you’ve already collected stay in your totals.`,()=>removeCat(el.dataset.tremoveCat))}));
- body.querySelectorAll('[data-tgame]').forEach(b=>b.onclick=()=>{
+ body.querySelectorAll('[data-tgame]').forEach(b=>b.onclick=e=>{
+  if(e&&e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return; // the Action span's popup, never a toggle
   if(treeTapGuardHit('g:'+b.dataset.tgame))return; // this tap already toggled on pointerup
   toggleGameRow(b.dataset.tgame);
  });
- body.querySelectorAll('[data-tcat]').forEach(b=>b.onclick=()=>{
+ body.querySelectorAll('[data-tcat]').forEach(b=>b.onclick=e=>{
+  if(e&&e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return; // the Action span's popup, never a toggle
   if(treeTapGuardHit('c:'+b.dataset.tcat))return; // this tap already toggled on pointerup
   toggleCatRow(b.dataset.tcat);
  });
- body.querySelectorAll('[data-tgroup]').forEach(b=>b.onclick=e=>{
-  if(e&&e.target&&e.target.closest&&e.target.closest('.swipe-remove'))return; // Push 1.4.7: a click on Remove never navigates / closes via the row
-  if(swipeTapGuard(b))return; // Push 1.4.8: this click trailed a swipe drag — swallow it BEFORE the open-row check, so a drag that opened the row doesn't instantly close it again; a genuine later tap still falls through and closes it
-  const wrap=b.closest('.swipe-row');
-  if(wrap&&wrap.classList.contains('open')){closeSwipeRow(wrap);return} // tapping an open row springs it shut instead of opening the set
-  const catId=b.dataset.tcat,gid=b.dataset.tgroup;
-  const g=GAMES.find(x=>x.cats.some(c=>String(c.id)===String(catId)));if(!g)return;
-  const cat=g.cats.find(c=>String(c.id)===String(catId));
-  // The row itself carries the set's name / abbreviation, so a
-  // tracked set opens at once — it never waits on the category's
+ body.querySelectorAll('[data-tgroup]').forEach(b=>b.onclick=()=>{
+  // A tracked set opens at once — it never waits on the category's
   // full groups list (which the tree no longer renders anyway).
-  const gc=groupCache[catId];const gr=gc&&gc.status==='ready'?gc.groups.find(x=>String(x.groupId)===String(gid)):null;
-  nav.game=g.name;nav.cat=cat;
-  nav.group=gr?{groupId:gr.groupId,name:gr.name,abbreviation:gr.abbreviation||''}:{groupId:isNaN(+gid)?gid:+gid,name:b.dataset.tgname||'',abbreviation:b.dataset.tgabbr||''};
-  visitedGroups[catId+':'+nav.group.groupId]=true;binderPage=0;trackerView=null;groupSearch="";continueTarget=null;
-  renderTracker();pushHistory();
+  openTrackedSet(b.dataset.tcat,b.dataset.tgroup);
  });
 }
 // ---------- Add menu (the full tcgcsv catalog, on demand) ----------
 // Opening the menu is the ONLY thing that fetches the categories list.
 // Expanding a category in the menu fetches that category's groups
-// (loadGroupsFor — cached after). Push 1.4.8 layout, top to bottom:
+// (loadGroupsFor — cached after). Layout, top to bottom:
 // search box → mAI collection (what's already added) → Add your own
-// category → Categories. Set rows swipe right to add / left to
-// remove; category rows carry Add all / Remove all buttons; every
+// category → Categories. Every set / category / game row carries an
+// Action button whose popup holds its Add / Remove choices; every
 // add lands in userCatalog, saves to localStorage, and can be
 // removed again from here or from the tree.
 let addSearch="";let addOpenCats={};
@@ -4220,18 +4350,18 @@ function openAddMenu(){
  renderAddMenu();
  if(categoryCache.status!=='ready')loadLiveCategories().then(()=>renderAddMenu());
 }
-// Push 1.4.8: one set row of the Add sheet. Released sets (and sets
-// already tracked) ride in a two-way swipe shell — swipe right to
-// add, left to remove; the parked Add / Remove are real buttons, so
-// keyboard focus reveals and activates them too. Future-dated sets
-// can't be added (tcgcsv lists them before their card list exists),
-// so an untracked one renders as a plain marked row in its A→Z slot.
+// Push 1.4.9: one set row of the Add sheet — name, meta, the
+// "Added" state chip, and one round Action button whose popup
+// holds Add set / Remove set (+ Open set when tracked).
+// Future-dated sets can't be added (tcgcsv lists them before their
+// card list exists), so an untracked one renders as a plain marked
+// row in its A→Z slot.
 function addSetRowHTML(catId,gr){
- const added=isGroupAdded(catId,gr.groupId);
+ const added=isGroupAdded(catId,gr.groupId)||trackedGroupIds(catId).has(String(gr.groupId));
  const meta=`${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)}`;
  const future=isFutureGroup(gr);
  if(future&&!added)return `<div class="row" style="padding:7px 9px;opacity:.75"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}Releases ${groupReleaseDate(gr)} · No card list yet</small></div><span class="badge">Not yet released</span></div>`;
- return `<div class="aswipe-row"><button type="button" class="aswipe-act add" data-aswipe-add aria-label="Add ${esc(gr.name||'this set')}">Add</button><button type="button" class="aswipe-act rem" data-aswipe-rem aria-label="Remove ${esc(gr.name||'this set')}">Remove</button><div class="row aswipe-front" style="padding:7px 9px" data-aswipe-front data-acat="${esc(String(catId))}" data-agroup="${esc(String(gr.groupId))}" data-aname="${esc(gr.name||'Set')}"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${meta}</small></div>${future?`<span class="badge">Not yet released</span>`:''}${added?`<span class="badge">Added</span>`:''}</div></div>`;
+ return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${meta}</small></div>${future?`<span class="badge">Not yet released</span>`:''}${added?`<span class="badge">Added</span>`:''}<button type="button" class="act-btn" data-action-btn data-act-kind="set" data-act-cat="${esc(String(catId))}" data-act-group="${esc(String(gr.groupId))}" data-act-name="${esc(gr.name||'Set')}" data-act-added="${added?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(gr.name||'Set')}">Action</button></div>`;
 }
 function addGroupRowsHTML(catId){
  const gc=groupCache[catId];
@@ -4264,11 +4394,11 @@ function trackedSetInfos(catId){
  list.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
  return list;
 }
-// Push 1.4.8: the "mAI collection" section — the games / categories
-// already added, each expandable to its tracked sets, which keep the
-// same two-way swipe (right add / left remove) as the Categories
-// section below. Games and categories come from GAMES (already A→Z);
-// categories and sets are re-sorted A→Z for this page.
+// The "mAI collection" section — the games / categories already
+// added, each expandable to its tracked sets, with the same Action
+// buttons as the Categories section below. Games and categories
+// come from GAMES (already A→Z); categories and sets are re-sorted
+// A→Z for this page.
 function maiCollectionHTML(){
  const q=addSearch.trim().toLowerCase();
  const match=s=>!q||String(s||'').toLowerCase().indexOf(q)>-1;
@@ -4284,16 +4414,16 @@ function maiCollectionHTML(){
    any=true;
    const key=String(c.id);
    const open=!!maiOpenCats[key]||(!!q&&shownSets.length>0);
-   let block=`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="trow tcat" style="margin-left:0;flex:1;min-width:0" data-mai-toggle="${esc(key)}" aria-expanded="${open}"><span class="tchev">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.display||c.name)}</span><span class="addcat-meta">${sets.length?sets.length+' set'+(sets.length===1?'':'s')+' tracked':'No sets tracked yet'}</span></span></button></div>`;
+   let block=`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="trow tcat" style="margin-left:0;flex:1;min-width:0" data-mai-toggle="${esc(key)}" aria-expanded="${open}"><span class="tchev">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.display||c.name)}</span><span class="addcat-meta">${sets.length?sets.length+' set'+(sets.length===1?'':'s')+' tracked':'No sets tracked yet'}</span></span></button><button type="button" class="act-btn" data-action-btn data-act-kind="category" data-act-cat="${esc(key)}" data-act-name="${esc(c.display||c.name)}" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(c.display||c.name)}">Action</button></div>`;
    if(open)block+=`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${shownSets.length?shownSets.map(gr=>addSetRowHTML(c.id,gr)).join(''):`<div class="tnote">No sets tracked in this category yet — add them from Categories below.</div>`}</div>`;
    catsHTML+=`<div class="tnode">${block}</div>`;
   }
   if(!catsHTML)continue;
   if(g.cats.length===1){h+=catsHTML;continue}
   const gOpen=!!maiOpenGames[g.name]||!!q;
-  h+=`<div class="tnode"><button type="button" class="trow tgame" style="margin-left:0" data-mai-gtoggle="${esc(g.name)}" aria-expanded="${gOpen}"><span class="tchev">${gOpen?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(g.name)}</span><span class="addcat-meta">${g.cats.length} categories</span></span></button>${gOpen?`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${catsHTML}</div>`:''}</div>`;
+  h+=`<div class="tnode"><button type="button" class="trow tgame" style="margin-left:0" data-mai-gtoggle="${esc(g.name)}" aria-expanded="${gOpen}"><span class="tchev">${gOpen?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(g.name)}</span><span class="addcat-meta">${g.cats.length} categories</span></span><span class="act-btn" data-action-btn data-act-kind="game" data-act-game="${esc(g.name)}" data-act-cats="${esc(g.cats.map(c=>String(c.id)).join(','))}" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(g.name)}">Action</span></button>${gOpen?`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${catsHTML}</div>`:''}</div>`;
  }
- if(!any)h+=`<div class="tnote">Nothing added yet — swipe right on a set under Categories below to add it, or tap a category’s Add all.</div>`;
+ if(!any)h+=`<div class="tnote">Nothing added yet — tap a set’s Action button under Categories below to add it, or use a category’s Action for Add all.</div>`;
  return h;
 }
 // ---------- Add-sheet actions (Push 1.4.8) ----------
@@ -4370,75 +4500,6 @@ function removeAllSetsForCategory(catId){
   addMenuToast('Removed all sets of '+label+' — marks stay saved.',snap);
  },'Remove all sets?','Remove all sets');
 }
-// Two-way swipe wiring for Add-sheet set rows, delegated on #addBody
-// so it survives the sheet's innerHTML re-renders. Same gesture
-// discipline as the Sets list: the drag engages only when clearly
-// horizontal (|dx| past 10px and dominant over |dy|), the front
-// keeps touch-action:pan-y so vertical scrolling is never hijacked,
-// and the row springs back on release — past ±52px the released side
-// commits (right = add, left = remove). A drag's trailing click is
-// swallowed by the capture-phase guard on the dialog below, so it
-// can never land on a re-rendered row or toggle a category.
-const ASWIPE_W=84,ASWIPE_COMMIT=52;
-let lastAddSwipeAt=0;
-function wireAddSwipe(body){
- if(body._addSwipeWired)return;body._addSwipeWired=true;
- let drag=null;
- body.addEventListener('pointerdown',e=>{
-  if(e.target&&e.target.closest&&e.target.closest('.aswipe-act'))return; // a parked Add/Remove press is the button's alone
-  const front=e.target&&e.target.closest?e.target.closest('[data-aswipe-front]'):null;
-  if(!front)return;
-  if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
-  drag={front:front,row:front.closest('.aswipe-row'),startX:e.clientX,startY:e.clientY,active:false};
- },{passive:true});
- body.addEventListener('pointermove',e=>{
-  if(!drag||!e.isPrimary)return;
-  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
-  if(!drag.active){
-   if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){drag.active=true;drag.row.classList.add('dragging')}
-   else if(Math.abs(dy)>10){drag=null;return}
-   else return;
-  }
-  const x=Math.max(-ASWIPE_W,Math.min(ASWIPE_W,dx));
-  drag.front.style.transform='translateX('+x+'px)';
- },{passive:true});
- const endDrag=e=>{
-  if(!drag)return;
-  const d=drag;drag=null;
-  if(!d.active)return;
-  d.row.classList.remove('dragging');
-  d.front.style.transform='';
-  lastAddSwipeAt=Date.now(); // the click trailing this drag gets swallowed by the dialog guard
-  const dx=e&&typeof e.clientX==='number'?e.clientX-d.startX:0;
-  const catId=d.front.dataset.acat,groupId=d.front.dataset.agroup,name=d.front.dataset.aname;
-  if(dx>=ASWIPE_COMMIT)addMenuAddSet(catId,groupId);
-  else if(dx<=-ASWIPE_COMMIT)addMenuRemoveSet(catId,groupId,name);
- };
- body.addEventListener('pointerup',endDrag,{passive:true});
- body.addEventListener('pointercancel',()=>{if(drag){drag.row.classList.remove('dragging');drag.front.style.transform='';drag=null}},{passive:true});
- body.addEventListener('click',e=>{
-  const add=e.target&&e.target.closest?e.target.closest('[data-aswipe-add]'):null;
-  const rem=e.target&&e.target.closest?e.target.closest('[data-aswipe-rem]'):null;
-  const btn=add||rem;if(!btn)return;
-  const row=btn.closest('.aswipe-row');const front=row?row.querySelector('[data-aswipe-front]'):null;
-  if(!front)return;
-  if(front)front.style.transform='';
-  if(add)addMenuAddSet(front.dataset.acat,front.dataset.agroup);
-  else addMenuRemoveSet(front.dataset.acat,front.dataset.agroup,front.dataset.aname);
- });
- body.addEventListener('focusin',e=>{
-  const btn=e.target&&e.target.closest?e.target.closest('.aswipe-act'):null;
-  if(!btn)return;
-  const row=btn.closest('.aswipe-row');const front=row?row.querySelector('[data-aswipe-front]'):null;
-  if(front)front.style.transform='translateX('+(btn.classList.contains('add')?ASWIPE_W:-ASWIPE_W)+'px)'; // keyboard path: focusing a parked action reveals it
- });
- body.addEventListener('focusout',e=>{
-  const btn=e.target&&e.target.closest?e.target.closest('.aswipe-act'):null;
-  if(!btn)return;
-  const row=btn.closest('.aswipe-row');const front=row?row.querySelector('[data-aswipe-front]'):null;
-  if(front)front.style.transform='';
- });
-}
 function renderAddMenu(){
  const body=document.getElementById('addBody');if(!body)return;
  const q=addSearch.trim().toLowerCase();
@@ -4460,7 +4521,7 @@ function renderAddMenu(){
    const catId=customCatId(g);
    const setRows=g.sets.map(s=>{
     const added=isGroupAdded(catId,customGroupId(s));
-    return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(g.name)} — ${esc(s.name)}</b><small>Yours · ${s.cards.length} card${s.cards.length===1?'':'s'}${s.code?' · '+esc(s.code):''}</small></div>${added?`<span class="badge">Added</span><button class="btn small danger" data-custom-del="${esc(catId)}:${esc(customGroupId(s))}">Remove</button>`:`<button class="btn small primary" data-custom-add="${esc(catId)}:${esc(customGroupId(s))}">+ Add set</button>`}</div>`;
+    return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(g.name)} — ${esc(s.name)}</b><small>Yours · ${s.cards.length} card${s.cards.length===1?'':'s'}${s.code?' · '+esc(s.code):''}</small></div>${added?`<span class="badge">Added</span>`:''}<button type="button" class="act-btn" data-action-btn data-act-kind="custom-set" data-act-cat="${esc(catId)}" data-act-group="${esc(customGroupId(s))}" data-act-name="${esc(s.name)}" data-act-added="${added?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(s.name)}">Action</button></div>`;
    }).join('');
    return setRows+`<div class="row" style="padding:7px 9px"><div class="grow"><b style="font-size:13px">${esc(g.name)}</b><small>Yours</small></div><button class="btn small" data-custom-newset="${esc(g.id)}">+ New set in this game</button></div>`;
   }).join('');
@@ -4478,8 +4539,7 @@ function renderAddMenu(){
   body.innerHTML=h;
   wireAddMenuSections(body);
   body.querySelectorAll('[data-mai-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.maiToggle;maiOpenCats[id]=!maiOpenCats[id];if(maiOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
-  body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=()=>{const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
-  wireAddSwipe(body);
+  body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return;const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
   const rc=body.querySelector('#addRetryCats');if(rc)rc.onclick=()=>{categoryCache.status='idle';renderAddMenu();loadLiveCategories().then(()=>renderAddMenu())};
   return;
  }
@@ -4491,19 +4551,16 @@ function renderAddMenu(){
   const master=MASTER_GAMES.find(g=>g.cats.some(x=>String(x.id)===String(id)));
   const tracked=userCatalog.groups.filter(x=>String(x.catId)===String(id)).length;
   const open=!!addOpenCats[id]||(!!q&&((groupCache[id]&&groupCache[id].groups)||[]).some(g=>match(g.name)));
-  let row=`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="trow tcat" style="margin-left:0;flex:1;min-width:0" data-addcat-toggle="${id}" aria-expanded="${open}"><span class="tchev">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.name)}</span><span class="addcat-meta">${master?'Part of '+esc(master.name):'Category'}${tracked?' · '+tracked+' tracked':''}</span></span></button><button class="btn small primary" data-cat-addall="${id}">Add all</button>${tracked?`<button class="btn small danger" data-cat-removeall="${id}">Remove all</button>`:''}</div>`;
+  let row=`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="trow tcat" style="margin-left:0;flex:1;min-width:0" data-addcat-toggle="${id}" aria-expanded="${open}"><span class="tchev">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.name)}</span><span class="addcat-meta">${master?'Part of '+esc(master.name):'Category'}${tracked?' · '+tracked+' tracked':''}</span></span></button><button type="button" class="act-btn" data-action-btn data-act-kind="category" data-act-cat="${esc(String(id))}" data-act-name="${esc(c.name)}" aria-haspopup="menu" aria-expanded="false" aria-label="Action for ${esc(c.name)}">Action</button></div>`;
   if(open)row+=`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${addGroupRowsHTML(id)}</div>`;
   return `<div class="tnode">${row}</div>`;
  }).join('');
  body.innerHTML=h;
  body.querySelectorAll('[data-mai-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.maiToggle;maiOpenCats[id]=!maiOpenCats[id];if(maiOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
- body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=()=>{const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
+ body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('[data-action-btn]'))return;const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
  body.querySelectorAll('[data-addcat-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.addcatToggle;addOpenCats[id]=!addOpenCats[id];if(addOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
- body.querySelectorAll('[data-cat-addall]').forEach(b=>b.onclick=()=>addAllSetsForCategory(b.dataset.catAddall));
- body.querySelectorAll('[data-cat-removeall]').forEach(b=>b.onclick=()=>removeAllSetsForCategory(b.dataset.catRemoveall));
  body.querySelectorAll('[data-addretry]').forEach(b=>b.onclick=async()=>{const id=b.dataset.addretry;delete groupCache[id];try{sessionStorage.removeItem(GROUP_STORE_PREFIX+id)}catch(e){}try{localStorage.removeItem(GROUP_LS_PREFIX+id)}catch(e){}renderAddMenu();await loadIndexShardForCat(isNaN(+id)?id:+id,{force:true});loadGroupsFor(id).then(()=>renderAddMenu())});
  wireAddMenuSections(body);
- wireAddSwipe(body);
 }
 // Wiring for the Add menu's own-collections section — shared by the
 // catalog-ready render and the catalog-still-loading render, since
@@ -4511,17 +4568,8 @@ function renderAddMenu(){
 function wireAddMenuSections(body){
  body.querySelectorAll('[data-custom-new]').forEach(b=>b.onclick=()=>openCustomSetDialog());
  body.querySelectorAll('[data-custom-newset]').forEach(b=>b.onclick=()=>{const g=customCollections.find(x=>x.id===b.dataset.customNewset);document.getElementById('csGame').value=g?g.name:'';document.getElementById('csName').value='';document.getElementById('csCode').value='';const d=document.getElementById('customSetDialog');if(d&&!d.open)d.showModal()});
- body.querySelectorAll('[data-custom-add]').forEach(b=>b.onclick=()=>{const parts=b.dataset.customAdd.split(':');const catId=parts[0]+':'+parts[1],groupId=parts[2]+':'+parts[3];const f=findCustomSet(catId,groupId);if(!f)return;const snap=addSnapshot();snapshotBeforeAction();if(!userCatalog.cats.some(x=>String(x.id)===catId))userCatalog.cats.push({id:catId,name:f.game.name});if(!isGroupAdded(catId,groupId))userCatalog.groups.push({catId:catId,groupId:groupId,name:f.set.name,abbreviation:f.set.code||''});if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==catId+':'+groupId);afterCatalogChange();addMenuToast('Set added — it’s in Collection under '+f.game.name+'.',snap)});
- body.querySelectorAll('[data-custom-del]').forEach(b=>b.onclick=()=>{const parts=b.dataset.customDel.split(':');const catId=parts[0]+':'+parts[1],groupId=parts[2]+':'+parts[3];const f=findCustomSet(catId,groupId);confirmAction('Remove “'+(f?f.set.name:'this set')+'” from your Collection list? The set, its cards, and your marks stay saved — it comes back if you re-add it.',()=>removeGroup(catId,groupId))});
 }
 document.getElementById('addSearch').addEventListener('input',e=>{addSearch=e.target.value;renderAddMenu()});
-// Push 1.4.8: a swipe drag's trailing click must never land anywhere
-// in the sheet — the commit re-renders the rows under the pointer,
-// so an unguarded click could toggle a category or press a button
-// the user never aimed at. Capture-phase on the dialog: while the
-// guard is fresh, the click is swallowed whole.
-document.getElementById('addDialog').addEventListener('click',e=>{if(Date.now()-lastAddSwipeAt<700){e.stopPropagation();e.preventDefault()}},true);
-
 // ---------- In-app browser / webview hint ----------
 // Route health is environment-dependent: David's failure happened in
 // an in-app browser whose storage is EMPTY (his collection and set
@@ -4591,7 +4639,7 @@ function renderTracker(){
   // (the prices pill stays up top — status belongs in the header;
   // its tap-to-refresh behavior is unchanged). Row B loses its
   // Next missing button to the binder bottom bar's left zone.
-  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback>← Back</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div>${isCustomSet?`<span class="pill set-price">Your set · prices are manual</span>`:`<button type="button" class="pill set-price" id="setPriceStatus" title="Refresh prices"><span class="set-price-ico" aria-hidden="true">↻</span><span class="set-price-txt">Prices —</span></button>`}<button type="button" class="btn set-act" data-scanlink aria-label="Scan a card" title="Scan a card">📷 Scan a card</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
+  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div>${isCustomSet?`<span class="pill set-price">Your set · prices are manual</span>`:`<button type="button" class="pill set-price" id="setPriceStatus" title="Refresh prices"><span class="set-price-ico" aria-hidden="true">↻</span><span class="set-price-txt">Prices —</span></button>`}<button type="button" class="btn set-act" data-scanlink aria-label="Scan a card" title="Scan a card">📷 Scan a card</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p><p id="loadSlowNote" hidden>Still loading — trying another route…</p></div>`;loadProducts();setTimeout(()=>{const n=document.getElementById('loadSlowNote');if(n&&nav.group)n.hidden=false},8000)}
   else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>Both ways to load it failed — this isn’t an empty set, it’s a failed load. The built-in index shard couldn’t be read (${esc(pc.shardError||'unavailable')}), and the live pull from tcgcsv failed too (${esc(pc.error||'network error')}). Check your connection and try again.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-retry-products>↻ Retry</button><button class="btn" data-retry-shard>↻ Retry shard</button></p></div>${inAppHintHTML()}`}
@@ -6677,7 +6725,26 @@ function openContinue(){
  continueTarget=(t.productId!=null)?{key:String(cat.id)+':'+String(nav.group.groupId),productId:t.productId,subType:t.subType!=null?t.subType:null}:null;
  showPanel('tracker');renderTracker();pushHistory();
 }
+// Home "Your sets" quick view (Push 1.4.9): each tracked
+// game/category with its tracked-set count. Tapping a game row
+// opens its Sets list in Collection; tapping anywhere else on the
+// block (or its Add / Remove button) opens the Add / Remove sheet.
+function openGameSets(g){
+ nav.game=g.name;nav.cat=null;nav.group=null;
+ treeOpen.games[g.name]=true;
+ if(g.cats.length===1)treeOpen.cats[g.cats[0].id]=true;
+ showPanel('tracker');renderTracker();pushHistory();
+}
+function renderYourSets(){
+ const box=document.getElementById('homeYourSets');if(!box)return;
+ const rows=GAMES.map(g=>({g:g,n:g.cats.reduce((s,c)=>s+trackedGroupIds(c.id).size,0)})).filter(x=>x.n>0);
+ box.innerHTML=`<div class="ys-head"><h3>Your sets</h3><button type="button" class="btn small primary" data-ys-add>Add / Remove</button></div>`+(rows.length?rows.map(x=>`<button type="button" class="row homerow ys-row" data-ys-game="${esc(x.g.name)}"><span class="grow"><b>${esc(x.g.name)}</b><small>${x.n} set${x.n===1?'':'s'} tracked</small></span><span class="arrow">›</span></button>`).join(''):`<p class="ys-empty">No sets tracked yet — tap Add / Remove to pick the sets you collect.</p>`);
+ const ab=box.querySelector('[data-ys-add]');if(ab)ab.onclick=e=>{e.stopPropagation();openAddMenu()};
+ box.querySelectorAll('[data-ys-game]').forEach(b=>b.onclick=e=>{e.stopPropagation();const g=GAMES.find(x=>x.name===b.dataset.ysGame);if(g)openGameSets(g)});
+ if(!box.dataset.wired){box.dataset.wired='1';box.addEventListener('click',e=>{if(e.target.closest('[data-ys-game],[data-ys-add]'))return;openAddMenu()});box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===box){e.preventDefault();openAddMenu()}})}
+}
 function renderHomeExtras(){
+ renderYourSets();
  const cs=document.getElementById('continueStrip');
  if(cs){
   const parts=[];
