@@ -21,9 +21,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d0817;--bg2:#150e28;--card:#1b1233;--card2:#241842;--line:#34265f;--ink:#f5f2ff;--muted:#b8aede;--accent:#8b5cf6;--accent2:#c4b5fd;--accent-ink:#fff;--chip:#241842;--shadow:0 10px 30px rgba(0,0,0,.35);--danger:#f87171}
-@media (prefers-color-scheme: light){:root{--bg:#f4f1ff;--bg2:#ece7ff;--card:#ffffff;--card2:#f1ebff;--line:#ddd2ff;--ink:#180b2e;--muted:#5f5485;--accent:#6d28d9;--accent2:#6d28d9;--chip:#ede9ff;--shadow:0 8px 24px rgba(80,40,160,.12);--danger:#b91c1c}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
+:root{--bg:#0d0817;--bg2:#150e28;--card:#1b1233;--card2:#241842;--line:#34265f;--ink:#f5f2ff;--muted:#b8aede;--accent:#8b5cf6;--accent2:#c4b5fd;--accent-ink:#fff;--chip:#241842;--shadow:0 10px 30px rgba(0,0,0,.35);--danger:#f87171;--amber:#fbbf24;--up:#4ade80}
+@media (prefers-color-scheme: light){:root{--bg:#f4f1ff;--bg2:#ece7ff;--card:#ffffff;--card2:#f1ebff;--line:#ddd2ff;--ink:#180b2e;--muted:#5f5485;--accent:#6d28d9;--accent2:#6d28d9;--chip:#ede9ff;--shadow:0 8px 24px rgba(80,40,160,.12);--danger:#b91c1c;--amber:#b45309;--up:#15803d}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
 h1,h2,h3,.display{font-family:"Outfit",sans-serif;letter-spacing:-.02em}
 button,[role=button],select,input{font:inherit}
@@ -42,9 +42,11 @@ a{color:var(--accent2)}
 @media(max-width:520px){.brand b{font-size:13px}.top-actions{flex:1 1 100%;justify-content:flex-start}.topbar #lastRefresh{white-space:normal}}
 .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:600}
 .hero-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
-.home-total{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.home-total small{color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
-.home-total strong{display:block;font-size:24px;font-family:Outfit;margin-top:2px}
+.home-total{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.home-total small{color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.home-total strong{display:block;font-size:28px;font-family:Outfit;margin-top:2px}
+.home-delta{font-size:12px;font-weight:700;color:var(--muted);margin-top:3px}
+.home-delta.up{color:var(--up)}
 .homerow{width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .homerow:hover{border-color:var(--accent)}
 .homerow .val{font-family:Outfit;font-weight:800;font-size:17px;color:var(--accent2);white-space:nowrap}
@@ -67,7 +69,24 @@ a{color:var(--accent2)}
 .back-btn{display:inline-flex;align-items:center;gap:5px;min-height:25px;padding:2px 8px;font-size:12px}
 .mark{border:1px solid #34265f;cursor:pointer;padding:0}
 .mark:hover{background:#34265f}
-.menu{position:fixed;top:48px;left:max(8px,calc(50% - 582px));min-width:216px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;z-index:700}
+/* Push 1.6.0 — ONE menu component (.pop-menu / .pop-item) for
+   every popup in the app: the ☰ More drawer, the card close-up's
+   twin drawer, the binder ⋯ menu, and the banner-row action
+   popup. The component owns the surface + item styling; each
+   context class (.menu / .detail-menu / .set-menu / .action-menu)
+   carries ONLY its positioning. */
+.pop-menu{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
+.pop-item{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:none;background:none;color:var(--ink);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.pop-item:hover{background:var(--card2)}
+.pop-item:focus-visible{background:var(--card2);outline:none}
+.pop-item.on{background:var(--accent);color:#fff}
+.pop-item.danger{color:var(--danger)}
+.pop-item.refreshing{opacity:.6}
+.pop-item .sm-chev{margin-left:auto;color:var(--muted)}
+.pop-head{padding:6px 12px 2px;font-size:12px;font-weight:700;color:var(--muted);white-space:normal;line-height:1.45}
+.pop-sep{height:1px;background:var(--line);margin:4px 6px}
+.pop-status{padding:7px 12px 5px;font-size:12px;color:var(--muted);line-height:1.4;border-top:1px solid var(--line);margin-top:4px}
+.menu{position:fixed;top:48px;left:max(8px,calc(50% - 582px));min-width:216px;z-index:700}
 /* Push 1.4.9 — ONE fixed hamburger in the same top-left spot on
    every screen. #menuBtn lives directly under <body> (out of the
    top bar, which the binder view hides) and is position:fixed, so
@@ -79,12 +98,9 @@ a{color:var(--accent2)}
 .menu-fab{position:fixed;top:6px;left:max(8px,calc(50% - 582px));width:36px;height:36px;min-height:36px;border-radius:9px;background:#241842;border:1px solid #34265f;display:grid;place-items:center;flex:0 0 auto;cursor:pointer;padding:0;z-index:700;color:#fff}
 .menu-fab:hover{background:#34265f}
 .menu-fab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.detail-menu{position:fixed;top:48px;left:max(8px,calc(50% - 582px));min-width:216px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;z-index:60}
+.detail-menu{position:fixed;top:48px;left:max(8px,calc(50% - 582px));min-width:216px;z-index:60}
 .detail-menu[hidden]{display:none}
 .menu[hidden]{display:none}
-.menu-btn{display:block;width:100%;min-height:40px;padding:8px 12px;border:none;background:none;color:var(--ink);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
-.menu-btn:hover{background:var(--card2)}
-.menu-btn.on{background:var(--accent);color:#fff}
 .panel{display:none}.panel.active{display:block;animation:fade .25s ease}
 #swipeHint{position:fixed;left:10px;top:50%;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;font-size:26px;font-weight:700;line-height:1;z-index:60;opacity:0;pointer-events:none;transform:translateX(-10px);transition:opacity .15s ease,background .15s ease,transform .15s ease;box-shadow:var(--shadow)}
 #swipeHint.show{opacity:.95}
@@ -97,18 +113,18 @@ body{touch-action:pan-y}
 .crumb{border:none;background:none;border-radius:0;padding:2px 1px;font-weight:600;cursor:pointer;color:var(--muted);font-size:12px;min-height:0;white-space:nowrap}
 .crumb.on{background:none;color:var(--ink);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.grid{grid-template-columns:1fr}}
-.pick{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.pick{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink)}
 .pick:hover{border-color:var(--accent)}.pick b{font-size:14px;display:block}.pick span{color:var(--muted);font-size:12px}
 .pick .arrow{float:right;color:var(--accent2);font-size:18px}
 .section-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 6px}
-.section-head h2{margin:0;font-size:19px;line-height:1.15}.section-head p{margin:1px 0 0;color:var(--muted);font-size:12px;line-height:1.3}
+.section-head h2{margin:0;font-size:20px;line-height:1.15}.section-head p{margin:1px 0 0;color:var(--muted);font-size:12px;line-height:1.3}
 .section-head.compact h2{font-size:17px}
 .section-head.compact p{display:none}
 .chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 9px;font-weight:700;cursor:pointer;min-height:30px;font-size:12.5px}
 .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chip.gridchip{padding:4px 7px;font-size:12px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:900px){.cards{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.cards{grid-template-columns:repeat(2,1fr)}}
-.carditem{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.carditem{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .cardbody{padding:8px}.cardbody b{font-size:13px;line-height:1.25;display:block;min-height:30px}.meta{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;margin:3px 0 6px}
 .price{font-weight:800;color:var(--accent2)}
 .qtyrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}.qtybox{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:4px}
@@ -117,14 +133,18 @@ body{touch-action:pan-y}
 .toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:13px}
 .toolbar select,.toolbar input[type=text]{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;min-height:32px}
 .mini-sel{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 7px;min-height:30px;font-weight:600;font-size:12px}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 11px;font-weight:700;cursor:pointer;min-height:36px}
+/* Push 1.6.0 — ONE button family: .btn is the ghost button,
+   .btn.primary is brand purple, .btn.danger is red TEXT reserved
+   for destructive actions (removals). Nothing else is red. */
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 11px;font-weight:700;cursor:pointer;min-height:36px}
+.btn.ghost{background:transparent}
 .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 .btn.danger{color:var(--danger)}
 .btn.small{min-height:30px;padding:4px 8px;font-size:12px}
 .btn[disabled]{opacity:.55;cursor:default}
-.list{display:grid;gap:7px}.row{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 10px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.list{display:grid;gap:8px}.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .row .grow{flex:1;min-width:160px}.row b{display:block;font-size:14px}.row small{color:var(--muted);font-size:12.5px}
-.notice{border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:10px 12px;font-size:13px}.notice p{margin:3px 0;color:var(--muted)}
+.notice{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:10px 12px;font-size:13px}.notice p{margin:3px 0;color:var(--muted)}
 .set-statusbar{flex:0 0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:4px 10px;font-size:12px;line-height:1.35;margin:0 0 4px}
 .set-statusbar .btn{min-height:28px;padding:2px 10px;font-size:12px}
 .camera{background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden;color:#fff;display:flex;flex-direction:column;height:calc(100dvh - 112px);min-height:430px;max-height:820px}
@@ -165,7 +185,7 @@ body{touch-action:pan-y}
 .scan-form .sf input[type=text],.scan-form .sf select{width:100%;max-width:100%;min-width:0}
 .scan-form .sf-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-width:0}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
-.toggle{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.toggle{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
 .toggle input{margin-top:2px}.toggle span small{display:block;color:var(--muted)}
 .field{display:grid;gap:6px}.field label{font-weight:700;font-size:13px}.field input,.field select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:0 12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.two{grid-template-columns:1fr}}
@@ -210,8 +230,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .pocket-art img.img-hide{display:none}
 /* Push 1.4.11: the close-up NEVER mutes a missing card — full
    colour, full brightness; missing there is the banner + lines. */
-.detail-miss-banner{display:inline-block;background:rgba(10,6,20,.85);color:#fecaca;border:1px solid rgba(248,113,113,.65);border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
-@media (prefers-color-scheme: light){.detail-miss-banner{color:#fca5a5}}
+/* Push 1.6.0: the close-up Missing banner loses red too (red =
+   destructive only) — a neutral chip with a dashed border. */
+.detail-miss-banner{display:inline-block;background:var(--chip);color:var(--ink);border:1px dashed var(--muted);border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .detail-stage{position:relative;touch-action:pan-y}
 .detail-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 84%,transparent);color:var(--ink);font-size:25px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:2;padding:0;box-shadow:var(--shadow)}
 .detail-nav.prev{left:8px}.detail-nav.next{right:8px}
@@ -284,7 +305,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .special-head{margin:16px 0 6px;font-size:12px;font-weight:700;color:var(--muted)}
 .tree{display:grid;gap:8px}
 .tnode{display:grid;gap:6px}
-.trow{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.trow{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink)}
 /* Hover only where a pointer can really hover: on touch screens a
    :hover rule makes the browser spend the first tap on hover/focus
    instead of delivering the click, so a tree row needed two taps. */
@@ -311,11 +332,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .banner-row{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .banner-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(hover:hover) and (pointer:fine){.banner-row:hover{border-color:var(--accent)}}
-.action-menu{position:fixed;z-index:600;min-width:196px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
+.action-menu{position:fixed;z-index:600;min-width:196px;max-width:calc(100vw - 16px)}
 .action-menu[hidden]{display:none}
-.action-item{display:block;width:100%;min-height:42px;padding:8px 12px;border:none;background:none;color:var(--ink);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
-.action-item:hover,.action-item:focus-visible{background:var(--card2);outline:none}
-.action-item.danger{color:var(--danger)}
 .trow.set-row{cursor:pointer}
 .set-row .tg-name{flex:1 1 auto;min-width:0}
 /* Push 1.4.8 — the Add sheet's own toast bar: the global toast sits
@@ -752,13 +770,8 @@ body.binder-fit .book{height:100%}
    syncSetPrice, and failure keeps the prior prices + honest pill). */
 .set-row-a,.set-row-b{flex-wrap:nowrap}
 .set-head{position:relative;flex:0 0 auto}
-.set-menu{position:absolute;top:48px;right:0;z-index:80;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px;min-width:236px;max-width:calc(100vw - 20px)}
+.set-menu{position:absolute;top:48px;right:0;z-index:80;min-width:236px;max-width:calc(100vw - 20px)}
 .set-menu[hidden]{display:none}
-.set-menu-item{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:8px 12px;border:none;background:none;color:var(--ink);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
-.set-menu-item:hover{background:var(--card2)}
-.set-menu-item.danger{color:var(--danger)}
-.set-menu-item .sm-chev{margin-left:auto;color:var(--muted)}
-.set-menu-sep{height:1px;background:var(--line);margin:4px 6px}
 .set-menu .filters-pop{position:static;box-shadow:none;border:none;border-top:1px solid var(--line);border-radius:0;padding:9px 6px 4px;min-width:0}
 @media(max-width:420px){
 .set-row-b{gap:4px}
@@ -798,8 +811,11 @@ body.binder-fit .book{height:100%}
 .pocket.missing .pocket-info{opacity:1}
 .binder-wrap[data-cols="3"] .pocket.missing .pocket-art{border-style:dashed}
 .pocket-check{position:absolute;top:4px;right:4px;z-index:2;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:var(--shadow);pointer-events:none}
-.pocket-miss{position:absolute;top:4px;left:4px;z-index:2;background:rgba(10,6,20,.85);color:#fecaca;border:1px solid rgba(248,113,113,.65);border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}
-@media (prefers-color-scheme: light){.pocket-miss{color:#fca5a5}}
+/* Push 1.6.0 color roles: red is destructive ONLY. The Missing
+   chip drops its red — the ghost art + dashed pocket + chip
+   already say "missing"; the chip itself is a neutral dark pill
+   with a dashed edge, readable on any card art in both schemes. */
+.pocket-miss{position:absolute;top:4px;left:4px;z-index:2;background:rgba(10,6,20,.85);color:#f5f2ff;border:1px dashed rgba(245,242,255,.55);border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}
 /* Push 1.4.4 (David 18:57, corrected 18:58) — binder navigation
    chrome redesign. The old pagination row (Prev / Page pill /
    Next / Go to input / Go / Swipe hint) is gone. In its place, a
@@ -919,11 +935,8 @@ body.binder-fit .book{height:100%}
    tracked-set count. Tapping a row opens that game's Sets list;
    tapping the block (or its Add / Remove button) opens the
    Add / Remove sets sheet. */
-#homeYourSets{cursor:pointer}
 #homeYourSets .ys-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-#homeYourSets .ys-head h3{margin:0;font-size:15px}
-#homeYourSets .ys-row{margin-bottom:6px}
-#homeYourSets .ys-row:last-child{margin-bottom:0}
+#homeYourSets .ys-head h3{margin:0;font-size:16px}
 #homeYourSets .ys-empty{color:var(--muted);font-size:13px;margin:0}
 /* Push 1.4.10 — binder header Row A can NEVER overflow, at any
    width or pill text. The 1.4.9 failure: the title carried
@@ -981,6 +994,8 @@ body.binder-fit .book{height:100%}
 .binder-wrap[data-cols="3"] .pocket{grid-template-rows:minmax(0,1fr)}
 .pocket-info{bottom:3px}
 .binder-wrap[data-cols="3"] .pocket-info{bottom:3px}
+/* The hit sparkle sits on card art over a fixed dark chip, so it
+   keeps the bright amber in both schemes (the --amber role). */
 .pocket-hit{position:absolute;right:4px;bottom:24px;z-index:2;background:rgba(10,6,20,.85);color:#fbbf24;border:1px solid rgba(251,191,36,.7);border-radius:999px;padding:0 6px;font-size:10px;font-weight:800;line-height:1.6;pointer-events:none}
 .mark-toggle{flex:0 0 auto}
 @media(max-width:560px){.set-title{font-size:13.5px}.set-row-a .mark-toggle{padding:4px 7px}}
@@ -989,7 +1004,6 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
 .set-search-row{display:flex;gap:6px;align-items:center;margin:0 0 4px;min-width:0}
 .set-search-row input[type=text]{flex:1 1 auto;min-width:0;min-height:38px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 12px;font-size:13px}
 .set-search-row .btn{flex:0 0 auto;min-height:38px}
-.set-menu-head{padding:6px 12px 2px;font-size:12px;font-weight:700;color:var(--muted)}
 /* Push 1.4.12 — the binder header carries NO prices pill at all
    (David: "Don't show time pill. Hide manual price refresh in the
    menu"). Row A is exactly: fixed ☰ · ‹ Back · set title · Mark ·
@@ -1004,9 +1018,9 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
    menu's "Refresh prices" item; Home keeps its informational
    menu's "Refresh prices" item; Home keeps its informational
    prices line in the top bar. (Push 1.5.0 removed the dead
-   .set-price pill rules entirely.) */
-.set-menu-head{white-space:normal;line-height:1.45}
-.set-menu-item.refreshing{opacity:.6}
+   .set-price pill rules entirely. Push 1.6.0: the menu header
+   line is the shared .pop-head; "refreshing" is a .pop-item
+   state.) */
 /* Push 1.5.0 — set progress on banners: a small ring + x/y · pct ·
    owned value, fed by the ONE counting rule (setProgress). A set
    whose cards haven't loaded yet shows the index-derived count
@@ -1027,12 +1041,92 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
 @media(hover:hover) and (pointer:fine){.gresult-open:hover{border-color:var(--accent)}}
 #homeYourSets .ys-setrow{margin:0 0 6px 14px;width:calc(100% - 14px)}
 #homeYourSets .ys-setrow .setprog-txt{margin-left:auto}
+/* ============ Push 1.6.0 — shell, Home, first-run ============ */
+/* Bottom job bar: Home · Collection · Scan (centre, emphasised)
+   · Search. Present on every screen EXCEPT inside the binder fit
+   box and on the scan screen (its camera is full-height) —
+   syncJobBar() toggles body.jb-on. 44px+ targets, safe-area
+   padding, active tab in brand purple. */
+#jobBar{position:fixed;left:0;right:0;bottom:0;z-index:650;display:none;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+body.jb-on #jobBar{display:block}
+#jobBar .jb-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr;gap:6px}
+.jb-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:5px 4px;border:1px solid transparent;border-radius:14px;background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.jb-btn svg{display:block}
+.jb-btn.on{color:var(--accent2)}
+.jb-btn.on svg{color:var(--accent2)}
+.jb-btn.jb-scan{background:var(--accent);color:#fff;border-color:var(--accent);border-radius:999px}
+.jb-btn.jb-scan.on{color:#fff}
+.jb-btn.jb-scan.on svg{color:#fff}
+body.jb-on .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.jb-on .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+/* Home search entry: a fake input that opens the full-screen
+   "Do I own it?" search (panel-search). */
+.search-entry{width:100%;display:flex;align-items:center;gap:9px;min-height:48px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.search-entry:hover{border-color:var(--accent)}
+.search-entry svg{flex:0 0 auto;color:var(--accent2)}
+/* Hunt next hero: the closest set's next chase card, big art. */
+#huntHero{padding:0;overflow:hidden;text-align:left;width:100%;cursor:pointer;color:var(--ink);font:inherit;display:block}
+#huntHero[hidden]{display:none}
+.hunt-art{position:relative;background:var(--card2);display:block;min-height:120px}
+.hunt-body{display:block}
+.hunt-art img{width:100%;max-height:300px;object-fit:contain;display:block;background:var(--card2)}
+.hunt-tag{position:absolute;top:10px;left:10px;background:rgba(10,6,20,.85);color:#fbbf24;border:1px solid rgba(251,191,36,.7);border-radius:999px;padding:3px 11px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.hunt-body{padding:12px 14px 14px}
+.hunt-name{font-family:Outfit;font-size:20px;font-weight:800;line-height:1.2;display:block}
+.hunt-sub{color:var(--muted);font-size:13px;display:block;margin-top:2px}
+.hunt-foot{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+.hunt-price{font-size:20px;font-weight:800;color:var(--accent2)}
+.hunt-cta{margin-left:auto;color:var(--accent2);font-weight:700;font-size:13px}
+/* Your sets as art tiles: cover = the set's top chase card. */
+.ys-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:760px){.ys-tiles{grid-template-columns:repeat(3,1fr)}}
+.ys-tile{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;color:var(--ink);font:inherit;padding:0}
+.ys-tile:hover{border-color:var(--accent)}
+.ys-cover{position:relative;aspect-ratio:4/3;background:var(--card);display:grid;place-items:center;overflow:hidden}
+.ys-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.ys-cover .ys-abbr{font-family:Outfit;font-size:28px;font-weight:800;color:var(--accent2);letter-spacing:.02em}
+.ys-info{padding:9px 11px 11px;display:grid;gap:3px}
+.ys-name{font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-game{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-prog{display:flex;align-items:center;gap:7px;margin-top:2px}
+.ys-nums{font-size:12px;color:var(--muted)}
+.ys-nums b{color:var(--ink);font-size:12.5px}
+.ys-money{font-size:12px;color:var(--muted)}
+.ys-money b{color:var(--accent2)}
+/* First-run flow (no sets tracked): replaces Home's empty cards
+   until the first set is picked and marked. */
+body.first-run .home-total,body.first-run #continueStrip,body.first-run #huntHero,body.first-run #homeYourSets{display:none}
+#firstRun[hidden]{display:none}
+/* First-run only: a page spacer after the flow card (NOT height
+   inside the card) sized so the search entry below it always
+   comes to rest just past the first fold — never inside the
+   fixed job bar's bottom band at any viewport height — and,
+   with the wrap's trailing padding, scrolls clear of the bar. */
+#frSpacer{display:none}
+body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
+.fr-steps{display:flex;gap:6px;margin:0 0 12px}
+.fr-step{flex:1;height:5px;border-radius:999px;background:var(--line)}
+.fr-step.on{background:var(--accent)}
+.fr-games{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:760px){.fr-games{grid-template-columns:repeat(3,1fr)}}
+.fr-setlist{display:grid;gap:6px;max-height:46vh;overflow:auto}
+.fr-mark{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:520px){.fr-mark{grid-template-columns:repeat(3,1fr)}}
+.fr-tile{position:relative;background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;color:var(--ink);font:inherit;text-align:left}
+.fr-tile img{width:100%;aspect-ratio:63/88;object-fit:cover;display:block;background:var(--card)}
+.fr-tile .fr-tinfo{padding:5px 7px 7px;display:block}
+.fr-tile .fr-tname{font-size:12px;font-weight:700;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-tile .fr-tnum{font-size:11px;color:var(--muted);display:block}
+.fr-tile.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.fr-tile.on::after{content:"✓";position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.fr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.fr-skip{margin-left:auto}
 </style>
 </head>
 <body>
-<button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
-<nav class="menu" id="mainMenu" aria-label="Sections" hidden><button type="button" class="menu-btn" data-goto="home">Home</button><button type="button" class="menu-btn" data-goto="tracker">Collection</button><button type="button" class="menu-btn" id="menuAddBtn">Add / Remove sets</button><button type="button" class="menu-btn" data-goto="scan">Scan a card</button><button type="button" class="menu-btn" data-goto="settings">Settings</button><button type="button" class="menu-btn" id="menuInstallBtn" hidden>Install app</button></nav>
-<div class="action-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
+<button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open the More menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
+<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
+<div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
 <div class="brand"><div><b>mAI collector</b><span>Scanner runs on this device</span></div></div>
 <div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="pill" id="lastRefresh">Prices: not refreshed yet</span><button type="button" class="btn" id="refreshBtn">↻ Refresh prices</button></div>
@@ -1042,17 +1136,19 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
 <div class="wrap"><div id="iosNotice" class="notice" hidden style="margin-top:10px"><b>Add to Home Screen first</b><p>Add mAI collector to your Home Screen first, then add your cards there — cards added in Safari won’t carry into the installed app.</p></div><div id="inappBanner" class="notice" hidden style="margin-top:10px"><b>Open in Chrome or Safari</b><p>For install, alerts, and camera, open this link in Chrome or Safari — this in-app browser can’t do those.</p></div>
 <!-- HOME / OVERVIEW -->
 <section class="panel active" id="panel-home">
-<div class="home-total" style="margin-top:14px"><div><small>Total collection value</small><strong id="homeTotal">$0.00</strong></div>
-<div id="homeEmptyNote" style="color:var(--muted);font-size:13px;max-width:460px">Start in 3 steps — 1) Add a set in Collection. 2) Tap the cards you own; each printing (Normal, Holo, Reverse Holo…) counts separately. 3) Prices update on their own. Tip: add mAI collector to your Home Screen so your collection is one tap away.</div></div>
+<div id="firstRun" class="hero-card" style="margin-top:14px;margin-bottom:10px" hidden></div>
+<div id="frSpacer" aria-hidden="true"></div>
+<div class="home-total" style="margin-top:14px"><div><small>Total collection value</small><strong id="homeTotal">$0.00</strong><div class="home-delta" id="homeDelta"></div></div></div>
+<button type="button" class="hero-card" id="huntHero" style="margin-bottom:10px" hidden aria-label="Hunt next — open this card"></button>
 <button type="button" id="continueStrip" class="notice continue-card" style="margin-bottom:10px" hidden aria-label="Continue where you left off"></button>
-<div class="hero-card" id="homeYourSets" style="margin-bottom:10px" role="button" tabindex="0" aria-label="Your sets — tap to add or remove sets"></div>
-<div class="hero-card" style="margin-bottom:10px"><h3 style="margin:0 0 6px;font-size:15px">Do I own it?</h3><input type="text" id="globalSearch" placeholder="Search every card — name or set number (e.g. Heracross, FB11-006)…" aria-label="Search your collection and the card index" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="globalResults" style="display:grid;gap:6px;margin-top:8px"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Searches your collection plus the built-in card index — no set needs to be loaded first. <span id="snapChange"></span></p></div>
-<div class="list">
-<button class="row homerow" data-goto="tracker"><span class="grow"><b>Collection</b><small id="homeTrackerSub">Nothing tracked yet</small></span><span class="val" id="homeTrackerVal">$0.00</span><span class="arrow">›</span></button>
-<button class="row homerow" data-goto="scan"><span class="grow"><b>Scan a card</b><small>Scanner · Beta — tap the camera view to capture</small></span><span class="arrow">›</span></button>
-<button class="row homerow" data-goto="settings"><span class="grow"><b>Settings</b><small>Backup, storage, scan &amp; price defaults</small></span><span class="arrow">›</span></button>
-</div>
-<p style="color:var(--muted);font-size:13px">Collection holds your Binder, Sealed, and Slabs. Values update as you add cards and file scans — the total above always matches your binder headers.</p>
+<div class="hero-card" id="homeYourSets" style="margin-bottom:10px"></div>
+<button type="button" class="search-entry" id="homeSearchEntry" aria-label="Open search — do I own it?"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Do I own it? Search every card…</span></button>
+</section>
+
+<!-- SEARCH ("Do I own it?", full-screen — opened from the job bar or Home) -->
+<section class="panel" id="panel-search">
+<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Search</span></div>
+<div class="hero-card" style="margin-top:6px"><h3 style="margin:0 0 6px;font-size:16px">Do I own it?</h3><input type="text" id="globalSearch" placeholder="Search every card — name or set number (e.g. Heracross, FB11-006)…" aria-label="Search your collection and the card index" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="globalResults" style="display:grid;gap:6px;margin-top:8px"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Searches your collection plus the built-in card index — no set needs to be loaded first.</p></div>
 </section>
 
 <!-- TRACKER -->
@@ -1109,12 +1205,19 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.5.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.6.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
 <footer id="pageFooter">mAI collector · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings.</footer>
 </div>
+
+<nav id="jobBar" aria-label="Main jobs"><div class="jb-in">
+<button type="button" class="jb-btn" data-jb="home" aria-label="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/></svg><span>Home</span></button>
+<button type="button" class="jb-btn" data-jb="tracker" aria-label="Collection"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16"/><circle cx="6" cy="8" r=".6" fill="currentColor"/><circle cx="6" cy="12" r=".6" fill="currentColor"/><circle cx="6" cy="16" r=".6" fill="currentColor"/></svg><span>Collection</span></button>
+<button type="button" class="jb-btn jb-scan" data-jb="scan" aria-label="Scan a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg><span>Scan</span></button>
+<button type="button" class="jb-btn" data-jb="search" aria-label="Search — do I own it?"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
+</div></nav>
 
 <div id="swipeHint" aria-hidden="true">‹</div>
 
@@ -2157,6 +2260,7 @@ async function unlinkDataFile(){
  updateDataHomeUI();
 }
 function updateDataHomeUI(){
+ const bl=document.getElementById('menuBackupLine');if(bl)bl.textContent=menuBackupText();
  const st=document.getElementById('dataHomeStatus');if(!st)return;
  const lf=document.getElementById('linkFileBtn'),of=document.getElementById('openFileBtn'),rf=document.getElementById('reconnectFileBtn'),uf=document.getElementById('unlinkFileBtn');
  function show(el,on){if(el)el.style.display=on?'':'none'}
@@ -2399,7 +2503,7 @@ function snapshot(){return {panel:currentPanel,game:nav.game,catId:nav.cat?nav.c
 // keeps, with a sessionStorage copy as a fallback for webviews that
 // reload the page from its original address. A refresh therefore
 // re-opens the same screen instead of falling back to Home.
-const NAV_PANELS=['home','tracker','scan','sealed','slabs','settings'];
+const NAV_PANELS=['home','tracker','scan','sealed','slabs','settings','search'];
 const PUSH2_PANELS=['trade','pings','sale','rip','rip-session','random-rip','show-day','showday','sources','curated','curated-sources','wts','iso','market','local-market'];
 const PUSH2_NOTE='That section is coming in the next push — Push 1 is Collection + scanner.';
 function push2Note(){setTimeout(()=>toast(PUSH2_NOTE),60)}
@@ -2512,7 +2616,7 @@ function pushHistory(){
  if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
-function showPanel(name){hideToast();if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu()}
+function showPanel(name){hideToast();if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(name==='search'){const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}}
 function applyState(s){
  nav.game=s.game||null;nav.cat=null;
  nav.group=null;
@@ -2568,11 +2672,48 @@ goBack=function(){
  baseGoBack();
 };
 
-// ---------- Header drop-down menu (the M in the top bar) ----------
-// Section navigation lives here now — there is no sticky shortcut bar.
-// Tapping the M toggles the menu; picking a section navigates (via the
-// data-goto wiring above) and closes it; tapping anywhere outside, or
-// pressing Escape, closes it too. The current section is highlighted.
+// ---------- The ☰ "More" drawer (Push 1.6.0) ----------
+// The fixed ☰ (same coordinates on every screen) opens this
+// drawer: Settings, Install app, Add / Remove sets, and a backup
+// status line. The four jobs (Home / Collection / Scan / Search)
+// live on the bottom job bar, not here. Tapping anywhere outside,
+// or pressing Escape, closes the drawer.
+// Push 1.6.0 — the ☰ is now the "More" drawer (Settings, Install
+// app, Add / Remove sets, backup status line); the four jobs live
+// on the bottom job bar. The drawer's backup line reads the same
+// data-file state Settings shows, in one short line.
+function menuBackupText(){
+ try{
+  if(!fsSupported)return 'Backup: this browser can’t save to a folder — use Download backup in Settings.';
+  if(dataFileNeedsPerm)return 'Backup: data file linked — tap Reconnect in Settings.';
+  if(dataFileBroken)return 'Backup: saving to your file failed — see Settings.';
+  if(dirMode&&dataDirHandle)return 'Backup: saving to your mai_collector folder on every change.';
+  if(dataFileHandle)return 'Backup: saving to '+String(dataFileHandle.name||'your data file')+' on every change.';
+ }catch(e){}
+ return 'Backup: saved in this browser only — link a folder in Settings.';
+}
+// Push 1.6.0 — bottom job bar state. Visible on every screen
+// EXCEPT inside the binder fit box (the binder's own First / Prev
+// / Page / Next / Next-missing bar owns the bottom there) and on
+// the scan screen (its camera runs full-height). Active tab:
+// Home / Collection (tracker + sealed + slabs) / Scan / Search.
+function syncJobBar(){
+ const bar=document.getElementById('jobBar');if(!bar)return;
+ const inBinder=currentPanel==='tracker'&&!!nav.group;
+ const hide=inBinder||currentPanel==='scan';
+ document.body.classList.toggle('jb-on',!hide);
+ const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed'||currentPanel==='slabs')?'tracker':currentPanel==='search'?'search':currentPanel==='scan'?'scan':'';
+ bar.querySelectorAll('[data-jb]').forEach(b=>{
+  const on=b.dataset.jb===active;
+  b.classList.toggle('on',on);
+  if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ });
+}
+(function(){
+ const bar=document.getElementById('jobBar');if(!bar)return;
+ bar.querySelectorAll('[data-jb]').forEach(b=>b.addEventListener('click',()=>navigateTo(b.dataset.jb)));
+ const se=document.getElementById('homeSearchEntry');if(se)se.addEventListener('click',()=>navigateTo('search'));
+})();
 function syncMenu(){
  const m=document.getElementById('mainMenu');if(!m)return;
  m.querySelectorAll('[data-goto]').forEach(b=>{
@@ -2580,6 +2721,7 @@ function syncMenu(){
   b.classList.toggle('on',on);
   if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
  });
+ const bl=document.getElementById('menuBackupLine');if(bl)bl.textContent=menuBackupText();
  // Install app lives in exactly two places (Push 1.5.0): this
  // drawer and the Settings card — the topbar button and the Home
  // hint card are gone. The drawer entry shows whenever the app
@@ -3983,7 +4125,7 @@ function renderCardDetail(){
  const detailSrc=p.imageUrl||sibImg;
  body.innerHTML=`
  <button type="button" class="menu-fab" id="detailMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
- <nav class="detail-menu" id="detailMenu" aria-label="Sections" hidden><button type="button" class="menu-btn" data-dgoto="home">Home</button><button type="button" class="menu-btn" data-dgoto="tracker">Collection</button><button type="button" class="menu-btn" id="detailAddBtn">Add / Remove sets</button><button type="button" class="menu-btn" data-dgoto="scan">Scan a card</button><button type="button" class="menu-btn" data-dgoto="settings">Settings</button></nav>
+ <nav class="detail-menu pop-menu" id="detailMenu" aria-label="More" hidden><button type="button" class="pop-item" data-dgoto="settings">Settings</button><button type="button" class="pop-item" id="detailInstallBtn">Install app</button><button type="button" class="pop-item" id="detailAddBtn">Add / Remove sets</button><div class="pop-status">${esc(menuBackupText())}</div></nav>
  <div class="detail-stage${enterCls}" id="detailStage">
  ${detailSrc?`<img class="card-detail-img" src="${esc(detailSrc)}" alt="${esc(cleanDisplayName(p.name))}" draggable="false"${sibImg&&detailSrc!==sibImg?` data-sib="${esc(sibImg)}"`:''} onerror="pocketImgErr(this)" style="width:100%;max-height:44vh;object-fit:contain;background:var(--card2);border-radius:10px;display:block"><div class="pocket-empty pocket-fallback" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`:`<div class="pocket-empty" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`}
  ${multi?`<button type="button" class="detail-nav prev" data-dnav="-1" aria-label="Previous card in this set" ${idx<=0?'disabled':''}>‹</button><button type="button" class="detail-nav next" data-dnav="1" aria-label="Next card in this set" ${idx>=detailList.length-1?'disabled':''}>›</button>`:''}
@@ -3995,7 +4137,7 @@ function renderCardDetail(){
  ${has?'':`<p style="margin:8px 0 0"><span class="detail-miss-banner">Missing</span></p>`}
  <p style="margin:6px 0 0;font-size:13.5px">${has?`${owned.c>0?`In your collection`:`Not in your collection`} · <b>${owned.t} extra${owned.t===1?'':'s'} beyond your collection copy</b> · owned value <b>${money(copies*p.marketPrice)}</b>`:`Not in your collection yet — this copy is <b>missing</b>.`}</p>
  ${(()=>{const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;const prs=pc2&&pc2.products?pc2.products.filter(x=>String(x.productId)===String(p.productId)).sort(printingSortCmp):[];const loc=(p.number||p.customCard)?('Binder · '+(setName||'Set')):'Sealed · '+(setName||'Set');let h='<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">Location: '+esc(loc)+'</p>';if(p.productId!=null)h+='<p style="margin:6px 0 0;font-size:12.5px"><a href="https://www.tcgplayer.com/product/'+esc(String(p.productId))+'" target="_blank" rel="noopener">Live price on TCGplayer \u2197</a></p>';if(prs.length>1){h+='<div style="margin-top:10px"><b style="font-size:13px">Printings of this card</b><div style="display:grid;gap:6px;margin-top:6px">'+prs.map(q=>{const qo=findOwned(q);const qc=qo?copiesOf(qo):0;const mine=owned&&String(q.subType||'')===String(p.subType||'');return '<div class="row" style="padding:7px 9px"><div class="grow"><b style="font-size:13px">'+esc(shortPrinting(q.subType||'Normal'))+'</b><small>'+priceLabel(q.marketPrice)+(qc?' · You have '+qc:' · Missing')+'</small></div>'+(mine?'<span class="badge">This one</span>':(owned&&owned.c>0?'<button type="button" class="btn small" data-dmove="'+esc(q.subType||'')+'">Move my copy</button>':''))+'</div>'}).join('')+'</div></div>'}if(owned&&p.number){h+='<div class="field" style="margin-top:10px;max-width:220px"><label>Condition</label><select id="detailCond">'+['NM','LP','MP','HP','DMG'].map(c=>'<option value="'+c+'"'+((owned.condition||'NM')===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div>'}return h})()}
- <div style="display:grid;gap:6px;margin-top:12px;max-width:300px">${has?qtyBtnsHTML(p,owned):`<button class="btn primary" data-dadd="${esc(productKey(p))}">+ Collected</button>`}</div>
+ <div style="display:grid;gap:6px;margin-top:12px;max-width:300px">${has?qtyBtnsHTML(p,owned):`<button class="btn primary" data-dadd="${esc(productKey(p))}">+ Collected</button>${(p.number||p.customCard)?`<div class="pocket-qty"><span class="pq-label">Extras</span><button data-pq="${esc(productKey(p))}:t:-1" aria-label="Extras minus">−</button><strong>${owned?owned.t:0}</strong><button data-pq="${esc(productKey(p))}:t:1" aria-label="Extras plus">+</button></div>`:''}`}</div>
  ${has&&p.number?`<p style="color:var(--muted);font-size:12px;margin:8px 0 0">Extras are copies beyond your collection copy. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p>`:''}
  ${missList.length?`<div class="detail-missnav"><button type="button" class="btn" data-dmiss="-1">‹ Prev missing</button><span class="detail-pos">${missPos>=0?`Missing ${missPos+1} of ${missList.length}`:`${missList.length} missing in this set`}</span><button type="button" class="btn" data-dmiss="1">Next missing ›</button></div>`:''}
  <div class="detail-foot">${multi?`<button class="btn" data-dnav="-1" ${idx<=0?'disabled':''}>‹ Prev</button><span class="detail-pos">${idx+1} of ${detailList.length} · Swipe ↔</span><button class="btn" data-dnav="1" ${idx>=detailList.length-1?'disabled':''}>Next ›</button>`:''}<button class="btn" id="cardDetailClose">Close</button></div>`;
@@ -4014,6 +4156,7 @@ function renderCardDetail(){
   dmb.onclick=e=>{e.stopPropagation();const opening=dmn.hidden;dmn.hidden=!opening;dmb.setAttribute('aria-expanded',String(opening))};
   dmn.querySelectorAll('[data-dgoto]').forEach(b=>b.onclick=()=>{const d=document.getElementById('cardDialog');if(d&&d.open)d.close();navigateTo(b.dataset.dgoto)});
   const dab=body.querySelector('#detailAddBtn');if(dab)dab.onclick=()=>{dmn.hidden=true;dmb.setAttribute('aria-expanded','false');openAddMenu()};
+  const dib=body.querySelector('#detailInstallBtn');if(dib)dib.onclick=()=>{dmn.hidden=true;dmb.setAttribute('aria-expanded','false');const t=document.getElementById('installBtn2');if(t)t.click()};
  }
  body.querySelectorAll('[data-dmove]').forEach(b=>b.onclick=()=>{const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;const q=pc2?pc2.products.find(x=>String(x.productId)===String(p.productId)&&String(x.subType||'')===String(b.dataset.dmove)):null;const it=findOwned(p);if(!q||!it)return;it.subType=q.subType||'';it.price=q.marketPrice||it.price;detailProduct=q;saveState();renderAll();renderCardDetail();toast('Moved your copy to '+(q.subType||'Normal')+'.')});
  const dc=body.querySelector('#detailCond');if(dc)dc.onchange=()=>{const it=findOwned(p);if(it){it.condition=dc.value;saveState();toast('Condition saved: '+dc.value)}};
@@ -4154,14 +4297,14 @@ function openActionMenu(anchor,items){
  // in there, else directly under <body>.
  const dlg=anchor.closest?anchor.closest('dialog'):null;
  (dlg||document.body).appendChild(m);
- m.innerHTML=items.map((it,i)=>`<button type="button" class="action-item${it.danger?' danger':''}" role="menuitem" data-action-item="${i}">${esc(it.label)}</button>`).join('');
+ m.innerHTML=items.map((it,i)=>`<button type="button" class="pop-item${it.danger?' danger':''}" role="menuitem" data-action-item="${i}">${esc(it.label)}</button>`).join('');
  m.hidden=false;
  items.forEach((it,i)=>{const b=m.querySelector('[data-action-item="'+i+'"]');if(b)b.onclick=()=>{closeActionMenu(false);it.run()}});
  const r=anchor.getBoundingClientRect();const mw=m.offsetWidth,mh=m.offsetHeight;
  let left=Math.min(Math.max(8,r.right-mw),Math.max(8,window.innerWidth-mw-8));
  let top=r.bottom+6;if(top+mh>window.innerHeight-8)top=Math.max(8,r.top-mh-6);
  m.style.left=left+'px';m.style.top=top+'px';
- const first=m.querySelector('.action-item');if(first)first.focus();
+ const first=m.querySelector('.pop-item');if(first)first.focus();
 }
 // Catalog snapshots / Undo for the popup's bulk actions (the Sets
 // list reports through the global toast; the Add sheet has its own
@@ -4376,7 +4519,7 @@ document.addEventListener('keydown',e=>{
  const m=actionMenuEl();if(!m||m.hidden)return;
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeActionMenu(true)}
  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-  const items=[...m.querySelectorAll('.action-item')];if(!items.length)return;
+  const items=[...m.querySelectorAll('.pop-item')];if(!items.length)return;
   e.preventDefault();
   let i=items.indexOf(document.activeElement);
   i=e.key==='ArrowDown'?(i+1)%items.length:(i-1+items.length)%items.length;
@@ -4818,6 +4961,7 @@ function inAppHintHTML(){
 }
 function renderTracker(){
  document.body.classList.toggle('in-set',currentPanel==='tracker'&&!!nav.group);
+ syncJobBar(); // entering / leaving a set flips the job bar (the binder fit box owns the bottom inside a set)
  try{if(nav.group&&window.innerWidth<700&&screen.orientation&&screen.orientation.lock){const pr=screen.orientation.lock('portrait');if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}
  document.body.classList.toggle('binder-book',!!nav.group&&isBookMode());
  if(!nav.group&&document.body.classList.contains('full-binder'))exitFullBinder();
@@ -4870,7 +5014,7 @@ function renderTracker(){
   // at phone widths. Manual refresh is the ⋯ menu's "Refresh
   // prices" item and the as-of time is in the menu's header line.
   headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div><button type="button" class="chip mark-toggle${markMode?' on':''}" id="markModeBtn" aria-pressed="${markMode}" title="Mark mode — tap a pocket to mark it collected; long-press opens the card">Mark</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
-  menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button></div>`;
+  menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p><p id="loadSlowNote" hidden>Still loading — trying another route…</p></div>`;loadProducts();setTimeout(()=>{const n=document.getElementById('loadSlowNote');if(n&&nav.group)n.hidden=false},8000)}
   else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>Both ways to load it failed — this isn’t an empty set, it’s a failed load. The built-in index shard couldn’t be read (${esc(pc.shardError||'unavailable')}), and the live pull from tcgcsv failed too (${esc(pc.error||'network error')}). Check your connection and try again.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-retry-products>↻ Retry</button><button class="btn" data-retry-shard>↻ Retry shard</button></p></div>${inAppHintHTML()}`}
   else{
@@ -4915,7 +5059,7 @@ function renderTracker(){
    // its Sort / Show / Rarity / Dim-missing controls inline inside
    // the menu; the menu's own Add all / Remove all carry the same
    // IDs (and confirms) the Row B buttons used to.
-   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="set-menu-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="set-menu-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="set-menu-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="set-menu-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="set-menu-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="set-menu-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="set-menu-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="set-menu-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="set-menu-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
+   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -4987,7 +5131,7 @@ function renderTracker(){
   // an outside tap or Escape closes it via the document listeners
   // registered once below (closeSetMenu).
   const dots=body.querySelector('#setDotsBtn');if(dots)dots.onclick=e=>{e.stopPropagation();menuOpen=!menuOpen;const m=body.querySelector('#setMenu');if(m)m.hidden=!menuOpen;dots.setAttribute('aria-expanded',String(menuOpen))};
-  body.querySelectorAll('.set-menu-item').forEach(b=>{if(b.id==='filtersBtn')return;b.addEventListener('click',()=>{menuOpen=false;const m=body.querySelector('#setMenu');if(m)m.hidden=true;if(dots)dots.setAttribute('aria-expanded','false')})});
+  body.querySelectorAll('#setMenu .pop-item').forEach(b=>{if(b.id==='filtersBtn')return;b.addEventListener('click',()=>{menuOpen=false;const m=body.querySelector('#setMenu');if(m)m.hidden=true;if(dots)dots.setAttribute('aria-expanded','false')})});
   // Manual price refresh lives in the ⋯ menu (Push 1.4.12): its
   // "Refresh prices" item runs the same refreshPrices the top-bar
   // and Settings buttons run — hosted-data primary (see
@@ -7040,22 +7184,218 @@ function openGameSets(g){
  if(g.cats.length===1)treeOpen.cats[g.cats[0].id]=true;
  showPanel('tracker');renderTracker();pushHistory();
 }
+// ---------- First-run flow (Push 1.6.0) ----------
+// When no sets are tracked, Home shows this 30-second flow
+// instead of empty cards: pick a game → pick a set (newest
+// first) → "Tap the cards you own" quick-mark grid (the set's
+// first page, Mark-mode style toggles) → Done lands on Home
+// with Hunt next live. Skippable at every step; it starts only
+// for a profile with zero tracked sets, and finishing or
+// dismissing it takes it out of the way for good this session —
+// it never blocks a returning user (they have sets tracked).
+let frStep=0,frGameName=null,frCatId=null,frGroup=null,frActive=false,frDone=false,frDismissed=false;
+const FR_GAME_ORDER=['Pokémon','One Piece','Dragon Ball','Digimon','Gundam','Magic: The Gathering','Yu-Gi-Oh!','Lorcana','Flesh and Blood','Riftbound'];
+function frGamesOrdered(){
+ const rank=n=>{const i=FR_GAME_ORDER.indexOf(n);return i<0?99:i};
+ return MASTER_GAMES.slice().sort((a,b)=>rank(a.name)-rank(b.name));
+}
+function renderFirstRun(){
+ const box=document.getElementById('firstRun');if(!box)return;
+ if(!frActive&&!frDone&&!frDismissed&&trackedSetCount()===0)frActive=true;
+ const show=frActive&&!frDone&&!frDismissed;
+ document.body.classList.toggle('first-run',show);
+ if(!show){box.hidden=true;if(frDone||frDismissed)box.innerHTML='';return}
+ box.hidden=false;
+ const steps=`<div class="fr-steps" aria-hidden="true"><span class="fr-step on"></span><span class="fr-step${frStep>=1?' on':''}"></span><span class="fr-step${frStep>=2?' on':''}"></span></div>`;
+ if(frStep===0){
+  box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">Set up your first set</h3><p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">About 30 seconds: pick a game, pick a set, tap the cards you own. Prices and progress fill in on their own after that.</p><div class="fr-games">${frGamesOrdered().map(g=>`<button type="button" class="pick" data-fr-game="${esc(g.name)}"><b>${esc(g.name)}</b><span>${g.cats.length===1?esc(g.cats[0].display||g.cats[0].name):g.cats.length+' categories'}</span></button>`).join('')}</div><div class="fr-actions"><button type="button" class="btn ghost fr-skip" data-fr-skip>Skip setup</button></div>`;
+ } else if(frStep===1){
+  const g=MASTER_GAMES.find(x=>x.name===frGameName);
+  let rows='',anyReady=false,anyError=false;
+  if(g)g.cats.forEach(c=>{
+   const gc=groupCache[c.id];
+   if(gc&&gc.status==='error')anyError=true;
+   if(gc&&gc.status==='ready'){anyReady=true;rows+=sortGroupList(gc.groups.filter(gr=>!isFutureGroup(gr)),'new').slice(0,40).map(gr=>`<button type="button" class="pick" data-fr-set data-fr-cat="${esc(String(c.id))}" data-fr-gid="${esc(String(gr.groupId))}" data-fr-name="${esc(gr.name||'')}"><b>${esc(gr.name||'Set')}</b><span>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${esc(groupReleaseDate(gr)||'')}${g.cats.length>1?' · '+esc(c.display||c.name):''}</span></button>`).join('')}
+  });
+  box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">Pick a set</h3><p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">${esc(frGameName||'')} — newest sets first. You can add more sets any time.</p>`+(rows?`<div class="fr-setlist">${rows}</div>`:`<p class="ys-empty">${anyReady?'No sets listed for this game yet.':anyError?'Couldn’t load the set list — check your connection, or skip and add a set from Collection.':'Loading the set list…'}</p>`)+`<div class="fr-actions"><button type="button" class="btn" data-fr-back>← Games</button><button type="button" class="btn ghost fr-skip" data-fr-skip>Skip setup</button></div>`;
+ } else {
+  const key=String(frCatId)+':'+String(frGroup?frGroup.groupId:'');
+  const pc=productCache[key];
+  if(!pc||pc.status==='loading'||!Array.isArray(pc.products)){
+   box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">Loading your set…</h3><p class="ys-empty">Pulling the card list for ${esc(frGroup?frGroup.name:'this set')}.</p><div class="fr-actions"><button type="button" class="btn" data-fr-back>← Sets</button><button type="button" class="btn ghost fr-skip" data-fr-skipset>Skip — mark cards later</button></div>`;
+  } else if(pc.status==='error'){
+   box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">That set didn’t load</h3><p class="ys-empty">Check your connection — the set is tracked, and you can open it from Collection whenever you’re ready.</p><div class="fr-actions"><button type="button" class="btn primary" data-fr-skipset>Done</button></div>`;
+  } else {
+   const numbered=pc.products.filter(p=>p.number);
+   const perPage=(settings.grid===4?4:3)*3;
+   const page=numbered.slice(0,perPage);
+   const markedN=numbered.filter(p=>{const o=findOwned(p);return o&&copiesOf(o)>0}).length;
+   box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">Tap the cards you own</h3><p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">${esc(frGroup?frGroup.name:'')} — first page shown. <b id="frMarkedCount" style="color:var(--ink)">${markedN}</b> marked so far; the rest can be marked in the binder any time.</p><div class="fr-mark">${page.map(p=>{const o=findOwned(p);const on=!!(o&&copiesOf(o)>0);return `<button type="button" class="fr-tile${on?' on':''}" data-fr-card="${esc(productKey(p))}" aria-pressed="${on}" aria-label="Mark ${esc(cleanDisplayName(p.name))}">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<span class="fr-tinfo"><span class="fr-tname">${esc(cleanDisplayName(p.name))}</span><span class="fr-tnum">${esc(p.number||'')}${p.subType?' · '+esc(shortPrinting(p.subType)):''}</span></span></button>`}).join('')}</div><div class="fr-actions"><button type="button" class="btn primary" data-fr-done>Done</button><button type="button" class="btn ghost fr-skip" data-fr-skipset>Skip — mark cards later</button></div>`;
+  }
+ }
+ const skip=box.querySelector('[data-fr-skip]');if(skip)skip.onclick=()=>{frDismissed=true;frActive=false;renderFirstRun();renderYourSets()};
+ const back=box.querySelector('[data-fr-back]');if(back)back.onclick=()=>{frStep=Math.max(0,frStep-1);renderFirstRun()};
+ box.querySelectorAll('[data-fr-game]').forEach(b=>b.onclick=()=>{frGameName=b.dataset.frGame;frStep=1;const g=MASTER_GAMES.find(x=>x.name===frGameName);if(g)g.cats.forEach(c=>loadGroupsFor(c.id).then(()=>{if(frActive&&frStep===1)renderFirstRun()}));renderFirstRun()});
+ box.querySelectorAll('[data-fr-set]').forEach(b=>b.onclick=()=>frPickSet(b.dataset.frCat,b.dataset.frGid,b.dataset.frName));
+ box.querySelectorAll('[data-fr-card]').forEach(b=>b.onclick=()=>frToggleCard(b));
+ const done=box.querySelector('[data-fr-done]');if(done)done.onclick=()=>frFinish(false);
+ const sks=box.querySelector('[data-fr-skipset]');if(sks)sks.onclick=()=>frFinish(true);
+}
+function frPickSet(catId,gid,name){
+ frCatId=isNaN(+catId)?catId:+catId;
+ const gc=groupCache[frCatId];
+ const gr=gc&&gc.groups?gc.groups.find(x=>String(x.groupId)===String(gid)):null;
+ frGroup={groupId:isNaN(+gid)?gid:+gid,name:name||(gr?gr.name:'')||''};
+ if(!isGroupAdded(frCatId,frGroup.groupId))addGroup(frCatId,{groupId:frGroup.groupId,name:frGroup.name,abbreviation:gr?gr.abbreviation||'':''});
+ frStep=2;renderFirstRun();
+ let cat=null;for(const g of GAMES){const c=g.cats.find(x=>String(x.id)===String(frCatId));if(c){cat=c;break}}
+ if(!cat)cat={id:frCatId,name:frGameName||''};
+ loadProductsFor(cat,frGroup).then(()=>{if(frActive&&frStep===2)renderFirstRun()});
+}
+function frToggleCard(btn){
+ const key=String(frCatId)+':'+String(frGroup?frGroup.groupId:'');
+ const pc=productCache[key];if(!pc||!pc.products)return;
+ const p=findProductByKey(pc.products,btn.dataset.frCard);if(!p)return;
+ // ensureItemFor stamps the item from nav — borrow the picked
+ // set for this toggle, exactly like the search "+ Add" does.
+ const prevCat=nav.cat,prevGroup=nav.group;
+ nav.cat={id:frCatId};nav.group={groupId:frGroup.groupId};
+ const it=ensureItemFor(p);it.c=it.c>0?0:1;
+ nav.cat=prevCat;nav.group=prevGroup;
+ try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
+ btn.classList.toggle('on',it.c>0);btn.setAttribute('aria-pressed',String(it.c>0));
+ saveState();updateStats();
+ const cnt=document.getElementById('frMarkedCount');
+ if(cnt)cnt.textContent=String(pc.products.filter(x=>x.number).filter(x=>{const o=findOwned(x);return o&&copiesOf(o)>0}).length);
+}
+function frFinish(skipped){
+ frDone=true;frActive=false;frStep=0;frGroup=null;
+ saveState();renderAll();
+ if(!skipped)toast('Your first set is in — Hunt next is live on Home.');
+}
+// ---------- Home data helpers (Push 1.6.0) ----------
+// Every tracked set across every game, resolved the same way the
+// Collection tree resolves them.
+function trackedSetList(){
+ const out=[];
+ GAMES.forEach(g=>g.cats.forEach(c=>trackedSetInfos(c.id).forEach(gr=>out.push({catId:c.id,groupId:gr.groupId,name:gr.name||'',abbr:gr.abbreviation||'',game:g.name}))));
+ return out;
+}
+function trackedSetCount(){return trackedSetList().length}
+// Home needs real products (art + prices) for the Hunt hero and
+// the set-tile covers — the index alone carries neither. Kick each
+// tracked set's normal load once per session; when it lands, Home
+// re-renders if it's on screen (the load's own revalidation also
+// re-renders Home when prices upgrade).
+const homeLoadTried={};
+function ensureHomeSetLoad(catId,groupId,name){
+ const key=String(catId)+':'+String(groupId);
+ const pc=productCache[key];
+ if(pc&&(pc.status==='ready'||pc.status==='loading'))return;
+ if(homeLoadTried[key])return;homeLoadTried[key]=true;
+ let cat=null;
+ for(const g of GAMES){const c=g.cats.find(x=>String(x.id)===String(catId));if(c){cat=c;break}}
+ if(!cat){const info=catInfo(catId);cat={id:(typeof catId==='string'&&isNaN(+catId))?catId:+catId,name:info?info.name:('Category '+catId),display:info?info.display:undefined}}
+ const grp={groupId:(typeof groupId==='string'&&isNaN(+groupId))?groupId:+groupId,name:name||''};
+ try{const pr=loadProductsFor(cat,grp);if(pr&&pr.then)pr.then(()=>{if(currentPanel==='home')renderHomeExtras()})}catch(e){}
+}
+// A set's cover card: its top chase card — the priciest hit
+// (isHitCard), else the priciest numbered printing. Art falls back
+// to a same-number sibling printing inside the same set.
+function setCoverCard(catId,groupId){
+ const pc=productCache[String(catId)+':'+String(groupId)];
+ if(!pc||pc.status!=='ready'||!Array.isArray(pc.products))return null;
+ const numbered=pc.products.filter(isNumberedPrinting);
+ if(!numbered.length)return null;
+ const hits=numbered.filter(isHitCard);
+ const pool=hits.length?hits:numbered;
+ let best=null;
+ pool.forEach(p=>{if(!best||(+p.marketPrice||0)>(+best.marketPrice||0))best=p});
+ if(!best)return null;
+ let art=best.imageUrl||'';
+ if(!art&&best.number){const sib=numbered.find(x=>x.number===best.number&&x.imageUrl);if(sib)art=sib.imageUrl}
+ return {card:best,art:art};
+}
+// What the missing printings of a set would cost at market —
+// only computable once the set's products are loaded.
+function setMissingValue(catId,groupId){
+ const pc=productCache[String(catId)+':'+String(groupId)];
+ if(!pc||pc.status!=='ready'||!Array.isArray(pc.products))return null;
+ let mv=0;
+ pc.products.forEach(p=>{if(isNumberedPrinting(p)&&isMissingPrinting(p))mv+=+p.marketPrice||0});
+ return mv;
+}
+// ---------- Hunt next (Push 1.6.0) ----------
+// The closest-to-complete tracked set's cheapest missing chase
+// card. A chase / hit is isHitCard (price ≥ $2 OR foil OR top
+// rarity). Fallbacks, in order: the biggest missing hit in any
+// tracked set, then the closest set's first missing printing.
+// Returns null while the closest set's products haven't loaded —
+// renderHunt kicks that load and the hero fills in when it lands.
+function huntPick(){
+ const sets=trackedSetList();
+ if(!sets.length)return null;
+ const withPr=sets.map(s=>({s:s,pr:setProgress(s.catId,s.groupId)})).filter(x=>x.pr.total!=null&&x.pr.total>0&&x.pr.missing>0);
+ if(!withPr.length)return null;
+ withPr.sort((a,b)=>(b.pr.pct-a.pr.pct)||(b.pr.owned-a.pr.owned));
+ const closest=withPr[0].s;
+ const pc=productCache[String(closest.catId)+':'+String(closest.groupId)];
+ if(pc&&pc.status==='ready'){
+  const missing=pc.products.filter(p=>isNumberedPrinting(p)&&isMissingPrinting(p));
+  const hits=missing.filter(isHitCard).sort((a,b)=>(+a.marketPrice||0)-(+b.marketPrice||0));
+  if(hits.length)return {set:closest,card:hits[0]};
+ }
+ let big=null;
+ withPr.forEach(x=>{
+  const c2=productCache[String(x.s.catId)+':'+String(x.s.groupId)];
+  if(!c2||c2.status!=='ready')return;
+  c2.products.forEach(p=>{if(isNumberedPrinting(p)&&isMissingPrinting(p)&&isHitCard(p)&&(!big||(+p.marketPrice||0)>(+big.card.marketPrice||0)))big={set:x.s,card:p}});
+ });
+ if(big)return big;
+ if(pc&&pc.status==='ready'){
+  const missing=pc.products.filter(p=>isNumberedPrinting(p)&&isMissingPrinting(p));
+  if(missing.length)return {set:closest,card:missing[0]};
+ }
+ return null;
+}
+function renderHunt(){
+ const hero=document.getElementById('huntHero');if(!hero)return;
+ const sets=trackedSetList();
+ sets.forEach(s=>ensureHomeSetLoad(s.catId,s.groupId,s.name));
+ const pick=huntPick();
+ if(!pick){hero.hidden=true;hero.innerHTML='';return}
+ const p=pick.card;
+ let art=p.imageUrl||'';
+ if(!art&&p.number){const pc=productCache[String(pick.set.catId)+':'+String(pick.set.groupId)];if(pc&&pc.products){const sib=pc.products.find(x=>x.number===p.number&&x.imageUrl);if(sib)art=sib.imageUrl}}
+ const pr=setProgress(pick.set.catId,pick.set.groupId);
+ hero.hidden=false;
+ hero.innerHTML=`<span class="hunt-art">${art?`<img src="${esc(art)}" alt="${esc(cleanDisplayName(p.name))}" onerror="this.style.display='none'">`:''}<span class="hunt-tag">Hunt next</span></span><span class="hunt-body"><span class="hunt-name">${esc(cleanDisplayName(p.name))}</span><span class="hunt-sub">${esc(pick.set.name||'Set')}${p.number?' · '+esc(p.number):''}${p.subType?' · '+esc(shortPrinting(p.subType)):''} · ${pr.owned}/${pr.total} collected</span><span class="hunt-foot"><span class="hunt-price">${priceLabel(p.marketPrice)}</span><span class="hunt-cta">Open in the binder ›</span></span></span>`;
+ hero.onclick=()=>openSearchCard(pick.set.catId,pick.set.groupId,p.productId,p.subType,pick.set.name||'');
+}
+// Push 1.6.0 — "Your sets" as art tiles: cover = the set's top
+// chase card art, progress ring, x/y · %, owned $, missing $.
+// Tap opens the binder. Counts read the ONE counting rule
+// (setProgress), same as the tree banners and the ⋯ header.
 function renderYourSets(){
  const box=document.getElementById('homeYourSets');if(!box)return;
- const rows=GAMES.map(g=>({g:g,n:g.cats.reduce((s,c)=>s+trackedGroupIds(c.id).size,0)})).filter(x=>x.n>0);
- // Push 1.5.0: under each game, its tracked sets carry the ONE
- // counting rule's progress (ring + x/y · pct) — the same
- // denominator Home, the tree banner, and the binder ⋯ header
- // all read from setProgress. Tapping a set row opens that set.
- const setRows=x=>x.g.cats.map(c=>trackedSetInfos(c.id).map(gr=>{const pr=setProgress(c.id,gr.groupId);return `<button type="button" class="row homerow ys-setrow" data-ys-set data-ys-cat="${esc(String(c.id))}" data-ys-group="${esc(String(gr.groupId))}"><span class="grow"><b>${esc(gr.name||'Set')}</b><small>${esc(x.g.name)}</small></span>${pr.total!=null?setProgressHTML(c.id,gr.groupId,pr):''}</button>`}).join('')).join('');
- box.innerHTML=`<div class="ys-head"><h3>Your sets</h3><button type="button" class="btn small primary" data-ys-add>Add / Remove</button></div>`+(rows.length?rows.map(x=>`<button type="button" class="row homerow ys-row" data-ys-game="${esc(x.g.name)}"><span class="grow"><b>${esc(x.g.name)}</b><small>${x.n} set${x.n===1?'':'s'} tracked</small></span><span class="arrow">›</span></button>${setRows(x)}`).join(''):`<p class="ys-empty">No sets tracked yet — tap Add / Remove to pick the sets you collect.</p>`);
+ const sets=trackedSetList();
+ const head=`<div class="ys-head"><h3>Your sets</h3><button type="button" class="btn small primary" data-ys-add>Add / Remove</button></div>`;
+ if(!sets.length){box.innerHTML=head+`<p class="ys-empty">No sets tracked yet — tap Add / Remove to pick the sets you collect.</p>`}
+ else{
+  box.innerHTML=head+`<div class="ys-tiles">`+sets.map(s=>{
+   const pr=setProgress(s.catId,s.groupId);
+   const cover=setCoverCard(s.catId,s.groupId);
+   const mv=setMissingValue(s.catId,s.groupId);
+   return `<button type="button" class="ys-tile" data-ys-set data-ys-cat="${esc(String(s.catId))}" data-ys-group="${esc(String(s.groupId))}" aria-label="Open ${esc(s.name||'Set')} in the binder"><span class="ys-cover">${cover&&cover.art?`<img src="${esc(cover.art)}" alt="" loading="lazy" onerror="this.style.display='none'">`:`<span class="ys-abbr">${esc(s.abbr||(s.name||'S').slice(0,2).toUpperCase())}</span>`}</span><span class="ys-info"><span class="ys-name">${esc(s.name||'Set')}</span><span class="ys-game">${esc(s.game)}</span>${pr.total!=null?`<span class="ys-prog">${progressRingSVG(pr.pct)}<span class="ys-nums"><b>${pr.owned}/${pr.total}</b> · ${pr.pct}%</span></span><span class="ys-money">Owned <b>${money(pr.value)}</b>${mv!=null?' · Missing <b>'+money(mv)+'</b>':''}</span>`:`<span class="ys-nums">Loading counts…</span>`}</span></button>`;
+  }).join('')+`</div>`;
+ }
  const ab=box.querySelector('[data-ys-add]');if(ab)ab.onclick=e=>{e.stopPropagation();openAddMenu()};
- box.querySelectorAll('[data-ys-game]').forEach(b=>b.onclick=e=>{e.stopPropagation();const g=GAMES.find(x=>x.name===b.dataset.ysGame);if(g)openGameSets(g)});
  box.querySelectorAll('[data-ys-set]').forEach(b=>b.onclick=e=>{e.stopPropagation();openTrackedSet(b.dataset.ysCat,b.dataset.ysGroup)});
- if(!box.dataset.wired){box.dataset.wired='1';box.addEventListener('click',e=>{if(e.target.closest('[data-ys-game],[data-ys-add],[data-ys-set]'))return;openAddMenu()});box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===box){e.preventDefault();openAddMenu()}})}
 }
 function renderHomeExtras(){
+ renderFirstRun();
  renderYourSets();
+ renderHunt();
  const cs=document.getElementById('continueStrip');
  if(cs){
   const parts=[];
@@ -7066,12 +7406,16 @@ function renderHomeExtras(){
   if(parts.length){cs.hidden=false;cs.innerHTML='<span class="continue-main"><span class="continue-title">Continue</span><span class="continue-sub">'+parts.join(' · ')+'</span></span><span class="continue-arrow" aria-hidden="true">›</span>'}else cs.hidden=true;
   if(!cs.dataset.wired){cs.dataset.wired='1';cs.addEventListener('click',function(ev){ev.preventDefault();openContinue()});cs.addEventListener('pointerdown',function(){cs.classList.add('pressed')});['pointerup','pointerleave','pointercancel'].forEach(function(en){cs.addEventListener(en,function(){cs.classList.remove('pressed')})})}
  }
- const sc=document.getElementById('snapChange');
- if(sc){
+ // Push 1.6.0: the 7-day value delta lives under Home's total
+ // (green when up — green is the value-up role; a drop is muted,
+ // never red). Fed by the same daily snapshots as before.
+ const hd=document.getElementById('homeDelta');
+ if(hd){
   const t=tabValues().total;
   const week=valueSnaps.filter(x=>Date.now()-x.at<=8*24*3600*1000);
-  if(week.length>=2){const d=t-week[0].total;sc.textContent='Collection value '+(d>=0?'up ':'down ')+money(Math.abs(d)).replace('$','$')+' over the last 7 days.';sc.textContent='Value change over the last 7 days: '+(d>=0?'+':'−')+money(Math.abs(d)).slice(0)+' (from daily snapshots).'}
-  else if(week.length===1)sc.textContent='Daily value snapshots started today — the 7-day change appears once a few days are on file.';
+  if(week.length>=2){const d=t-week[0].total;hd.textContent=(d>=0?'▲ +':'▼ −')+money(Math.abs(d))+' over the last 7 days';hd.classList.toggle('up',d>=0)}
+  else if(week.length===1){hd.textContent='Daily snapshots started today — the 7-day change shows once a few days are on file.';hd.classList.remove('up')}
+  else{hd.textContent='';hd.classList.remove('up')}
  }
 }
 function takeDailySnapshot(){
@@ -7177,12 +7521,13 @@ try{takeDailySnapshot()}catch(e){}
 // Prefetch (not a blocking load): tracked + popular game shards in
 // the background after first paint; every other shard loads on
 // demand — a set open loads only its own game's shard.
-setTimeout(()=>{try{prefetchIndexShards()}catch(e){}},600);
+setTimeout(()=>{try{const pr=prefetchIndexShards();if(pr&&pr.then)pr.then(()=>{if(currentPanel==='home')renderHomeExtras()})}catch(e){}},600);
 try{loadHostedManifest()}catch(e){} // Push 1.4: hosted manifest (About stamp + price pill) loads quietly at startup
 try{window.maiHosted={loadManifest:loadHostedManifest,fetchSet:fetchHostedSet,fetchGroups:fetchHostedGroups,built:function(){return hostedBuiltISO}}}catch(e){}
 (function(){const gi=document.getElementById('globalSearch');if(gi){let gt=null;gi.addEventListener('input',()=>{clearTimeout(gt);gt=setTimeout(()=>globalSearchRun(gi.value),160)});gi.addEventListener('focus',()=>loadIndexShards())}})();
 refreshGames(); // build the Collection tree from THIS user's saved additions (empty for a first-time user)
 renderAll();
+syncJobBar(); // first paint: showPanel only runs on navigation / restore, so arm the job bar for a plain Home landing too
 // In-app browser with empty storage: strengthen the first-run banner
 // to say where the collection and cache actually live (the generic
 // banner only fired for FB/IG user agents and never mentioned data).
