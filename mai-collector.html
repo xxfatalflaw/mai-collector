@@ -296,6 +296,20 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .tkids.tk-group.tk-flat{margin-left:18px}
 .tarrow{color:var(--accent2);font-size:18px;margin-left:2px;flex:0 0 auto}
 .tremove{color:var(--danger);font-size:11.5px;font-weight:700;border:1px solid var(--line);background:var(--card2);border-radius:7px;padding:3px 7px;flex:0 0 auto;line-height:1.2;white-space:nowrap}
+/* Push 1.4.6 — swipe-to-remove on tracked set rows: the row sits in a
+   .swipe-row shell with a red Remove action parked behind its right
+   edge. A horizontal drag (touch or mouse) slides the front row left
+   to reveal it; the front keeps touch-action:pan-y so vertical list
+   scrolling is never hijacked. Rows spring back on release unless
+   dragged past half the action width, and only one row stays open. */
+.swipe-row{position:relative;overflow:hidden;border-radius:12px}
+.swipe-remove{position:absolute;top:0;right:0;bottom:0;width:92px;border:none;border-radius:0;background:#dc2626;color:#fff;font-weight:800;font-size:14px;cursor:pointer;z-index:0;padding:0}
+@media (prefers-color-scheme: light){.swipe-remove{background:#b91c1c}}
+.swipe-remove:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.swipe-front{position:relative;z-index:1;transition:transform .22s ease;touch-action:pan-y}
+.swipe-row.open .swipe-front{transform:translateX(-92px)}
+.swipe-row.dragging .swipe-front{transition:none}
+@media(prefers-reduced-motion:reduce){.swipe-front{transition:none}}
 .tnote{color:var(--muted);font-size:12.5px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:var(--card2)}
 .tspecial{margin:8px 0 0;font-size:12px;font-weight:700;color:var(--muted)}
 .ttoolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:13px}
@@ -747,8 +761,8 @@ body.binder-fit .book{height:100%}
    — Back, title, prices pill, Scan, ⋯ on Row A; grid toggle,
    Search, owned, Missing only on Row B (Push 1.4.4 moved Next
    missing to the binder bottom bar's left zone). Everything
-   occasional (Add item, Set list, Filters, Add all, Remove all,
-   Remove set) lives in the ⋯ dropdown (.set-menu), a proper menu:
+   occasional (Add item, Set list, Filters, Add all, Remove all)
+   lives in the ⋯ dropdown (.set-menu), a proper menu:
    ⋯ toggles it, an outside tap or any item tap closes it, and the
    destructive items stay red with their existing confirms. Refresh
    prices has NO separate button any more: the prices pill is the
@@ -1010,7 +1024,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.5 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.6 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -1034,7 +1048,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <dialog id="migDialog"><div class="in"><h3 style="margin-top:0">Review matched printings</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Older marks were matched to exact printings using the price you had saved. Check each one — if a copy landed on the wrong printing, move it. Nothing here blocks the binder; close this and come back any time.</p><div class="mig-list" id="migBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="migAllOk">All look right</button><button class="btn" id="migClose">Close</button></div></div></dialog>
 <dialog id="matchDialog"><div class="in"><h3 style="margin-top:0" id="matchTitle">Match to catalog</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="matchNote"></p><div class="mig-list" id="matchBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="matchClose">Cancel</button></div></div></dialog>
 <dialog id="moveSetDialog"><div class="in"><h3 style="margin-top:0">Move to my set</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="moveSetNote">Pick one of your own sets — the card becomes part of that set, with its marks, extras, and price kept. Or create a new game + set below.</p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Your sets</label><select id="moveSetSel"></select></div><div class="field"><label>…or new game name</label><input type="text" id="moveSetGame" placeholder="e.g. My Little Pony"></div><div class="field"><label>…and its first set name</label><input type="text" id="moveSetName" placeholder="e.g. Enterplay"></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="moveSetGo">Move it</button><button class="btn" id="moveSetCancel">Cancel</button></div></div></dialog>
-<dialog id="customCardDialog"><div class="in"><h3 style="margin-top:0" id="customCardTitle">Add a card</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="ccName" placeholder="Card name"></div><div class="two"><div class="field"><label>Collector number</label><input type="text" id="ccNumber" placeholder="e.g. 12 or P-03"></div><div class="field"><label>Rarity (optional)</label><input type="text" id="ccRarity" placeholder="e.g. Rare"></div></div><div class="field"><label>Price ($) — yours to set</label><input type="number" id="ccPrice" min="0" step="0.01" value="0"></div></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="ccSave">Save card</button><button class="btn danger" id="ccDelete" style="display:none">Delete card</button><button class="btn" id="ccCancel">Cancel</button></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px"><h4 style="margin:0 0 6px">Bulk add — paste a checklist</h4><p style="color:var(--muted);font-size:13px;margin:0 0 8px">One card per line: <b style="color:var(--ink)">Name | Number | Price</b> — the number and price are optional.</p><textarea id="ccBulk" rows="6" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="Twilight Sparkle | 1 | 2.50&#10;Pinkie Pie | 2 | 1.25&#10;Rainbow Dash | 3"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="ccBulkAdd">Add these cards</button></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0" id="ccBulkNote"></p></div></div></dialog>
+<dialog id="customCardDialog"><div class="in"><h3 style="margin-top:0" id="customCardTitle">Add a card</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="ccName" placeholder="Card name"></div><div class="two"><div class="field"><label>Collector number</label><input type="text" id="ccNumber" placeholder="e.g. 12 or P-03"></div><div class="field"><label>Rarity (optional)</label><input type="text" id="ccRarity" placeholder="e.g. Rare"></div></div><div class="field"><label>Price ($) — yours to set</label><input type="number" id="ccPrice" min="0" step="0.01" value="0"></div></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="ccSave">Save card</button><button class="btn danger" id="ccDelete" style="display:none">Remove card</button><button class="btn" id="ccCancel">Cancel</button></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px"><h4 style="margin:0 0 6px">Bulk add — paste a checklist</h4><p style="color:var(--muted);font-size:13px;margin:0 0 8px">One card per line: <b style="color:var(--ink)">Name | Number | Price</b> — the number and price are optional.</p><textarea id="ccBulk" rows="6" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="Twilight Sparkle | 1 | 2.50&#10;Pinkie Pie | 2 | 1.25&#10;Rainbow Dash | 3"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="ccBulkAdd">Add these cards</button></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0" id="ccBulkNote"></p></div></div></dialog>
 <dialog id="customSetDialog"><div class="in"><h3 style="margin-top:0">Your own game + set</h3><p style="color:var(--muted);margin:0;font-size:13.5px">For games the catalog doesn't carry. Name the game (e.g. My Little Pony) and a set inside it — you add the cards yourself, with your own prices. It gets its own binder, just like a catalog set.</p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Game name</label><input type="text" id="csGame" placeholder="e.g. My Little Pony"></div><div class="field"><label>Set name</label><input type="text" id="csName" placeholder="e.g. Enterplay"></div><div class="field"><label>Set code (optional)</label><input type="text" id="csCode" placeholder="e.g. MLP-EN"></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="csCreate">Create</button><button class="btn" id="csCancel">Cancel</button></div></div></dialog>
 
 <dialog id="cardDialog"><div class="in" id="cardDetailBody"></div></dialog>
@@ -1327,7 +1341,7 @@ function afterCustomChange(){primeAllCustomSets();saveState();renderAll()}
 // by hand (Add item) before catalog-first filing existed, or for a
 // game the catalog doesn't carry. When one MATCHES a catalog printing
 // it is a duplicate waiting to happen, so it is never silently
-// merged or deleted: a banner in Collection offers Merge into sets
+// merged or removed: a banner in Collection offers Merge into sets
 // (marks fold into the catalog printing) or Remove them (the manual
 // records go, catalog marks untouched) — both confirmed, snapshotted,
 // and undoable. Unmatched hand-adds stay fully usable and can be
@@ -1396,7 +1410,7 @@ function mergeManualItems(){
 }
 function removeManualItems(){
  const mm=manualMatches();if(!mm.length)return;
- confirmAction('Remove '+mm.length+' hand-added item'+(mm.length===1?'':'s')+' that match catalog cards? Only the hand-added records are deleted — the marks already in your sets stay exactly as they are.',()=>{
+ confirmAction('Remove '+mm.length+' hand-added item'+(mm.length===1?'':'s')+' that match catalog cards? Only the hand-added records are removed — the marks already in your sets stay exactly as they are.',()=>{
   const snap=snapshotBeforeAction();
   const ids=new Set(mm.map(x=>x.item.id));
   items=items.filter(x=>!ids.has(x.id));
@@ -1572,13 +1586,13 @@ document.getElementById('ccDelete').addEventListener('click',()=>{
  if(!ccTarget||!ccTarget.cardId)return;
  const f=findCustomSet(ccTarget.catId,ccTarget.groupId);if(!f)return;
  const card=f.set.cards.find(c=>c.id===ccTarget.cardId);if(!card)return;
- confirmAction('Delete “'+card.name+'” from this set? Its Collected / Extras marks go with it — this can’t be undone.',()=>{
+ confirmAction('Remove “'+card.name+'” from this set? Its Collected / Extras marks go with it — this can’t be undone.',()=>{
   const pid=customProductId(card);
   f.set.cards=f.set.cards.filter(c=>c.id!==card.id);
   items=items.filter(i=>String(i.productId)!==pid);
   document.getElementById('customCardDialog').close();
   afterCustomChange();
-  toast('Card deleted.');
+  toast('Card removed.');
  });
 });
 document.getElementById('ccBulkAdd').addEventListener('click',()=>{
@@ -1637,8 +1651,8 @@ function toast(msg){const t=document.getElementById('toast');if(!t)return;t.text
 // dismisses it at once instead of letting it linger over the new page.
 function hideToast(){const t=document.getElementById('toast');if(t)t.classList.remove('show');if(toastTimer){clearTimeout(toastTimer);toastTimer=null}}
 // ---------- Remove confirmation ----------
-// Every Remove / Delete in the app asks first, through this dialog —
-// nothing deletes on a single tap any more.
+// Every Remove in the app asks first, through this dialog —
+// nothing is removed on a single tap any more.
 let confirmCb=null;
 function confirmAction(msg,cb,title,yesLabel){const m=document.getElementById('confirmMsg');if(m)m.textContent=msg;const t=document.getElementById('confirmTitle');if(t)t.textContent=title||'Remove this?';const y=document.getElementById('confirmYes');if(y){y.textContent=yesLabel||'Remove';y.className='btn '+(yesLabel&&yesLabel!=='Remove'?'primary':'danger')}confirmCb=cb;const d=document.getElementById('confirmDialog');if(d&&!d.open)d.showModal()}
 document.getElementById('confirmYes').addEventListener('click',()=>{const cb=confirmCb;confirmCb=null;document.getElementById('confirmDialog').close();if(cb)cb()});
@@ -1832,7 +1846,7 @@ let maiDirHandle=null;        // the mai_collector folder inside that location
 let dirMode=false;            // true when saving through the picked folder
 let dataFileReady=false;      // true once the file has been read (or seeded) this session — saves never touch the file before that, so a startup save can't clobber it unread
 let dataFileNeedsPerm=false;  // storage is set up but this browser wants a tap before read/write
-let dataFileBroken=false;     // the last file write failed (file moved/deleted, access revoked)
+let dataFileBroken=false;     // the last file write failed (file moved/removed, access revoked)
 let fileWriteTimer=null,fileWriteChain=Promise.resolve();
 let treeSyncChain=Promise.resolve();
 const fileSupported=('showSaveFilePicker' in window)&&('indexedDB' in window);
@@ -2006,7 +2020,7 @@ function updateDataHomeUI(){
    show(lf,false);show(of,false);show(rf,true);show(uf,true);return;
   }
   if(dataFileBroken){
-   st.innerHTML='Saving to your <b style="color:var(--ink)">mai_collector</b> folder failed — it may have been moved or deleted. Your collection is safe in this browser.';
+   st.innerHTML='Saving to your <b style="color:var(--ink)">mai_collector</b> folder failed — it may have been moved or removed. Your collection is safe in this browser.';
    show(lf,true);show(of,false);show(rf,true);show(uf,true);return;
   }
   st.innerHTML='Saving to your <b style="color:var(--ink)">mai_collector</b> folder — one folder per category and set, updated on every change. A copy also stays in this browser.';
@@ -2022,7 +2036,7 @@ function updateDataHomeUI(){
   show(lf,false);show(of,false);show(rf,true);show(uf,true);return;
  }
  if(dataFileBroken){
-  st.innerHTML='Saving to <b style="color:var(--ink)">'+name+'</b> failed — the file may have been moved or deleted. Your collection is safe in this browser.';
+  st.innerHTML='Saving to <b style="color:var(--ink)">'+name+'</b> failed — the file may have been moved or removed. Your collection is safe in this browser.';
   show(lf,true);show(of,true);show(rf,true);show(uf,true);return;
  }
  st.innerHTML='Saving to <b style="color:var(--ink)">'+name+'</b> in your folder, on every change. A copy also stays in this browser.';
@@ -3868,7 +3882,98 @@ function trackedGroupsHTML(catId){
   return{groupId:isNaN(+gid)?gid:+gid,name:(pc&&pc.groupName)||('Set '+gid),abbreviation:''};
  });
  const sorted=sortGroupList(list,'new');
- return sorted.map(gr=>`<button type="button" class="trow tgroup" data-tgroup="${gr.groupId}" data-tcat="${catId}" data-tgname="${esc(gr.name||'')}" data-tgabbr="${esc(gr.abbreviation||'')}"><span class="tg-name">${esc(gr.name||'Set')}</span><span class="tg-meta">${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)?groupReleaseDate(gr):''}</span><span class="tarrow">›</span></button>`).join('');
+ return sorted.map(gr=>`<div class="swipe-row"><button type="button" class="swipe-remove" data-swipe-remove="${esc(String(catId))}:${esc(String(gr.groupId))}" data-swipe-name="${esc(gr.name||'Set')}" aria-label="Remove ${esc(gr.name||'Set')} from tracking">Remove</button><button type="button" class="trow tgroup swipe-front" data-tgroup="${gr.groupId}" data-tcat="${catId}" data-tgname="${esc(gr.name||'')}" data-tgabbr="${esc(gr.abbreviation||'')}"><span class="tg-name">${esc(gr.name||'Set')}</span><span class="tg-meta">${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)?groupReleaseDate(gr):''}</span><span class="tarrow">›</span></button></div>`).join('');
+}
+// ---------- Swipe to remove a tracked set (Push 1.4.6) ----------
+// Set removal lives HERE, in the Sets list — no longer in the binder's
+// ⋯ menu. A left swipe on a tracked set row reveals a red Remove
+// action; tapping it confirms first, then the set leaves tracking AND
+// its collected/extras marks for that set are removed, with an Undo
+// toast that restores the set and its marks exactly. The drag only
+// engages when the gesture is clearly horizontal (|dx| past a 10px
+// threshold and dominant over |dy|); the front row keeps
+// touch-action:pan-y, so vertical scrolling is never hijacked and a
+// vertical drag simply scrolls the list (pointercancel resets us).
+// Rows spring back when swiped right, when another row opens, or when
+// the open row itself is tapped. The revealed Remove button is a real
+// <button>: keyboard focus on it opens its row, so the action is
+// reachable without any swipe.
+let openSwipeRow=null;
+let lastSwipeDrag={key:'',at:0};
+const SWIPE_W=92;
+function swipeKeyOf(front){return front?String(front.dataset.tcat)+':'+String(front.dataset.tgroup):''}
+function closeSwipeRow(row){if(!row)return;row.classList.remove('open');const f=row.querySelector('.swipe-front');if(f)f.style.transform='';if(openSwipeRow===row)openSwipeRow=null}
+function openSwipeRowFn(row){closeAllSwipeRows(row);row.classList.add('open');const f=row.querySelector('.swipe-front');if(f)f.style.transform='';openSwipeRow=row}
+function closeAllSwipeRows(except){document.querySelectorAll('.swipe-row.open').forEach(r=>{if(r!==except)closeSwipeRow(r)})}
+function swipeTapGuard(front){return lastSwipeDrag.key===swipeKeyOf(front)&&(Date.now()-lastSwipeDrag.at)<700}
+function wireSwipeRemove(body){
+ if(body._swipeWired)return;body._swipeWired=true;
+ let drag=null;
+ body.addEventListener('pointerdown',e=>{
+  const front=e.target&&e.target.closest?e.target.closest('.swipe-front'):null;
+  if(!front)return;
+  if(e.target.closest('.swipe-remove'))return;
+  // Pressing any other row springs an open row shut.
+  const row=front.closest('.swipe-row');
+  closeAllSwipeRows(row&&row.classList.contains('open')?row:null);
+  if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+  drag={front:front,row:row,startX:e.clientX,startY:e.clientY,active:false,base:row&&row.classList.contains('open')?-SWIPE_W:0};
+ },{passive:true});
+ body.addEventListener('pointermove',e=>{
+  if(!drag||!e.isPrimary)return;
+  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+  if(!drag.active){
+   if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){drag.active=true;drag.row.classList.add('dragging');closeAllSwipeRows(drag.row)}
+   else if(Math.abs(dy)>10){drag=null;return}
+   else return;
+  }
+  const x=Math.max(-SWIPE_W,Math.min(0,drag.base+dx));
+  drag.front.style.transform='translateX('+x+'px)';
+ },{passive:true});
+ const endDrag=e=>{
+  if(!drag)return;
+  const d=drag;drag=null;
+  if(!d.active)return;
+  d.row.classList.remove('dragging');
+  const dx=e&&typeof e.clientX==='number'?e.clientX-d.startX:0;
+  const x=d.base+dx;
+  lastSwipeDrag={key:swipeKeyOf(d.front),at:Date.now()}; // the click trailing this drag must not navigate / toggle
+  if(x<-SWIPE_W/2)openSwipeRowFn(d.row);else closeSwipeRow(d.row);
+ };
+ body.addEventListener('pointerup',endDrag,{passive:true});
+ body.addEventListener('pointercancel',()=>{if(drag){drag.row.classList.remove('dragging');drag.front.style.transform='';drag=null}},{passive:true});
+ body.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest?e.target.closest('[data-swipe-remove]'):null;
+  if(!b)return;
+  e.stopPropagation();
+  // catId may itself contain ':' (custom sets: 'cust:<gid>'), so the
+  // ids are read back off the row's front button, never split-parsed.
+  const row=b.closest('.swipe-row');const front=row?row.querySelector('.swipe-front'):null;
+  if(!front)return;
+  closeSwipeRow(row);
+  removeTrackedSet(front.dataset.tcat,front.dataset.tgroup,b.dataset.swipeName||front.dataset.tgname||'this set');
+ });
+ body.addEventListener('focusin',e=>{
+  const b=e.target&&e.target.closest?e.target.closest('[data-swipe-remove]'):null;
+  if(!b)return;
+  const row=b.closest('.swipe-row');if(row)openSwipeRowFn(row); // keyboard path: focusing Remove reveals it
+ });
+}
+let setUndoTimer=null;
+function removeTrackedSet(catId,groupId,name){
+ const label=name||'this set';
+ confirmAction('“'+label+'” will leave your tracking, and its collected and extras marks for this set will be removed too. You can add the set again later — use Undo right after removing if you change your mind.',()=>{
+  const snapItems=JSON.parse(JSON.stringify(items));
+  const snapCatalog=JSON.parse(JSON.stringify(userCatalog));
+  snapshotBeforeAction(); // durable pre-action backup, like the other bulk actions
+  items=items.filter(it=>!(String(it.catId)===String(catId)&&String(it.groupId)===String(groupId)));
+  removeGroup(catId,groupId); // leaves tracking + saves + re-renders (marks already filtered, so its save carries them out)
+  const el=document.getElementById('toast');if(!el)return;
+  el.innerHTML=esc(label)+' removed <button type="button" id="setUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
+  el.classList.add('show');
+  const b=document.getElementById('setUndoBtn');if(b)b.onclick=()=>{items=snapItems;userCatalog=snapCatalog;refreshGames();saveState();renderAll();toast('Restored “'+label+'” and its marks.')};
+  if(setUndoTimer)clearTimeout(setUndoTimer);setUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
+ },'Remove '+label+'?','Remove');
 }
 // First-tap fix: on touch screens the first tap on a freshly loaded
 // page can be spent putting focus on the row, so the click that toggles
@@ -3988,6 +4093,7 @@ function renderTrackerTree(body){
  html+=`</div>`;
  body.innerHTML=html;
  wireTreeTap(body);
+ wireSwipeRemove(body);
  wireCollTabs(body);
  body.querySelectorAll('[data-addlink]').forEach(b=>b.onclick=()=>openAddMenu());
  body.querySelectorAll('[data-tremove-game]').forEach(el=>el.addEventListener('click',e=>{
@@ -4007,6 +4113,9 @@ function renderTrackerTree(body){
   toggleCatRow(b.dataset.tcat);
  });
  body.querySelectorAll('[data-tgroup]').forEach(b=>b.onclick=()=>{
+  const wrap=b.closest('.swipe-row');
+  if(wrap&&wrap.classList.contains('open')){closeSwipeRow(wrap);return} // tapping an open row springs it shut instead of opening the set
+  if(swipeTapGuard(b))return; // this click trailed a swipe drag — it was not a tap
   const catId=b.dataset.tcat,gid=b.dataset.tgroup;
   const g=GAMES.find(x=>x.cats.some(c=>String(c.id)===String(catId)));if(!g)return;
   const cat=g.cats.find(c=>String(c.id)===String(catId));
@@ -4218,13 +4327,14 @@ function renderTracker(){
   // ↻ icon + state text (syncSetPrice) — there is no separate
   // Refresh prices button in the header or the menu. Everything
   // occasional lives in the ⋯ dropdown (menuPanel, below): Add item,
-  // Set list, Filters, Add all, Remove all, Remove set.
+  // Set list, Filters, Add all, Remove all. (Push 1.4.6: Remove set
+  // left the binder — it lives in the Sets list as swipe-to-remove.)
   // Push 1.4.4: Row A is Back, title + code, prices pill, Scan, ⋯
   // (the prices pill stays up top — status belongs in the header;
   // its tap-to-refresh behavior is unchanged). Row B loses its
   // Next missing button to the binder bottom bar's left zone.
   headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback>← Back</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div>${isCustomSet?`<span class="pill set-price">Your set · prices are manual</span>`:`<button type="button" class="pill set-price" id="setPriceStatus" title="Refresh prices"><span class="set-price-ico" aria-hidden="true">↻</span><span class="set-price-txt">Prices —</span></button>`}<button type="button" class="btn set-act" data-scanlink aria-label="Scan a card" title="Scan a card">📷 Scan a card</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
-  menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button><span class="set-menu-sep"></span><button type="button" class="set-menu-item danger" id="removeSetBtn" role="menuitem">Remove set</button></div>`;
+  menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p><p id="loadSlowNote" hidden>Still loading — trying another route…</p></div>`;loadProducts();setTimeout(()=>{const n=document.getElementById('loadSlowNote');if(n&&nav.group)n.hidden=false},8000)}
   else if(pc.status==='error'){inner=`<div class="notice"><b>Couldn’t load this set</b><p>Both ways to load it failed — this isn’t an empty set, it’s a failed load. The built-in index shard couldn’t be read (${esc(pc.shardError||'unavailable')}), and the live pull from tcgcsv failed too (${esc(pc.error||'network error')}). Check your connection and try again.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-retry-products>↻ Retry</button><button class="btn" data-retry-shard>↻ Retry shard</button></p></div>${inAppHintHTML()}`}
   else{
@@ -4260,11 +4370,11 @@ function renderTracker(){
    applyContinueTarget(shown); // Push 1.4.3: a pending Continue target lands on its card's page here — after the filters/sort that shape `shown`, and after any binderPage=0 reset in the load path that produced this paint
    headB=`<div class="set-row-b"><span class="seg" aria-label="Binder grid size"><button class="chip gridchip ${settings.grid!==4?'on':''}" data-grid="3">3×3</button><button class="chip gridchip ${settings.grid===4?'on':''}" data-grid="4">4×3</button></span><input type="text" id="groupSearch" placeholder="Search…" value="${esc(groupSearch)}" aria-label="Search this set"><span class="set-owned" title="Owned printings">${ownedCount}/${allSingles.length} · ${money(ownedVal)}</span><button type="button" class="chip ${cardFilter==='missing'?'on':''}" id="missingOnlyChip">Missing only</button></div>`;
    // The full ⋯ menu (ready state): Set list and Filters join Add
-   // item, Add all / Remove all, and Remove set. Filters expands
+   // item, and Add all / Remove all. Filters expands
    // its Sort / Show / Rarity / Dim-missing controls inline inside
    // the menu; the menu's own Add all / Remove all carry the same
    // IDs (and confirms) the Row B buttons used to.
-   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="set-menu-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="set-menu-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label>Dim missing cards <input type="checkbox" id="cardDimChk" ${settings.dimMissing?'checked':''} aria-label="Dim missing cards"></label></span><button type="button" class="set-menu-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="set-menu-item danger" id="removeAllBtn" role="menuitem">Remove all</button><span class="set-menu-sep"></span><button type="button" class="set-menu-item danger" id="removeSetBtn" role="menuitem">Remove set</button></div>`;
+   menuPanel=`<div class="set-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="set-menu-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="set-menu-item" id="setListBtn" role="menuitem">↓ Set list</button>`:''}<button type="button" class="set-menu-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label>Dim missing cards <input type="checkbox" id="cardDimChk" ${settings.dimMissing?'checked':''} aria-label="Dim missing cards"></label></span><button type="button" class="set-menu-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="set-menu-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -4378,7 +4488,6 @@ function renderTracker(){
   body.querySelectorAll('[data-bulkadd]').forEach(b=>b.onclick=()=>bulkAddAll());
   body.querySelectorAll('[data-bulkremove]').forEach(b=>b.onclick=()=>bulkRemoveAll());
   const ab=document.getElementById('addItemBtn');if(ab)ab.onclick=()=>{if(isCustomSet)openCustomCardDialog(null);else openItemDialog(null)};
-  const rsb=body.querySelector('#removeSetBtn');if(rsb)rsb.onclick=()=>{const cn=nav.cat,gn=nav.group;if(!cn||!gn)return;confirmAction('Remove this set from your Collection list? Collected cards and extras stay in your Home totals, and they come back if you re-add the set.',()=>{removeGroup(cn.id,gn.groupId);nav.group=null;renderTracker();toast('Set removed - its cards stay in your totals.')})};
   const slb=document.getElementById('setListBtn');if(slb)slb.onclick=()=>downloadSetList();
  }
  wireMigBanner(body);wireManualBanner(body);
@@ -4956,9 +5065,9 @@ function renderResearch(){
  if(rfEl){resFilter=rfEl.value;if(resFilter!=='all'&&companies.indexOf(resFilter)===-1)resFilter='all';rfEl.innerHTML=`<option value="all">All companies</option>`+companies.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');rfEl.value=resFilter}
  let keys=allKeys.filter(k=>resFilter==='all'||(k.split('|')[1]||'')===resFilter);
  keys.sort((a,b)=>{const ra=research[a],rb=research[b];if(resSort==='high')return (rb.price||0)-(ra.price||0);if(resSort==='low')return (ra.price||0)-(rb.price||0);const dd=(Date.parse(rb.date)||0)-(Date.parse(ra.date)||0);return dd||String(ra.label).localeCompare(String(rb.label))});
- list.innerHTML=keys.length?keys.map(k=>{const r=research[k];return `<div class="row"><div class="grow"><b>${esc(r.label)}</b><small>Updated ${esc(r.date)}${r.notes?' · '+esc(r.notes):''}</small></div><label style="font-weight:700">$ <input type="number" step="0.01" min="0" value="${r.price}" data-resprice="${esc(k)}" style="width:110px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px"></label><a class="btn small" target="_blank" rel="noopener" href="${r.url}">Check eBay ↗</a><button class="btn small danger" data-del-research="${esc(k)}">Delete</button></div>`}).join(''):allKeys.length?`<div class="notice"><b>No prices for this company</b><p>Nothing on file matches the company filter — try “All companies”.</p></div>`:`<div class="notice"><b>No slab prices yet</b><p>Type a card name above, tap a Quick Link (top grades only — lower grades are typed manually), tap Check eBay, look at the last 5 sold, then save the middle price here. Slabs you add get their price from this list.</p></div>`;
+ list.innerHTML=keys.length?keys.map(k=>{const r=research[k];return `<div class="row"><div class="grow"><b>${esc(r.label)}</b><small>Updated ${esc(r.date)}${r.notes?' · '+esc(r.notes):''}</small></div><label style="font-weight:700">$ <input type="number" step="0.01" min="0" value="${r.price}" data-resprice="${esc(k)}" style="width:110px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px"></label><a class="btn small" target="_blank" rel="noopener" href="${r.url}">Check eBay ↗</a><button class="btn small danger" data-del-research="${esc(k)}">Remove</button></div>`}).join(''):allKeys.length?`<div class="notice"><b>No prices for this company</b><p>Nothing on file matches the company filter — try “All companies”.</p></div>`:`<div class="notice"><b>No slab prices yet</b><p>Type a card name above, tap a Quick Link (top grades only — lower grades are typed manually), tap Check eBay, look at the last 5 sold, then save the middle price here. Slabs you add get their price from this list.</p></div>`;
  list.querySelectorAll('[data-resprice]').forEach(inp=>inp.onchange=()=>{research[inp.dataset.resprice].price=parseFloat(inp.value)||0;research[inp.dataset.resprice].date=new Date().toLocaleDateString();renderAll()});
- list.querySelectorAll('[data-del-research]').forEach(b=>b.onclick=()=>{const r=research[b.dataset.delResearch];confirmAction(`Delete the saved price for “${r?r.label:'this entry'}”? Slabs with this price will show as not priced.`,()=>{delete research[b.dataset.delResearch];renderAll()})});
+ list.querySelectorAll('[data-del-research]').forEach(b=>b.onclick=()=>{const r=research[b.dataset.delResearch];confirmAction(`Remove the saved price for “${r?r.label:'this entry'}”? Slabs with this price will show as not priced.`,()=>{delete research[b.dataset.delResearch];renderAll()})});
  updateEbay();
 }
 ['resCard','resCompany','resGrade'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',updateEbay)});
@@ -5236,7 +5345,7 @@ function renderScans(){
  <span class="sf">Belongs to <select data-sset="${i}" style="background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;min-height:36px">${scanSetOptionsHTML(m?(m.catId+':'+m.groupId):(scanContextKey()||''))}</select></span>
  ${scanNeedsPrinting(s)?`<span class="sf"><b style="color:var(--danger);font-size:12.5px">Pick this card's printing — it won't file until you do. The scanner never guesses a printing.</b></span>`:''}
  ${m&&m.productId!=null?(()=>{const pc2=productCache[m.catId+':'+m.groupId];const prs=pc2&&pc2.products?pc2.products.filter(x=>String(x.productId)===String(m.productId)):((m.printings&&m.printings.length)?m.printings.map(x=>({subType:x,marketPrice:m.price})):[]);return prs.length>1?`<span class="sf">Printing <select data-sprint="${i}" style="background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;min-height:36px">${prs.slice().sort(printingSortCmp).map(x=>`<option value="${esc(x.subType||'')}" ${String(x.subType||'')===String(m.subType||'')?'selected':''}>${esc(x.subType||'Normal')} · ${priceLabel(x.marketPrice)}</option>`).join('')}</select></span>`:''})():''}
- <span class="sf-row"><span>File as Collected <input type="number" min="0" value="${s.fc}" data-fc="${i}" style="width:64px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px"></span><span>Extras <input type="number" min="0" value="${s.ft}" data-ft="${i}" style="width:64px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px"></span><button class="btn small" data-del="${i}">Delete &amp; rescan</button></span></div></div></div>`}).join('');
+ <span class="sf-row"><span>File as Collected <input type="number" min="0" value="${s.fc}" data-fc="${i}" style="width:64px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px"></span><span>Extras <input type="number" min="0" value="${s.ft}" data-ft="${i}" style="width:64px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px"></span><button class="btn small" data-del="${i}">Remove &amp; rescan</button></span></div></div></div>`}).join('');
  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{scans.splice(+b.dataset.del,1);renderScans()});
  el.querySelectorAll('[data-scan-toset]').forEach(b=>b.onclick=()=>{const s=scans[+b.dataset.scanToset];if(!s)return;openMoveToSet({draft:{name:(s.name||'').trim()||'Scanned card',price:0,c:s.fc>0?1:0,t:(s.fc>0?s.fc-1:0)+(s.ft||0),number:extractCardNumber(s.name||'')||''},scanIdx:+b.dataset.scanToset})});
  el.querySelectorAll('[data-cand]').forEach(b=>b.onclick=()=>{const parts=b.dataset.cand.split(':');const s=scans[+parts[0]];const c=s&&s.candidates?s.candidates[+parts[1]]:null;if(!c)return;s.match={name:c.name,catId:c.catId,groupId:c.groupId,groupName:c.groupName,productId:c.productId,subType:c.subType||'',number:c.number,price:c.price,rarity:c.rarity||'',imageUrl:c.imageUrl||''};s.name=c.name;s.candidates=null;s.via='picked';renderScans();updateStats()});
@@ -5511,12 +5620,12 @@ async function scanNow(){
   decision=decideFromEvidence(ev);
  }catch(e){
   pushScan('',thumb);
-  scanStatus('The name reader couldn’t finish that one — the scan was added; tap Latest scan above to open the list, type the card name on it, or delete and rescan.');
+  scanStatus('The name reader couldn’t finish that one — the scan was added; tap Latest scan above to open the list, type the card name on it, or remove and rescan.');
   return;
  }
  const s=pushScan(decision.name||'',thumb,decision);
  flashScan(!!(decision.match&&items.some(i=>i.productId!=null&&printingKeyOf(i.productId,i.subType)===printingKeyOf(decision.match.productId,decision.match.subType)&&copiesOf(i)>0)));
- scanStatus(decision.match?(decision.via==='number'?`Matched by set number ${decision.match.number} · ${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)}. Tap Latest scan above to review it, then file.`:`Matched ${decision.match.number?decision.match.number+' · ':''}${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)}. Tap Latest scan above to review it, then file.`):(decision.candidates&&decision.candidates.length?`Couldn’t pin that card down for sure — tap Latest scan above to open the list; the closest matches are on the scan. Tap the right one, or fix the name on the scan.`:`Couldn’t read a name or set number from that photo. Tap Latest scan above to open the list and type the card name on it, or delete and rescan with the card filling the frame.`));
+ scanStatus(decision.match?(decision.via==='number'?`Matched by set number ${decision.match.number} · ${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)}. Tap Latest scan above to review it, then file.`:`Matched ${decision.match.number?decision.match.number+' · ':''}${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)}. Tap Latest scan above to review it, then file.`):(decision.candidates&&decision.candidates.length?`Couldn’t pin that card down for sure — tap Latest scan above to open the list; the closest matches are on the scan. Tap the right one, or fix the name on the scan.`:`Couldn’t read a name or set number from that photo. Tap Latest scan above to open the list and type the card name on it, or remove and rescan with the card filling the frame.`));
  }finally{scanBusy=false}
 }
 // Tap-anywhere capture: no shutter button. Tapping the camera view
