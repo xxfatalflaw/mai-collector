@@ -357,6 +357,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .add-toast[hidden]{display:none}
 .add-toast .grow{flex:1;min-width:0}
 .add-toast button{flex:0 0 auto;min-height:32px;padding:4px 14px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer;font:inherit;font-size:13px}
+/* Push 1.8.1 — Add-sheet set-order toggle: a small segmented control
+   under the search box (Set order · A–Z · Oldest first). The choice
+   persists in settings.addSetSort. */
+.add-sort{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.add-sort-label{font-size:12px;font-weight:700;color:var(--muted)}
+.add-sort button{font:inherit;font-size:12.5px;font-weight:600;min-height:30px;padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.add-sort button.on{border-color:var(--accent);background:var(--accent);color:#fff}
 .tnote{color:var(--muted);font-size:12.5px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:var(--card2)}
 .tspecial{margin:8px 0 0;font-size:12px;font-weight:700;color:var(--muted)}
 .ttoolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:13px}
@@ -1244,7 +1251,7 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.8.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.8.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1260,7 +1267,7 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 
 <div id="swipeHint" aria-hidden="true">‹</div>
 
-<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set to add or remove it — or tap a category for Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:12px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
+<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set to add or remove it — or tap a category for Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div class="add-sort" role="group" aria-label="Set order"><span class="add-sort-label">Sort sets</span><button type="button" data-addsort="setorder" class="on" aria-pressed="true">Set order</button><button type="button" data-addsort="az" aria-pressed="false">A–Z</button><button type="button" data-addsort="oldest" aria-pressed="false">Oldest first</button></div><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:10px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
 
 <dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
 
@@ -2011,7 +2018,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20};
 // ---------- Per-printing price history + grading ladder (Push 1.8.0) ----------
 // Alongside the daily TOTAL snapshots (valueSnaps), printings in
 // tracked sets keep their own daily price points: priceHist maps
@@ -2653,6 +2660,7 @@ function applyLoadedData(d){
   if(['setname','high','low','name','added'].indexOf(settings.sealedSort)===-1)settings.sealedSort='setname';
   if(settings.slabSort==='high')settings.slabSort='setnum';
   if(['setnum','high','low','name'].indexOf(settings.slabSort)===-1)settings.slabSort='setnum';
+  if(['setorder','az','oldest'].indexOf(settings.addSetSort)===-1)settings.addSetSort='setorder'; // Push 1.8.1: Add-sheet set order
   if(typeof d.itemSeq==='number'&&d.itemSeq>0)itemSeq=d.itemSeq;
   if(d.markedNeeds&&typeof d.markedNeeds==='object'&&!Array.isArray(d.markedNeeds)){try{markedNeeds=d.markedNeeds}catch(e){}}
   if(d.visitedGroups&&typeof d.visitedGroups==='object'&&!Array.isArray(d.visitedGroups))visitedGroups=d.visitedGroups;
@@ -4983,7 +4991,7 @@ function openAddMenu(){
 // popup holds Add set / Remove set (+ Open set when tracked).
 // Future-dated sets can't be added (tcgcsv lists them before their
 // card list exists), so an untracked one renders as a plain marked
-// row in its A→Z slot.
+// row in its slot in the sheet's chosen order.
 function addSetRowHTML(catId,gr){
  const added=isGroupAdded(catId,gr.groupId)||trackedGroupIds(catId).has(String(gr.groupId));
  const pr=setProgress(catId,gr.groupId); // Push 1.5.0: same counting rule as everywhere — ring + x/y on the row, set size in the meta
@@ -4992,42 +5000,56 @@ function addSetRowHTML(catId,gr){
  if(future&&!added)return `<div class="row" style="padding:7px 9px;opacity:.75"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}Releases ${groupReleaseDate(gr)} · No card list yet</small></div><span class="badge">Not yet released</span></div>`;
  return `<div class="row banner-row" style="padding:7px 9px" data-banner data-m-kind="set" data-m-cat="${esc(String(catId))}" data-m-group="${esc(String(gr.groupId))}" data-m-name="${esc(gr.name||'Set')}" data-m-added="${added?'1':'0'}" tabindex="0" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(gr.name||'Set')} — tap for actions"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${meta}</small></div>${setProgressHTML(catId,gr.groupId,pr)}${future?`<span class="badge">Not yet released</span>`:''}${added?`<span class="badge">Added</span>`:''}<span class="banner-more" aria-hidden="true">⋯</span></div>`;
 }
+// Push 1.8.1: the Add sheet's set order, chosen by the toggle under
+// the search box and persisted in settings.addSetSort. 'setorder'
+// (the default) is release/set sequence, NEWEST first — sortGroupList
+// mode 'new' — so current-era sets (e.g. Prismatic Evolutions in
+// Scarlet & Violet) sit near the top of their category instead of
+// buried mid-alphabet; 'az' is the old A→Z; 'oldest' is release
+// order, oldest first. Category/era headers keep their established
+// order either way — only the set rows inside them re-sort.
+function addSetSortMode(){const v=(typeof settings!=='undefined'&&settings.addSetSort)||'setorder';return v==='az'?'name':(v==='oldest'?'old':'new')}
 function addGroupRowsHTML(catId){
  const gc=groupCache[catId];
  if(!gc||gc.status==='loading')return `<div class="tnote">Loading this category’s sets…</div>`;
  if(gc.status==='error')return `<div class="tnote">Couldn’t load this category’s sets — the built-in index shard couldn’t be read (${esc(gc.shardError||'unavailable')}) and the live pull failed (${esc(gc.error||'network error')}). <button type="button" class="btn small" data-addretry="${catId}">↻ Retry</button></div>`;
  if(!gc.groups.length)return `<div class="tnote">tcgcsv lists no sets for this category.</div>`;
- // Push 1.4.8: sets on this page list A→Z by set name — one flat
- // list, no release-date order and no main / Special split. The
- // Collection tree keeps its own ordering; only the Add sheet is
- // alphabetical. Future-dated sets keep their A→Z slot, clearly
+ // Push 1.8.1 (supersedes the 1.4.8 A→Z spec): sets on this page list
+ // in the sheet's chosen order — Set order (newest first) by default,
+ // A→Z or Oldest first from the toggle. One flat list, no main /
+ // Special split; the Collection tree keeps its own ordering.
+ // Future-dated sets keep their slot in the chosen order, clearly
  // marked and not addable until their release date passes.
  const q2=(typeof addSearch!=='undefined'?addSearch:'').trim().toLowerCase();
- const shown=sortGroupList(gc.groups,'name').filter(gr=>!q2||String(gr.name||'').toLowerCase().indexOf(q2)>-1);
+ const shown=sortGroupList(gc.groups,addSetSortMode()).filter(gr=>!q2||String(gr.name||'').toLowerCase().indexOf(q2)>-1);
  if(!shown.length)return `<div class="tnote">No sets in this category match “${esc(addSearch)}”.</div>`;
  return shown.map(gr=>addSetRowHTML(catId,gr)).join('');
 }
 // The tracked sets of one category, resolved to display infos the
 // same way the Collection tree resolves them (your saved entry
 // first, then the loaded groups list, then an opened set's name) —
-// sorted A→Z by name for this page.
+// sorted by the sheet's chosen set order for this page (Push 1.8.1).
+// Release dates come from the loaded groups list when it's ready;
+// a set with no known date falls back to name order inside
+// sortGroupList, same as in the Categories section.
 function trackedSetInfos(catId){
+ const gc=groupCache[catId];
  const list=[...trackedGroupIds(catId)].map(gid=>{
+  let info=null;
   const ug=userCatalog.groups.find(x=>String(x.catId)===String(catId)&&String(x.groupId)===String(gid));
-  if(ug)return{groupId:ug.groupId,name:ug.name||'',abbreviation:ug.abbreviation||''};
-  const gc=groupCache[catId];
-  if(gc&&gc.status==='ready'){const gr=gc.groups.find(x=>String(x.groupId)===String(gid));if(gr)return{groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''}}
-  const pc=productCache[catId+':'+gid];
-  return{groupId:isNaN(+gid)?gid:+gid,name:(pc&&pc.groupName)||('Set '+gid),abbreviation:''};
+  if(ug)info={groupId:ug.groupId,name:ug.name||'',abbreviation:ug.abbreviation||''};
+  else if(gc&&gc.status==='ready'){const gr=gc.groups.find(x=>String(x.groupId)===String(gid));if(gr)info={groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''}}
+  if(!info){const pc=productCache[catId+':'+gid];info={groupId:isNaN(+gid)?gid:+gid,name:(pc&&pc.groupName)||('Set '+gid),abbreviation:''}}
+  if(gc&&gc.status==='ready'){const gr=gc.groups.find(x=>String(x.groupId)===String(gid));if(gr&&gr.publishedOn)info.publishedOn=gr.publishedOn}
+  return info;
  });
- list.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
- return list;
+ return sortGroupList(list,addSetSortMode());
 }
 // The "mAI collection" section — the games / categories already
 // added, each expandable to its tracked sets, with the same Action
 // buttons as the Categories section below. Games and categories
-// come from GAMES (already A→Z); categories and sets are re-sorted
-// A→Z for this page.
+// come from GAMES (already A→Z) and keep that order; the set rows
+// follow the sheet's chosen set order (Push 1.8.1).
 function maiCollectionHTML(){
  const q=addSearch.trim().toLowerCase();
  const match=s=>!q||String(s||'').toLowerCase().indexOf(q)>-1;
@@ -5129,7 +5151,10 @@ function removeAllSetsForCategory(catId){
   addMenuToast('Removed all sets of '+label+' — marks stay saved.',snap);
  },'Remove all sets?','Remove all sets');
 }
+// Push 1.8.1: reflect the persisted set-order choice on the toggle.
+function syncAddSortToggle(){document.querySelectorAll('[data-addsort]').forEach(b=>{const on=b.dataset.addsort===((typeof settings!=='undefined'&&settings.addSetSort)||'setorder');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
 function renderAddMenu(){
+ syncAddSortToggle();
  const body=document.getElementById('addBody');if(!body)return;
  const q=addSearch.trim().toLowerCase();
  const match=s=>!q||String(s||'').toLowerCase().indexOf(q)>-1;
@@ -5199,6 +5224,9 @@ function wireAddMenuSections(body){
  body.querySelectorAll('[data-custom-newset]').forEach(b=>b.onclick=()=>{const g=customCollections.find(x=>x.id===b.dataset.customNewset);document.getElementById('csGame').value=g?g.name:'';document.getElementById('csName').value='';document.getElementById('csCode').value='';const d=document.getElementById('customSetDialog');if(d&&!d.open)d.showModal()});
 }
 document.getElementById('addSearch').addEventListener('input',e=>{addSearch=e.target.value;renderAddMenu()});
+// Push 1.8.1: the set-order toggle — persists the choice in settings
+// and re-renders the sheet in the new order (search text untouched).
+document.querySelectorAll('[data-addsort]').forEach(b=>b.addEventListener('click',()=>{settings.addSetSort=b.dataset.addsort;saveState();syncAddSortToggle();renderAddMenu()}));
 // ---------- In-app browser / webview hint ----------
 // Route health is environment-dependent: David's failure happened in
 // an in-app browser whose storage is EMPTY (his collection and set
