@@ -14,7 +14,7 @@
    feature: the Firebase/pings worker code was removed with the
    Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
    one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v28';
+var CACHE = 'mai-collector-shell-v29';
 var SHELL = [
   './',
   './index.html',
@@ -37,7 +37,14 @@ var SHELL = [
   './assets/index/dragonball.json',
   './assets/index/gundam.json',
   './assets/index/flesh-and-blood.json',
-  './assets/index/riftbound.json'
+  './assets/index/riftbound.json',
+  // Push 1.9.1: the OCR engine ships with the app and is precached
+  // here, so the scanner's reader (engine + core + English data)
+  // loads from this cache on every open — no CDN warm-up wait.
+  './assets/ocr/tesseract.min.js',
+  './assets/ocr/worker.min.js',
+  './assets/ocr/tesseract-core-simd-lstm.wasm.js',
+  './assets/ocr/eng.traineddata.gz'
 ];
 
 self.addEventListener('install', function (event) {
@@ -96,6 +103,25 @@ self.addEventListener('fetch', function (event) {
   // the page side the parsed products join the durable set cache's
   // LRU / IndexedDB budget. Everything cross-origin (live prices,
   // card images, fonts) goes straight to the network untouched.
+  // Push 1.9.1: if the bundled OCR engine ever falls back to the
+  // Tesseract CDN build, cache those assets cache-first too, so
+  // even the fallback path is instant on repeat opens.
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('tesseract') > -1) {
+    event.respondWith(
+      caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (res && (res.ok || res.type === 'opaque')) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then(function (hit) {
