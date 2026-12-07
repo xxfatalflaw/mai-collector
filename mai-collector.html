@@ -1339,8 +1339,9 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with a card and hold it steady — it captures itself when the frame turns green, or tap the view to capture right away.</span></div>
 <div class="frame" id="guideFrame" aria-hidden="true"></div><div id="pageGuide" aria-hidden="true"></div><div id="autoCount" aria-hidden="true" hidden></div>
 <div class="cam-top"><div class="cam-status" id="scanStatus" role="status">Getting the reader ready…</div><span class="ready-pill" id="scanReady" role="status">Getting ready…</span><button class="cam-clear" id="autoBtn" type="button">Auto capture: On</button><button class="cam-clear" id="clearSessionBtn" type="button">Clear session</button></div>
-<div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="pageModeBtn" type="button">Scan a page</button><button class="cam-btn" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button><button class="cam-btn" id="doubleBtn" type="button">✓ Double-Check</button></div>
+<div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="pageModeBtn" type="button">Scan a page</button><button class="cam-btn" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button><button class="cam-btn" id="doubleBtn" type="button">✓ Double-Check</button></div>
 </div>
+<input type="file" id="photoInput" accept="image/*" hidden>
 <canvas id="scanCanvas" style="display:none"></canvas>
 <div class="latest-scan" id="latestScanPanel" aria-live="polite" role="button" tabindex="0" aria-expanded="false" title="Tap to show or hide the scanned list"><div class="ls-grow"><div class="ls-label">Latest scan</div><div class="ls-name">No scan yet</div><div class="ls-meta">Scan a card and its match will show here.</div></div></div>
 <div class="scan-timing" id="scanTiming" role="status">Reader warming up…</div>
@@ -1386,7 +1387,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.10.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.10.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -7032,7 +7033,7 @@ let cameraUserStopped=false;
 async function startCamera(){
  const view=document.getElementById('cameraView'),video=document.getElementById('scanVideo');
  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;stopAutoScan();view.classList.remove('live');document.getElementById('cameraBtn').textContent='Start camera';cameraUserStopped=true;scanStatus('Camera off.');return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanStatus('Camera blocked — this browser can’t open a camera here. Use “Add by name” instead — matching and filing work the same.');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanStatus('Camera blocked — this browser can’t open a camera here. Use “Use a photo” to pick an image, or “Add by name” instead — matching and filing work the same.');return}
  const camT0=performance.now();
  try{
   // Ask for a genuinely high-resolution stream and continuous
@@ -7059,7 +7060,7 @@ async function startCamera(){
   preloadScanner('camera');
   scanStatus('Camera on in '+(scanPerf.cameraMs/1000).toFixed(1)+'s. '+(settings.autoScan?'Fill the guide with a card and hold it steady — it captures itself. Tap the view to capture right away.':'Hold a card in the guide, then tap anywhere on the camera view to capture it.'));
   renderScanTiming();
- }catch(e){scanStatus('Camera blocked — allow camera permission for this site in your browser settings, then tap Start camera. Or use “Add by name” — matching and filing work the same.')}
+ }catch(e){scanStatus('Camera blocked — allow camera permission for this site in your browser settings, then tap Start camera. Or use “Use a photo” to pick an image, or “Add by name” — matching and filing work the same.')}
 }
 // Opening the Scan tab starts the camera by itself (Push 1.9.1:
 // tap Scan → camera live is the budget), unless the user stopped
@@ -7266,10 +7267,13 @@ function downscaleForOcr(canvas,maxW){
  out.getContext('2d').drawImage(canvas,0,0,out.width,out.height);
  return out;
 }
-async function scanNow(){
+async function scanNow(photoCanvas){
  // Push 1.10.0: in page mode a capture is a page capture (or a
  // single-pocket retake) — the single-card path below is untouched.
- if(pageMode){if(pageRetakeIdx>=0)capturePocketRetake();else capturePage();return}
+ // Push 1.10.1: a canvas passed in is an uploaded photo (see
+ // handlePhotoFile) — it runs through this exact same pipeline,
+ // with the whole image treated as the card frame.
+ if(pageMode){if(pageRetakeIdx>=0)capturePocketRetake(photoCanvas);else capturePage(photoCanvas);return}
  if(scanBusy)return;
  scanBusy=true;
  const scanT0=performance.now();
@@ -7277,9 +7281,12 @@ async function scanNow(){
  // warm; the budget differs (4s cold / 2s warm) and the timing bar
  // says which one applied.
  const wasCold=!(scannerReady.ocr&&scannerReady.index);
+ const isPhoto=!!photoCanvas;
  try{
+ if(!isPhoto){
  const video=document.getElementById('scanVideo');
- if(!scanStream||video.readyState<2){scanStatus('Start the camera first, hold the card up, then tap the camera view. No camera? “Add by name” does the same matching.');return}
+ if(!scanStream||video.readyState<2){scanStatus('Start the camera first, hold the card up, then tap the camera view. No camera? “Use a photo” picks an image, and “Add by name” does the same matching.');return}
+ }
  scanStatus(scannerReady.ocr?'Reading the card — name and set number…':'Getting the reader ready, then reading the card…');
  // Kick off the current set's card list NOW so it loads while the
  // photo is being read, and is awaited before matching below.
@@ -7292,8 +7299,16 @@ async function scanNow(){
  let cardCanvas,fullCanvas=null;
  try{
   await loadOCR();
-  fullCanvas=captureFullCanvas();
-  cardCanvas=downscaleForOcr(captureCardCanvas(),1100);
+  if(isPhoto){
+   // Guide-crop equivalent for an upload: the full image IS the
+   // card frame, so there is no separate full frame to retry on —
+   // the OCR strips, gates and timing below are the camera ones.
+   fullCanvas=null;
+   cardCanvas=downscaleForOcr(photoCanvas,1100);
+  }else{
+   fullCanvas=captureFullCanvas();
+   cardCanvas=downscaleForOcr(captureCardCanvas(),1100);
+  }
  }catch(e){
   pushScan('',null);
   scanStatus('The name reader couldn’t run, so this scan was added without a name — type the card name on it and it will match and file normally.');
@@ -7345,7 +7360,7 @@ async function scanNow(){
  const secs=(scanPerf.lastTotalMs/1000).toFixed(1);
  const noText=evUsed&&!evUsed.number&&!(evUsed.lineCands&&evUsed.lineCands.length);
  const idxNote=idxReadyAtDecision?'':' (index still loading — rescan in a few seconds)';
- scanStatus((decision.match?(decision.via==='number'?`Matched by set number ${decision.match.number} · ${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)} · ${secs}s. Tap Latest scan above to review it, then file.`:`Matched ${decision.match.number?decision.match.number+' · ':''}${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)} · ${secs}s. Tap Latest scan above to review it, then file.`):(decision.candidates&&decision.candidates.length?`Couldn’t pin that card down for sure — tap Latest scan above to open the list; the closest matches are on the scan. Tap the right one, or fix the name on the scan.`:(noText?`Couldn’t read that — try again. No readable text in that photo: fill the guide with the card, hold it steady, and let it capture (or tap to capture).`:`Couldn’t read a name or set number from that photo. Tap Latest scan above to open the list and type the card name on it, or remove and rescan with the card filling the guide.`)))+idxNote);
+ scanStatus((decision.match?(decision.via==='number'?`Matched by set number ${decision.match.number} · ${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)} · ${secs}s. Tap Latest scan above to review it, then file.`:`Matched ${decision.match.number?decision.match.number+' · ':''}${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)} · ${secs}s. Tap Latest scan above to review it, then file.`):(decision.candidates&&decision.candidates.length?`Couldn’t pin that card down for sure — tap Latest scan above to open the list; the closest matches are on the scan. Tap the right one, or fix the name on the scan.`:(noText?(isPhoto?`Couldn’t read that — try again. No readable text in that photo: pick a photo where the card fills the frame, sharp and straight-on.`:`Couldn’t read that — try again. No readable text in that photo: fill the guide with the card, hold it steady, and let it capture (or tap to capture).`):`Couldn’t read a name or set number from that photo. Tap Latest scan above to open the list and type the card name on it, or remove and rescan with the card filling the guide.`)))+idxNote);
  }finally{scanBusy=false}
 }
 // ================= Push 1.10.0 — BINDER-PAGE MULTI-SCAN =================
@@ -7479,19 +7494,24 @@ function decidePocket(p){
  else if(d.candidates&&d.candidates.length){p.status='candidates';p.checked=false}
  else{p.status='unreadable';p.checked=false}
 }
-async function capturePage(){
+async function capturePage(photoCanvas){
  if(pageScanBusy)return;
+ // Push 1.10.1: a canvas passed in is an uploaded photo — the whole
+ // image is treated as the page (its rect is the full frame), then
+ // the corner-refine / warp / pocket / review flow below is the
+ // exact camera one.
+ const isPhoto=!!photoCanvas;
  const video=document.getElementById('scanVideo');
- if(!scanStream||video.readyState<2){scanStatus('Start the camera first, line the whole binder page up inside the page guide, then tap the camera view to capture the page.');return}
+ if(!isPhoto&&(!scanStream||video.readyState<2)){scanStatus('Start the camera first, line the whole binder page up inside the page guide, then tap the camera view to capture the page. No camera? “Use a photo” picks an image of the page instead.');return}
  pageScanBusy=true;
  try{
-  scanStatus('Capturing the page — holding the photo…');
+  scanStatus(isPhoto?'Reading your page photo…':'Capturing the page — holding the photo…');
   try{await loadOCR()}catch(e){}
   const ctxLoad=ensureScanContextProducts();
   const idxLoad=loadIndexShards();
   const warmLoad=preloadScanner('scan');
-  const full=captureFullCanvas();
-  const rect=elementVideoRect(video,document.getElementById('pageGuide'));
+  const full=isPhoto?photoCanvas:captureFullCanvas();
+  const rect=isPhoto?{sx:0,sy:0,sw:full.width,sh:full.height}:elementVideoRect(video,document.getElementById('pageGuide'));
   const corners=refinePageCorners(full,rect);
   const cellW=Math.max(200,Math.min(380,Math.round(rect.sw/pageCols)));
   const cellH=Math.round(cellW*88/63),outW=cellW*pageCols,outH=cellH*pageRows;
@@ -7525,7 +7545,7 @@ async function capturePage(){
   scanStatus('Page read: '+got+' matched'+(unsure?', '+unsure+' need'+(unsure===1?'s':'')+' your pick or a retake':'')+(empty?', '+empty+' empty pocket'+(empty===1?'':'s')+' skipped':'')+'. Check the review sheet below, then file the page.');
   document.getElementById('pageReview').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){
-  scanStatus('That page couldn’t be read — line the whole page up inside the guide, hold steady, and tap to try again.');
+  scanStatus(isPhoto?'That page photo couldn’t be read — pick a clearer photo of the whole page and try again.':'That page couldn’t be read — line the whole page up inside the guide, hold steady, and tap to try again.');
  }finally{pageScanBusy=false}
 }
 function pocketState(p){
@@ -7647,19 +7667,22 @@ function endPocketRetake(){
  document.getElementById('retakeCancelBtn').hidden=true;
  if(pageMode){document.getElementById('pageGuide').style.display='grid';document.getElementById('guideFrame').style.display='none'}
 }
-async function capturePocketRetake(){
+async function capturePocketRetake(photoCanvas){
  if(pageScanBusy)return;
  const idx=pageRetakeIdx,p=pagePockets[idx];
  if(idx<0||!p){endPocketRetake();return}
+ // Push 1.10.1: an uploaded photo can retake a pocket too — the
+ // whole image is treated as that one card, same reader as camera.
+ const isPhoto=!!photoCanvas;
  const video=document.getElementById('scanVideo');
- if(!scanStream||video.readyState<2){scanStatus('Start the camera first, then tap the view to retake pocket '+(idx+1)+'.');return}
+ if(!isPhoto&&(!scanStream||video.readyState<2)){scanStatus('Start the camera first, then tap the view to retake pocket '+(idx+1)+'. Or use “Use a photo” to pick an image of that card.');return}
  pageScanBusy=true;
  try{
   scanStatus('Reading the retake for pocket '+(idx+1)+'…');
   try{await loadOCR()}catch(e){}
   const ctxLoad=ensureScanContextProducts();
   const idxLoad=loadIndexShards();
-  const card=downscaleForOcr(captureCardCanvas(),1100);
+  const card=downscaleForOcr(isPhoto?photoCanvas:captureCardCanvas(),1100);
   const ev=await ocrCardEvidence(card).catch(()=>null);
   if(ctxLoad)await Promise.race([ctxLoad,new Promise(r=>setTimeout(r,4000))]);
   if(idxLoad)await Promise.race([idxLoad,new Promise(r=>setTimeout(r,5000))]);
@@ -7696,7 +7719,7 @@ function setPageMode(on){
  if(on){
   gf.style.display='none';pg.style.display='grid';sizePageGuide();
   if(hint)hint.innerHTML='<b style="font-size:13px">Scan a page</b><br><span style="font-size:12px">Line the whole binder page up inside the grid — every pocket is read and matched, then you review the page before anything files.</span>';
-  scanStatus(scanStream?'Page mode: line the whole binder page up inside the grid, hold steady, and tap the camera view to capture the page.':'Page mode: start the camera, line the whole binder page up inside the grid, then tap the view to capture it.');
+  scanStatus(scanStream?'Page mode: line the whole binder page up inside the grid, hold steady, and tap the camera view to capture the page.':'Page mode: start the camera, line the whole binder page up inside the grid, then tap the view to capture it — or use “Use a photo” to pick an image of the page.');
  }else{
   pg.style.display='none';gf.style.display='';
   if(hint)hint.innerHTML='<b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with a card and hold it steady — it captures itself when the frame turns green, or tap the view to capture right away.</span>';
@@ -7710,9 +7733,60 @@ window.addEventListener('resize',()=>{if(pageMode)sizePageGuide()});
 
 // Tap-anywhere capture: no shutter button. Tapping the camera view
 // captures; tapping a control stays that control's tap.
-(function(){const cv=document.getElementById('cameraView');if(!cv)return;cv.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))return;if(scanStream)scanNow();else startCamera()})})();
+(function(){const cv=document.getElementById('cameraView');if(!cv)return;cv.addEventListener('click',e=>{if(e.target.closest&&(e.target.closest('button')||e.target.closest('input')))return;if(scanStream)scanNow();else startCamera()})})();
 function flashScan(amber){const f=document.getElementById('scanFlash');if(!f)return;f.classList.remove('go','amber');void f.offsetWidth;if(amber)f.classList.add('amber');f.classList.add('go')}
 document.getElementById('manualBtn').onclick=()=>{pushScan('',null);setScanListOpen(true);scanStatus('Blank scan added to the tray. Type the card name on it — it matches against the built-in index and every set you’ve opened, or pick its set on the scan.');const inputs=document.querySelectorAll('[data-sname]');const last=inputs[inputs.length-1];if(last)last.focus()};
+// ================= Push 1.10.1 — PHOTO-UPLOAD SCAN PATH =================
+// "Use a photo": the file is read on this device only (FileReader —
+// nothing is uploaded anywhere), drawn to a canvas, and handed to
+// the SAME capture entry points a camera frame uses: scanNow in
+// single-card mode (the whole image is the card frame), capturePage
+// in page mode (the whole image is the page — same corner-refine,
+// warp, pocket split and review sheet), and capturePocketRetake
+// while a pocket retake is armed. OCR strips, confidence gates and
+// the timing bar are shared, so a photo scan is judged exactly like
+// a camera scan.
+function loadPhotoCanvas(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    try{
+     const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+     if(!w||!h){reject(new Error('empty image'));return}
+     const c=document.createElement('canvas');c.width=w;c.height=h;
+     c.getContext('2d').drawImage(img,0,0,w,h);
+     resolve(c);
+    }catch(e){reject(e)}
+   };
+   img.onerror=()=>reject(new Error('image load failed'));
+   img.src=reader.result;
+  };
+  reader.onerror=()=>reject(new Error('file read failed'));
+  reader.readAsDataURL(file);
+ });
+}
+async function handlePhotoFile(file){
+ if(!file)return;
+ if(scanBusy||pageScanBusy){scanStatus('Still reading the last one — give it a moment, then pick the photo again.');return}
+ let canvas;
+ try{
+  scanStatus('Loading your photo on this device…');
+  canvas=await loadPhotoCanvas(file);
+ }catch(e){
+  scanStatus('That photo couldn’t be opened — pick a different image, or use “Add by name”.');
+  return;
+ }
+ if(pageMode){
+  if(pageRetakeIdx>=0)capturePocketRetake(canvas);
+  else capturePage(canvas);
+ }else{
+  scanNow(canvas);
+ }
+}
+document.getElementById('photoBtn').onclick=()=>{const fi=document.getElementById('photoInput');if(fi)fi.click()};
+document.getElementById('photoInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)handlePhotoFile(f)});
 // Push 1.9.3 (D): Add-by-name matches report into the same timing
 // bar as camera scans ("Last scan: X.Xs · by name"), so the bar is
 // never stale after a typed match.
