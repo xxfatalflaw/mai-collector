@@ -1339,7 +1339,7 @@ body.mark-mode .pocket-art{box-shadow:none}
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.9.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.9.2 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -4920,18 +4920,30 @@ function actionItemsFor(btn){
 // Push 1.5.0 — the chevron lie is fixed: a banner row now has
 // THREE honest tap targets. The chevron (▸/▾) expands/collapses
 // and nothing else; the ⋯ at the row's right edge opens the popup
-// menu; and in the Sets tree a set row's body opens the set (the
-// Add sheet's rows keep tap-for-menu, since their job there is
-// Add/Remove). Keyboard: Enter/Space on a tree set row opens it,
-// on its ⋯ opens the menu; native-button rows (games/categories)
-// fire click, which the same dispatch reads the same way.
+// menu; and in the Sets tree a set row's body opens the set.
+// Push 1.9.2 — Add-sheet category / game cards open on tap:
+// tapping anywhere on the card body (everything except the ⋯
+// button) directly expands that category's / game's set list in
+// place — same result as the menu's "Show sets", one tap, no
+// menu in between — and tapping the open card again collapses
+// it. The ⋯ button keeps the menu (Add all sets / Remove all
+// sets; Show/Hide stays there too). Set rows inside an opened
+// category keep their tap-for-menu behaviour (Add set / Remove
+// set / Open set), unchanged. The chevron glyph (▸ closed /
+// ▾ open) is rendered from the same open state, so it always
+// reflects whether the card is expanded.
+// Keyboard: Enter/Space on a tree set row opens it, on its ⋯
+// opens the menu; native-button rows (games/categories) fire
+// click, which the same dispatch reads the same way.
 document.addEventListener('click',e=>{
  const b=e.target&&e.target.closest?e.target.closest('[data-banner]'):null;
  if(!b)return;
  e.preventDefault();e.stopPropagation();
- if(e.target.closest&&e.target.closest('.tchev')){bannerToggle(b);return}
  if(e.target.closest&&e.target.closest('.banner-more')){openActionMenu(b,actionItemsFor(b));return}
- if(b.dataset.mKind==='set'&&!(b.closest&&b.closest('#addDialog'))){openTrackedSet(b.dataset.mCat,b.dataset.mGroup);return}
+ if(e.target.closest&&e.target.closest('.tchev')){bannerToggle(b);return}
+ const inAddSheet=!!(b.closest&&b.closest('#addDialog'));
+ if(inAddSheet&&(b.dataset.mKind==='category'||b.dataset.mKind==='game')&&b.dataset.mToggle){bannerToggle(b);return}
+ if(b.dataset.mKind==='set'&&!inAddSheet){openTrackedSet(b.dataset.mCat,b.dataset.mGroup);return}
  openActionMenu(b,actionItemsFor(b));
 },true);
 document.addEventListener('keydown',e=>{
@@ -4939,7 +4951,9 @@ document.addEventListener('keydown',e=>{
  if(!b||b.tagName==='BUTTON'||(e.key!=='Enter'&&e.key!==' '))return;
  e.preventDefault();e.stopPropagation();
  if(e.target.closest&&e.target.closest('.banner-more')){openActionMenu(b,actionItemsFor(b));return}
- if(b.dataset.mKind==='set'&&!(b.closest&&b.closest('#addDialog'))){openTrackedSet(b.dataset.mCat,b.dataset.mGroup);return}
+ const inAddSheet=!!(b.closest&&b.closest('#addDialog'));
+ if(inAddSheet&&(b.dataset.mKind==='category'||b.dataset.mKind==='game')&&b.dataset.mToggle){bannerToggle(b);return}
+ if(b.dataset.mKind==='set'&&!inAddSheet){openTrackedSet(b.dataset.mCat,b.dataset.mGroup);return}
  openActionMenu(b,actionItemsFor(b));
 },true);
 document.addEventListener('pointerdown',e=>{
@@ -5223,14 +5237,14 @@ function maiCollectionHTML(){
    any=true;
    const key=String(c.id);
    const open=!!maiOpenCats[key]||(!!q&&shownSets.length>0);
-   let block=`<button type="button" class="trow tcat banner-row" style="margin-left:0;width:100%" data-banner data-m-kind="category" data-m-cat="${esc(key)}" data-m-name="${esc(c.display||c.name)}" data-m-toggle="mai-cat" data-m-tkey="${esc(key)}" data-m-open="${open?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(c.display||c.name)} — tap for actions"><span class="tchev" aria-hidden="true">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.display||c.name)}</span><span class="addcat-meta">${sets.length?sets.length+' set'+(sets.length===1?'':'s')+' tracked':'No sets tracked yet'}</span></span><span class="banner-more" aria-hidden="true">⋯</span></button>`;
+   let block=`<button type="button" class="trow tcat banner-row" style="margin-left:0;width:100%" data-banner data-m-kind="category" data-m-cat="${esc(key)}" data-m-name="${esc(c.display||c.name)}" data-m-toggle="mai-cat" data-m-tkey="${esc(key)}" data-m-open="${open?'1':'0'}" aria-expanded="${open?'true':'false'}" aria-label="${esc(c.display||c.name)} — tap to ${open?'hide':'show'} sets"><span class="tchev" aria-hidden="true">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.display||c.name)}</span><span class="addcat-meta">${sets.length?sets.length+' set'+(sets.length===1?'':'s')+' tracked':'No sets tracked yet'}</span></span><span class="banner-more" aria-hidden="true">⋯</span></button>`;
    if(open)block+=`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${shownSets.length?shownSets.map(gr=>addSetRowHTML(c.id,gr)).join(''):`<div class="tnote">No sets tracked in this category yet — add them from Categories below.</div>`}</div>`;
    catsHTML+=`<div class="tnode">${block}</div>`;
   }
   if(!catsHTML)continue;
   if(g.cats.length===1){h+=catsHTML;continue}
   const gOpen=!!maiOpenGames[g.name]||!!q;
-  h+=`<div class="tnode"><button type="button" class="trow tgame banner-row" style="margin-left:0;width:100%" data-banner data-m-kind="game" data-m-game="${esc(g.name)}" data-m-cats="${esc(g.cats.map(c=>String(c.id)).join(','))}" data-m-toggle="mai-game" data-m-tkey="${esc(g.name)}" data-m-open="${gOpen?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(g.name)} — tap for actions"><span class="tchev" aria-hidden="true">${gOpen?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(g.name)}</span><span class="addcat-meta">${g.cats.length} categories</span></span><span class="banner-more" aria-hidden="true">⋯</span></button>${gOpen?`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${catsHTML}</div>`:''}</div>`;
+  h+=`<div class="tnode"><button type="button" class="trow tgame banner-row" style="margin-left:0;width:100%" data-banner data-m-kind="game" data-m-game="${esc(g.name)}" data-m-cats="${esc(g.cats.map(c=>String(c.id)).join(','))}" data-m-toggle="mai-game" data-m-tkey="${esc(g.name)}" data-m-open="${gOpen?'1':'0'}" aria-expanded="${gOpen?'true':'false'}" aria-label="${esc(g.name)} — tap to ${gOpen?'hide':'show'} categories"><span class="tchev" aria-hidden="true">${gOpen?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(g.name)}</span><span class="addcat-meta">${g.cats.length} categories</span></span><span class="banner-more" aria-hidden="true">⋯</span></button>${gOpen?`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${catsHTML}</div>`:''}</div>`;
  }
  if(!any)h+=`<div class="tnote">Nothing added yet — tap a set under Categories below to add it, or tap a category for Add all.</div>`;
  return h;
@@ -5363,7 +5377,7 @@ function renderAddMenu(){
   const master=MASTER_GAMES.find(g=>g.cats.some(x=>String(x.id)===String(id)));
   const tracked=userCatalog.groups.filter(x=>String(x.catId)===String(id)).length;
   const open=!!addOpenCats[id]||(!!q&&((groupCache[id]&&groupCache[id].groups)||[]).some(g=>match(g.name)));
-  let row=`<button type="button" class="trow tcat banner-row" style="margin-left:0;width:100%" data-banner data-m-kind="category" data-m-cat="${esc(String(id))}" data-m-name="${esc(c.name)}" data-m-toggle="add-cat" data-m-tkey="${esc(String(id))}" data-m-open="${open?'1':'0'}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(c.name)} — tap for actions"><span class="tchev" aria-hidden="true">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.name)}</span><span class="addcat-meta">${master?'Part of '+esc(master.name):'Category'}${tracked?' · '+tracked+' tracked':''}</span></span><span class="banner-more" aria-hidden="true">⋯</span></button>`;
+  let row=`<button type="button" class="trow tcat banner-row" style="margin-left:0;width:100%" data-banner data-m-kind="category" data-m-cat="${esc(String(id))}" data-m-name="${esc(c.name)}" data-m-toggle="add-cat" data-m-tkey="${esc(String(id))}" data-m-open="${open?'1':'0'}" aria-expanded="${open?'true':'false'}" aria-label="${esc(c.name)} — tap to ${open?'hide':'show'} sets"><span class="tchev" aria-hidden="true">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.name)}</span><span class="addcat-meta">${master?'Part of '+esc(master.name):'Category'}${tracked?' · '+tracked+' tracked':''}</span></span><span class="banner-more" aria-hidden="true">⋯</span></button>`;
   if(open)row+=`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${addGroupRowsHTML(id)}</div>`;
   return `<div class="tnode">${row}</div>`;
  }).join('');
