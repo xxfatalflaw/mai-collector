@@ -310,6 +310,29 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .swipe-row.open .swipe-front{transform:translateX(-92px)}
 .swipe-row.dragging .swipe-front{transition:none}
 @media(prefers-reduced-motion:reduce){.swipe-front{transition:none}}
+/* Push 1.4.8 — two-way swipe on Add-sheet set rows: drag RIGHT
+   reveals a green Add parked behind the left edge, drag LEFT a red
+   Remove behind the right edge; releasing past the threshold commits
+   the action and the row springs back (no latched open state). The
+   front keeps touch-action:pan-y, so vertical scrolling of the sheet
+   is never hijacked. The parked actions are real buttons: keyboard
+   focus slides the front aside to reveal the focused one. */
+.aswipe-row{position:relative;overflow:hidden;border-radius:11px}
+.aswipe-act{position:absolute;top:0;bottom:0;width:84px;border:none;border-radius:0;color:#fff;font-weight:800;font-size:14px;cursor:pointer;z-index:0;padding:0}
+.aswipe-act.add{left:0;background:#16a34a}
+.aswipe-act.rem{right:0;background:#dc2626}
+@media (prefers-color-scheme: light){.aswipe-act.add{background:#15803d}.aswipe-act.rem{background:#b91c1c}}
+.aswipe-act:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.aswipe-front{position:relative;z-index:1;transition:transform .22s ease;touch-action:pan-y}
+.aswipe-row.dragging .aswipe-front{transition:none}
+@media(prefers-reduced-motion:reduce){.aswipe-front{transition:none}}
+/* Push 1.4.8 — the Add sheet's own toast bar: the global toast sits
+   under the modal dialog, so adds/removes made inside the sheet
+   report here instead, with a reachable Undo button. */
+.add-toast{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--card2);border:1px solid var(--accent);border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600}
+.add-toast[hidden]{display:none}
+.add-toast .grow{flex:1;min-width:0}
+.add-toast button{flex:0 0 auto;min-height:32px;padding:4px 14px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer;font:inherit;font-size:13px}
 .tnote{color:var(--muted);font-size:12.5px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:var(--card2)}
 .tspecial{margin:8px 0 0;font-size:12px;font-weight:700;color:var(--muted)}
 .ttoolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:13px}
@@ -1024,7 +1047,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.7 build · 2026-12-06</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.4.8 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily), with live tcgcsv pulls as an upgrade when the network allows them.</p></div>
 </div>
 </section>
 
@@ -1033,7 +1056,7 @@ body.dim-missing .pocket.missing .pocket-info{opacity:.75}
 
 <div id="swipeHint" aria-hidden="true">‹</div>
 
-<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Add a single category, or one set. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:12px;padding-right:16px"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
+<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Swipe a set <b style="color:var(--ink)">right to add it</b>, <b style="color:var(--ink)">left to remove it</b> — or use a category’s Add all / Remove all buttons. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:12px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
 
 <dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
 
@@ -3887,9 +3910,10 @@ function trackedGroupsHTML(catId){
 // ---------- Swipe to remove a tracked set (Push 1.4.6) ----------
 // Set removal lives HERE, in the Sets list — no longer in the binder's
 // ⋯ menu. A left swipe on a tracked set row reveals a red Remove
-// action; tapping it confirms first, then the set leaves tracking AND
-// its collected/extras marks for that set are removed, with an Undo
-// toast that restores the set and its marks exactly. The drag only
+// action; tapping it confirms first, then the set leaves tracking
+// with its collected/extras marks KEPT saved (Push 1.4.8: re-adding
+// the set restores them), and an Undo toast brings the set back
+// exactly. The drag only
 // engages when the gesture is clearly horizontal (|dx| past a 10px
 // threshold and dominant over |dy|); the front row keeps
 // touch-action:pan-y, so vertical scrolling is never hijacked and a
@@ -3994,12 +4018,16 @@ function wireSwipeRemoveButton(b){
 let setUndoTimer=null;
 function removeTrackedSet(catId,groupId,name){
  const label=name||'this set';
- confirmAction('“'+label+'” will leave your tracking, and its collected and extras marks for this set will be removed too. You can add the set again later — use Undo right after removing if you change your mind.',()=>{
+ confirmAction('“'+label+'” will leave your tracking — your collected and extras marks stay saved and come back if you re-add it.',()=>{
   const snapItems=JSON.parse(JSON.stringify(items));
   const snapCatalog=JSON.parse(JSON.stringify(userCatalog));
   snapshotBeforeAction(); // durable pre-action backup, like the other bulk actions
-  items=items.filter(it=>!(String(it.catId)===String(catId)&&String(it.groupId)===String(groupId)));
-  removeGroup(catId,groupId); // leaves tracking + saves + re-renders (marks already filtered, so its save carries them out)
+  // Push 1.4.8: keep-marks removal, same as every other remove path
+  // in the app — removeGroup only leaves tracking (tombstone); the
+  // set's items are NOT filtered out, so re-adding the set restores
+  // its marks exactly. Erasing marks lives only in the binder's
+  // Remove all (marks) action.
+  removeGroup(catId,groupId);
   const el=document.getElementById('toast');if(!el)return;
   el.innerHTML=esc(label)+' removed <button type="button" id="setUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
   el.classList.add('show');
@@ -4148,9 +4176,9 @@ function renderTrackerTree(body){
  });
  body.querySelectorAll('[data-tgroup]').forEach(b=>b.onclick=e=>{
   if(e&&e.target&&e.target.closest&&e.target.closest('.swipe-remove'))return; // Push 1.4.7: a click on Remove never navigates / closes via the row
+  if(swipeTapGuard(b))return; // Push 1.4.8: this click trailed a swipe drag — swallow it BEFORE the open-row check, so a drag that opened the row doesn't instantly close it again; a genuine later tap still falls through and closes it
   const wrap=b.closest('.swipe-row');
   if(wrap&&wrap.classList.contains('open')){closeSwipeRow(wrap);return} // tapping an open row springs it shut instead of opening the set
-  if(swipeTapGuard(b))return; // this click trailed a swipe drag — it was not a tap
   const catId=b.dataset.tcat,gid=b.dataset.tgroup;
   const g=GAMES.find(x=>x.cats.some(c=>String(c.id)===String(catId)));if(!g)return;
   const cat=g.cats.find(c=>String(c.id)===String(catId));
@@ -4167,137 +4195,332 @@ function renderTrackerTree(body){
 // ---------- Add menu (the full tcgcsv catalog, on demand) ----------
 // Opening the menu is the ONLY thing that fetches the categories list.
 // Expanding a category in the menu fetches that category's groups
-// (loadGroupsFor — cached after). From here the user can add a single
-// category or a single set; everything added lands in userCatalog, saves to
-// localStorage, and can be removed again from here or from the tree.
+// (loadGroupsFor — cached after). Push 1.4.8 layout, top to bottom:
+// search box → mAI collection (what's already added) → Add your own
+// category → Categories. Set rows swipe right to add / left to
+// remove; category rows carry Add all / Remove all buttons; every
+// add lands in userCatalog, saves to localStorage, and can be
+// removed again from here or from the tree.
 let addSearch="";let addOpenCats={};
+let maiOpenCats={},maiOpenGames={}; // Push 1.4.8: expansion state for the mAI collection section, kept apart from the Categories section's addOpenCats
 function openAddMenu(){
  const d=document.getElementById('addDialog');
- if(d&&!d.open)d.showModal();
+ if(d&&!d.open){
+  // Push 1.4.8: no keyboard by default — a modal dialog moves focus
+  // to its first focusable element, which is the search box, and the
+  // on-screen keyboard would cover the sets before David asks for
+  // it. The box is disabled for the duration of showModal (disabled
+  // controls are never focus targets) and re-enabled immediately
+  // after; tapping it later focuses and raises the keyboard as usual.
+  const si=document.getElementById('addSearch');
+  if(si)si.disabled=true;
+  d.showModal();
+  if(si){si.disabled=false;if(document.activeElement===si)si.blur()}
+ }
  renderAddMenu();
  if(categoryCache.status!=='ready')loadLiveCategories().then(()=>renderAddMenu());
+}
+// Push 1.4.8: one set row of the Add sheet. Released sets (and sets
+// already tracked) ride in a two-way swipe shell — swipe right to
+// add, left to remove; the parked Add / Remove are real buttons, so
+// keyboard focus reveals and activates them too. Future-dated sets
+// can't be added (tcgcsv lists them before their card list exists),
+// so an untracked one renders as a plain marked row in its A→Z slot.
+function addSetRowHTML(catId,gr){
+ const added=isGroupAdded(catId,gr.groupId);
+ const meta=`${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)}`;
+ const future=isFutureGroup(gr);
+ if(future&&!added)return `<div class="row" style="padding:7px 9px;opacity:.75"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}Releases ${groupReleaseDate(gr)} · No card list yet</small></div><span class="badge">Not yet released</span></div>`;
+ return `<div class="aswipe-row"><button type="button" class="aswipe-act add" data-aswipe-add aria-label="Add ${esc(gr.name||'this set')}">Add</button><button type="button" class="aswipe-act rem" data-aswipe-rem aria-label="Remove ${esc(gr.name||'this set')}">Remove</button><div class="row aswipe-front" style="padding:7px 9px" data-aswipe-front data-acat="${esc(String(catId))}" data-agroup="${esc(String(gr.groupId))}" data-aname="${esc(gr.name||'Set')}"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${meta}</small></div>${future?`<span class="badge">Not yet released</span>`:''}${added?`<span class="badge">Added</span>`:''}</div></div>`;
 }
 function addGroupRowsHTML(catId){
  const gc=groupCache[catId];
  if(!gc||gc.status==='loading')return `<div class="tnote">Loading this category’s sets…</div>`;
  if(gc.status==='error')return `<div class="tnote">Couldn’t load this category’s sets — the built-in index shard couldn’t be read (${esc(gc.shardError||'unavailable')}) and the live pull failed (${esc(gc.error||'network error')}). <button type="button" class="btn small" data-addretry="${catId}">↻ Retry</button></div>`;
  if(!gc.groups.length)return `<div class="tnote">tcgcsv lists no sets for this category.</div>`;
- // Same main / Special split and ordering the Collection tree uses.
- // Future-dated sets stay OUT of both addable lists: tcgcsv lists
- // them before their card list exists, so adding one only led to a
- // set page whose Download produced an empty file. They show once,
- // below, clearly marked and not addable, and join the normal lists
- // on their own once the release date passes.
- const sorted=sortGroupList(gc.groups,'new');
- const future=sorted.filter(gr=>isFutureGroup(gr)&&(typeof addSearch==='undefined'||!addSearch.trim()||String(gr.name||'').toLowerCase().indexOf(addSearch.trim().toLowerCase())>-1));
- const released=sorted.filter(gr=>!isFutureGroup(gr));
+ // Push 1.4.8: sets on this page list A→Z by set name — one flat
+ // list, no release-date order and no main / Special split. The
+ // Collection tree keeps its own ordering; only the Add sheet is
+ // alphabetical. Future-dated sets keep their A→Z slot, clearly
+ // marked and not addable until their release date passes.
  const q2=(typeof addSearch!=='undefined'?addSearch:'').trim().toLowerCase();
- const bySearch=gr=>!q2||String(gr.name||'').toLowerCase().indexOf(q2)>-1;
- const main=released.filter(gr=>!isSpecialGroup(gr)&&bySearch(gr)),special=released.filter(gr=>isSpecialGroup(gr)&&bySearch(gr));
- // The Collection lists a set only once it's added — a category being
- // in the Collection doesn't pull its sets in. Adding a set here adds
- // its category along with it when the category isn't there yet.
- const row=gr=>{const added=isGroupAdded(catId,gr.groupId);return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)}</small></div>${added?`<span class="badge">Added</span><button class="btn small danger" data-addgroup-del="${catId}:${gr.groupId}">Remove</button>`:`<button class="btn small primary" data-addgroup="${catId}:${gr.groupId}">+ Add set</button>`}</div>`};
- const futureRow=gr=>{const added=isGroupAdded(catId,gr.groupId);return `<div class="row" style="padding:7px 9px;opacity:.75"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(gr.name)}</b><small>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}Releases ${groupReleaseDate(gr)} · No card list yet</small></div><span class="badge">Not yet released</span>${added?`<button class="btn small danger" data-addgroup-del="${catId}:${gr.groupId}">Remove</button>`:''}</div>`};
- let h='';
- if(main.length)h+=main.map(row).join('');else h+=`<div class="tnote">No main sets yet — every released group in this category is a special set, listed below.</div>`;
- if(special.length)h+=`<div class="tspecial">Special sets</div>`+special.map(row).join('');
- if(future.length)h+=`<div class="tspecial">Not yet released</div>`+future.map(futureRow).join('');
+ const shown=sortGroupList(gc.groups,'name').filter(gr=>!q2||String(gr.name||'').toLowerCase().indexOf(q2)>-1);
+ if(!shown.length)return `<div class="tnote">No sets in this category match “${esc(addSearch)}”.</div>`;
+ return shown.map(gr=>addSetRowHTML(catId,gr)).join('');
+}
+// The tracked sets of one category, resolved to display infos the
+// same way the Collection tree resolves them (your saved entry
+// first, then the loaded groups list, then an opened set's name) —
+// sorted A→Z by name for this page.
+function trackedSetInfos(catId){
+ const list=[...trackedGroupIds(catId)].map(gid=>{
+  const ug=userCatalog.groups.find(x=>String(x.catId)===String(catId)&&String(x.groupId)===String(gid));
+  if(ug)return{groupId:ug.groupId,name:ug.name||'',abbreviation:ug.abbreviation||''};
+  const gc=groupCache[catId];
+  if(gc&&gc.status==='ready'){const gr=gc.groups.find(x=>String(x.groupId)===String(gid));if(gr)return{groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''}}
+  const pc=productCache[catId+':'+gid];
+  return{groupId:isNaN(+gid)?gid:+gid,name:(pc&&pc.groupName)||('Set '+gid),abbreviation:''};
+ });
+ list.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+ return list;
+}
+// Push 1.4.8: the "mAI collection" section — the games / categories
+// already added, each expandable to its tracked sets, which keep the
+// same two-way swipe (right add / left remove) as the Categories
+// section below. Games and categories come from GAMES (already A→Z);
+// categories and sets are re-sorted A→Z for this page.
+function maiCollectionHTML(){
+ const q=addSearch.trim().toLowerCase();
+ const match=s=>!q||String(s||'').toLowerCase().indexOf(q)>-1;
+ let h='',any=false;
+ for(const g of GAMES){
+  const cats=g.cats.slice().sort((a,b)=>String(a.display||a.name).localeCompare(String(b.display||b.name)));
+  let catsHTML='';
+  for(const c of cats){
+   const sets=trackedSetInfos(c.id);
+   const catMatch=match(c.display||c.name)||match(g.name);
+   const shownSets=(q&&!catMatch)?sets.filter(s=>match(s.name)):sets;
+   if(q&&!catMatch&&!shownSets.length)continue;
+   any=true;
+   const key=String(c.id);
+   const open=!!maiOpenCats[key]||(!!q&&shownSets.length>0);
+   let block=`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="trow tcat" style="margin-left:0;flex:1;min-width:0" data-mai-toggle="${esc(key)}" aria-expanded="${open}"><span class="tchev">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.display||c.name)}</span><span class="addcat-meta">${sets.length?sets.length+' set'+(sets.length===1?'':'s')+' tracked':'No sets tracked yet'}</span></span></button></div>`;
+   if(open)block+=`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${shownSets.length?shownSets.map(gr=>addSetRowHTML(c.id,gr)).join(''):`<div class="tnote">No sets tracked in this category yet — add them from Categories below.</div>`}</div>`;
+   catsHTML+=`<div class="tnode">${block}</div>`;
+  }
+  if(!catsHTML)continue;
+  if(g.cats.length===1){h+=catsHTML;continue}
+  const gOpen=!!maiOpenGames[g.name]||!!q;
+  h+=`<div class="tnode"><button type="button" class="trow tgame" style="margin-left:0" data-mai-gtoggle="${esc(g.name)}" aria-expanded="${gOpen}"><span class="tchev">${gOpen?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(g.name)}</span><span class="addcat-meta">${g.cats.length} categories</span></span></button>${gOpen?`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${catsHTML}</div>`:''}</div>`;
+ }
+ if(!any)h+=`<div class="tnote">Nothing added yet — swipe right on a set under Categories below to add it, or tap a category’s Add all.</div>`;
  return h;
+}
+// ---------- Add-sheet actions (Push 1.4.8) ----------
+// Every mutation in the sheet snapshots the catalog (and items, for
+// exactness) first, applies, and reports in the sheet's own toast
+// bar with an Undo that restores the snapshot — the global toast is
+// inert under the modal dialog, so it could never be tapped here.
+// Removal everywhere in the sheet is the keep-marks path
+// (removeGroup's tombstone): marks stay saved and return on re-add.
+let addToastTimer=null;
+function addSnapshot(){return{items:JSON.parse(JSON.stringify(items)),catalog:JSON.parse(JSON.stringify(userCatalog))}}
+function addRestore(snap){items=snap.items;userCatalog=snap.catalog;refreshGames();saveState();if(currentPanel==='tracker')renderTracker();const ad=document.getElementById('addDialog');if(ad&&ad.open)renderAddMenu()}
+function addMenuToast(msg,snap){
+ const bar=document.getElementById('addToast');if(!bar)return;
+ bar.innerHTML=`<span class="grow">${esc(msg)}</span>${snap?`<button type="button" id="addToastUndo">Undo</button>`:''}`;
+ bar.hidden=false;
+ const b=document.getElementById('addToastUndo');if(b)b.onclick=()=>{addRestore(snap);bar.hidden=true;if(addToastTimer)clearTimeout(addToastTimer)};
+ if(addToastTimer)clearTimeout(addToastTimer);
+ addToastTimer=setTimeout(()=>{bar.hidden=true},7000);
+}
+function addMenuAddSet(catId,groupId){
+ if(isGroupAdded(catId,groupId))return;
+ const gc=groupCache[catId];
+ const gr=gc&&gc.groups?gc.groups.find(x=>String(x.groupId)===String(groupId)):null;
+ const info=gr||trackedSetInfos(catId).find(x=>String(x.groupId)===String(groupId));
+ if(!info)return;
+ const snap=addSnapshot();snapshotBeforeAction();
+ addGroup(catId,info); // adds its category too when missing; re-renders sheet + tree
+ addMenuToast('Added “'+(info.name||'Set')+'” — it’s in your Collection now.',snap);
+}
+function addMenuRemoveSet(catId,groupId,name){
+ if(!isGroupAdded(catId,groupId)&&!trackedGroupIds(catId).has(String(groupId)))return;
+ const snap=addSnapshot();snapshotBeforeAction();
+ removeGroup(catId,groupId); // keep-marks: the set leaves tracking, its marks stay saved
+ addMenuToast('Removed “'+(name||'this set')+'” — its marks stay saved and come back if you re-add it.',snap);
+}
+// Category-level Add all / Remove all — the old "Games — add every
+// set at once" section, baked into each category row as buttons.
+async function addAllSetsForCategory(catId){
+ const c=liveCats.find(x=>String(x.categoryId)===String(catId));
+ const label=c?c.name:'this category';
+ await loadGroupsFor(catId);
+ const gc=groupCache[catId];
+ if(!gc||gc.status!=='ready'){addMenuToast('Couldn’t load “'+label+'” — check your connection and try again.');return}
+ const snap=addSnapshot();snapshotBeforeAction();
+ if(!isCatAdded(catId))userCatalog.cats.push({id:isNaN(+catId)?catId:+catId,name:c?c.name:''});
+ let added=0;
+ gc.groups.filter(gr=>!isFutureGroup(gr)).forEach(gr=>{
+  if(isGroupAdded(catId,gr.groupId))return;
+  userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''});
+  if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(gr.groupId));
+  added++;
+ });
+ afterCatalogChange();
+ addMenuToast(added?('Added '+added+' set'+(added===1?'':'s')+' of '+label+'.'):('Every released set of '+label+' is already tracked.'),added?snap:null);
+}
+function removeAllSetsForCategory(catId){
+ const c=liveCats.find(x=>String(x.categoryId)===String(catId));
+ const label=c?c.name:'this category';
+ const tracked=userCatalog.groups.filter(x=>String(x.catId)===String(catId));
+ if(!tracked.length)return;
+ confirmAction('Remove all '+tracked.length+' tracked set'+(tracked.length===1?'':'s')+' of '+label+' from your Collection list? Your collected and extras marks stay saved and come back if you re-add the sets.',()=>{
+  const snap=addSnapshot();snapshotBeforeAction();
+  tracked.forEach(x=>{
+   userCatalog.groups=userCatalog.groups.filter(y=>!(String(y.catId)===String(x.catId)&&String(y.groupId)===String(x.groupId)));
+   const rk=String(x.catId)+':'+String(x.groupId);
+   if(!Array.isArray(userCatalog.removed))userCatalog.removed=[];
+   if(userCatalog.removed.indexOf(rk)===-1)userCatalog.removed.push(rk);
+  });
+  // A standalone-listed category leaves the list too; a game-covered
+  // one keeps its coverage (only its sets were removed).
+  userCatalog.cats=userCatalog.cats.filter(x=>String(x.id)!==String(catId));
+  afterCatalogChange();
+  addMenuToast('Removed all sets of '+label+' — marks stay saved.',snap);
+ },'Remove all sets?','Remove all sets');
+}
+// Two-way swipe wiring for Add-sheet set rows, delegated on #addBody
+// so it survives the sheet's innerHTML re-renders. Same gesture
+// discipline as the Sets list: the drag engages only when clearly
+// horizontal (|dx| past 10px and dominant over |dy|), the front
+// keeps touch-action:pan-y so vertical scrolling is never hijacked,
+// and the row springs back on release — past ±52px the released side
+// commits (right = add, left = remove). A drag's trailing click is
+// swallowed by the capture-phase guard on the dialog below, so it
+// can never land on a re-rendered row or toggle a category.
+const ASWIPE_W=84,ASWIPE_COMMIT=52;
+let lastAddSwipeAt=0;
+function wireAddSwipe(body){
+ if(body._addSwipeWired)return;body._addSwipeWired=true;
+ let drag=null;
+ body.addEventListener('pointerdown',e=>{
+  if(e.target&&e.target.closest&&e.target.closest('.aswipe-act'))return; // a parked Add/Remove press is the button's alone
+  const front=e.target&&e.target.closest?e.target.closest('[data-aswipe-front]'):null;
+  if(!front)return;
+  if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+  drag={front:front,row:front.closest('.aswipe-row'),startX:e.clientX,startY:e.clientY,active:false};
+ },{passive:true});
+ body.addEventListener('pointermove',e=>{
+  if(!drag||!e.isPrimary)return;
+  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+  if(!drag.active){
+   if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){drag.active=true;drag.row.classList.add('dragging')}
+   else if(Math.abs(dy)>10){drag=null;return}
+   else return;
+  }
+  const x=Math.max(-ASWIPE_W,Math.min(ASWIPE_W,dx));
+  drag.front.style.transform='translateX('+x+'px)';
+ },{passive:true});
+ const endDrag=e=>{
+  if(!drag)return;
+  const d=drag;drag=null;
+  if(!d.active)return;
+  d.row.classList.remove('dragging');
+  d.front.style.transform='';
+  lastAddSwipeAt=Date.now(); // the click trailing this drag gets swallowed by the dialog guard
+  const dx=e&&typeof e.clientX==='number'?e.clientX-d.startX:0;
+  const catId=d.front.dataset.acat,groupId=d.front.dataset.agroup,name=d.front.dataset.aname;
+  if(dx>=ASWIPE_COMMIT)addMenuAddSet(catId,groupId);
+  else if(dx<=-ASWIPE_COMMIT)addMenuRemoveSet(catId,groupId,name);
+ };
+ body.addEventListener('pointerup',endDrag,{passive:true});
+ body.addEventListener('pointercancel',()=>{if(drag){drag.row.classList.remove('dragging');drag.front.style.transform='';drag=null}},{passive:true});
+ body.addEventListener('click',e=>{
+  const add=e.target&&e.target.closest?e.target.closest('[data-aswipe-add]'):null;
+  const rem=e.target&&e.target.closest?e.target.closest('[data-aswipe-rem]'):null;
+  const btn=add||rem;if(!btn)return;
+  const row=btn.closest('.aswipe-row');const front=row?row.querySelector('[data-aswipe-front]'):null;
+  if(!front)return;
+  if(front)front.style.transform='';
+  if(add)addMenuAddSet(front.dataset.acat,front.dataset.agroup);
+  else addMenuRemoveSet(front.dataset.acat,front.dataset.agroup,front.dataset.aname);
+ });
+ body.addEventListener('focusin',e=>{
+  const btn=e.target&&e.target.closest?e.target.closest('.aswipe-act'):null;
+  if(!btn)return;
+  const row=btn.closest('.aswipe-row');const front=row?row.querySelector('[data-aswipe-front]'):null;
+  if(front)front.style.transform='translateX('+(btn.classList.contains('add')?ASWIPE_W:-ASWIPE_W)+'px)'; // keyboard path: focusing a parked action reveals it
+ });
+ body.addEventListener('focusout',e=>{
+  const btn=e.target&&e.target.closest?e.target.closest('.aswipe-act'):null;
+  if(!btn)return;
+  const row=btn.closest('.aswipe-row');const front=row?row.querySelector('[data-aswipe-front]'):null;
+  if(front)front.style.transform='';
+ });
 }
 function renderAddMenu(){
  const body=document.getElementById('addBody');if(!body)return;
  const q=addSearch.trim().toLowerCase();
  const match=s=>!q||String(s||'').toLowerCase().indexOf(q)>-1;
+ // Push 1.4.8 page order (David): search box (in the dialog, above
+ // this body) → mAI collection → Add your own category → Categories.
+ // The old "Games — add every set at once" section is gone; its
+ // Add all / Remove all lives on each category row as buttons.
  let h='';
- if(!q){
-  // Bulk migration path: pick a game, track every set it has in one
-  // tap, then use Add all inside each set to mark the cards.
-  h+=`<h3 style="margin:2px 0 4px;font-size:14px">Games — add every set at once</h3>`;
-  h+=MASTER_GAMES.map(g=>{
-   const tracked=g.cats.reduce((n,c)=>n+userCatalog.groups.filter(x=>String(x.catId)===String(c.id)).length,0);
-   return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(g.name)}</b><small>${tracked?tracked+' set'+(tracked===1?'':'s')+' tracked':'No sets tracked yet'}</small></div><button class="btn small primary" data-game-addall="${esc(g.name)}">Add all sets</button>${tracked?`<button class="btn small danger" data-game-removeall="${esc(g.name)}">Remove all sets</button>`:''}</div>`;
-  }).join('');
-  // Your collections: games/sets the user built themselves, labeled
-  // Yours, sitting alongside the catalog games.
-  h+=`<h3 style="margin:14px 0 4px;font-size:14px">Your collections</h3>`;
-  if(customCollections.length){
-   h+=customCollections.map(g=>{
-    const catId=customCatId(g);
-    const setRows=g.sets.map(s=>{
-     const added=isGroupAdded(catId,customGroupId(s));
-     return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(g.name)} — ${esc(s.name)}</b><small>Yours · ${s.cards.length} card${s.cards.length===1?'':'s'}${s.code?' · '+esc(s.code):''}</small></div>${added?`<span class="badge">Added</span><button class="btn small danger" data-custom-del="${esc(catId)}:${esc(customGroupId(s))}">Remove</button>`:`<button class="btn small primary" data-custom-add="${esc(catId)}:${esc(customGroupId(s))}">+ Add set</button>`}</div>`;
-    }).join('');
-    return setRows+`<div class="row" style="padding:7px 9px"><div class="grow"><b style="font-size:13px">${esc(g.name)}</b><small>Yours</small></div><button class="btn small" data-custom-newset="${esc(g.id)}">+ New set in this game</button></div>`;
+ // (b) mAI collection — already-added games/categories and their
+ // sets. Local data: renders whether or not the catalog pulled in.
+ h+=`<h3 style="margin:2px 0 4px;font-size:14px">mAI collection</h3>`;
+ h+=maiCollectionHTML();
+ // (c) Add your own category — games/sets the user built
+ // themselves, labeled Yours, plus the create-your-own entry.
+ h+=`<h3 style="margin:14px 0 4px;font-size:14px">Add your own category</h3>`;
+ if(customCollections.length){
+  h+=customCollections.map(g=>{
+   const catId=customCatId(g);
+   const setRows=g.sets.map(s=>{
+    const added=isGroupAdded(catId,customGroupId(s));
+    return `<div class="row" style="padding:7px 9px"><div class="grow" style="min-width:120px"><b style="font-size:13px">${esc(g.name)} — ${esc(s.name)}</b><small>Yours · ${s.cards.length} card${s.cards.length===1?'':'s'}${s.code?' · '+esc(s.code):''}</small></div>${added?`<span class="badge">Added</span><button class="btn small danger" data-custom-del="${esc(catId)}:${esc(customGroupId(s))}">Remove</button>`:`<button class="btn small primary" data-custom-add="${esc(catId)}:${esc(customGroupId(s))}">+ Add set</button>`}</div>`;
    }).join('');
-  } else {
-   h+=`<div class="tnote">A game the catalog doesn’t carry? Build your own — name the game and a set, then add its cards yourself, with your own prices.</div>`;
-  }
-  h+=`<div style="margin:4px 0 12px"><button type="button" class="btn small primary" data-custom-new>+ Create your own game + set</button></div>`;
+   return setRows+`<div class="row" style="padding:7px 9px"><div class="grow"><b style="font-size:13px">${esc(g.name)}</b><small>Yours</small></div><button class="btn small" data-custom-newset="${esc(g.id)}">+ New set in this game</button></div>`;
+  }).join('');
+ } else {
+  h+=`<div class="tnote">A game the catalog doesn’t carry? Build your own — name the game and a set, then add its cards yourself, with your own prices.</div>`;
  }
- // The Games bulk actions and Your collections are LOCAL — they
- // render and work whether or not the live catalog pulled in. Only
- // the category list below waits on tcgcsv.
+ h+=`<div style="margin:4px 0 12px"><button type="button" class="btn small primary" data-custom-new>+ Create your own game + set</button></div>`;
+ // (d) Categories — the full catalog, A→Z. Only this section waits
+ // on tcgcsv; the sections above are local and work either way.
+ h+=`<h3 style="margin:2px 0 4px;font-size:14px">Categories</h3>`;
  if(categoryCache.status!=='ready'){
   h+=categoryCache.status==='error'
-   ?`<div class="notice"><b>Couldn’t load the catalog</b><p>The live pull from tcgcsv failed (${esc(categoryCache.error||'network error')}). Check your connection and try again — the Games and Your collections sections above work either way.</p><p><button type="button" class="btn primary small" id="addRetryCats">↻ Retry</button></p></div>`
+   ?`<div class="notice"><b>Couldn’t load the catalog</b><p>The live pull from tcgcsv failed (${esc(categoryCache.error||'network error')}). Check your connection and try again — the mAI collection and Add your own category sections above work either way.</p><p><button type="button" class="btn primary small" id="addRetryCats">↻ Retry</button></p></div>`
    :`<div class="notice"><b>Loading the full catalog from tcgcsv…</b><p>Every category, pulled live — nothing was preloaded.</p></div>`;
   body.innerHTML=h;
   wireAddMenuSections(body);
+  body.querySelectorAll('[data-mai-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.maiToggle;maiOpenCats[id]=!maiOpenCats[id];if(maiOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
+  body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=()=>{const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
+  wireAddSwipe(body);
   const rc=body.querySelector('#addRetryCats');if(rc)rc.onclick=()=>{categoryCache.status='idle';renderAddMenu();loadLiveCategories().then(()=>renderAddMenu())};
   return;
  }
- h+=`<h3 style="margin:2px 0 4px;font-size:14px">All categories — tap one to see its sets</h3>`;
- const POPULAR=['Pokémon','One Piece','Dragon Ball','Digimon','Gundam','Magic: The Gathering','Yu-Gi-Oh!'];
- const popRank=c=>{const m=MASTER_GAMES.find(g=>g.cats.some(x=>String(x.id)===String(c.categoryId)));if(!m)return 99;const i=POPULAR.indexOf(m.name);return i===-1?50:i};
  if(q){liveCats.forEach(c=>{const m=MASTER_GAMES.find(g=>g.cats.some(x=>String(x.id)===String(c.categoryId)));if(m&&groupCache[c.categoryId]===undefined)loadGroupsFor(c.categoryId).then(()=>{if(document.getElementById('addDialog').open)renderAddMenu()})})}
- const catsShown=liveCats.filter(c=>match(c.name)||((groupCache[c.categoryId]&&groupCache[c.categoryId].groups)||[]).some(g=>match(g.name))).sort((a,b)=>(popRank(a)-popRank(b))||String(a.name||'').localeCompare(String(b.name||''),undefined,{sensitivity:'base'}));
+ const catsShown=liveCats.filter(c=>match(c.name)||((groupCache[c.categoryId]&&groupCache[c.categoryId].groups)||[]).some(g=>match(g.name))).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{sensitivity:'base'}));
  if(!catsShown.length)h+=`<div class="tnote">No categories match “${esc(addSearch)}”.</div>`;
  h+=catsShown.map(c=>{
   const id=c.categoryId;
   const master=MASTER_GAMES.find(g=>g.cats.some(x=>String(x.id)===String(id)));
-  const added=isCatAdded(id);
+  const tracked=userCatalog.groups.filter(x=>String(x.catId)===String(id)).length;
   const open=!!addOpenCats[id]||(!!q&&((groupCache[id]&&groupCache[id].groups)||[]).some(g=>match(g.name)));
-  let row=`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="trow tcat" style="margin-left:0;flex:1;min-width:0" data-addcat-toggle="${id}" aria-expanded="${open}"><span class="tchev">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.name)}</span><span class="addcat-meta">${master?'Part of '+esc(master.name):'Category'}</span></span></button>${added?`<button class="btn small danger" data-addcat-del="${id}">Remove</button>`:`<button class="btn small primary" data-addcat="${id}">+ Add</button>`}</div>`;
+  let row=`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="trow tcat" style="margin-left:0;flex:1;min-width:0" data-addcat-toggle="${id}" aria-expanded="${open}"><span class="tchev">${open?'▾':'▸'}</span><span class="addcat-main"><span class="addcat-name">${esc(c.name)}</span><span class="addcat-meta">${master?'Part of '+esc(master.name):'Category'}${tracked?' · '+tracked+' tracked':''}</span></span></button><button class="btn small primary" data-cat-addall="${id}">Add all</button>${tracked?`<button class="btn small danger" data-cat-removeall="${id}">Remove all</button>`:''}</div>`;
   if(open)row+=`<div style="display:grid;gap:5px;margin:2px 0 4px 12px">${addGroupRowsHTML(id)}</div>`;
   return `<div class="tnode">${row}</div>`;
  }).join('');
  body.innerHTML=h;
- body.querySelectorAll('[data-addcat]').forEach(b=>b.onclick=()=>{const c=liveCats.find(x=>String(x.categoryId)===String(b.dataset.addcat));addCat(b.dataset.addcat,c?c.name:'');toast('Added to Collection — it’s in your list now.')});
- body.querySelectorAll('[data-addcat-del]').forEach(b=>b.onclick=()=>{const c=liveCats.find(x=>String(x.categoryId)===String(b.dataset.addcatDel));confirmAction(`Remove “${c?c.name:'this category'}” from your Collection list? Cards you’ve already collected stay in your totals.`,()=>removeCat(b.dataset.addcatDel))});
+ body.querySelectorAll('[data-mai-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.maiToggle;maiOpenCats[id]=!maiOpenCats[id];if(maiOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
+ body.querySelectorAll('[data-mai-gtoggle]').forEach(b=>b.onclick=()=>{const n=b.dataset.maiGtoggle;maiOpenGames[n]=!maiOpenGames[n];renderAddMenu()});
  body.querySelectorAll('[data-addcat-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.addcatToggle;addOpenCats[id]=!addOpenCats[id];if(addOpenCats[id])loadGroupsFor(id).then(()=>renderAddMenu());renderAddMenu()});
- body.querySelectorAll('[data-addgroup]').forEach(b=>b.onclick=()=>{const parts=b.dataset.addgroup.split(':');const gc=groupCache[parts[0]];const gr=gc&&gc.groups?gc.groups.find(x=>String(x.groupId)===parts[1]):null;if(gr){addGroup(parts[0],gr);toast('Set added — it’s in Collection under its category now.')}});
- body.querySelectorAll('[data-addgroup-del]').forEach(b=>b.onclick=()=>{const parts=b.dataset.addgroupDel.split(':');const gc=groupCache[parts[0]];const gr=gc&&gc.groups?gc.groups.find(x=>String(x.groupId)===parts[1]):null;confirmAction(`Remove “${gr?gr.name:'this set'}” from your Collection list? Cards you’ve already collected stay in your totals.`,()=>removeGroup(parts[0],parts[1]))});
+ body.querySelectorAll('[data-cat-addall]').forEach(b=>b.onclick=()=>addAllSetsForCategory(b.dataset.catAddall));
+ body.querySelectorAll('[data-cat-removeall]').forEach(b=>b.onclick=()=>removeAllSetsForCategory(b.dataset.catRemoveall));
  body.querySelectorAll('[data-addretry]').forEach(b=>b.onclick=async()=>{const id=b.dataset.addretry;delete groupCache[id];try{sessionStorage.removeItem(GROUP_STORE_PREFIX+id)}catch(e){}try{localStorage.removeItem(GROUP_LS_PREFIX+id)}catch(e){}renderAddMenu();await loadIndexShardForCat(isNaN(+id)?id:+id,{force:true});loadGroupsFor(id).then(()=>renderAddMenu())});
  wireAddMenuSections(body);
+ wireAddSwipe(body);
 }
-// Wiring for the local sections of the Add menu (Games bulk actions
-// + Your collections) — shared by the catalog-ready render and the
-// catalog-still-loading render, since both show those sections.
+// Wiring for the Add menu's own-collections section — shared by the
+// catalog-ready render and the catalog-still-loading render, since
+// both show that section.
 function wireAddMenuSections(body){
- body.querySelectorAll('[data-game-addall]').forEach(b=>b.onclick=()=>addAllSetsForGame(b.dataset.gameAddall));
- body.querySelectorAll('[data-game-removeall]').forEach(b=>b.onclick=()=>{const name=b.dataset.gameRemoveall;confirmAction('Remove all sets of '+name+' from your Collection list? Cards you’ve collected stay in your totals, and the sets come back if you re-add them.',()=>{const g=MASTER_GAMES.find(x=>x.name===name);if(!g)return;userCatalog.groups.filter(x=>g.cats.some(c=>String(c.id)===String(x.catId))).forEach(x=>removeGroup(x.catId,x.groupId));toast('Removed all '+name+' sets from your list — your cards stay in your totals.')},'Remove all sets?','Remove all sets')});
  body.querySelectorAll('[data-custom-new]').forEach(b=>b.onclick=()=>openCustomSetDialog());
  body.querySelectorAll('[data-custom-newset]').forEach(b=>b.onclick=()=>{const g=customCollections.find(x=>x.id===b.dataset.customNewset);document.getElementById('csGame').value=g?g.name:'';document.getElementById('csName').value='';document.getElementById('csCode').value='';const d=document.getElementById('customSetDialog');if(d&&!d.open)d.showModal()});
- body.querySelectorAll('[data-custom-add]').forEach(b=>b.onclick=()=>{const parts=b.dataset.customAdd.split(':');const catId=parts[0]+':'+parts[1],groupId=parts[2]+':'+parts[3];const f=findCustomSet(catId,groupId);if(!f)return;if(!userCatalog.cats.some(x=>String(x.id)===catId))userCatalog.cats.push({id:catId,name:f.game.name});if(!isGroupAdded(catId,groupId))userCatalog.groups.push({catId:catId,groupId:groupId,name:f.set.name,abbreviation:f.set.code||''});if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==catId+':'+groupId);afterCatalogChange();toast('Set added — it’s in Collection under '+f.game.name+'.')});
+ body.querySelectorAll('[data-custom-add]').forEach(b=>b.onclick=()=>{const parts=b.dataset.customAdd.split(':');const catId=parts[0]+':'+parts[1],groupId=parts[2]+':'+parts[3];const f=findCustomSet(catId,groupId);if(!f)return;const snap=addSnapshot();snapshotBeforeAction();if(!userCatalog.cats.some(x=>String(x.id)===catId))userCatalog.cats.push({id:catId,name:f.game.name});if(!isGroupAdded(catId,groupId))userCatalog.groups.push({catId:catId,groupId:groupId,name:f.set.name,abbreviation:f.set.code||''});if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==catId+':'+groupId);afterCatalogChange();addMenuToast('Set added — it’s in Collection under '+f.game.name+'.',snap)});
  body.querySelectorAll('[data-custom-del]').forEach(b=>b.onclick=()=>{const parts=b.dataset.customDel.split(':');const catId=parts[0]+':'+parts[1],groupId=parts[2]+':'+parts[3];const f=findCustomSet(catId,groupId);confirmAction('Remove “'+(f?f.set.name:'this set')+'” from your Collection list? The set, its cards, and your marks stay saved — it comes back if you re-add it.',()=>removeGroup(catId,groupId))});
 }
-// Migration bulk add: track every released set of one game in one
-// tap. A category whose list can't load (offline, never cached) is
-// skipped and reported — never half-added.
-async function addAllSetsForGame(name){
- const g=MASTER_GAMES.find(x=>x.name===name);if(!g)return;
- let added=0,failed=0,already=0;
- for(const c of g.cats){
-  await loadGroupsFor(c.id);
-  const gc=groupCache[c.id];
-  if(!gc||gc.status!=='ready'){failed++;continue}
-  gc.groups.filter(gr=>!isFutureGroup(gr)).forEach(gr=>{if(isGroupAdded(c.id,gr.groupId))already++;else{addGroup(c.id,gr);added++}});
- }
- toast('Added '+added+' set'+(added===1?'':'s')+' of '+name+(already?' · '+already+' already tracked':'')+(failed?' · '+failed+' categor'+(failed===1?'y':'ies')+' couldn’t load (offline?) — try again when connected':'')+'.');
- const ad=document.getElementById('addDialog');if(ad&&ad.open)renderAddMenu();
-}
 document.getElementById('addSearch').addEventListener('input',e=>{addSearch=e.target.value;renderAddMenu()});
+// Push 1.4.8: a swipe drag's trailing click must never land anywhere
+// in the sheet — the commit re-renders the rows under the pointer,
+// so an unguarded click could toggle a category or press a button
+// the user never aimed at. Capture-phase on the dialog: while the
+// guard is fresh, the click is swallowed whole.
+document.getElementById('addDialog').addEventListener('click',e=>{if(Date.now()-lastAddSwipeAt<700){e.stopPropagation();e.preventDefault()}},true);
 
 // ---------- In-app browser / webview hint ----------
 // Route health is environment-dependent: David's failure happened in
