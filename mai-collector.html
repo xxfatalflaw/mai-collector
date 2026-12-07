@@ -244,6 +244,20 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .detail-stage.enter-next{animation:detailNext .18s ease}
 .detail-stage.enter-prev{animation:detailPrev .18s ease}
 @media(prefers-reduced-motion:reduce){.detail-stage.enter-next,.detail-stage.enter-prev{animation:none}}
+/* Push 1.8.0 — close-up trend, grading ladder, This copy, one stepper */
+.trend-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.trend-chips{display:flex;gap:12px;flex-wrap:wrap}
+.trend-chip{font-size:12.5px;font-weight:700;color:var(--muted)}
+.trend-chip.up{color:var(--up)}
+.trend-note{color:var(--muted);font-size:12.5px}
+.ladder{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card2)}
+.cond-chips{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 10px}
+.cond-chip{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.this-copy{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.this-copy h4{margin:0 0 6px;font-size:13px;font-family:Outfit,sans-serif}
+.detail-stepper{margin-top:14px;display:grid;gap:8px}
+.detail-step-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.detail-step-row .btn[disabled]{opacity:.4}
 .pocket-info{display:grid;gap:0;flex:0 0 auto;min-width:0;overflow:hidden;min-height:37px}.pocket-info b{font-size:11px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pocket-line{display:flex;gap:6px;align-items:baseline;min-width:0}.pocket-line .pocket-num{flex:0 0 auto;overflow:visible;text-overflow:clip}.pocket-line .pocket-price{flex:0 0 auto}
 /* The card number itself NEVER truncates: it is a non-shrinking
@@ -1226,10 +1240,11 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 <div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="setname">Set, then name</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="setnum">Set, then card number</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Scan</h3><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced</summary><label class="toggle" style="margin-top:8px"><input type="checkbox" id="setAutoScan"><span><b>Auto scan (experimental)</b><small>Off by default. When on, the scanner captures by itself when a card is held steady. Tap-to-capture is the reliable path.</small></span></label></details></div>
 <div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collector on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collector</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, and scan photos. Your collection marks are never cleared.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, scan photos, and saved price history. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.7.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.8.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the set list. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1418,7 +1433,7 @@ function printingSortCmp(a,b){return printingRank(a.subType)-printingRank(b.subT
 function shortPrinting(sub){if(!sub||sub==='Normal')return 'Normal';if(sub==='Holofoil')return 'Holo';if(sub==='Reverse Holofoil')return 'Rev Holo';return String(sub).replace(/\s+Pattern$/i,'').replace(/^Reverse\s+/i,'Rev ').replace(/Holofoil/g,'Holo')}
 function tinyPrinting(sub){if(!sub||sub==='Normal')return 'N';if(sub==='Holofoil')return 'H';if(sub==='Reverse Holofoil')return 'RH';if(/Pok\u00e9 Ball|Poke Ball/i.test(sub))return 'PB';if(/Master Ball/i.test(sub))return 'MB';return shortPrinting(sub).slice(0,3)}
 function findProductByKey(products,key){if(!products||key==null)return null;const exact=products.find(x=>productKey(x)===String(key));if(exact)return exact;const pid=String(key).split('|')[0];return products.find(x=>String(x.productId)===pid)||null}
-function repriceItems(fresh){const byKey={},byId={};(fresh||[]).forEach(p=>{byKey[productKey(p)]=p;byId[String(p.productId)]=p});items.forEach(it=>{if(it.productId==null)return;let f=null;if(it.kind==='sealed')f=byId[String(it.productId)];else if(it.subType!==undefined&&it.subType!==null)f=byKey[printingKeyOf(it.productId,it.subType)];if(f&&f.marketPrice!==it.price)it.price=f.marketPrice})}
+function repriceItems(fresh){const byKey={},byId={};(fresh||[]).forEach(p=>{byKey[productKey(p)]=p;byId[String(p.productId)]=p});items.forEach(it=>{if(it.productId==null)return;let f=null;if(it.kind==='sealed')f=byId[String(it.productId)];else if(it.subType!==undefined&&it.subType!==null)f=byKey[printingKeyOf(it.productId,it.subType)];if(f&&f.marketPrice!==it.price)it.price=f.marketPrice});try{recordPriceHist(fresh)}catch(e){}}
 let migReview=[];
 // Migration review (Push 1.1): reassignments no longer dump one giant
 // wall-of-text toast over the binder. They land in migPending — a
@@ -1996,7 +2011,174 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:false,installHintDismissed:false};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",autoCreate:false,sameGuard:true,autoScan:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20};
+// ---------- Per-printing price history + grading ladder (Push 1.8.0) ----------
+// Alongside the daily TOTAL snapshots (valueSnaps), printings in
+// tracked sets keep their own daily price points: priceHist maps
+// printingKey (productId|subType) -> [{d:'YYYY-MM-DD',p}] ascending,
+// capped at 90 entries and pruned to the last 90 days on write. It
+// is seeded by every price landing — set opens, the hosted refresh,
+// the live fallback and background (service-worker) prices all flow
+// through repriceItems, which records here. Storage-safe: history
+// is EVICTABLE FIRST (saveState's quota retry drops it before ever
+// touching marks; Settings → Free up space clears it) — collection
+// marks are never evicted for it.
+let priceHist={};
+let slabCandidates=[]; // the Slabratory queue: close-up verdicts send cards here; P4 builds the Slabratory section on this list
+let detailStepMode='all'; // the close-up's ONE stepper row: 'all' walks the view in order, 'missing' walks missing printings only
+function histDayStr(ts){const d=new Date(ts||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function recordPriceHist(products){
+ if(!products||!products.length)return;
+ const today=histDayStr();let changed=false;
+ products.forEach(p=>{
+  if(!p||p.productId==null)return;
+  const price=+p.marketPrice||0;if(!(price>0))return;
+  const k=productKey(p);let arr=priceHist[k];
+  if(!arr)arr=priceHist[k]=[];
+  const last=arr[arr.length-1];
+  if(last&&last.d===today){if(last.p!==price){last.p=price;changed=true}}
+  else{arr.push({d:today,p:price});changed=true}
+  if(arr.length>90)arr.splice(0,arr.length-90);
+ });
+ if(changed)prunePriceHist();
+}
+function prunePriceHist(){
+ const cutoff=Date.now()-90*24*3600*1000;
+ Object.keys(priceHist).forEach(k=>{
+  const arr=(priceHist[k]||[]).filter(x=>{if(!x||typeof x.p!=='number')return false;const t=Date.parse(x.d);return !isNaN(t)&&t>=cutoff});
+  if(arr.length)priceHist[k]=arr;else delete priceHist[k];
+ });
+}
+function priceHistFor(p){return (p&&p.productId!=null)?(priceHist[productKey(p)]||[]):[]}
+// Movement of the latest point vs the last point at or before
+// `days` ago. When the history is younger than the window there is
+// no true baseline: the earliest point stands in and approx says
+// so, with spanDays giving the real span the chip must name.
+function histMove(arr,days){
+ if(!arr||arr.length<2)return null;
+ const last=arr[arr.length-1];if(!(last.p>0))return null;
+ const target=Date.now()-days*24*3600*1000;
+ let base=null;
+ for(let i=0;i<arr.length;i++){const t=Date.parse(arr[i].d);if(isNaN(t))continue;if(t<=target)base=arr[i];else break}
+ const approx=!base;
+ if(!base)base=arr[0];
+ if(base===last||!(base.p>0))return null;
+ const spanDays=Math.max(1,Math.round((Date.parse(last.d)-Date.parse(base.d))/86400000));
+ return {delta:last.p-base.p,pct:(last.p-base.p)/base.p*100,spanDays:spanDays,approx:approx};
+}
+function sparklineSVG(arr){
+ if(!arr||arr.length<2)return '';
+ const w=96,h=28,pad=3;
+ const ps=arr.map(x=>x.p);const mn=Math.min.apply(null,ps),mx=Math.max.apply(null,ps);const rg=(mx-mn)||1;
+ const pts=arr.map((x,i)=>{const px=pad+(w-2*pad)*(i/(arr.length-1));const py=h-pad-((x.p-mn)/rg)*(h-2*pad);return px.toFixed(1)+','+py.toFixed(1)}).join(' ');
+ const up=ps[ps.length-1]>=ps[0];
+ return '<svg class="spark" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+(up?'var(--up)':'var(--muted)')+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function moveChip(m,label){
+ if(!m)return '';
+ const up=m.delta>=0;
+ return '<span class="trend-chip '+(up?'up':'down')+'">'+esc(label)+' '+(up?'\u25B2':'\u25BC')+' '+(up?'+':'\u2212')+money(Math.abs(m.delta))+' ('+(up?'+':'\u2212')+Math.abs(m.pct).toFixed(1)+'%)</span>';
+}
+function trendHTML(p){
+ const arr=priceHistFor(p);
+ if(!arr.length)return '';
+ if(arr.length<2)return '<p class="trend-note" style="margin:6px 0 0">History builds daily \u2014 check back tomorrow</p>';
+ const chips=[];
+ const m7=histMove(arr,7);if(m7&&!m7.approx)chips.push(moveChip(m7,'7d'));
+ const m30=histMove(arr,30);if(m30&&!m30.approx)chips.push(moveChip(m30,'30d'));
+ if(!chips.length){const m=histMove(arr,7);if(m)chips.push(moveChip(m,'Over '+m.spanDays+'d'))}
+ return '<div class="trend-row">'+sparklineSVG(arr)+'<span class="trend-chips">'+chips.join('')+'</span></div>';
+}
+// ---------- Grading ladder math (Push 1.8.0) ----------
+// David's design: allIn = fee + shipping; break-even $ = raw +
+// allIn; est9 / est10 come from the Settings ratios; the break-even
+// grade is the LOWEST grade whose estimate reaches break-even.
+// Estimates only — ratios, never invented sold comps — and every
+// surface that shows them labels them (est.).
+function numOr(v,def){const x=parseFloat(v);return isNaN(x)?def:x}
+function gradeSettings(){return {fee:Math.max(0,numOr(settings.gradeFee,25)),ship:Math.max(0,numOr(settings.gradeShip,20)),r10:Math.max(0,numOr(settings.gradeRatio10,2.5))||2.5,r9:Math.max(0,numOr(settings.gradeRatio9,1.3))||1.3,floor:Math.max(0,numOr(settings.gradeFloor,20))}}
+function gradeVerdict(raw){
+ const g=gradeSettings();const allIn=g.fee+g.ship;const be=raw+allIn;const est9=raw*g.r9,est10=raw*g.r10;
+ let verdict,beGrade=null;
+ if(est9>=be){verdict='Grade it';beGrade=9}
+ else if(est10>=be){verdict='Grading candidate';beGrade=10}
+ else verdict='Sell raw';
+ return {allIn:allIn,be:be,est9:est9,est10:est10,verdict:verdict,beGrade:beGrade};
+}
+function money0(n){return '$'+(Math.round((+n||0)*100)/100).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})}
+function inSlabQueue(p){return !!p&&slabCandidates.some(c=>c.key===productKey(p))}
+function addToSlabQueue(p){
+ if(!p||inSlabQueue(p))return false;
+ slabCandidates.push({key:productKey(p),productId:p.productId,subType:p.subType||'',name:p.name||'',number:p.number||'',setName:(nav.group&&nav.group.name)||'',catId:nav.cat?nav.cat.id:null,groupId:nav.group?nav.group.groupId:null,price:+p.marketPrice||0,addedAt:Date.now()});
+ saveState();return true;
+}
+// The protection hint grows into a LADDER: sleeve / toploader rung
+// first (the old hint), then — only for OWNED copies at or above
+// the Settings raw floor — the grading verdict with its math, the
+// condition checklist, and the door into the Slabratory queue.
+function ladderHTML(p,owned){
+ if(!isHitCard(p))return '';
+ const price=+p.marketPrice||0;
+ const bits=[];if(isFoilPrinting(p))bits.push('foil');else if(p.rarity)bits.push(p.rarity);
+ const rung=(price>=10?'Toploader-worthy':'Sleeve-worthy')+' \u2014 '+[money(price)].concat(bits).join(' \u00B7 ');
+ let h='<div class="ladder"><p style="margin:0"><span aria-hidden="true">\u2726</span> <b>'+esc(rung)+'</b>'+(owned&&owned.t>0?' <span style="color:var(--muted)">\u00B7 '+(price>=10?'Toploader':'Sleeve')+' your extras</span>':'')+'</p>';
+ const copies=owned?copiesOf(owned):0;
+ const g=gradeSettings();
+ if(copies>0&&price>0&&price>=g.floor){
+  const v=gradeVerdict(price);
+  const queued=inSlabQueue(p);
+  h+='<div class="ladder-grade">'
+   +'<p style="margin:8px 0 0"><b>'+esc(v.verdict)+'</b> \u2014 Raw '+money0(price)+' \u00B7 all-in '+money0(v.allIn)+' \u00B7 break-even \u2265'+money0(v.be)+' \u00B7 '+(v.beGrade?('break-even grade '+v.beGrade+' (est.)'):'no grade breaks even (est.)')+'</p>'
+   +'<p style="margin:4px 0 0;color:var(--muted);font-size:12.5px">A 9 \u2248 '+money(v.est9)+' \u00B7 a 10 \u2248 '+money(v.est10)+' (est.) \u2014 from your Settings ratios, not sold comps.</p>'
+   +'<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">Condition decides \u2014 check before you send:</p>'
+   +'<div class="cond-chips"><span class="cond-chip">Centering</span><span class="cond-chip">Edges</span><span class="cond-chip">Surface</span><span class="cond-chip">Corners</span></div>'
+   +(queued?'<button type="button" class="btn small" disabled>In the Slabratory queue \u2713</button>':'<button type="button" class="btn small primary" data-dslab>Send to Slabratory</button>')
+   +'</div>';
+ }
+ return h+'</div>';
+}
+// "This copy" (Push 1.8.0): location, the TCGplayer link, the
+// printings list, the condition picker, and the copy's steppers —
+// ONE section, replacing the three loose blocks the close-up used
+// to stack.
+function thisCopyHTML(p,owned,setName){
+ const has=!!(owned&&copiesOf(owned)>0);
+ const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;
+ const prs=pc2&&pc2.products?pc2.products.filter(x=>String(x.productId)===String(p.productId)).sort(printingSortCmp):[];
+ const loc=(p.number||p.customCard)?('Binder \u00B7 '+(setName||'Set')):'Sealed \u00B7 '+(setName||'Set');
+ let h='<div class="this-copy"><h4>This copy</h4>';
+ h+='<p style="margin:0;font-size:12.5px;color:var(--muted)">Location: '+esc(loc)+'</p>';
+ if(p.productId!=null)h+='<p style="margin:6px 0 0;font-size:12.5px"><a href="https://www.tcgplayer.com/product/'+esc(String(p.productId))+'" target="_blank" rel="noopener">Live price on TCGplayer \u2197</a></p>';
+ if(prs.length>1){
+  h+='<div style="margin-top:10px"><b style="font-size:13px">Printings of this card</b><div style="display:grid;gap:6px;margin-top:6px">'+prs.map(q=>{const qo=findOwned(q);const qc=qo?copiesOf(qo):0;const mine=owned&&String(q.subType||'')===String(p.subType||'');return '<div class="row" style="padding:7px 9px"><div class="grow"><b style="font-size:13px">'+esc(shortPrinting(q.subType||'Normal'))+'</b><small>'+priceLabel(q.marketPrice)+(qc?' \u00B7 You have '+qc:' \u00B7 Missing')+'</small></div>'+(mine?'<span class="badge">This one</span>':(owned&&owned.c>0?'<button type="button" class="btn small" data-dmove="'+esc(q.subType||'')+'">Move my copy</button>':''))+'</div>'}).join('')+'</div></div>';
+ }
+ if(owned&&p.number){
+  h+='<div class="field" style="margin-top:10px;max-width:220px"><label>Condition</label><select id="detailCond">'+['NM','LP','MP','HP','DMG'].map(c=>'<option value="'+c+'"'+((owned.condition||'NM')===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div>';
+ }
+ h+='<div style="display:grid;gap:6px;margin-top:12px;max-width:300px">'+(has?qtyBtnsHTML(p,owned):('<button class="btn primary" data-dadd="'+esc(productKey(p))+'">+ Collected</button>'+((p.number||p.customCard)?('<div class="pocket-qty"><span class="pq-label">Extras</span><button data-pq="'+esc(productKey(p))+':t:-1" aria-label="Extras minus">\u2212</button><strong>'+(owned?owned.t:0)+'</strong><button data-pq="'+esc(productKey(p))+':t:1" aria-label="Extras plus">+</button></div>'):'')))+'</div>';
+ return h+'</div>';
+}
+// The ONE stepper row (Push 1.8.0): a mode toggle (All cards /
+// Missing only) over a single Prev / position / Next row — it
+// replaces the old separate missing-stepper row AND the footer's
+// Prev/Next pair. Swipe and the stage \u2039 \u203A follow the same mode.
+function detailStepperHTML(idx,missList,missPos){
+ const missMode=detailStepMode==='missing';
+ let label,prevDis,nextDis;
+ if(missMode){
+  label=missList.length?(missPos>=0?('Missing '+(missPos+1)+' of '+missList.length):(missList.length+' missing in this set')):'No missing cards in this view';
+  prevDis=nextDis=!missList.length;
+ } else {
+  label=detailList.length>1?((idx+1)+' of '+detailList.length+' \u00B7 Swipe \u2194'):'';
+  prevDis=idx<=0;nextDis=idx>=detailList.length-1;
+ }
+ return '<div class="detail-stepper">'
+  +'<div class="chips" role="group" aria-label="Stepping mode"><button type="button" class="chip'+(missMode?'':' on')+'" data-dmode="all">All cards</button><button type="button" class="chip'+(missMode?' on':'')+'" data-dmode="missing">Missing only</button></div>'
+  +'<div class="detail-step-row"><button type="button" class="btn" data-dstep="-1"'+(prevDis?' disabled':'')+'>\u2039 Prev</button><span class="detail-pos">'+esc(label)+'</span><button type="button" class="btn" data-dstep="1"'+(nextDis?' disabled':'')+'>Next \u203A</button><button type="button" class="btn" id="cardDetailClose">Close</button></div>'
+  +'</div>';
+}
+function detailStepAny(dir){if(detailStepMode==='missing')detailMissingStep(dir);else detailStep(dir)}
+
 // ---------- Persistence ----------
 // The collection's real home can be one data file in a folder on the
 // phone (see the phone-folder section below); localStorage is the
@@ -2036,13 +2218,13 @@ let lastSavedAt=0;           // savedAt of the newest save this tab has seen or 
 let contentStamp=0;          // savedAt of the content currently in memory — its true version stamp
 let lastContentSig='';       // signature of that content, so an unchanged re-render keeps the stamp
 function contentSigOf(d){
- try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1])}catch(e){return ''}
+ try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[]])}catch(e){return ''}
 }
 function payloadHasContent(d){
  return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
 }
 function currentPayload(scansArr){
- return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),savedAt:Date.now()};
+ return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),savedAt:Date.now()};
 }
 function saveState(){
  const data=currentPayload();
@@ -2064,7 +2246,8 @@ function saveState(){
   // the collection itself still saves.
   try{
    const slim=scans.map(function(s){const c={};Object.keys(s).forEach(function(k){if(k!=='thumb')c[k]=s[k]});c.thumb=null;return c});
-   localStorage.setItem(STORAGE_KEY,JSON.stringify(currentPayload(slim)));wrote=true;
+   const slimPayload=currentPayload(slim);slimPayload.priceHist={}; // Push 1.8.0: price history is evictable — it goes before thumbnails, and marks are never dropped
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(slimPayload));wrote=true;
   }catch(e2){}
  }
  if(wrote)lastSavedAt=data.savedAt;
@@ -2474,6 +2657,8 @@ function applyLoadedData(d){
   if(d.markedNeeds&&typeof d.markedNeeds==='object'&&!Array.isArray(d.markedNeeds)){try{markedNeeds=d.markedNeeds}catch(e){}}
   if(d.visitedGroups&&typeof d.visitedGroups==='object'&&!Array.isArray(d.visitedGroups))visitedGroups=d.visitedGroups;
   if(Array.isArray(d.snaps)&&typeof valueSnaps!=='undefined')valueSnaps=d.snaps.filter(x=>x&&typeof x.at==='number');
+  if(d.priceHist&&typeof d.priceHist==='object'&&!Array.isArray(d.priceHist)&&typeof priceHist!=='undefined'){priceHist={};Object.keys(d.priceHist).forEach(k=>{const a=d.priceHist[k];if(Array.isArray(a))priceHist[k]=a.filter(x=>x&&typeof x.p==='number'&&typeof x.d==='string').slice(-90)});try{prunePriceHist()}catch(e){}}
+  if(Array.isArray(d.slabQ)&&typeof slabCandidates!=='undefined')slabCandidates=d.slabQ.filter(x=>x&&typeof x==='object'&&typeof x.key==='string');
   if(d.userCatalog&&typeof d.userCatalog==='object'&&!Array.isArray(d.userCatalog)){
    const uc=d.userCatalog;
    userCatalog={
@@ -2512,6 +2697,11 @@ function applySettingsToUI(){
   const ssg=document.getElementById('setSameGuard');if(ssg)ssg.checked=!!settings.sameGuard;
   const sas=document.getElementById('setAutoScan');if(sas)sas.checked=settings.autoScan===true;
   const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan===true?'Auto scan: On':'Auto scan: Off';
+  const gf=document.getElementById('setGradeFee');if(gf)gf.value=numOr(settings.gradeFee,25);
+  const gs=document.getElementById('setGradeShip');if(gs)gs.value=numOr(settings.gradeShip,20);
+  const gr10=document.getElementById('setGradeR10');if(gr10)gr10.value=numOr(settings.gradeRatio10,2.5);
+  const gr9=document.getElementById('setGradeR9');if(gr9)gr9.value=numOr(settings.gradeRatio9,1.3);
+  const gfl=document.getElementById('setGradeFloor');if(gfl)gfl.value=numOr(settings.gradeFloor,20);
   const es=document.getElementById('sealedSort');if(es)es.value=settings.sealedSort;
   const ls=document.getElementById('slabSort');if(ls)ls.value=settings.slabSort;
  }catch(e){}
@@ -4134,7 +4324,7 @@ function openCardDetail(p){
  else if(nav.cat&&nav.group){const pc=productCache[nav.cat.id+':'+nav.group.groupId];if(pc&&pc.products)navList=pc.products.filter(x=>!!x.number===!!p.number)}
  detailList=navList?navList.slice():[p];
  detailFromBinder=navList===shownDetailList;
- detailDir=0;detailProduct=p;
+ detailDir=0;detailProduct=p;detailStepMode='all';
  // Push 1.4.5: park the binder on the page holding this card, so
  // closing the close-up returns to that page even when the view
  // was opened from First/Next missing (which may live pages away).
@@ -4184,8 +4374,8 @@ function detailStep(dir){
 }
 document.addEventListener('keydown',e=>{
  const d=document.getElementById('cardDialog');if(!d||!d.open)return;
- if(e.key==='ArrowLeft'){e.preventDefault();detailStep(-1)}
- else if(e.key==='ArrowRight'){e.preventDefault();detailStep(1)}
+ if(e.key==='ArrowLeft'){e.preventDefault();detailStepAny(-1)}
+ else if(e.key==='ArrowRight'){e.preventDefault();detailStepAny(1)}
 });
 function renderCardDetail(){
  const p=detailProduct;if(!p)return;
@@ -4202,20 +4392,19 @@ function renderCardDetail(){
  <button type="button" class="menu-fab" id="detailMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
  <nav class="detail-menu pop-menu" id="detailMenu" aria-label="More" hidden><button type="button" class="pop-item" data-dgoto="settings">Settings</button><button type="button" class="pop-item" id="detailInstallBtn">Install app</button><button type="button" class="pop-item" id="detailAddBtn">Add / Remove sets</button><div class="pop-status">${esc(menuBackupText())}</div></nav>
  <div class="detail-stage${enterCls}" id="detailStage">
- ${detailSrc?`<img class="card-detail-img" src="${esc(detailSrc)}" alt="${esc(cleanDisplayName(p.name))}" draggable="false"${sibImg&&detailSrc!==sibImg?` data-sib="${esc(sibImg)}"`:''} onerror="pocketImgErr(this)" style="width:100%;max-height:44vh;object-fit:contain;background:var(--card2);border-radius:10px;display:block"><div class="pocket-empty pocket-fallback" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`:`<div class="pocket-empty" style="aspect-ratio:63/88;max-height:44vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`}
- ${multi?`<button type="button" class="detail-nav prev" data-dnav="-1" aria-label="Previous card in this set" ${idx<=0?'disabled':''}>‹</button><button type="button" class="detail-nav next" data-dnav="1" aria-label="Next card in this set" ${idx>=detailList.length-1?'disabled':''}>›</button>`:''}
+ ${detailSrc?`<img class="card-detail-img" src="${esc(detailSrc)}" alt="${esc(cleanDisplayName(p.name))}" draggable="false"${sibImg&&detailSrc!==sibImg?` data-sib="${esc(sibImg)}"`:''} onerror="pocketImgErr(this)" style="width:100%;max-height:58vh;object-fit:contain;background:var(--card2);border-radius:10px;display:block"><div class="pocket-empty pocket-fallback" style="aspect-ratio:63/88;max-height:58vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`:`<div class="pocket-empty" style="aspect-ratio:63/88;max-height:58vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`}
+ ${multi?`<button type="button" class="detail-nav prev" data-dnav="-1" aria-label="Previous card in this set" ${detailStepMode==='all'&&idx<=0?'disabled':''}>‹</button><button type="button" class="detail-nav next" data-dnav="1" aria-label="Next card in this set" ${detailStepMode==='all'&&idx>=detailList.length-1?'disabled':''}>›</button>`:''}
  </div>
  <h3 style="margin:12px 0 2px">${esc(cleanDisplayName(p.name))}</h3>
  <p style="color:var(--muted);font-size:13px;margin:0">${esc(facts)}</p>
  <p style="margin:8px 0 0"><span class="price" style="font-size:17px">${priceLabel(p.marketPrice)}</span> <span style="color:var(--muted);font-size:12.5px">TCGplayer market</span></p>
- ${(()=>{const h=protectionHint(p,owned);return h?`<p style="margin:6px 0 0;font-size:13px"><span aria-hidden="true">✦</span> ${esc(h)}</p>`:''})()}
+ ${trendHTML(p)}
+ ${ladderHTML(p,owned)}
  ${has?'':`<p style="margin:8px 0 0"><span class="detail-miss-banner">Missing</span></p>`}
  <p style="margin:6px 0 0;font-size:13.5px">${has?`${owned.c>0?`In your collection`:`Not in your collection`} · <b>${owned.t} extra${owned.t===1?'':'s'} beyond your collection copy</b> · owned value <b>${money(copies*p.marketPrice)}</b>`:`Not in your collection yet — this copy is <b>missing</b>.`}</p>
- ${(()=>{const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;const prs=pc2&&pc2.products?pc2.products.filter(x=>String(x.productId)===String(p.productId)).sort(printingSortCmp):[];const loc=(p.number||p.customCard)?('Binder · '+(setName||'Set')):'Sealed · '+(setName||'Set');let h='<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">Location: '+esc(loc)+'</p>';if(p.productId!=null)h+='<p style="margin:6px 0 0;font-size:12.5px"><a href="https://www.tcgplayer.com/product/'+esc(String(p.productId))+'" target="_blank" rel="noopener">Live price on TCGplayer \u2197</a></p>';if(prs.length>1){h+='<div style="margin-top:10px"><b style="font-size:13px">Printings of this card</b><div style="display:grid;gap:6px;margin-top:6px">'+prs.map(q=>{const qo=findOwned(q);const qc=qo?copiesOf(qo):0;const mine=owned&&String(q.subType||'')===String(p.subType||'');return '<div class="row" style="padding:7px 9px"><div class="grow"><b style="font-size:13px">'+esc(shortPrinting(q.subType||'Normal'))+'</b><small>'+priceLabel(q.marketPrice)+(qc?' · You have '+qc:' · Missing')+'</small></div>'+(mine?'<span class="badge">This one</span>':(owned&&owned.c>0?'<button type="button" class="btn small" data-dmove="'+esc(q.subType||'')+'">Move my copy</button>':''))+'</div>'}).join('')+'</div></div>'}if(owned&&p.number){h+='<div class="field" style="margin-top:10px;max-width:220px"><label>Condition</label><select id="detailCond">'+['NM','LP','MP','HP','DMG'].map(c=>'<option value="'+c+'"'+((owned.condition||'NM')===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div>'}return h})()}
- <div style="display:grid;gap:6px;margin-top:12px;max-width:300px">${has?qtyBtnsHTML(p,owned):`<button class="btn primary" data-dadd="${esc(productKey(p))}">+ Collected</button>${(p.number||p.customCard)?`<div class="pocket-qty"><span class="pq-label">Extras</span><button data-pq="${esc(productKey(p))}:t:-1" aria-label="Extras minus">−</button><strong>${owned?owned.t:0}</strong><button data-pq="${esc(productKey(p))}:t:1" aria-label="Extras plus">+</button></div>`:''}`}</div>
+ ${thisCopyHTML(p,owned,setName)}
  ${has&&p.number?`<p style="color:var(--muted);font-size:12px;margin:8px 0 0">Extras are copies beyond your collection copy. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p>`:''}
- ${missList.length?`<div class="detail-missnav"><button type="button" class="btn" data-dmiss="-1">‹ Prev missing</button><span class="detail-pos">${missPos>=0?`Missing ${missPos+1} of ${missList.length}`:`${missList.length} missing in this set`}</span><button type="button" class="btn" data-dmiss="1">Next missing ›</button></div>`:''}
- <div class="detail-foot">${multi?`<button class="btn" data-dnav="-1" ${idx<=0?'disabled':''}>‹ Prev</button><span class="detail-pos">${idx+1} of ${detailList.length} · Swipe ↔</span><button class="btn" data-dnav="1" ${idx>=detailList.length-1?'disabled':''}>Next ›</button>`:''}<button class="btn" id="cardDetailClose">Close</button></div>`;
+ ${detailStepperHTML(idx,missList,missPos)}`;
  detailDir=0;
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');setProductQty(p,parts[1],+parts[2]);renderCardDetail()});
  const tg=body.querySelector('[data-ptoggle]');if(tg)tg.onclick=()=>{toggleProductCollected(p);renderCardDetail()};
@@ -4235,8 +4424,10 @@ function renderCardDetail(){
  }
  body.querySelectorAll('[data-dmove]').forEach(b=>b.onclick=()=>{const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;const q=pc2?pc2.products.find(x=>String(x.productId)===String(p.productId)&&String(x.subType||'')===String(b.dataset.dmove)):null;const it=findOwned(p);if(!q||!it)return;it.subType=q.subType||'';it.price=q.marketPrice||it.price;detailProduct=q;saveState();renderAll();renderCardDetail();toast('Moved your copy to '+(q.subType||'Normal')+'.')});
  const dc=body.querySelector('#detailCond');if(dc)dc.onchange=()=>{const it=findOwned(p);if(it){it.condition=dc.value;saveState();toast('Condition saved: '+dc.value)}};
- body.querySelectorAll('[data-dnav]').forEach(b=>b.onclick=()=>{if(lastDetailSwipe&&Date.now()-lastDetailSwipe<400)return;detailStep(+b.dataset.dnav)});
- body.querySelectorAll('[data-dmiss]').forEach(b=>b.onclick=()=>{if(lastDetailSwipe&&Date.now()-lastDetailSwipe<400)return;detailMissingStep(+b.dataset.dmiss)});
+ body.querySelectorAll('[data-dnav]').forEach(b=>b.onclick=()=>{if(lastDetailSwipe&&Date.now()-lastDetailSwipe<400)return;detailStepAny(+b.dataset.dnav)});
+ body.querySelectorAll('[data-dstep]').forEach(b=>b.onclick=()=>{if(lastDetailSwipe&&Date.now()-lastDetailSwipe<400)return;detailStepAny(+b.dataset.dstep)});
+ body.querySelectorAll('[data-dmode]').forEach(b=>b.onclick=()=>{detailStepMode=b.dataset.dmode==='missing'?'missing':'all';renderCardDetail()});
+ const dsb=body.querySelector('[data-dslab]');if(dsb)dsb.onclick=()=>{if(addToSlabQueue(p))toast('In the Slabratory queue');renderCardDetail()};
  const stage=body.querySelector('#detailStage');
  if(stage&&multi){
   // Set swipe: Pointer Events, like the binder page-turn, so a touch
@@ -4250,7 +4441,7 @@ function renderCardDetail(){
   stage.addEventListener('pointerup',e=>{
    if(sx===null)return;
    const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
-   if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.35){lastDetailSwipe=Date.now();detailStep(dx<0?1:-1)}
+   if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.35){lastDetailSwipe=Date.now();detailStepAny(dx<0?1:-1)}
   });
   stage.addEventListener('pointercancel',()=>{sx=null});
  }
@@ -6728,7 +6919,7 @@ async function generateProxyPDF(){
 }
 
 // ---------- Settings wiring ----------
-(function(){const fb=document.getElementById('freeSpaceBtn');if(fb)fb.onclick=()=>{try{Object.keys(sessionStorage).filter(k=>k.indexOf('mai-collector-products-')===0||k.indexOf('mai-collector-groups-')===0).forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{Object.keys(localStorage).filter(k=>k.indexOf('mai-collector-lsp-')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}if(typeof setIdbClear==='function')setIdbClear();if(typeof setRevalidated!=='undefined')Object.keys(setRevalidated).forEach(k=>delete setRevalidated[k]);scans.forEach(sc=>{sc.thumb=null});Object.keys(productCache).forEach(k=>delete productCache[k]);Object.keys(groupCache).forEach(k=>delete groupCache[k]);saveState();updateStorageMeter();renderScans();toast('Freed cached set lists and scan photos. Your collection is untouched.')}})();
+(function(){const fb=document.getElementById('freeSpaceBtn');if(fb)fb.onclick=()=>{try{Object.keys(sessionStorage).filter(k=>k.indexOf('mai-collector-products-')===0||k.indexOf('mai-collector-groups-')===0).forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{Object.keys(localStorage).filter(k=>k.indexOf('mai-collector-lsp-')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}if(typeof setIdbClear==='function')setIdbClear();if(typeof setRevalidated!=='undefined')Object.keys(setRevalidated).forEach(k=>delete setRevalidated[k]);priceHist={};scans.forEach(sc=>{sc.thumb=null});Object.keys(productCache).forEach(k=>delete productCache[k]);Object.keys(groupCache).forEach(k=>delete groupCache[k]);saveState();updateStorageMeter();renderScans();toast('Freed cached set lists, scan photos, and price history. Your collection is untouched.')}})();
 document.getElementById('backupDlBtn').onclick=()=>{const data=currentPayload();download('mai-collector-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,1),'application/json');toast('Backup downloaded — keep the file somewhere safe.')};
 document.getElementById('backupRestoreBtn').onclick=()=>{const fi=document.getElementById('backupFileInput');if(fi)fi.click()};
 let pendingRestore=null;
@@ -6771,6 +6962,11 @@ document.getElementById('setSlabSort').onchange=e=>{settings.slabSort=e.target.v
 document.getElementById('setAutoCreate').onchange=e=>{settings.autoCreate=e.target.checked;saveState()};
 document.getElementById('setSameGuard').onchange=e=>{settings.sameGuard=e.target.checked;saveState()};
 document.getElementById('setAutoScan').onchange=e=>{settings.autoScan=e.target.checked;const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan?'Auto scan: On':'Auto scan: Off';saveState()};
+document.getElementById('setGradeFee').onchange=e=>{settings.gradeFee=Math.max(0,parseFloat(e.target.value)||0);e.target.value=settings.gradeFee;saveState()};
+document.getElementById('setGradeShip').onchange=e=>{settings.gradeShip=Math.max(0,parseFloat(e.target.value)||0);e.target.value=settings.gradeShip;saveState()};
+document.getElementById('setGradeR10').onchange=e=>{const v=parseFloat(e.target.value);settings.gradeRatio10=(isNaN(v)||v<=0)?2.5:v;e.target.value=settings.gradeRatio10;saveState()};
+document.getElementById('setGradeR9').onchange=e=>{const v=parseFloat(e.target.value);settings.gradeRatio9=(isNaN(v)||v<=0)?1.3:v;e.target.value=settings.gradeRatio9;saveState()};
+document.getElementById('setGradeFloor').onchange=e=>{settings.gradeFloor=Math.max(0,parseFloat(e.target.value)||0);e.target.value=settings.gradeFloor;saveState()};
 document.getElementById('sealedSort').onchange=()=>{renderSealed();saveState()};document.getElementById('sealedFilter').onchange=()=>{renderSealed();saveState()};document.getElementById('sealedQty').onchange=()=>{renderSealed();saveState()};
 document.getElementById('slabSort').onchange=()=>{renderSlabs();saveState()};document.getElementById('slabFilter').onchange=()=>{renderSlabs();saveState()};document.getElementById('slabQty').onchange=()=>{renderSlabs();saveState()};
 (function(){const a=document.getElementById('resSort');if(a)a.onchange=()=>{renderResearch()};const b=document.getElementById('resFilter');if(b)b.onchange=()=>{renderResearch()}})();
@@ -7783,6 +7979,7 @@ function renderAll(){renderTracker();renderSealed();renderSlabs();renderResearch
 loadState();applySettingsToUI();
 primeAllCustomSets(); // custom sets are local data — their product lists exist from the first paint, so Home search and totals see them with no set opened
 try{takeDailySnapshot()}catch(e){}
+try{recordPriceHist(items.filter(i=>i&&i.productId!=null).map(i=>({productId:i.productId,subType:i.subType||'',marketPrice:i.price||0})))}catch(e){} // Push 1.8.0: day-one point for every owned printing, from its stored price
 // Prefetch (not a blocking load): tracked + popular game shards in
 // the background after first paint; every other shard loads on
 // demand — a set open loads only its own game's shard.
