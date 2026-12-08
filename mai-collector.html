@@ -1811,6 +1811,39 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 .sale-sheet-item{display:grid;gap:8px;margin-top:12px;min-width:0}
 .sale-sheet-item .ss-cap{font-weight:700;font-size:13.5px;overflow-wrap:anywhere}
 .sale-sheet-item .btn{justify-self:start}
+/* ============ Push 2.3.5 (SW v61) — overlap fixes ============
+   Three reserved-space rules from the perfection sweep, all fed
+   by JS-measured custom properties (syncDockSpace / syncJobBar
+   keep them current; the fallbacks match the shipped geometry):
+   --jb-h = the job bar's real height, --dock-h = the Undo dock's
+   real height while it is live.
+   (1) UNDO DOCK RESERVED SPACE: while the dock is visible (body
+   .dock-on), page content gains bottom padding equal to the
+   dock's height, so the dock — which still floats above the job
+   bar — never covers an interactive row: scrolling views can
+   scroll their last row fully clear of it, and the binder fit
+   box shrinks by the same amount so the pagination ("First
+   missing" / page controls) rides above the dock instead of
+   hiding under it. Full binder lifts its fixed box likewise.
+   (2) BOTTOM-NAV CLEARANCE: with the job bar on, .wrap's bottom
+   padding is the bar's MEASURED height + a 30px safe margin, so
+   the last card/line of every view (Show-day, Settings, …) is
+   fully visible at rest, never under the bar.
+   (3) MODAL STICKY FOOTER: a dialog's bottom action row
+   (.modal-actions, tagged at startup on every dialog whose last
+   row is all buttons — the sealed catalog's "Add by hand
+   instead" / "Done" row included) sticks to the sheet's bottom
+   edge: always visible, no inner scrolling to reach it. The
+   negative margins + bottom offset span the .in padding so the
+   bar sits flush with the sheet's bottom border. */
+:root{--jb-h:61px;--dock-h:0px}
+body.jb-on .wrap{padding-bottom:calc(var(--jb-h) + 30px)}
+body.dock-on .wrap{padding-bottom:calc(60px + var(--dock-h) + 30px)}
+body.jb-on.dock-on .wrap{padding-bottom:calc(var(--jb-h) + var(--dock-h) + 38px)}
+body.binder-fit.dock-on .wrap{padding-bottom:0}
+body.binder-fit.dock-on:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - var(--dock-h) - 32px)}
+body.full-binder.dock-on .setfit{bottom:calc(var(--dock-h) + 28px)}
+.modal-actions{position:sticky;bottom:-20px;z-index:2;background:var(--card);border-top:1px solid var(--line);margin-left:-20px;margin-right:-20px;margin-bottom:-20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -1991,7 +2024,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.4 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.5 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2269,6 +2302,7 @@ function showMigSummary(){
  delete el.dataset.dock;
  el.innerHTML=esc(n+' card'+(n===1?'':'s')+' matched to printings.')+' <button type="button" id="migReviewBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Review</button>';
  el.classList.add('show');
+ syncDockSpace();
  const b=document.getElementById('migReviewBtn');if(b)b.onclick=()=>{settleToast();openMigSheet()};
  if(migToastTimer)clearTimeout(migToastTimer);migToastTimer=setTimeout(()=>{migToastTimer=null;settleToast()},6000);
 }
@@ -2702,6 +2736,7 @@ function dockUndoShow(msg,undoFn,onExpire){
   if(d&&d.onExpire)try{d.onExpire()}catch(e){}
   const t=document.getElementById('toast');
   if(t&&t.dataset.dock==='1'){delete t.dataset.dock;t.classList.remove('show')}
+  syncDockSpace();
  },UNDO_DOCK_MS);
  renderDockUndo();
 }
@@ -2710,6 +2745,7 @@ function renderDockUndo(){
  el.dataset.dock='1';
  el.innerHTML=esc(undoDock.msg)+' <button type="button" id="dockUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button> <button type="button" id="dockXBtn" aria-label="Dismiss" style="margin-left:2px;min-height:28px;min-width:28px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:700;cursor:pointer">✕</button>';
  el.classList.add('show');
+ syncDockSpace();
  const b=document.getElementById('dockUndoBtn');
  if(b)b.onclick=()=>{const d=undoDock;clearDockUndo();if(d)try{d.undo()}catch(e){}};
  const x=document.getElementById('dockXBtn');
@@ -2719,6 +2755,7 @@ function clearDockUndo(){
  undoDock=null;
  if(undoDockTimer){clearTimeout(undoDockTimer);undoDockTimer=null}
  const el=document.getElementById('toast');if(el)delete el.dataset.dock;
+ syncDockSpace();
 }
 // A transient toast (plain note, migration summary) held the slot
 // and finished: a live dock takes the slot back; otherwise hide.
@@ -2726,6 +2763,7 @@ function settleToast(){
  const el=document.getElementById('toast');if(!el)return;
  if(undoDock)renderDockUndo();
  else{delete el.dataset.dock;el.classList.remove('show')}
+ syncDockSpace();
 }
 function snapshotBeforeAction(){
  try{localStorage.setItem('mai-collector-v1-preaction',JSON.stringify(currentPayload()))}catch(e){}
@@ -2736,12 +2774,37 @@ function showActionUndoToast(msg,snapshotItems,onUndo){
 }
 // ---------- Toast (small in-page status note) ----------
 let toastTimer=null;
-function toast(msg){const t=document.getElementById('toast');if(!t)return;delete t.dataset.dock;t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastTimer=null;settleToast()},2800)}
+function toast(msg){const t=document.getElementById('toast');if(!t)return;delete t.dataset.dock;t.textContent=msg;t.classList.add('show');syncDockSpace();if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastTimer=null;settleToast()},2800)}
 // A plain toast belongs to the section where it fired — switching
 // sections dismisses it at once instead of letting it linger over
 // the new page. Push 2.3.1: a live Undo dock is the exception —
 // navigation re-renders it rather than killing the Undo.
-function hideToast(){if(toastTimer){clearTimeout(toastTimer);toastTimer=null}if(undoDock){renderDockUndo();return}const t=document.getElementById('toast');if(t)t.classList.remove('show')}
+function hideToast(){if(toastTimer){clearTimeout(toastTimer);toastTimer=null}if(undoDock){renderDockUndo();return}const t=document.getElementById('toast');if(t)t.classList.remove('show');syncDockSpace()}
+// ---------- Push 2.3.5 — Undo dock reserved space ----------
+// While the Undo dock is live, body.dock-on reserves its exact
+// measured height at the bottom of the page (CSS block Push
+// 2.3.5): scrolling views gain that much bottom padding and the
+// binder fit box shrinks by it, so the floating dock never
+// covers an interactive row (binder pagination, sealed qty
+// steppers). Called from every dock/toast state change.
+function syncDockSpace(){
+ const t=document.getElementById('toast');if(!t)return;
+ const on=t.classList.contains('show')&&t.dataset.dock==='1';
+ if(on){const h=t.offsetHeight;if(h>0)document.documentElement.style.setProperty('--dock-h',h+'px');document.body.classList.add('dock-on')}
+ else{document.body.classList.remove('dock-on');document.documentElement.style.removeProperty('--dock-h')}
+}
+window.addEventListener('resize',()=>{syncDockSpace();if(document.body.classList.contains('jb-on')){const bar=document.getElementById('jobBar');if(bar&&bar.offsetHeight>0)document.documentElement.style.setProperty('--jb-h',bar.offsetHeight+'px')}});
+// ---------- Push 2.3.5 — modal sticky action rows ----------
+// Every dialog whose .in's last row is all buttons gets
+// .modal-actions: the row sticks to the sheet's bottom edge
+// (sealed catalog's "Add by hand instead" / "Done" included), so
+// the actions are always visible without inner scrolling. Rows
+// followed by more content (e.g. the custom-card bulk section)
+// and mixed rows (the close-up's nav) are left alone.
+document.querySelectorAll('dialog .in').forEach(box=>{
+ const last=box.lastElementChild;
+ if(last&&last.tagName==='DIV'&&last.children.length>0&&Array.prototype.every.call(last.children,c=>c.tagName==='BUTTON'))last.classList.add('modal-actions');
+});
 // ---------- Remove confirmation ----------
 // Every Remove in the app asks first, through this dialog —
 // nothing is removed on a single tap any more.
@@ -5056,6 +5119,10 @@ function syncJobBar(){
  const inBinder=currentPanel==='tracker'&&!!nav.group;
  const hide=inBinder||currentPanel==='scan';
  document.body.classList.toggle('jb-on',!hide);
+ // Push 2.3.5: publish the bar's measured height — .wrap's bottom
+ // clearance (bar height + safe margin) is computed from it, so
+ // the last card of any jb-on view always rests clear of the bar.
+ if(!hide&&bar.offsetHeight>0)document.documentElement.style.setProperty('--jb-h',bar.offsetHeight+'px');
  let pipOn=false;try{pipOn=!!pipCamMode}catch(e){}
  const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed'||currentPanel==='slabs')?'tracker':currentPanel==='trade'?'trade':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
  bar.querySelectorAll('[data-jb]').forEach(b=>{
