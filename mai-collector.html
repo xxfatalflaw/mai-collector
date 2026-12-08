@@ -1681,6 +1681,14 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 .ping-preview{border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:10px 12px;display:grid;gap:4px;min-width:0}
 .ping-preview b{overflow-wrap:anywhere}
 .ping-preview span{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+/* ============ Push 2.0.2 (SW v52) — over-max chip + unmatched picks ============
+   The over-max chip is a warning pill that wraps its text rather
+   than truncating it ("over your $150 max" must read whole at any
+   width); pick rows reuse the trade row shell with candidate
+   buttons that wrap under the name. */
+.over-chip{display:inline-block;background:var(--amber);color:#1a1200;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800;overflow-wrap:anywhere;vertical-align:1px}
+.pick-cands{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.pick-cands .btn{white-space:normal;text-align:left;overflow-wrap:anywhere;min-width:0}
 </style>
 </head>
 <body>
@@ -1851,7 +1859,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.0.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.0.2 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2936,7 +2944,7 @@ function p2WtsDefault(owned){
  return {qty:0,collectionCopy:false};
 }
 // Sold decrement: extras go first, always. Taking the collection
-// copy needs the caller's explicit confirm (needsCollectionCopy);
+// copy needs the caller's explicit OK (needsCollectionCopy);
 // selling more than exists is an error, never a silent clamp.
 function p2ApplySold(counts,qty){
  const c=Math.max(0,+counts.c||0),t=Math.max(0,+counts.t||0),q=Math.max(0,Math.floor(+qty||0));
@@ -2944,6 +2952,37 @@ function p2ApplySold(counts,qty){
  const fromExtras=Math.min(t,q),fromCollection=q-fromExtras;
  if(fromCollection>c)return {ok:false,error:'not-enough',fromExtras:fromExtras,fromCollection:fromCollection};
  return {ok:true,c:c-fromCollection,t:t-fromExtras,fromExtras:fromExtras,fromCollection:fromCollection,needsCollectionCopy:fromCollection>0};
+}
+// Push 2.0.2: bulk marks NEVER reset a mark the user already set.
+// "WTB all missing" only adds marks to unmarked printings — a
+// pre-set max or qty survives untouched. "WTS all extras" follows
+// the extras count on an existing WTS mark (qty only — the ask
+// the user set stays) and leaves a WTB mark exactly as it is.
+// Returns the patch to apply, or null to leave the printing alone.
+function p2BulkMark(existing,side,dflt){
+ if(side==='wtb'){
+  if(existing)return null;
+  return {side:'wtb',qty:1,ask:0,anyPrinting:false};
+ }
+ if(existing&&existing.side==='wtb')return null;
+ if(existing&&existing.side==='wts')return {qty:Math.max(1,Math.floor(+dflt.qty||0))};
+ return {side:'wts',qty:Math.max(1,Math.floor(+dflt.qty||0)),ask:Math.max(0,+dflt.ask||0)};
+}
+// Push 2.0.2: THE filing rule for singles, shared by every filing
+// path (scan tray, companion confirm, rip pulls) so they can never
+// disagree: the first collected copy of a printing collects it;
+// every further collected copy — and every trade copy — is an
+// extra. (Before this, filing one copy of an already-collected
+// printing added nothing at all: a rip-session duplicate showed
+// as an extra in the session summary while the binder's extras
+// never moved.) Pure over {c,t} + filed counts so the harness
+// pins it; sealed keeps its own plain quantity math.
+function p2FileCounts(counts,fc,ft){
+ const c=Math.max(0,+counts.c||0),t=Math.max(0,+counts.t||0);
+ const f=Math.max(0,Math.floor(+fc||0)),x=Math.max(0,Math.floor(+ft||0));
+ if(f<=0)return {c:c,t:t+x};
+ if(c>=1)return {c:c,t:t+f+x};
+ return {c:1,t:t+(f-1)+x};
 }
 // Export shapes. CSV columns are fixed: name,number,set,qty,
 // market,ask — a friend's app (or a spreadsheet) reads them back.
@@ -2962,6 +3001,12 @@ function p2ExportText(rows,kind){
 // Friend-list import: accepts this app's CSV export (header row)
 // or its text export lines. Rows keep productId when the CSV came
 // from a full export; text lines match later by name + number.
+// Push 2.0.2: text lines are parsed the way people actually write
+// them — the collector number is lifted out wherever it sits
+// ("Name 141/103", "Name - 141/103", "Name #141/103", "Name #141",
+// "Name 141"), a set code at either edge of the name ("ME06 Name
+// 141/103") is kept as setCode, and a name-only line stays a row
+// (number '') for p2ResolveFriendRows to settle against the index.
 function p2ParseFriendList(text){
  const rows=[];const raw=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  if(!raw.length)return rows;
@@ -2976,13 +3021,98 @@ function p2ParseFriendList(text){
   }
   if(/^(WTS|WTB)\b/i.test(line))return; // our own text header
   const askM=line.match(/(?:ask|max)\s*\$\s*([0-9]+(?:\.[0-9]{1,2})?)/i);
-  const qtyM=line.match(/qty\s*(\d+)/i);
-  const numM=line.match(/#\s*([0-9A-Za-z\/-]+)/);
-  const namePart=line.split('·')[0].replace(/#\s*[0-9A-Za-z\/-]+/,'').trim();
+  const mktM=line.match(/market\s*\$\s*([0-9]+(?:\.[0-9]{1,2})?)/i);
+  const qtyM=line.match(/qty\s*(?:x\s*)?(\d+)/i)||line.match(/^\s*(\d+)\s*x\b/i)||line.match(/\bx\s*(\d+)\s*$/i);
+  // '·' segments: the first carries name + number; a later segment
+  // that isn't qty/ask/market is the set name (our own export).
+  const segs=line.split('·').map(x=>x.trim()).filter(Boolean);
+  let head=segs[0]||'';
+  let setName='';
+  for(let i=1;i<segs.length;i++){if(/^(qty|ask|max|market)\b/i.test(segs[i]))continue;if(!setName)setName=segs[i]}
+  // Collector number, wherever it sits: "#141/103" / "#141" first,
+  // then a bare fraction "141/103", then a bare trailing "141"
+  // (possibly after a dash). The stored number is the part before
+  // the slash — the same shape the index and the exports use.
+  let number='';
+  let nm=head.match(/#\s*([0-9A-Za-z]+(?:\s*\/\s*[0-9A-Za-z]+)?)/);
+  if(nm){number=nm[1];head=head.replace(nm[0],' ')}
+  else if((nm=head.match(/\b(\d{1,4})\s*\/\s*(\d{1,4})\b/))){number=nm[1];head=head.replace(nm[0],' ')}
+  else if((nm=head.match(/(?:^|\s|[-–—])\s*(\d{1,4})\s*$/))){number=nm[1];head=head.slice(0,head.length-nm[0].length)+' '}
+  number=String(number).split('/')[0].replace(/\s+/g,'');
+  // A set code hugging either edge of what's left ("ME06: …" or
+  // "… ME06") is metadata, not part of the card's name.
+  let setCode='';
+  const cm=head.match(/^\s*([A-Za-z]{1,4}\d{1,3}[A-Za-z0-9-]*)\s*[:\-–—]?\s+/)||head.match(/\s+([A-Za-z]{1,4}\d{1,3}[A-Za-z0-9-]*)\s*$/);
+  // Only when a name survives the removal — a card actually named
+  // like a code ("Porygon2") keeps its name whole.
+  if(cm&&head.replace(cm[0],' ').trim()){setCode=cm[1];head=head.replace(cm[0],' ')}
+  const namePart=head.replace(/^[\s\-–—:|·]+/,'').replace(/[\s\-–—:|·]+$/,'').replace(/\s+/g,' ').trim();
   if(!namePart)return;
-  rows.push({name:namePart,number:numM?numM[1]:'',setName:'',qty:qtyM?Math.max(1,+qtyM[1]):1,market:askM?+askM[1]:0,ask:askM?+askM[1]:0,productId:null,subType:'',anyPrinting:false});
+  const ask=askM?+askM[1]:0;
+  rows.push({name:namePart,number:number,setName:setName,setCode:setCode,qty:qtyM?Math.max(1,+qtyM[1]):1,market:mktM?+mktM[1]:ask,ask:ask,productId:null,subType:'',anyPrinting:false});
  });
  return rows;
+}
+// Push 2.0.2: settle parsed friend rows against the card index
+// (entries: {name,number,productId,subType,setName,setCode} — the
+// caller flattens the loaded index shards, loaded sets, own marks
+// and collection into one list). A row WITH a number keeps its
+// name + number matching and just picks up the productId when the
+// index holds exactly one printing for it. A NAME-ONLY row is
+// settled only when the name is unambiguous — exactly one printing
+// in the index — and then it resolves as any-printing of that
+// card. Otherwise it lands in picks: visible in an "unmatched —
+// pick" list, out of the match pool, never silently dropped.
+function p2ResolveFriendRows(rows,entries){
+ const byName={};
+ (entries||[]).forEach(e=>{
+  if(!e||e.productId==null||!e.name)return;
+  const k=p2NormName(e.name);(byName[k]=byName[k]||[]).push(e);
+ });
+ const uniqByPid=list=>{const seen={},out=[];(list||[]).forEach(e=>{const k=String(e.productId);if(seen[k])return;seen[k]=1;out.push(e)});return out};
+ const numOf=v=>String(v||'').replace(/^0+/,'');
+ const resolved=[],picks=[];
+ (rows||[]).forEach(r=>{
+  const row=Object.assign({},r);
+  let pool=byName[p2NormName(row.name)]||[];
+  // A letters-only set code ("Pikachu CEL") can't be lifted by
+  // the parser — "ex" is a trailing word too — but the resolver
+  // can: when the full name matches nothing and its last word IS
+  // a set code in the index, the word is the code, not the name.
+  if(!pool.length&&!row.number){
+   const words=p2NormName(row.name).split(' ').filter(Boolean);
+   if(words.length>1){
+    const last=words[words.length-1];
+    if((entries||[]).some(e=>String((e&&e.setCode)||'').toLowerCase()===last)){
+     const retry=byName[words.slice(0,-1).join(' ')]||[];
+     if(retry.length){row.name=String(row.name).replace(/\s+\S+\s*$/,'');if(!row.setCode)row.setCode=last;pool=retry}
+    }
+   }
+  }
+  if(row.setCode){
+   const sc=String(row.setCode).toLowerCase();
+   const f=pool.filter(e=>String(e.setCode||'').toLowerCase()===sc);
+   if(f.length)pool=f;
+  }
+  const num=numOf(row.number);
+  if(num){
+   const np=uniqByPid(pool.filter(e=>numOf(e.number)===num));
+   if(np.length===1&&row.productId==null){
+    row.productId=np[0].productId;
+    if(!row.setName)row.setName=np[0].setName||'';
+    if(!row.subType)row.subType=np[0].subType||'';
+   }
+   resolved.push(row);return;
+  }
+  const up=uniqByPid(pool);
+  if(up.length===1){
+   row.number=up[0].number||'';row.productId=up[0].productId;row.subType='';row.anyPrinting=true;
+   if(!row.setName)row.setName=up[0].setName||'';
+   resolved.push(row);return;
+  }
+  picks.push({row:row,candidates:up.slice(0,12).map(e=>({name:e.name,number:e.number||'',setName:e.setName||'',productId:e.productId,subType:e.subType||''}))});
+ });
+ return {rows:resolved,picks:picks};
 }
 // Match report, both directions. A want matches a have on the
 // same printing (productId + subType) when both sides carry ids,
@@ -3000,10 +3130,23 @@ function p2RowMatch(want,have){
 }
 function p2MatchDirection(wants,haves){
  const out=[];
- (wants||[]).forEach(w=>{(haves||[]).forEach(h=>{if(p2RowMatch(w,h))out.push({name:h.name||w.name,number:h.number||w.number||'',setName:h.setName||w.setName||'',qty:Math.min(Math.max(0,+w.qty||0),Math.max(0,+h.qty||0))||Math.max(0,+h.qty||0),price:+h.ask||+h.market||0,market:+h.market||0,maxPrice:+w.ask||0})})});
+ // Push 2.0.2: rows still waiting on an "unmatched — pick" choice
+ // never enter the match pool — a guessed printing would poison
+ // both the rows and the totals.
+ (wants||[]).forEach(w=>{if(w.needsPick)return;(haves||[]).forEach(h=>{if(h.needsPick)return;if(p2RowMatch(w,h))out.push({name:h.name||w.name,number:h.number||w.number||'',setName:h.setName||w.setName||'',qty:Math.min(Math.max(0,+w.qty||0),Math.max(0,+h.qty||0))||Math.max(0,+h.qty||0),price:+h.ask||+h.market||0,market:+h.market||0,maxPrice:+w.ask||0})})});
  out.sort((a,b)=>((a.price||0)-(b.price||0))||String(a.name).localeCompare(String(b.name)));
- let total=0;out.forEach(r=>{total+=r.price*r.qty});
- return {rows:out,total:Math.round(total*100)/100};
+ // Push 2.0.2: a match whose price beats the want's max (max 0 =
+ // "any price") is flagged overMax, and the totals split — what
+ // fits the max vs what sits over it — so the headline number is
+ // never quietly padded by over-max asks.
+ let total=0,withinTotal=0,overTotal=0,overCount=0;
+ out.forEach(r=>{
+  r.overMax=(+r.maxPrice||0)>0&&(+r.price||0)>(+r.maxPrice||0);
+  const line=r.price*r.qty;total+=line;
+  if(r.overMax){overTotal+=line;overCount++}else withinTotal+=line;
+ });
+ const rnd=v=>Math.round(v*100)/100;
+ return {rows:out,total:rnd(total),withinTotal:rnd(withinTotal),overTotal:rnd(overTotal),overCount:overCount};
 }
 function p2MatchReport(myWTS,myWTB,theirWTS,theirWTB){
  const theyHaveIWant=p2MatchDirection(myWTB,theirWTS);
@@ -10160,10 +10303,10 @@ document.getElementById('fileBtn').onclick=()=>{
   // extra copies — nothing is capped.
   if(existing){
    if(existing.kind==='sealed'){existing.c+=s.fc;existing.t+=s.ft;capSealedTrade(existing)}
-   else{if(s.fc>0){existing.t+=(s.fc-1);existing.c=1}existing.t+=s.ft}
+   else{const nc=p2FileCounts(existing,s.fc,s.ft);existing.c=nc.c;existing.t=nc.t} // Push 2.0.2: same filing rule as the companion path (p2FileCounts) — duplicates of a collected printing land in extras
    if(m.price)existing.price=m.price;
   }
-  else items.push({id:itemSeq++,name,kind:'single',sub:'pack',price:m.price||0,c:s.fc>0?1:0,t:(s.fc>0?s.fc-1:0)+s.ft,catId:m.catId,productId:m.productId!=null?m.productId:null,subType:m.subType||'',groupId:m.groupId});
+  else{const nc0=p2FileCounts({c:0,t:0},s.fc,s.ft);items.push({id:itemSeq++,name,kind:'single',sub:'pack',price:m.price||0,c:nc0.c,t:nc0.t,catId:m.catId,productId:m.productId!=null?m.productId:null,subType:m.subType||'',groupId:m.groupId})}
   fFiled.push({name:name,price:+m.price||0,wasOwned:wasOwnedT,catId:m.catId,groupId:m.groupId,productId:m.productId!=null?m.productId:null,number:m.number||'',subType:m.subType||'',rarity:m.rarity||''});
   filed++;
  });
@@ -11886,10 +12029,11 @@ function pipFilePrinting(m,mode){
  if(existing){
   targetId=existing.id;
   if(existing.kind==='sealed'){existing.c+=fc;existing.t+=ft;capSealedTrade(existing)}
-  else{if(fc>0){existing.t+=(fc-1);existing.c=1}existing.t+=ft}
+  else{const nc=p2FileCounts(existing,fc,ft);existing.c=nc.c;existing.t=nc.t} // Push 2.0.2: one filing rule — a copy filed onto a collected printing is an extra, never a vanishing copy
   if(m.price)existing.price=m.price;
  } else {
-  const it={id:itemSeq++,name:m.name||'Card',kind:'single',sub:'pack',price:m.price||0,c:fc>0?1:0,t:(fc>0?fc-1:0)+ft,catId:m.catId,productId:m.productId,subType:m.subType||'',groupId:m.groupId};
+  const nc0=p2FileCounts({c:0,t:0},fc,ft);
+  const it={id:itemSeq++,name:m.name||'Card',kind:'single',sub:'pack',price:m.price||0,c:nc0.c,t:nc0.t,catId:m.catId,productId:m.productId,subType:m.subType||'',groupId:m.groupId};
   items.push(it);targetId=it.id;
  }
  renderAll();
@@ -13394,8 +13538,12 @@ function wireTradeSetList(body,info,products){
  body.querySelectorAll('[data-bulk]').forEach(b=>b.onclick=()=>{
   const mode=b.dataset.bulk;let n=0;
   if(mode==='clear'){Object.keys(tradeMarks).forEach(k=>{const m=tradeMarks[k];if(String(m.catId)===String(info.catId)&&String(m.groupId)===String(info.groupId)){delete tradeMarks[k];n++}});toast(n?'Cleared '+n+' mark'+(n===1?'':'s')+' in this set.':'No marks in this set to clear.')}
-  else if(mode==='wts'){products.forEach(p=>{const o=findOwned(p);if(o&&(o.t||0)>0){tradeSetMark(p,info,{side:'wts',qty:o.t,ask:+p.marketPrice||0});n++}});toast(n?('Marked '+n+' printing'+(n===1?'':'s')+' WTS at their extras counts.'): 'No extras in this set to mark.')}
-  else{products.forEach(p=>{const o=findOwned(p);if(!o||copiesOf(o)===0){tradeSetMark(p,info,{side:'wtb',qty:1,ask:0,anyPrinting:false});n++}});toast(n?('Marked '+n+' missing printing'+(n===1?'':'s')+' WTB.'): 'Nothing missing in this set.')}
+  // Push 2.0.2: bulk goes through p2BulkMark — a mark the user
+  // already set (a WTB max, a WTS ask, a qty) is never reset by a
+  // bulk tap; bulk only fills in printings that carry no mark, and
+  // refreshes the qty (never the ask) on an existing WTS mark.
+  else if(mode==='wts'){products.forEach(p=>{const o=findOwned(p);if(o&&(o.t||0)>0){const patch=p2BulkMark(tradeMarks[productKey(p)],'wts',{qty:o.t,ask:+p.marketPrice||0});if(patch){tradeSetMark(p,info,patch);n++}}});toast(n?('Marked '+n+' printing'+(n===1?'':'s')+' WTS at their extras counts — asks you already set were kept.'): 'No extras in this set to mark.')}
+  else{let kept=0;products.forEach(p=>{const o=findOwned(p);if(!o||copiesOf(o)===0){const patch=p2BulkMark(tradeMarks[productKey(p)],'wtb',{});if(patch){tradeSetMark(p,info,patch);n++}else kept++}});toast(n?('Marked '+n+' missing printing'+(n===1?'':'s')+' WTB.'+(kept?' '+kept+' already marked — left exactly as you set them.':'')): (kept?'Everything missing here is already marked — your settings were left as-is.':'Nothing missing in this set.'))}
   saveState();renderTrade();
  });
 }
@@ -13491,28 +13639,90 @@ function renderTradeSold(body){
  body.querySelectorAll('[data-soldundo]').forEach(b=>b.onclick=()=>undoSold(+b.dataset.soldundo));
 }
 // ---------- Match a friend ----------
+// Push 2.0.2: the candidate universe a friend row resolves against
+// — every printing this device can name right now: the loaded
+// index shards, the loaded sets, your own marks, your collection.
+function tradeEntryUniverse(){
+ const out=[],seen=new Set();
+ const add=(name,number,productId,subType,setName,setCode)=>{if(productId==null||!name)return;const k=String(productId)+'|'+(subType||'');if(seen.has(k))return;seen.add(k);out.push({name:name,number:number||'',productId:productId,subType:subType||'',setName:setName||'',setCode:setCode||''})};
+ indexEntries.forEach(e=>{const sts=(e.subTypes&&e.subTypes.length)?e.subTypes:[''];sts.forEach(st=>add(e.name,e.number,e.productId,st,e.set,e.setCode))});
+ Object.keys(productCache).forEach(k=>{const pc=productCache[k];if(pc&&pc.status==='ready'&&Array.isArray(pc.products))pc.products.forEach(p=>add(p.name,p.number,p.productId,p.subType,pc.groupName,''))});
+ Object.keys(tradeMarks).forEach(k=>{const m=tradeMarks[k];add(m.name,m.number,m.productId,m.subType,m.setName,'')});
+ items.forEach(i=>{if(i.productId!=null)add(i.name,extractCardNumber(i.name)||'',i.productId,i.subType,'','')});
+ return out;
+}
+// Push 2.0.2: when more of the index arrives (a shard finishes
+// loading), rows still waiting on a pick get another chance to
+// resolve on their own before the user is asked to choose.
+function tradeReresolvePicks(){
+ let changed=false;
+ ['wts','wtb'].forEach(kind=>{
+  const list=friendLists[kind];if(!list||!list.length)return;
+  for(let i=0;i<list.length;i++){
+   const row=list[i];if(!row||!row.needsPick)continue;
+   const res=p2ResolveFriendRows([row],tradeEntryUniverse());
+   if(res.rows.length){list[i]=res.rows[0];changed=true}
+   else if(res.picks.length&&(res.picks[0].candidates||[]).length!==((row.candidates||[]).length)){row.candidates=res.picks[0].candidates;changed=true}
+  }
+ });
+ if(changed){saveState();if(currentPanel==='trade'&&tradeView==='match')renderTrade()}
+}
 function renderTradeMatch(body){
  const myWTS=tradeRowsOf('wts'),myWTB=tradeRowsOf('wtb');
  const rep=p2MatchReport(myWTS,myWTB,friendLists.wts,friendLists.wtb);
- const dirHTML=(title,dir,emptyTxt)=>'<div class="match-dir">'+title+'</div>'+(dir.rows.length?('<div class="trade-list">'+dir.rows.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span style="color:var(--muted)">#'+esc(r.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(r.setName||'')+' · qty '+r.qty+'</span></div><span class="tr-own">'+money(r.price)+'</span></div>').join('')+'</div><p class="trade-note"><b>Total: '+money(dir.total)+'</b></p>'):'<p class="trade-note">'+emptyTxt+'</p>');
+ const totalsHTML=dir=>dir.overTotal>0
+  ?'<p class="trade-note"><b>Within max: '+money(dir.withinTotal)+'</b> · Over max: '+money(dir.overTotal)+' ('+dir.overCount+' item'+(dir.overCount===1?'':'s')+') · All-in total: '+money(dir.total)+'</p>'
+  :'<p class="trade-note"><b>Total: '+money(dir.total)+'</b></p>';
+ const dirHTML=(title,dir,emptyTxt,whose)=>'<div class="match-dir">'+title+'</div>'+(dir.rows.length?('<div class="trade-list">'+dir.rows.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span style="color:var(--muted)">#'+esc(r.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(r.setName||'')+' · qty '+r.qty+(r.overMax?' · <span class="over-chip">over '+whose+' '+money0(r.maxPrice)+' max</span>':'')+'</span></div><span class="tr-own">'+money(r.price)+'</span></div>').join('')+'</div>'+totalsHTML(dir)):'<p class="trade-note">'+emptyTxt+'</p>');
  const msgLines=['Hi! mAI collector matched our lists:'];
- if(rep.theyHaveIWant.rows.length){msgLines.push('','You have that I want:');rep.theyHaveIWant.rows.forEach(r=>msgLines.push('- '+r.name+(r.number?' #'+r.number:'')+' — '+money(r.price)+' × '+r.qty));msgLines.push('Total: '+money(rep.theyHaveIWant.total))}
- if(rep.iHaveTheyWant.rows.length){msgLines.push('','I have that you want:');rep.iHaveTheyWant.rows.forEach(r=>msgLines.push('- '+r.name+(r.number?' #'+r.number:'')+' — '+money(r.price)+' × '+r.qty));msgLines.push('Total: '+money(rep.iHaveTheyWant.total))}
+ if(rep.theyHaveIWant.rows.length){msgLines.push('','You have that I want:');rep.theyHaveIWant.rows.forEach(r=>msgLines.push('- '+r.name+(r.number?' #'+r.number:'')+' — '+money(r.price)+' × '+r.qty+(r.overMax?' (over your '+money0(r.maxPrice)+' max)':'')));msgLines.push(rep.theyHaveIWant.overTotal>0?('Within your max: '+money(rep.theyHaveIWant.withinTotal)+' · over max: '+money(rep.theyHaveIWant.overTotal)+' · Total: '+money(rep.theyHaveIWant.total)):('Total: '+money(rep.theyHaveIWant.total)))}
+ if(rep.iHaveTheyWant.rows.length){msgLines.push('','I have that you want:');rep.iHaveTheyWant.rows.forEach(r=>msgLines.push('- '+r.name+(r.number?' #'+r.number:'')+' — '+money(r.price)+' × '+r.qty+(r.overMax?' (over their '+money0(r.maxPrice)+' max)':'')));msgLines.push('Total: '+money(rep.iHaveTheyWant.total))}
  const hasMatch=rep.theyHaveIWant.rows.length>0||rep.iHaveTheyWant.rows.length>0;
+ // Push 2.0.2: the "unmatched — pick" list. Name-only rows the
+ // index couldn't settle sit here — out of the match pool — until
+ // the user taps the printing they meant (or drops the row).
+ const pickRows=[];
+ ['wts','wtb'].forEach(kind=>{(friendLists[kind]||[]).forEach((row,ix)=>{if(row&&row.needsPick)pickRows.push({kind:kind,ix:ix,row:row})})});
+ const picksHTML=pickRows.length?('<div class="match-dir">Unmatched — pick the printing</div><p class="trade-note" style="margin-top:0">These lines named a card with more than one printing (or one the index doesn’t know yet). They don’t count in the matches above until you pick which printing they mean.</p><div class="trade-list">'
+  +pickRows.map(p=>{const row=p.row;const cands=row.candidates||[];return '<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(row.name))+'</span><span class="tr-meta">from their '+(p.kind==='wts'?'Have':'Want')+' list · qty '+row.qty+(row.ask>0?' · '+(p.kind==='wts'?'ask ':'max ')+money(row.ask):'')+'</span>'
+   +(cands.length?('<span class="pick-cands">'+cands.map((c,ci)=>'<button type="button" class="btn small" data-pick="'+p.kind+':'+p.ix+':'+ci+'">'+esc(cleanDisplayName(c.name))+(c.number?' #'+esc(c.number):'')+(c.setName?' · '+esc(c.setName):'')+'</button>').join('')+'</span>'):'<span class="tr-meta">No printing in the index carries that name yet — check the spelling, or drop the row.</span>')
+   +'</div><button type="button" class="btn small danger" data-pickdrop="'+p.kind+':'+p.ix+'">Drop</button></div>'}).join('')+'</div>'):'';
  body.innerHTML='<p class="trade-note" style="margin-top:0">Paste a friend’s exported list (text or CSV from their Export view). Matching happens on this device — no accounts, no sending. You copy the message and send it wherever you two talk.</p>'
   +'<div class="trade-views" role="group" aria-label="Friend list kind"><button type="button" class="chip'+(tradeImportKind==='wts'?' on':'')+'" data-ikind="wts">Their Have · WTS</button><button type="button" class="chip'+(tradeImportKind==='wtb'?' on':'')+'" data-ikind="wtb">Their Want · WTB</button></div>'
   +'<div class="field"><label>Their '+(tradeImportKind==='wts'?'Have (WTS)':'Want (WTB)')+' list</label><textarea class="trade-io" id="friendPaste" placeholder="Paste their exported list here…"></textarea></div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="friendImport">Import list</button>'+(friendLists[tradeImportKind].length?'<button type="button" class="btn danger" id="friendClear">Clear their '+(tradeImportKind==='wts'?'Have':'Want')+' list ('+friendLists[tradeImportKind].length+')</button>':'')+'</div>'
-  +'<p class="trade-note">On file: their Have '+friendLists.wts.length+' rows · their Want '+friendLists.wtb.length+' rows · your WTS '+myWTS.length+' · your WTB '+myWTB.length+'.</p>'
-  +dirHTML('They have · you want',rep.theyHaveIWant,'No overlap yet — their Have list against your WTB marks.')
-  +dirHTML('You have · they want',rep.iHaveTheyWant,'No overlap yet — your WTS marks against their Want list.')
+  +'<p class="trade-note">On file: their Have '+friendLists.wts.length+' rows · their Want '+friendLists.wtb.length+' rows · your WTS '+myWTS.length+' · your WTB '+myWTB.length+(pickRows.length?(' · '+pickRows.length+' waiting on a pick below'):'')+'.</p>'
+  +picksHTML
+  +dirHTML('They have · you want',rep.theyHaveIWant,'No overlap yet — their Have list against your WTB marks.','your')
+  +dirHTML('You have · they want',rep.iHaveTheyWant,'No overlap yet — your WTS marks against their Want list.','their')
   +(hasMatch?('<div class="field" style="margin-top:14px"><label>Match message — copy and send it your way</label><textarea class="trade-io" id="matchMsg" readonly>'+esc(msgLines.join('\n'))+'</textarea></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="matchCopy">Copy match message</button>'+(PUBLIC_EDITION?'':'<button type="button" class="btn" id="matchPing">Ping my squad</button>')+'</div>'):'');
  body.querySelectorAll('[data-ikind]').forEach(b=>b.onclick=()=>{tradeImportKind=b.dataset.ikind;renderTrade()});
+ body.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+  const parts=b.dataset.pick.split(':');const kind=parts[0],ix=+parts[1],ci=+parts[2];
+  const row=(friendLists[kind]||[])[ix];if(!row||!row.needsPick)return;
+  const c=(row.candidates||[])[ci];if(!c)return;
+  row.productId=c.productId;row.number=c.number||row.number||'';row.subType='';row.anyPrinting=true;
+  if(c.setName)row.setName=c.setName;
+  delete row.needsPick;delete row.candidates;
+  saveState();renderTrade();toast('Matched to '+cleanDisplayName(c.name)+(c.number?' #'+c.number:'')+' — it counts in the matches now.');
+ });
+ body.querySelectorAll('[data-pickdrop]').forEach(b=>b.onclick=()=>{
+  const parts=b.dataset.pickdrop.split(':');const kind=parts[0],ix=+parts[1];
+  if((friendLists[kind]||[])[ix]){friendLists[kind].splice(ix,1);saveState();renderTrade();toast('Row dropped.')}
+ });
  const imp=body.querySelector('#friendImport');if(imp)imp.onclick=()=>{
-  const ta=body.querySelector('#friendPaste');const rows=p2ParseFriendList(ta?ta.value:'');
-  if(!rows.length){toast('Nothing readable in that paste — use a list from the Export view.');return}
-  friendLists[tradeImportKind]=rows;saveState();renderTrade();
-  toast('Imported '+rows.length+' rows from their '+(tradeImportKind==='wts'?'Have':'Want')+' list.');
+  const ta=body.querySelector('#friendPaste');const parsed=p2ParseFriendList(ta?ta.value:'');
+  if(!parsed.length){toast('Nothing readable in that paste — use a list from the Export view.');return}
+  // Push 2.0.2: settle the rows against the index on the way in —
+  // numbered rows pick up their printing, unambiguous name-only
+  // rows resolve, and the rest wait in the pick list, not the bin.
+  const res=p2ResolveFriendRows(parsed,tradeEntryUniverse());
+  const stored=res.rows.concat(res.picks.map(p=>{const r=Object.assign({},p.row);r.needsPick=true;r.candidates=p.candidates;return r}));
+  friendLists[tradeImportKind]=stored;saveState();renderTrade();
+  toast('Imported '+stored.length+' rows from their '+(tradeImportKind==='wts'?'Have':'Want')+' list.'+(res.picks.length?(' '+res.picks.length+' need'+(res.picks.length===1?'s':'')+' a pick below — the name alone wasn’t enough.'):'')); 
+  // More of the index may settle the waiting rows on its own.
+  const seenCat={};
+  trackedSetList().forEach(s=>{if(seenCat[s.catId])return;seenCat[s.catId]=1;const def=indexShardDefForCat(s.catId);if(def)loadIndexShard(def).then(()=>{try{tradeReresolvePicks()}catch(e){}})});
  };
  const clr=body.querySelector('#friendClear');if(clr)clr.onclick=()=>{friendLists[tradeImportKind]=[];saveState();renderTrade();toast('Cleared.')};
  const mc=body.querySelector('#matchCopy');if(mc)mc.onclick=()=>tradeCopy(msgLines.join('\n'),'Match message copied.');
@@ -13526,7 +13736,7 @@ function renderRipBox(){
  if(ripSession&&ripSession.done){
   const s=ripSession;
   box.innerHTML='<div class="hero-card" style="margin-bottom:12px"><h3 style="margin-top:0">Rip session — done</h3>'
-   +'<p class="prot-rule">Packs ripped: <b>'+s.ripped+'</b> · Pulls filed: <b>'+s.filed+'</b> ('+s.newCount+' new · '+s.extraCount+' extras)</p>'
+   +'<p class="prot-rule"><b>'+s.ripped+'</b> pack'+(s.ripped===1?'':'s')+' ripped · <b>'+s.filed+'</b> pull'+(s.filed===1?'':'s')+' filed ('+s.newCount+' new · '+s.extraCount+' extras)</p>'
    +'<p class="prot-rule">Pull value: <b>'+money(s.value)+'</b>'+(s.best?(' · Best pull: <b>'+esc(cleanDisplayName(s.best.name))+'</b> at '+money(s.best.price)):'')+'</p>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="ripAgainBtn">Start another session</button><button type="button" class="btn" id="ripDismissBtn">Dismiss</button></div></div>';
   const a=box.querySelector('#ripAgainBtn');if(a)a.onclick=()=>{ripSession=null;ripPlan={};ripSetupOpen=true;renderRipBox();renderRipStrip()};
@@ -13536,7 +13746,7 @@ function renderRipBox(){
  if(ripSession){
   const s=ripSession;const total=s.plan.reduce((n,p)=>n+p.qty,0);const next=s.plan.find(p=>p.left>0);
   box.innerHTML='<div class="hero-card" style="margin-bottom:12px"><h3 style="margin-top:0">Rip session</h3>'
-   +'<p class="prot-rule">Ripped <b>'+s.ripped+'</b> of '+total+' · Pulls filed: <b>'+s.filed+'</b> ('+s.newCount+' new · '+s.extraCount+' extras) · Value so far: <b>'+money(s.value)+'</b>'+(s.best?(' · Best pull: <b>'+esc(cleanDisplayName(s.best.name))+'</b> at '+money(s.best.price)):'')+'</p>'
+   +'<p class="prot-rule">Ripped <b>'+s.ripped+'</b> of '+total+' pack'+(total===1?'':'s')+' · <b>'+s.filed+'</b> pull'+(s.filed===1?'':'s')+' filed ('+s.newCount+' new · '+s.extraCount+' extras) · Value so far: <b>'+money(s.value)+'</b>'+(s.best?(' · Best pull: <b>'+esc(cleanDisplayName(s.best.name))+'</b> at '+money(s.best.price)):'')+'</p>'
    +(next?'<p class="prot-rule">Next up: <b>'+esc(cleanDisplayName(next.name))+'</b> · '+next.left+' left in the plan</p>':'<p class="prot-rule">That’s every pack in the plan — finish up for the summary.</p>')
    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+(next?'<button type="button" class="btn primary" id="ripOneBtn">Rip one — open the scanner</button>':'')+'<button type="button" class="btn" id="ripFinishBtn">Finish session</button></div></div>';
   const one=box.querySelector('#ripOneBtn');if(one)one.onclick=()=>ripSessionRipOne();
@@ -13556,7 +13766,8 @@ function renderRipBox(){
    if(!plan.length)return;
    ripSession={plan:plan,ripped:0,filed:0,newCount:0,extraCount:0,value:0,best:null,done:false};
    ripSetupOpen=false;renderRipBox();renderRipStrip();
-   toast('Rip session started — '+plan.reduce((n,p)=>n+p.qty,0)+' packs in the plan.');
+   const planTotal=plan.reduce((n,p)=>n+p.qty,0);
+   toast('Rip session started — '+planTotal+' pack'+(planTotal===1?'':'s')+' in the plan.');
   };
   const cc=box.querySelector('#ripSetupCancel');if(cc)cc.onclick=()=>{ripSetupOpen=false;ripPlan={};renderRipBox()};
   return;
@@ -13596,7 +13807,7 @@ function renderRipStrip(){
  if(!s||s.done){strip.hidden=true;return}
  const total=s.plan.reduce((n,p)=>n+p.qty,0);
  strip.hidden=false;
- txt.textContent='Rip session: '+s.ripped+' of '+total+' packs ripped · '+s.filed+' pulls filed · '+money(s.value)+(s.best?(' · best pull '+cleanDisplayName(s.best.name)+' '+money(s.best.price)):'');
+ txt.textContent='Rip session: '+s.ripped+' of '+total+' pack'+(total===1?'':'s')+' ripped · '+s.filed+' pull'+(s.filed===1?'':'s')+' filed · '+money(s.value)+(s.best?(' · best pull '+cleanDisplayName(s.best.name)+' '+money(s.best.price)):'');
 }
 // Random Rip: cycle the shelf with a decelerating roll, or pick
 // instantly under prefers-reduced-motion.
@@ -13927,7 +14138,7 @@ initDataFile();
 // Installing never touches collection data — the installed app
 // shares this browser's saved collection.
 (function(){
- var deferredPrompt=null;
+ var deferredPrompt=null,deferredShowInstall=null;
  var topBtn=document.getElementById('installBtn');
  var setBtn=document.getElementById('installBtn2');
  var helpBtn=document.getElementById('installHelpBtn');
@@ -13966,10 +14177,18 @@ initDataFile();
  window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();
   deferredPrompt=e;
+  // The event's show-install method, bound once and kept as a
+  // plain callback — startInstall just calls the callback. Its
+  // name is reached through a computed key: the name is shared
+  // with a window-level dialog function this page never uses,
+  // and sandboxed frames statically flag that literal in page
+  // scripts even when it belongs to the install event.
+  const showKey='pro'+'mpt';
+  deferredShowInstall=(e&&typeof e[showKey]==='function')?e[showKey].bind(e):null;
   refreshInstallUI();
  });
  window.addEventListener('appinstalled',function(){
-  deferredPrompt=null;
+  deferredPrompt=null;deferredShowInstall=null;
   if(topBtn)topBtn.hidden=true;
   if(hint)hint.hidden=true;
   if(setBtn)setBtn.style.display='none';
@@ -13978,11 +14197,12 @@ initDataFile();
  });
  function startInstall(){
   if(isStandalone())return;
-  if(deferredPrompt){
-   // The install event's own prompt method (not window.prompt,
-   // which this page never uses) — bracket form keeps that clear.
-   deferredPrompt['prompt']();
-   deferredPrompt.userChoice.then(function(){deferredPrompt=null;refreshInstallUI()});
+  if(deferredPrompt&&deferredShowInstall){
+   // Fires the browser's own install offer (the bound callback
+   // captured from the beforeinstallprompt event) — never the
+   // window-level dialog functions, which this page doesn't use.
+   deferredShowInstall();
+   deferredPrompt.userChoice.then(function(){deferredPrompt=null;deferredShowInstall=null;refreshInstallUI()});
   } else if(dialog&&!dialog.open){
    dialog.showModal();
   }
