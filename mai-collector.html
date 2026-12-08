@@ -1161,7 +1161,7 @@ body.no-companion #jobBar .jb-in{grid-template-columns:1fr 1fr 1.25fr 1fr}
 .pip-msg.you{align-self:flex-end;flex-direction:row-reverse}
 .pip-bubble{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 11px;font-size:14px;line-height:1.4}
 .pip-msg.you .pip-bubble{background:var(--card2);border-color:var(--accent)}
-.pip-bubble .pip-who{display:block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent2);margin-bottom:2px}
+.pip-bubble .pip-who{display:block;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--accent2);margin-bottom:2px}
 .pip-msg.mai .pip-who{color:var(--amber)}
 .pip-bubble .pip-text{white-space:pre-wrap}
 .pip-dismiss{margin-left:6px;min-height:26px;padding:1px 8px;font-size:12px}
@@ -1452,6 +1452,12 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
    never covered again. This block sits last and wins over the
    Push 1.9.0 top-right placement at every specificity it used. */
 .pocket-extra,.binder-wrap[data-cols="3"] .pocket-extra,.binder-wrap[data-cols="4"] .pocket-extra{top:auto;bottom:24px;left:6px;right:auto}
+/* ============ Push 1.12.4 (SW v41) — PiP spelling guard ============
+   The companion's name is PiP (capital P, lowercase i, capital P).
+   No label that carries it may be case-transformed: the PiP bar
+   header and the conversation-stream author labels render the
+   name exactly as written — never "PIP". */
+#pipBarName,.pip-bubble .pip-who{text-transform:none}
 </style>
 </head>
 <body>
@@ -1582,7 +1588,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.12.3 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.12.4 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -3162,7 +3168,7 @@ function applyLoadedData(d){
   if(Array.isArray(d.snaps)&&typeof valueSnaps!=='undefined')valueSnaps=d.snaps.filter(x=>x&&typeof x.at==='number');
   if(d.priceHist&&typeof d.priceHist==='object'&&!Array.isArray(d.priceHist)&&typeof priceHist!=='undefined'){priceHist={};Object.keys(d.priceHist).forEach(k=>{const a=d.priceHist[k];if(Array.isArray(a))priceHist[k]=a.filter(x=>x&&typeof x.p==='number'&&typeof x.d==='string').slice(-90)});try{prunePriceHist()}catch(e){}}
   if(Array.isArray(d.slabQ)&&typeof slabCandidates!=='undefined')slabCandidates=d.slabQ.filter(x=>x&&typeof x==='object'&&typeof x.key==='string'&&x.productId!=null&&x.key===printingKeyOf(x.productId,x.subType)); // Push 1.11.0: drop queue entries whose stored key disagrees with their own productId/subType — a stale entry must never make the close-up claim a card is queued when it isn't
-  if(d.pipMem&&typeof d.pipMem==='object'&&typeof pipMem!=='undefined'){try{pipMem=Object.assign(pipMemDefault(),d.pipMem);pipMem.profile=Object.assign(pipMemDefault().profile,d.pipMem.profile||{});if(!Array.isArray(pipMem.episodic))pipMem.episodic=[];if(!Array.isArray(pipMem.sessionLog))pipMem.sessionLog=[]}catch(e){}}
+  if(d.pipMem&&typeof d.pipMem==='object'&&typeof pipMem!=='undefined'){try{pipMem=Object.assign(pipMemDefault(),d.pipMem);pipMem.profile=Object.assign(pipMemDefault().profile,d.pipMem.profile||{});if(!Array.isArray(pipMem.episodic))pipMem.episodic=[];if(!Array.isArray(pipMem.sessionLog))pipMem.sessionLog=[];pipMem.sessionLog.forEach(function(s){if(s&&typeof s.presences==='string')s.presences=s.presences.replace(/\bPip\b/g,'PiP')})}catch(e){}}
   if(d.userCatalog&&typeof d.userCatalog==='object'&&!Array.isArray(d.userCatalog)){
    const uc=d.userCatalog;
    userCatalog={
@@ -3354,7 +3360,7 @@ function pushHistory(){
  if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
-function showPanel(name){hideToast();if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed')renderSealed();else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
+function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}}if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed')renderSealed();else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
 const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
 function applyState(s){
  nav.game=s.game||null;nav.cat=null;
@@ -3803,6 +3809,10 @@ function markToggleCollected(p){
  // Push 1.12.3: Mark-mode taps are filings too — the post-filing
  // layer (3rd-extra joke, once-per-completion line incl. Quiet's
  // terse "Set complete:") runs immediately, not at session end.
+ // Push 1.12.4: the joke check runs FIRST with the owned item in
+ // hand (the stepper path's shape), so the tap that lands the 3rd
+ // extra writes + persists the joke at that exact moment.
+ if(settings.companionOn!==false&&nav.cat&&nav.group){try{if(pipWriteJokeIfReady({name:p.name,productId:p.productId,subType:p.subType||'',number:p.number||'',catId:nav.cat.id,groupId:nav.group.groupId},it))saveState()}catch(e){}}
  if(settings.companionOn!==false&&nav.cat&&nav.group){try{pipAfterFile({name:p.name,price:+p.marketPrice||0,catId:nav.cat.id,groupId:nav.group.groupId,productId:p.productId,number:p.number||'',subType:p.subType||'',rarity:p.rarity||''})}catch(e){}}
 }
 let lastUndo=null,undoTimer=null;
@@ -10011,8 +10021,22 @@ function pipWriteJokeIfReady(card,ownedItem){
   const k=printingKeyOf(pid!=null?pid:own.productId,card.subType!=null?card.subType:(own.subType||''));
   const jk=pipMem.profile.jokes.find(j=>j.key===k);
   if(jk){jk.count=own.t;jk.at=Date.now()}else pipMem.profile.jokes.push({key:k,text:'the '+cleanDisplayName(card.name||own.name)+' army',count:own.t,at:Date.now()});
+  // Push 1.12.4: the write PERSISTS at the filing moment itself —
+  // not at some later save — so the profile (and Settings, which
+  // re-renders it live on open) shows the joke immediately.
+  try{saveState()}catch(e){}
   return true;
  }catch(e){return false}
+}
+// Push 1.12.4: the set code PiP speaks is the one the binder
+// header and Home actually show — the code prefix of the set's
+// display name ("ME06: Delta Reign" → "ME06") — never the raw
+// group abbreviation (DLR), which appears nowhere on screen.
+function pipSetDisplayCode(s){
+ if(!s)return '';
+ const m=String(s.name||'').match(/^([A-Za-z]{1,4}\d{1,3}[A-Za-z0-9-]*)\s*:/);
+ if(m)return m[1];
+ return s.abbr||'';
 }
 function pipAfterFile(card){
  // Post-filing layer for EVERY filing path (camera confirm, chat
@@ -10039,8 +10063,10 @@ function pipAfterFile(card){
     const s=trackedSetList().find(x=>String(x.catId)===String(card.catId)&&String(x.groupId)===String(card.groupId));
     if(quiet){
      // Push 1.12.1: Quiet still reports completion — once, and
-     // terse: "Set complete: ME06 228/228."
-     const line='Set complete: '+((s&&s.abbr)?s.abbr+' ':'')+pr.owned+'/'+pr.total+'.';
+     // terse: "Set complete: ME06 228/228." Push 1.12.4: the code
+     // is the binder/Home display code (pipSetDisplayCode).
+     const code=s?pipSetDisplayCode(s):'';
+     const line='Set complete: '+(code?code+' ':'')+pr.owned+'/'+pr.total+'.';
      pipPost('pip',line,{kind:'flag'});
      if(pipCamMode&&settings.justScan!==true)pipCaption(line);
     } else {
@@ -10676,7 +10702,7 @@ function renderPipPast(){
  const wrap=document.getElementById('pipPastWrap');if(!wrap)return;
  const log=pipMem.sessionLog||[];
  if(!log.length){wrap.innerHTML='';return}
- wrap.innerHTML='<h3 style="margin:0 0 4px">Past companion sessions</h3>'+log.slice(0,6).map(s=>'<div class="pip-past" style="display:flex;gap:9px;align-items:flex-start"><span class="pip-chip sm" data-mood="idle">'+pipAvatarSVG('pip',18)+'</span><span><b>'+new Date(s.at).toLocaleDateString()+'</b> · '+esc(s.presences||'PiP')+'<small>'+s.filed+' filed ('+s.newCount+' new, '+s.extraCount+' extras) · '+money(s.value)+' added'+(s.best?' · best pull '+esc(cleanDisplayName(s.best.name))+' '+money(s.best.price):'')+'</small></span></div>').join('');
+ wrap.innerHTML='<h3 style="margin:0 0 4px">Past companion sessions</h3>'+log.slice(0,6).map(s=>'<div class="pip-past" style="display:flex;gap:9px;align-items:flex-start"><span class="pip-chip sm" data-mood="idle">'+pipAvatarSVG('pip',18)+'</span><span><b>'+new Date(s.at).toLocaleDateString()+'</b> · '+esc(String(s.presences||'PiP').replace(/\bPip\b/g,'PiP'))+'<small>'+s.filed+' filed ('+s.newCount+' new, '+s.extraCount+' extras) · '+money(s.value)+' added'+(s.best?' · best pull '+esc(cleanDisplayName(s.best.name))+' '+money(s.best.price):'')+'</small></span></div>').join('');
 }
 // ---------- Settings wiring ----------
 function pipApplySettings(){
