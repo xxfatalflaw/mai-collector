@@ -1488,6 +1488,12 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 .muse-card p{color:var(--muted);font-size:13px;margin:0 0 10px;overflow-wrap:anywhere}
 .bridge-presets .btn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent) inset}
 #bridgeQrVideo{width:100%;max-height:240px;border-radius:12px;background:#000;object-fit:cover;display:block}
+/* ============ Push 1.13.2 (SW v45) — sealed search ranking + QR preset ============
+   Catalog search results scroll inside their own box (the count
+   line rides at the top) instead of stopping at a silent 8-row
+   cap, so every match stays reachable from the picks screens. */
+.sealed-picks.sealed-scroll{max-height:min(48vh,400px);overflow-y:auto;padding-right:2px}
+.sealed-count{font-size:12px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
 .sealed-confirm{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2)}
 .sealed-confirm img{width:84px;height:84px;object-fit:cover;border-radius:8px;background:var(--card);flex:0 0 auto}
 .sealed-confirm .sc-main{flex:1 1 auto;min-width:0}
@@ -1655,7 +1661,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.13.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.13.2 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -8486,6 +8492,57 @@ function sealedFilePending(){
  sealedStatus('Filed — shelf now ×'+it.c+' of '+cleanDisplayName(prod.name)+'. Ready for the next barcode.');
  try{pipOnSealedFiled(prod,qty,wasQty)}catch(e){}
 }
+// ----- Catalog text search (teach-once + picks correction) -----
+// Push 1.13.2 — ranked by MATCH QUALITY, not by matchScore alone.
+// matchScore flattens every name that merely contains the query
+// words to the same 0.9 "contain" score, so "Prismatic" returned
+// the catalog's first 8 alphabetical hits and the standard
+// Prismatic Evolutions Elite Trainer Box (14th) never appeared.
+// Ranking now: (1) every query token matched beats a partial
+// match, (2) an exact-phrase hit beats scattered tokens, (3)
+// higher matched-token weight, (4) SHORTER names before longer
+// variants (the base product before its Case / Display /
+// exclusive editions), (5) A–Z as the stable tiebreak. There is
+// no silent cap: the renderer shows the match count, the list
+// scrolls, and every all-token match is rendered; only past
+// SEALED_SEARCH_SHOW rows does it say so and ask for another
+// word instead of hiding the rest.
+const SEALED_SEARCH_SHOW=120;
+function sealedSearchCatalog(q){
+ const qt=sealedTokensOf(q);
+ if(!qt.length)return [];
+ const qphrase=qt.join(' ');
+ const rows=[];
+ sealedCatalogAll().forEach(p=>{
+  const nt=sealedTokensOf(p.name);
+  if(!nt.length)return;
+  const nset=new Set(nt);
+  let exact=0,fuzzy=0;
+  qt.forEach(t=>{
+   if(nset.has(t)){exact++;return}
+   if(t.length>=4&&nt.some(x=>x.length>=4&&levRatio(t,x)>=0.8))fuzzy+=0.75;
+  });
+  if(exact+fuzzy<=0)return;
+  // Partial-only hits still have to clear the old relevance bar,
+  // so a stray near-miss word can't flood the list with junk.
+  if(exact<qt.length&&matchScore(q,p.name)<0.35)return;
+  rows.push({p:p,all:exact===qt.length,phrase:nt.join(' ').indexOf(qphrase)>-1,matched:exact+fuzzy,len:String(p.name).length,name:String(p.name).toLowerCase()});
+ });
+ rows.sort((a,b)=>{
+  if(a.all!==b.all)return a.all?-1:1;
+  if(a.phrase!==b.phrase)return a.phrase?-1:1;
+  if(b.matched!==a.matched)return b.matched-a.matched;
+  if(a.len!==b.len)return a.len-b.len;
+  return a.name<b.name?-1:a.name>b.name?1:0;
+ });
+ return rows.map(r=>r.p);
+}
+function sealedSearchListHTML(hits,attr){
+ if(!hits.length)return '<div class="sc-meta" style="color:var(--muted);font-size:12.5px">No catalog match for that — try the set or product name, or add it by hand below.</div>';
+ const shown=hits.slice(0,SEALED_SEARCH_SHOW);
+ return '<div class="sealed-count" role="status">'+hits.length+(hits.length===1?' match':' matches')+(hits.length>shown.length?' — showing the best '+shown.length+'; add a word to narrow it down':'')+'</div>'
+  +shown.map((p,i)=>'<button type="button" class="sealed-pick" data-'+attr+'="'+i+'">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':'')+'<span class="sp-main"><span class="sp-name">'+esc(cleanDisplayName(p.name))+'</span><div class="sp-meta">'+esc([p.groupName,sealedGameOf(p)].filter(Boolean).join(' · '))+' · '+money(p.price)+'</div></span></button>').join('');
+}
 // ----- Unknown barcode: teach it once -----
 function showSealedUnknown(code,thumb){
  sealedPending=null;
@@ -8495,7 +8552,7 @@ function showSealedUnknown(code,thumb){
   +'<div class="sc-name">New barcode — pick the product once and I’ll remember it</div>'
   +'<div class="sc-meta">Barcode '+esc(code)+' isn’t one the scanner knows yet. Search the sealed catalog for what’s in your hand; the pick is saved on this device, and this barcode goes straight to the confirm card next time.</div>'
   +'<div class="field" style="margin-top:8px"><label>Search sealed products</label><input type="text" id="sealedLearnSearch" placeholder="e.g. Elite Trainer Box" autocomplete="off"></div>'
-  +'<div class="sealed-picks" id="sealedLearnPicks"></div>'
+  +'<div class="sealed-picks sealed-scroll" id="sealedLearnPicks"></div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="sealedLearnHand">Not in the catalog — add by hand</button><button type="button" class="btn" id="sealedLearnCancel">Cancel</button></div>'
   +'</div></div>';
  sealedStatus('New barcode '+code+(sealedLastMs!=null?' · read in '+(sealedLastMs/1000).toFixed(1)+'s':'')+' — one pick teaches it for good.');
@@ -8504,10 +8561,10 @@ function showSealedUnknown(code,thumb){
   const box=document.getElementById('sealedLearnPicks');if(!box)return;
   const q=(inp.value||'').trim();
   if(q.length<2){box.innerHTML='';return}
-  const hits=sealedCatalogAll().map(p=>({p:p,s:matchScore(q,p.name)})).filter(x=>x.s>=0.35).sort((a,b)=>b.s-a.s).slice(0,8);
-  box.innerHTML=hits.length?hits.map((x,i)=>'<button type="button" class="sealed-pick" data-learnpick="'+i+'">'+(x.p.img?'<img src="'+esc(x.p.img)+'" alt="">':'')+'<span class="sp-main"><span class="sp-name">'+esc(cleanDisplayName(x.p.name))+'</span><div class="sp-meta">'+esc([x.p.groupName,sealedGameOf(x.p)].filter(Boolean).join(' · '))+' · '+money(x.p.price)+'</div></span></button>').join(''):'<div class="sc-meta" style="color:var(--muted);font-size:12.5px">No catalog match for that — try the set or product name, or add it by hand below.</div>';
+  const hits=sealedSearchCatalog(q);
+  box.innerHTML=sealedSearchListHTML(hits,'learnpick');
   box.querySelectorAll('[data-learnpick]').forEach(b=>b.onclick=()=>{
-   const prod=hits[+b.dataset.learnpick].p;
+   const prod=hits[+b.dataset.learnpick];
    upcLocal[code]={pid:prod.pid,name:prod.name,price:prod.price,img:prod.img,catId:prod.catId,groupId:prod.groupId,groupName:prod.groupName,game:sealedGameOf(prod),sub:sealedTypeOf(prod.name),thumb:null};
    saveState();
    try{renderUpcSettings()}catch(e){}
@@ -8719,7 +8776,7 @@ function showSealedPickSearch(){
   +'<div class="sc-name">Search the sealed catalog</div>'
   +'<div class="sc-meta">Type what’s in your hand — picking a result opens its confirm card, and nothing files until you tap File there.</div>'
   +'<div class="field" style="margin-top:8px"><label>Search sealed products</label><input type="text" id="sealedPickSearch" placeholder="e.g. Elite Trainer Box" autocomplete="off"></div>'
-  +'<div class="sealed-picks" id="sealedPickResults"></div>'
+  +'<div class="sealed-picks sealed-scroll" id="sealedPickResults"></div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="sealedPickHand">Not in the catalog — add by hand</button><button type="button" class="btn" id="sealedPickDismiss">Dismiss</button></div>'
   +'</div></div>';
  sealedStatus('Catalog search — pick the product in your hand and it opens on the confirm card.');
@@ -8728,9 +8785,9 @@ function showSealedPickSearch(){
   const box=document.getElementById('sealedPickResults');if(!box)return;
   const q=(inp.value||'').trim();
   if(q.length<2){box.innerHTML='';return}
-  const hits=sealedCatalogAll().map(p=>({p:p,s:matchScore(q,p.name)})).filter(x=>x.s>=0.35).sort((a,b)=>b.s-a.s).slice(0,8);
-  box.innerHTML=hits.length?hits.map((x,i)=>'<button type="button" class="sealed-pick" data-picksearch="'+i+'">'+(x.p.img?'<img src="'+esc(x.p.img)+'" alt="">':'')+'<span class="sp-main"><span class="sp-name">'+esc(cleanDisplayName(x.p.name))+'</span><div class="sp-meta">'+esc([x.p.groupName,sealedGameOf(x.p)].filter(Boolean).join(' · '))+' · '+money(x.p.price)+'</div></span></button>').join(''):'<div class="sc-meta" style="color:var(--muted);font-size:12.5px">No catalog match for that — try the set or product name, or add it by hand below.</div>';
-  box.querySelectorAll('[data-picksearch]').forEach(b=>b.onclick=()=>showSealedConfirm(hits[+b.dataset.picksearch].p,{via:'photo'}));
+  const hits=sealedSearchCatalog(q);
+  box.innerHTML=sealedSearchListHTML(hits,'picksearch');
+  box.querySelectorAll('[data-picksearch]').forEach(b=>b.onclick=()=>showSealedConfirm(hits[+b.dataset.picksearch],{via:'photo'}));
  };
  inp.addEventListener('input',draw);
  document.getElementById('sealedPickHand').onclick=()=>showSealedHandForm('',null);
@@ -11354,7 +11411,14 @@ function applyBridgeQr(text){
  let j=null;try{j=JSON.parse(String(text||'').trim())}catch(e){}
  const stat=document.getElementById('bridgeQrStatus');
  if(!j||typeof j!=='object'||!j.endpoint){if(stat)stat.textContent='That code wasn’t a pairing code — nothing changed.';return false}
- if(j.provider&&['mypc','gemini','other'].indexOf(j.provider)>-1)settings.bridgeProvider=j.provider;
+ // Push 1.13.2: the QR's provider vocabulary is the bridge's own
+ // ("pc" / "gemini" / "other" / "custom"), not the settings keys —
+ // an unmapped "pc" used to fall through and leave whatever preset
+ // was already selected (Gemini) in place while the endpoint,
+ // token and model filled in. Map it onto the preset, and
+ // bridgeRenderFields() below makes the preset's fields follow.
+ const qrProv={pc:'mypc',mypc:'mypc',gemini:'gemini',other:'other',custom:'other'}[String(j.provider||'').trim().toLowerCase()];
+ if(qrProv)settings.bridgeProvider=qrProv;
  settings.bridgeUrl=String(j.endpoint).trim();
  if(j.model)settings.bridgeModel=String(j.model);
  if(j.key)settings.bridgeKey=String(j.key);
