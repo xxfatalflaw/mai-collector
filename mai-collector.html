@@ -1689,6 +1689,20 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 .over-chip{display:inline-block;background:var(--amber);color:#1a1200;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800;overflow-wrap:anywhere;vertical-align:1px}
 .pick-cands{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .pick-cands .btn{white-space:normal;text-align:left;overflow-wrap:anywhere;min-width:0}
+/* ============ Push 2.1.0 (SW v53) — grading truth tools ============
+   Sold-price link-outs, the realized-results log, and the estimate
+   track record. Same text-fit discipline: link pills and summary
+   lines wrap (overflow-wrap:anywhere), flex children shrink
+   (min-width:0), money never truncates, and nothing is wider than
+   its container at 360px or at wide widths. */
+.sold-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sold-links a{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--accent2);background:var(--card2);overflow-wrap:anywhere;min-width:0}
+.sold-note{color:var(--muted);font-size:12.5px;margin:6px 0 0;overflow-wrap:anywhere}
+.slab-summary{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:10px 12px;margin-top:12px;display:grid;gap:4px}
+.slab-summary p{margin:0;font-size:13.5px;overflow-wrap:anywhere}
+.slab-summary .ss-label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.soldslab-line{font-weight:700;overflow-wrap:anywhere}
+.soldslab-line .net-pos{color:var(--up)}
 </style>
 </head>
 <body>
@@ -1797,10 +1811,13 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Collection</span></div>
 <div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip on" data-collsec="slabs">Slabratory</button></div>
 <div class="section-head"><div><h2>Slabratory</h2><p>Grade candidates wait on the bench, submissions track their trip to the grading company, and finished slabs live on the trophy shelf. Slabs are trophies — they never count toward set completion.</p></div><button class="btn primary" id="addSlabBtn">+ Add a slab</button></div>
+<div id="slabSummaryBox"></div>
 <div id="slabQueueBox"></div>
 <div id="slabSubsBox"></div>
 <div class="section-head" style="margin-top:20px"><div><h2 style="font-size:17px">Trophy shelf</h2><p>Your graded cards. Values are estimates from your grading ratios unless you set a slab’s value yourself.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="pill" id="slabTotal"></span><label style="font-weight:700;font-size:13px">Sort <select id="slabSort"><option value="gradevalue">Grade, then value</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></label></div></div>
 <div id="slabList" style="margin-top:6px"></div>
+<div class="section-head" style="margin-top:20px"><div><h2 style="font-size:17px">Sold slabs</h2><p>Realized results from your own sales — the price you actually got, minus fees, next to the estimate it replaced. No sold comps are invented here; these are your numbers.</p></div></div>
+<div id="slabSoldBox" style="margin-top:6px"></div>
 </section>
 
 <!-- TRADE (Push 2.0.0) -->
@@ -1859,7 +1876,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.0.2 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.1.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1884,6 +1901,8 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <dialog id="slabDialog"><div class="in"><h3 style="margin-top:0" id="slabDialogTitle">Add a slab</h3><div style="display:grid;gap:10px"><div class="field"><label>Find it in the card index (optional — links the art and raw price)</label><input type="text" id="slabSearch" placeholder="Search card name…" autocomplete="off"><div id="slabPicks" style="display:grid;gap:6px;margin-top:6px"></div><p style="color:var(--muted);font-size:12px;margin:4px 0 0" id="slabLinkNote" hidden></p></div><div class="field"><label>Card name</label><input type="text" id="slabCard" placeholder="Type the card name"></div><div class="two"><div class="field"><label>Company</label><input type="text" id="slabCompany" value="PSA" list="slabCompanies"><datalist id="slabCompanies"><option value="PSA"></option><option value="CGC"></option><option value="BGS"></option><option value="SGC"></option><option value="TAG"></option><option value="Other"></option></datalist></div><div class="field"><label>Grade</label><input type="text" id="slabGrade" value="10"></div></div><div class="field"><label>Cert # (optional)</label><input type="text" id="slabCert" placeholder="e.g. 81234567"></div><div class="field"><label>Value ($) — yours to set; blank uses the grading-ratio estimate (est.)</label><input type="number" id="slabPrice" min="0" step="0.01" placeholder="0.00"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="slabCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="slabTrade" value="0" min="0"></div></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveSlabBtn">Save slab</button><button class="btn danger" id="deleteSlabBtn" style="display:none">Remove slab</button><button class="btn" onclick="document.getElementById('slabDialog').close()">Cancel</button></div></div></dialog>
 
 <dialog id="sendDialog"><div class="in"><h3 style="margin-top:0">Send for grading</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="sendName"></p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Grading company</label><select id="sendCompany"><option>PSA</option><option>CGC</option><option>BGS</option><option>Other</option></select></div><div class="two"><div class="field"><label>Grading fee ($)</label><input type="number" id="sendFee" min="0" step="0.01"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="sendShip" min="0" step="0.01"></div></div><div class="two"><div class="field"><label>Date sent</label><input type="date" id="sendDate"></div><div class="field"><label>Expected grade (est.)</label><select id="sendEstGrade"></select></div></div><p style="color:var(--muted);font-size:13px;margin:0" id="sendCostLine" role="status"></p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="sendGoBtn">Send it</button><button class="btn" onclick="document.getElementById('sendDialog').close()">Cancel</button></div></div></dialog>
+
+<dialog id="slabSoldDialog"><div class="in"><h3 style="margin-top:0">Mark slab sold</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="slabSoldName"></p><div style="display:grid;gap:10px;margin-top:12px"><div class="two"><div class="field"><label>Sold price ($)</label><input type="number" id="slabSoldPrice" min="0" step="0.01"></div><div class="field"><label>Fees ($, optional)</label><input type="number" id="slabSoldFees" min="0" step="0.01" placeholder="0.00"></div></div><div class="field" style="max-width:220px"><label>Date sold</label><input type="date" id="slabSoldDate"></div><p style="color:var(--muted);font-size:13px;margin:0" id="slabSoldLine" role="status"></p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="slabSoldGoBtn">Mark sold</button><button class="btn" id="slabSoldCancelBtn">Cancel</button></div></div></dialog>
 
 <dialog id="returnDialog"><div class="in"><h3 style="margin-top:0">Slab returned</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="retName"></p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Actual grade</label><select id="retGrade"></select></div><div class="field"><label>Cert # (optional)</label><input type="text" id="retCert" placeholder="e.g. 81234567"></div><p style="color:var(--muted);font-size:13px;margin:0" id="retLine" role="status"></p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="retGoBtn">Put it on the trophy shelf</button><button class="btn" onclick="document.getElementById('returnDialog').close()">Not yet</button></div></div></dialog>
 
@@ -2770,6 +2789,8 @@ function setBinderFilter(v){
 let priceHist={};
 let slabCandidates=[]; // the Slabratory queue: close-up verdicts send cards here; P4 builds the Slabratory section on this list
 let slabSubs=[]; // Push 1.15.0: grading submissions — {id,key,name,number,setName,productId,subType,catId,groupId,img,raw,company,fee,ship,cost,sentDate,status,dates,estGrade,estValue,addedAt}
+let slabSoldLog=[]; // Push 2.1.0: realized slab sales — {id,slabId,name,number,setName,company,grade,cert,img,estValue,slabValue,raw,gradingCost,costBasis,costKnown,soldPrice,fees,net,date,at,partial,slab}
+let slabReturns=[]; // Push 2.1.0: every returned submission's estimate vs actual — {slabId,estGrade,estValue,grade,value,at} — kept even after the trophy is sold or removed, so the track record never shrinks
 let detailStepMode='all'; // the close-up's ONE stepper row: 'all' walks the view in order, 'missing' walks missing printings only
 function histDayStr(ts){const d=new Date(ts||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function recordPriceHist(products){
@@ -3247,6 +3268,65 @@ function p2MatchPingPayload(summary){
  const body=String(summary||'').replace(/\s+/g,' ').trim();
  return {title:'New WTS/WTB match',body:body||'Our lists match — see the Trade tab in mAI collector.'};
 }
+// ---------- Grading truth tools (Push 2.1.0) ----------
+// No fake comps, ever: the sold-price links are plain eBay
+// sold-search URLs built from the card's own name / number / set
+// (LH_Sold / LH_Complete are eBay's own sold/completed filters —
+// no affiliate, campaign, or tracking parameters), and every
+// realized number below comes from a sale the user logged
+// themselves. The estimate track record reads only recorded
+// estimate-vs-actual pairs from returned submissions.
+function p21GradeNum(g){
+ if(typeof g==='number')return g;
+ const m=String(g==null?'':g).match(/(\d+(?:\.\d+)?)/);
+ return m?parseFloat(m[1]):0;
+}
+function p21SoldQuery(name,number,setName,company,grade){
+ return [name,number,setName,company,grade].filter(x=>x!=null&&String(x).trim()!=='').map(x=>String(x).trim().replace(/\s+/g,' ')).join(' ');
+}
+function p21SoldURL(name,number,setName,company,grade){
+ return 'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(p21SoldQuery(name,number,setName,company,grade))+'&LH_Sold=1&LH_Complete=1';
+}
+function p21SoldLinks(name,number,setName){
+ return {psa10:p21SoldURL(name,number,setName,'PSA','10'),psa9:p21SoldURL(name,number,setName,'PSA','9')};
+}
+// One realized sale: net is what the seller actually kept.
+// vsCost compares that net against the raw price plus the
+// grading cost actually paid (the slab's true cost basis).
+function p21SaleMath(soldPrice,fees,costBasis){
+ const sp=Math.max(0,+soldPrice||0),f=Math.max(0,+fees||0),cb=Math.max(0,+costBasis||0);
+ const net=Math.round((sp-f)*100)/100;
+ return {soldPrice:sp,fees:f,net:net,costBasis:cb,vsCost:Math.round((net-cb)*100)/100};
+}
+function p21RealizedSummary(entries){
+ let count=0,net=0,cost=0,known=0,knownNet=0;
+ (entries||[]).forEach(e=>{
+  if(!e||typeof e!=='object')return;
+  count++;net+=+e.net||0;
+  // Profit is figured ONLY over the sales whose raw+grading
+  // cost is on file — a sale with no cost basis counts toward
+  // the net total but never inflates the vs-cost number.
+  if(e.costKnown){known++;cost+=+e.costBasis||0;knownNet+=+e.net||0}
+ });
+ net=Math.round(net*100)/100;cost=Math.round(cost*100)/100;knownNet=Math.round(knownNet*100)/100;
+ return {count:count,net:net,cost:cost,known:known,profit:Math.round((knownNet-cost)*100)/100};
+}
+// records: [{estGrade,estValue,grade,value}] — one per returned
+// submission. A grade is "called right" when the estimated grade
+// number equals the actual one; a value is "within 20%" when the
+// actual value lands within ±20% of the estimate. Records with
+// no positive estimate never enter the count.
+function p21TrackRecord(records){
+ let n=0,gradeRight=0,valueWithin=0;
+ (records||[]).forEach(r=>{
+  if(!r||r.estGrade==null||!(+r.estValue>0))return;
+  n++;
+  if(p21GradeNum(r.estGrade)===p21GradeNum(r.grade))gradeRight++;
+  const av=+r.value||0;
+  if(av>0&&Math.abs(av-(+r.estValue))/(+r.estValue)<=0.200001)valueWithin++;
+ });
+ return {n:n,gradeRight:gradeRight,valueWithin:valueWithin};
+}
 // ==== END PURE CORE ====
 // ---------- Value movers (Home card) ----------
 function ownedMoverInputs(){
@@ -3508,11 +3588,20 @@ function slabQueueLivePrice(c){
 // Trophy values: a slab's own set value wins (stored in research,
 // like always); otherwise the value is the grading-ratio estimate
 // at its grade from its raw price, and is labelled (est.).
-function slabStateSnap(){try{return JSON.stringify({q:slabCandidates,s:slabSubs,t:slabs,r:research})}catch(e){return null}}
+function slabStateSnap(){try{return JSON.stringify({q:slabCandidates,s:slabSubs,t:slabs,r:research,sold:(typeof slabSoldLog!=='undefined'?slabSoldLog:[]),ret:(typeof slabReturns!=='undefined'?slabReturns:[])})}catch(e){return null}}
 function slabRestoreSnap(snap){
  if(!snap)return;
- try{const d=JSON.parse(snap);if(Array.isArray(d.q))slabCandidates=d.q;if(Array.isArray(d.s))slabSubs=d.s;if(Array.isArray(d.t))slabs=d.t;if(d.r&&typeof d.r==='object')research=d.r}catch(e){}
+ try{const d=JSON.parse(snap);if(Array.isArray(d.q))slabCandidates=d.q;if(Array.isArray(d.s))slabSubs=d.s;if(Array.isArray(d.t))slabs=d.t;if(d.r&&typeof d.r==='object')research=d.r;if(Array.isArray(d.sold)&&typeof slabSoldLog!=='undefined')slabSoldLog=d.sold;if(Array.isArray(d.ret)&&typeof slabReturns!=='undefined')slabReturns=d.ret}catch(e){}
  saveState();renderAll();
+}
+// Push 2.1.0: the sold-price link-out pair (PSA 10 + PSA 9) shared
+// by the close-up grading panel and the bench rows. Plain eBay
+// sold-search URLs from the pure core — the label says plainly
+// that live prices live on eBay and estimates here stay (est.).
+function soldLinksHTML(name,number,setName){
+ const L=p21SoldLinks(cleanDisplayName(name||''),number||'',setName||'');
+ return '<div class="sold-links"><a href="'+esc(L.psa10)+'" target="_blank" rel="noopener">Check sold prices ↗ · PSA 10</a><a href="'+esc(L.psa9)+'" target="_blank" rel="noopener">Check sold prices ↗ · PSA 9</a></div>'
+  +'<p class="sold-note">Live sold prices open on eBay — estimates here stay labeled (est.).</p>';
 }
 let slabUndoTimer=null;
 function slabUndoToast(msg,snap){
@@ -3616,6 +3705,7 @@ function renderSlabQueue(){
      +'<div class="cond-chips" role="group" aria-label="Condition checklist for '+esc(cleanDisplayName(c.name||''))+'">'+COND_KEYS.map(k=>'<button type="button" class="cond-chip'+(cond[k]?' on':'')+'" data-cond="'+esc(c.key)+':'+k+'" aria-pressed="'+cond[k]+'">'+COND_LABEL[k]+'</button>').join('')+'</div>'
      +'<div class="cond-state">Condition '+condN+'/4 checked</div>'
      +'<div class="bench-actions"><button type="button" class="btn small primary" data-send="'+esc(c.key)+'">Send for grading</button><button type="button" class="btn small danger" data-qremove="'+esc(c.key)+'" aria-label="Remove '+esc(cleanDisplayName(c.name||''))+' from the bench">Remove</button></div>'
+     +soldLinksHTML(c.name||'',c.number||'',c.setName||'')
      +'</div></div>';
    }).join('')+'</div>';
  }
@@ -3742,7 +3832,13 @@ document.getElementById('retGoBtn').onclick=()=>{
  const key=researchKey(s.name||'',s.company,gradeStr);
  if(!research[key])research[key]={label:(s.name||'')+' · '+s.company+' '+gradeStr,price:0,date:new Date().toLocaleDateString(),notes:'',url:ebayUrl((s.name||'')+' '+s.company+' '+gradeStr)};
  research[key].price=nowVal;research[key].date=new Date().toLocaleDateString();
- slabs.push({id:itemSeq++,name:s.name||'',key:key,company:s.company,grade:gradeStr,cert:cert,c:1,t:0,productId:s.productId!=null?s.productId:null,subType:s.subType||'',img:s.img||'',raw:s.raw||0,estGrade:s.estGrade,estValue:s.estValue||0,value:nowVal});
+ const newSlab={id:itemSeq++,name:s.name||'',key:key,company:s.company,grade:gradeStr,cert:cert,c:1,t:0,productId:s.productId!=null?s.productId:null,subType:s.subType||'',img:s.img||'',raw:s.raw||0,estGrade:s.estGrade,estValue:s.estValue||0,value:nowVal,gradingCost:Math.max(0,+s.cost||0),costBasis:Math.max(0,(+s.raw||0)+(+s.cost||0))};
+ slabs.push(newSlab);
+ // Push 2.1.0: the return is recorded for the estimate track
+ // record (estimate vs actual), and the slab carries its true
+ // cost basis — raw price plus the grading cost actually paid —
+ // so a later sale can show realized P&L against it.
+ slabReturns.push({slabId:newSlab.id,estGrade:s.estGrade,estValue:s.estValue||0,grade:gradeStr,value:nowVal,at:Date.now()});
  slabSubs=slabSubs.filter(x=>x.id!==s.id);
  returningId=null;
  document.getElementById('returnDialog').close();
@@ -3778,6 +3874,11 @@ function ladderHTML(p,owned){
    +'<button type="button" class="btn small" data-dopen-slab style="margin-left:6px">Open Slabratory</button>'
    +'</div>';
  }
+ // Push 2.1.0: real sold prices are one tap away from the grading
+ // panel itself — eBay sold listings for this card as a PSA 10
+ // and as a PSA 9, so the ratio estimates can be checked against
+ // what copies actually sold for.
+ if(price>0)h+=soldLinksHTML(p.name||'',p.number||'',(nav.group&&nav.group.name)||'');
  return h+'</div>';
 }
 // "This copy" (Push 1.8.0): location, the TCGplayer link, the
@@ -3864,13 +3965,13 @@ let lastSavedAt=0;           // savedAt of the newest save this tab has seen or 
 let contentStamp=0;          // savedAt of the content currently in memory — its true version stamp
 let lastContentSig='';       // signature of that content, so an unchanged re-render keeps the stamp
 function contentSigOf(d){
- try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[],d.slabSubs||[],d.upcMap||{},d.tradeMarks||{},d.soldLog||[],d.friendLists||{}])}catch(e){return ''}
+ try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[],d.slabSubs||[],d.slabSold||[],d.slabReturns||[],d.upcMap||{},d.tradeMarks||{},d.soldLog||[],d.friendLists||{}])}catch(e){return ''}
 }
 function payloadHasContent(d){
- return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.slabSubs)&&d.slabSubs.length>0)||(Array.isArray(d.slabQ)&&d.slabQ.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.tradeMarks&&typeof d.tradeMarks==='object'&&Object.keys(d.tradeMarks).length>0)||(Array.isArray(d.soldLog)&&d.soldLog.length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
+ return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.slabSubs)&&d.slabSubs.length>0)||(Array.isArray(d.slabQ)&&d.slabQ.length>0)||(Array.isArray(d.slabSold)&&d.slabSold.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.tradeMarks&&typeof d.tradeMarks==='object'&&Object.keys(d.tradeMarks).length>0)||(Array.isArray(d.soldLog)&&d.soldLog.length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
 }
 function currentPayload(scansArr){
- return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),slabSubs:(typeof slabSubs!=='undefined'?slabSubs:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),upcMap:(typeof upcLocal!=='undefined'?upcLocal:{}),tradeMarks:(typeof tradeMarks!=='undefined'?tradeMarks:{}),soldLog:(typeof soldLog!=='undefined'?soldLog:[]),friendLists:(typeof friendLists!=='undefined'?friendLists:{wts:[],wtb:[]}),savedAt:Date.now()};
+ return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),slabSubs:(typeof slabSubs!=='undefined'?slabSubs:[]),slabSold:(typeof slabSoldLog!=='undefined'?slabSoldLog:[]),slabReturns:(typeof slabReturns!=='undefined'?slabReturns:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),upcMap:(typeof upcLocal!=='undefined'?upcLocal:{}),tradeMarks:(typeof tradeMarks!=='undefined'?tradeMarks:{}),soldLog:(typeof soldLog!=='undefined'?soldLog:[]),friendLists:(typeof friendLists!=='undefined'?friendLists:{wts:[],wtb:[]}),savedAt:Date.now()};
 }
 let lastWrittenSig='';       // signature of the last payload that actually landed in storage
 let lastWriteOk=false;       // that landing succeeded (a failed write must never be "skipped" later)
@@ -4336,6 +4437,8 @@ function applyLoadedData(d){
   if(d.priceHist&&typeof d.priceHist==='object'&&!Array.isArray(d.priceHist)&&typeof priceHist!=='undefined'){priceHist={};Object.keys(d.priceHist).forEach(k=>{const a=d.priceHist[k];if(Array.isArray(a))priceHist[k]=a.filter(x=>x&&typeof x.p==='number'&&typeof x.d==='string').slice(-90)});try{prunePriceHist()}catch(e){}}
   if(Array.isArray(d.slabQ)&&typeof slabCandidates!=='undefined')slabCandidates=d.slabQ.filter(x=>x&&typeof x==='object'&&typeof x.key==='string'&&x.productId!=null&&x.key===printingKeyOf(x.productId,x.subType)); // Push 1.11.0: drop queue entries whose stored key disagrees with their own productId/subType — a stale entry must never make the close-up claim a card is queued when it isn't
   if(Array.isArray(d.slabSubs)&&typeof slabSubs!=='undefined')slabSubs=d.slabSubs.filter(x=>x&&typeof x==='object'&&typeof x.name==='string'&&['sent','grading','returned'].indexOf(x.status)>-1).map(x=>({id:typeof x.id==='number'?x.id:itemSeq++,key:String(x.key||''),name:x.name,number:String(x.number||''),setName:String(x.setName||''),productId:x.productId!=null?x.productId:null,subType:String(x.subType||''),catId:x.catId!=null?x.catId:null,groupId:x.groupId!=null?x.groupId:null,img:String(x.img||''),raw:Math.max(0,+x.raw||0),company:String(x.company||'PSA'),fee:Math.max(0,+x.fee||0),ship:Math.max(0,+x.ship||0),cost:Math.max(0,+x.cost||0),sentDate:String(x.sentDate||''),status:x.status,dates:(x.dates&&typeof x.dates==='object')?{sent:String(x.dates.sent||''),grading:String(x.dates.grading||''),returned:String(x.dates.returned||'')}:{sent:String(x.sentDate||''),grading:'',returned:''},estGrade:x.estGrade!=null?x.estGrade:10,estValue:Math.max(0,+x.estValue||0),addedAt:+x.addedAt||Date.now()})); // Push 1.15.0: submissions survive reload + backup, sanitized to the known shape
+  if(Array.isArray(d.slabSold)&&typeof slabSoldLog!=='undefined')slabSoldLog=d.slabSold.filter(x=>x&&typeof x==='object'&&typeof x.id==='number').map(x=>({id:x.id,slabId:typeof x.slabId==='number'?x.slabId:null,name:String(x.name||''),number:String(x.number||''),setName:String(x.setName||''),company:String(x.company||''),grade:String(x.grade||''),cert:String(x.cert||''),img:String(x.img||''),estGrade:x.estGrade!=null?x.estGrade:null,estValue:x.estValue!=null?+x.estValue:null,slabValue:Math.max(0,+x.slabValue||0),raw:Math.max(0,+x.raw||0),gradingCost:Math.max(0,+x.gradingCost||0),costBasis:Math.max(0,+x.costBasis||0),costKnown:!!x.costKnown,soldPrice:Math.max(0,+x.soldPrice||0),fees:Math.max(0,+x.fees||0),net:+x.net||0,date:String(x.date||''),at:+x.at||0,partial:!!x.partial,slab:(x.slab&&typeof x.slab==='object')?x.slab:null})); // Push 2.1.0: realized slab sales survive reload + backup, sanitized to the known shape
+  if(Array.isArray(d.slabReturns)&&typeof slabReturns!=='undefined')slabReturns=d.slabReturns.filter(x=>x&&typeof x==='object'&&x.slabId!=null).map(x=>({slabId:x.slabId,estGrade:x.estGrade!=null?x.estGrade:null,estValue:Math.max(0,+x.estValue||0),grade:String(x.grade||''),value:Math.max(0,+x.value||0),at:+x.at||0})); // Push 2.1.0: the estimate track record's returns log
   if(d.pipMem&&typeof d.pipMem==='object'&&typeof pipMem!=='undefined'){try{pipMem=Object.assign(pipMemDefault(),d.pipMem);pipMem.profile=Object.assign(pipMemDefault().profile,d.pipMem.profile||{});if(!Array.isArray(pipMem.episodic))pipMem.episodic=[];if(!Array.isArray(pipMem.sessionLog))pipMem.sessionLog=[];pipMem.sessionLog.forEach(function(s){if(s&&typeof s.presences==='string')s.presences=s.presences.replace(/\bPip\b/g,'PiP')})}catch(e){}}
   if(d.userCatalog&&typeof d.userCatalog==='object'&&!Array.isArray(d.userCatalog)){
    const uc=d.userCatalog;
@@ -4361,7 +4464,7 @@ function applyLoadedData(d){
   // with Trade still a part of Collected there.
   items.forEach(function(i){i.c=Math.max(0,+i.c||0);i.t=Math.max(0,+i.t||0);if(i.kind==='sealed'){if(i.t>i.c)i.t=i.c}else if(i.c>1){i.t+=(i.c-1);i.c=1}});
   slabs.forEach(function(s){s.c=Math.max(0,+s.c||0);s.t=Math.max(0,+s.t||0)});
-  let maxId=0;items.forEach(function(i){if(i.id>maxId)maxId=i.id});slabs.forEach(function(s){if(s.id>maxId)maxId=s.id});if(itemSeq<=maxId)itemSeq=maxId+1;
+  let maxId=0;items.forEach(function(i){if(i.id>maxId)maxId=i.id});slabs.forEach(function(s){if(s.id>maxId)maxId=s.id});if(typeof slabSubs!=='undefined')slabSubs.forEach(function(s){if(s.id>maxId)maxId=s.id});if(typeof slabSoldLog!=='undefined')slabSoldLog.forEach(function(s){if(s.id>maxId)maxId=s.id});if(itemSeq<=maxId)itemSeq=maxId+1;
   primeAllCustomSets(); // a restored backup's custom sets are searchable at once
  }catch(e){}
 }
@@ -8054,12 +8157,100 @@ function trophyTileHTML(s){
   +'<div class="trophy-meta">'+(s.cert?'Cert '+esc(s.cert)+(verify?' · <a href="'+esc(verify)+'" target="_blank" rel="noopener">Verify ↗</a>':''):'No cert on file')+(s.c>1?' · ×'+s.c:'')+(s.t?' · '+s.t+' extra'+(s.t===1?'':'s'):'')+'</div>'
   +'<div class="trophy-val">'+(v.value>0?money(v.value)+(v.est?' <small style="color:var(--muted);font-size:12px">(est.)</small>':''):'No value yet')+'</div>'
   +result
-  +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px"><button type="button" class="btn small" data-tedit="'+s.id+'">Edit</button><button type="button" class="btn small danger" data-tremove="'+s.id+'">Remove</button></div>'
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px"><button type="button" class="btn small primary" data-tsold="'+s.id+'">Mark sold</button><button type="button" class="btn small" data-tedit="'+s.id+'">Edit</button><button type="button" class="btn small danger" data-tremove="'+s.id+'">Remove</button></div>'
   +'</div></article>';
 }
+// ---------- Push 2.1.0 — realized results + estimate track record ----------
+// The track record's records: the permanent returns log first
+// (it survives the trophy being sold or removed), then any
+// trophy / sold slab carrying an estimate that the log somehow
+// missed (older saves), deduped by slab id.
+function trackRecords(){
+ const recs=[];const seen={};
+ const add=(id,estGrade,estValue,grade,value)=>{const k=String(id);if(seen[k])return;seen[k]=1;recs.push({estGrade:estGrade,estValue:estValue,grade:grade,value:value})};
+ slabReturns.forEach(r=>add(r.slabId,r.estGrade,r.estValue,r.grade,r.value));
+ slabs.forEach(s=>{if(s.estGrade!=null&&s.estValue!=null)add(s.id,s.estGrade,s.estValue,s.grade,slabValueOf(s).value)});
+ slabSoldLog.forEach(e=>{if(e.slab)add(e.slab.id!=null?e.slab.id:e.id,e.slab.estGrade,e.slab.estValue,e.slab.grade,e.slabValue);else if(e.estValue!=null)add(e.id,e.estGrade,e.estValue,e.grade,e.slabValue)});
+ return recs;
+}
+function signedMoney0(n){return (n<0?'\u2212':'+')+money0(Math.abs(n))}
+function renderSlabSummary(){
+ const box=document.getElementById('slabSummaryBox');if(!box)return;
+ const tr=p21TrackRecord(trackRecords());
+ let h='<div class="slab-summary">';
+ if(slabSoldLog.length){
+  const rs=p21RealizedSummary(slabSoldLog);
+  h+='<p><span class="ss-label">Realized</span><br><b>'+rs.count+' slab'+(rs.count===1?'':'s')+' sold · net '+money0(rs.net)+'</b>'
+   +(rs.known?' · <b>'+signedMoney0(rs.profit)+'</b> vs raw+grading cost':'')
+   +(rs.known&&rs.known<rs.count?' · cost on file for '+rs.known+' of '+rs.count+' sales':'')
+   +'</p>';
+ }
+ if(!tr.n){
+  h+='<p><span class="ss-label">Estimate track record</span><br>Estimates so far: no returns yet — when a submission comes back, the grade and value it was estimated at are checked against the real ones here.</p>';
+ } else {
+  h+='<p><span class="ss-label">Estimate track record</span><br>'
+   +(tr.n<10?'Early days — '+tr.n+' return'+(tr.n===1?'':'s')+' so far. ':'')
+   +'Estimates so far: '+tr.n+' returned · grade called right '+tr.gradeRight+'/'+tr.n+' · value within 20% '+tr.valueWithin+'/'+tr.n+'</p>';
+ }
+ h+='</div>';
+ box.innerHTML=h;
+}
+function renderSlabSold(){
+ const box=document.getElementById('slabSoldBox');if(!box)return;
+ if(!slabSoldLog.length){
+  box.innerHTML='<div class="notice"><b>No slabs sold yet</b><p>When a trophy sells, tap <b>Mark sold</b> on its tile and the realized result — what you actually got, minus fees, next to its estimate — lands here.</p></div>';
+  return;
+ }
+ box.innerHTML='<div class="bench-list">'+slabSoldLog.map(e=>{
+  const line='Est. '+money0(e.slabValue)+' → sold '+money0(e.soldPrice)+' · fees '+money0(e.fees)+' · net '+money0(e.net);
+  const vs=e.costKnown?'<div class="bench-meta">Raw + grading cost '+money0(e.costBasis)+' · realized <b style="color:var(--ink)">'+signedMoney0(e.net-e.costBasis)+'</b> vs cost</div>':'<div class="bench-meta">Raw + grading cost not on file for this slab — net shown on its own.</div>';
+  return '<div class="sub-row">'+artOrPh(e.img||(e.slab?slabArtFor(e.slab):''),e.name,'bench-art','bench-art-ph')
+   +'<div class="bench-main"><div class="bench-name">'+esc(cleanDisplayName(e.name||''))+(e.number?' #'+esc(e.number):'')+'</div>'
+   +'<div class="bench-meta">'+esc(e.company||'')+' '+esc(String(e.grade||''))+(e.cert?' · Cert '+esc(e.cert):'')+' · Sold '+esc(e.date||'')+'</div>'
+   +'<div class="soldslab-line">'+esc(line)+'</div>'
+   +vs
+   +'<div class="bench-actions"><button type="button" class="btn small" data-slab-soldundo="'+e.id+'">Undo — back on the trophy shelf</button></div>'
+   +'</div></div>';
+ }).join('')+'</div>';
+ box.querySelectorAll('[data-slab-soldundo]').forEach(b=>b.onclick=()=>undoSlabSale(+b.dataset.slabSoldundo));
+}
+// Mark sold: one copy leaves the trophy shelf (a multi-copy tile
+// decrements) and the sale lands in the sold log with its full
+// slab snapshot, so Undo restores the trophy exactly.
+let sellingSlabId=null;
+function openSlabSoldDialog(id){
+ const s=slabs.find(x=>x.id===id);if(!s)return;
+ sellingSlabId=id;
+ const v=slabValueOf(s);
+ document.getElementById('slabSoldName').textContent=cleanDisplayName(s.name||'')+' · '+(s.company||'')+' '+String(s.grade||'')+' · value '+money(v.value)+(v.est?' (est.)':'')+((s.c||1)>1?' · selling 1 of '+s.c:'');
+ const pr=document.getElementById('slabSoldPrice');pr.value=v.value>0?v.value:'';
+ document.getElementById('slabSoldFees').value='';
+ document.getElementById('slabSoldDate').value=dateInputStr();
+ const upd=()=>{
+  const price=Math.max(0,parseFloat(pr.value)||0),fees=Math.max(0,parseFloat(document.getElementById('slabSoldFees').value)||0);
+  const line=document.getElementById('slabSoldLine');
+  if(line)line.textContent='Est. '+money0(v.value)+' → sold '+money0(price)+' · fees '+money0(fees)+' · net '+money0(price-fees);
+ };
+ pr.oninput=upd;document.getElementById('slabSoldFees').oninput=upd;upd();
+ document.getElementById('slabSoldDialog').showModal();
+}
+function undoSlabSale(id){
+ const ix=slabSoldLog.findIndex(x=>x.id===id);if(ix<0)return;
+ const e=slabSoldLog[ix];
+ if(e.slab){
+  const cur=slabs.find(x=>x.id===e.slabId);
+  if(cur&&e.partial)cur.c=(cur.c||0)+1;
+  else if(!cur)slabs.push(JSON.parse(JSON.stringify(e.slab)));
+ }
+ slabSoldLog.splice(ix,1);
+ saveState();renderAll();
+ toast('Sale undone — '+cleanDisplayName(e.name||'the slab')+' is back on the trophy shelf.');
+}
 function renderSlabs(){
+ renderSlabSummary();
  renderSlabQueue();
  renderSlabSubs();
+ renderSlabSold();
  const sortEl2=document.getElementById('slabSort');if(sortEl2&&settings.slabSort&&sortEl2.value!==settings.slabSort)sortEl2.value=settings.slabSort; // Push 1.9.3: persisted sort is the source of truth
  const sort=sortEl2?sortEl2.value:'gradevalue';
  const list=slabs.slice();
@@ -8077,6 +8268,7 @@ function renderSlabs(){
  });
  const el=document.getElementById('slabList');if(!el)return;
  el.innerHTML=list.length?'<div class="trophy-grid">'+list.map(trophyTileHTML).join('')+'</div>':'<div class="notice"><b>No trophies yet</b><p>When a submission comes back graded it lands here — or tap “+ Add a slab” to put one on the shelf by hand: name, company, grade, cert, and its value.</p></div>';
+ el.querySelectorAll('[data-tsold]').forEach(b=>b.onclick=()=>openSlabSoldDialog(+b.dataset.tsold));
  el.querySelectorAll('[data-tedit]').forEach(b=>b.onclick=()=>openSlabDialog(+b.dataset.tedit));
  el.querySelectorAll('[data-tremove]').forEach(b=>b.onclick=()=>{
   const s=slabs.find(x=>x.id===+b.dataset.tremove);if(!s)return;
@@ -8187,6 +8379,30 @@ document.getElementById('deleteSlabBtn').onclick=()=>{
  document.getElementById('slabDialog').close();renderAll();
  slabUndoToast('Removed '+(s?cleanDisplayName(s.name):'the slab')+' from the trophy shelf.',snap);
 };
+// Push 2.1.0: Mark sold confirm — the realized entry snapshots
+// the slab (estimate, raw, grading cost, cost basis) BEFORE the
+// tile changes, and the whole move rides the slab Undo toast, so
+// Undo restores the trophy exactly as it was.
+document.getElementById('slabSoldGoBtn').onclick=()=>{
+ const s=slabs.find(x=>x.id===sellingSlabId);if(!s)return;
+ const price=Math.max(0,parseFloat(document.getElementById('slabSoldPrice').value)||0);
+ const fees=Math.max(0,parseFloat(document.getElementById('slabSoldFees').value)||0);
+ const date=document.getElementById('slabSoldDate').value||dateInputStr();
+ const v=slabValueOf(s);
+ const raw=Math.max(0,+s.raw||0);
+ const gradingCost=s.gradingCost!=null?Math.max(0,+s.gradingCost||0):(raw>0?gradeSettings().fee+gradeSettings().ship:0);
+ const costBasis=s.costBasis!=null&&+s.costBasis>0?+s.costBasis:(raw>0?raw+gradingCost:0);
+ const math=p21SaleMath(price,fees,costBasis);
+ const snap=slabStateSnap();
+ const partial=(s.c||1)>1;
+ slabSoldLog.unshift({id:itemSeq++,slabId:s.id,name:s.name||'',number:extractCardNumber(s.name||'')||'',setName:'',company:s.company||'',grade:String(s.grade||''),cert:s.cert||'',img:s.img||'',estGrade:s.estGrade!=null?s.estGrade:null,estValue:s.estValue!=null?s.estValue:null,slabValue:v.value,raw:raw,gradingCost:gradingCost,costBasis:costBasis,costKnown:raw>0,soldPrice:math.soldPrice,fees:math.fees,net:math.net,date:date,at:Date.now(),partial:partial,slab:JSON.parse(JSON.stringify(s))});
+ if(partial)s.c-=1;else slabs=slabs.filter(x=>x.id!==s.id);
+ sellingSlabId=null;
+ document.getElementById('slabSoldDialog').close();
+ saveState();renderAll();
+ slabUndoToast('Sold '+cleanDisplayName(s.name||'the slab')+' — net '+money0(math.net)+' after fees.',snap);
+};
+document.getElementById('slabSoldCancelBtn').onclick=()=>{sellingSlabId=null;document.getElementById('slabSoldDialog').close()};
 
 // ---------- Slab Research ----------
 function ebayUrl(q){return "https://www.ebay.com/sch/i.html?_nkw="+encodeURIComponent(q)+"&LH_Sold=1&LH_Complete=1&_sop=13"}
@@ -10589,6 +10805,9 @@ function mergeBackupData(d){
  // here keeps its local status).
  if(Array.isArray(d.slabQ))d.slabQ.forEach(bq=>{if(bq&&typeof bq.key==='string'&&!slabCandidates.some(c=>c.key===bq.key))slabCandidates.push(bq)});
  if(Array.isArray(d.slabSubs))d.slabSubs.forEach(bs=>{if(bs&&typeof bs.id==='number'&&!slabSubs.some(s=>s.id===bs.id))slabSubs.push(bs)});
+ // Push 2.1.0: realized sales union by id, returns by slab id.
+ if(Array.isArray(d.slabSold))d.slabSold.forEach(bs=>{if(bs&&typeof bs.id==='number'&&!slabSoldLog.some(s=>s.id===bs.id))slabSoldLog.push(bs)});
+ if(Array.isArray(d.slabReturns))d.slabReturns.forEach(br=>{if(br&&typeof br==='object'&&br.slabId!=null&&!slabReturns.some(r=>String(r.slabId)===String(br.slabId)))slabReturns.push(br)});
  // Push 2.0.0: Trade merges too — marks union by printing key
  // (this device's mark wins a tie), sold log union by id, and a
  // friend list in the backup replaces an empty one here.
