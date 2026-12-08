@@ -1671,6 +1671,16 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 .src-row .src-sub{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
 .src-row a{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--accent2);background:var(--card2);white-space:nowrap}
 .prot-rule{font-size:13.5px;margin:0 0 6px;overflow-wrap:anywhere}
+/* ============ Push 2.0.1 (SW v51) — real pings wiring (FCM) ============
+   The Notifications card states ride the shared .toggle rows and
+   .btn family; the only new pieces are the per-topic summary line
+   (wraps anywhere, never truncates — a dropped topic's "activates
+   after the sender update" wording is long) and the match-ping
+   confirm sheet's exact-payload preview. */
+.ping-summary{color:var(--muted);font-size:13px;margin:10px 0 0;overflow-wrap:anywhere}
+.ping-preview{border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:10px 12px;display:grid;gap:4px;min-width:0}
+.ping-preview b{overflow-wrap:anywhere}
+.ping-preview span{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1841,7 +1851,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.0.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.0.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1873,6 +1883,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 
 <dialog id="ripDialog"><div class="in"><h3 style="margin-top:0">Rip one?</h3><p style="color:var(--muted);margin:0" id="ripMsg"></p><div style="display:grid;gap:8px;margin-top:14px"><button class="btn primary" id="ripScanBtn">Rip it — open the scanner</button><button class="btn" id="ripOnlyBtn">Just rip it</button><button class="btn" id="ripCancelBtn">Cancel</button></div></div></dialog>
 <dialog id="soldDialog"><div class="in"><h3 style="margin-top:0">Mark sold</h3><p style="color:var(--muted);margin:0" id="soldMsg"></p><div style="display:grid;gap:10px;margin-top:12px"><div class="two"><div class="field"><label>Sold price ($)</label><input type="number" id="soldPrice" min="0" step="0.01"></div><div class="field"><label>Qty</label><input type="number" id="soldQty" min="1" step="1"></div></div><div class="field" style="max-width:220px"><label>Date</label><input type="date" id="soldDate"></div><p style="color:var(--amber);font-size:13px;margin:0" id="soldWarn" hidden></p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="soldConfirmBtn">Mark sold</button><button class="btn" id="soldCancelBtn">Cancel</button></div></div></dialog>
+<dialog id="pingConfirmDialog"><div class="in"><h3 style="margin-top:0">Ping your squad?</h3><p style="color:var(--muted);margin:0;font-size:13.5px">This goes to everyone on the squad’s Matches topic. Here’s exactly what it says:</p><div class="ping-preview" style="margin-top:12px"><b id="pingConfirmTitle"></b><span id="pingConfirmBody"></span></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="pingConfirmSend">Send ping</button><button class="btn" id="pingConfirmCancel">Cancel</button></div></div></dialog>
 <dialog id="randomRipDialog"><div class="in"><h3 style="margin-top:0">Surprise me</h3><p style="color:var(--muted);margin:0">PiP picks from your sealed shelf.</p><div id="randomRipStage" style="margin:18px 0;min-height:56px;display:grid;place-items:center;text-align:center"><span id="randomRipName" style="font-size:19px;font-weight:800;overflow-wrap:anywhere">…</span></div><div style="display:grid;gap:8px"><button class="btn primary" id="randomRipGo" disabled>Rip it — open the scanner</button><button class="btn" id="randomRipAgain" disabled>Again</button><button class="btn" id="randomRipCancel">Cancel</button></div></div></dialog>
 
 <dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Install mAI collector</h3><div style="display:grid;gap:14px;font-size:14px"><div><b>Computer (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Click the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Save and share</b> → <b style="color:var(--ink)">Install page as app…</b>, then <b style="color:var(--ink)">Install</b>. (An install icon may also appear at the right end of the address bar.)</p></div><div><b>Android (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Tap the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Install app</b> (or “Add to Home screen”), then <b style="color:var(--ink)">Install</b>.</p></div><div><b>iPhone (Safari)</b><p style="color:var(--muted);margin:4px 0 0">Tap the Share button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>.</p></div><p style="color:var(--muted);margin:0">Once it’s installed, open mAI collector from your home screen and add your cards THERE. On iPhone, the Home Screen app keeps its own storage, separate from Safari — cards added in Safari will not appear in the installed app. Use Settings → Download backup in Safari first if you already added cards there, then Restore backup inside the installed app.</p></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="document.getElementById('installDialog').close()">Done</button></div></div></dialog>
@@ -3044,6 +3055,54 @@ function p2ResolvePrice(card,lists){
   }
  }
  return anyP;
+}
+// ---------- Squad pings state math (Push 2.0.1) ----------
+// Per-topic states are 'on' (the ping worker confirmed the
+// subscription), 'off', or 'pending' (the worker dropped the
+// topic — its sender update hasn't landed yet, so the topic
+// exists in the app but can't take subscriptions). The card's
+// summary line is built from these states only — never from what
+// the user asked for — so it can never claim a topic is on when
+// the worker didn't say so.
+const P2_PING_TOPICS=[['sightings','Sightings'],['matches','Matches'],['test','Test']];
+function p2PingApplyResult(states,resp,mode){
+ const out={};P2_PING_TOPICS.forEach(t=>{out[t[0]]=(states&&states[t[0]])||'off'});
+ if(!resp||typeof resp!=='object')return out;
+ const results=Array.isArray(resp.results)?resp.results:[];
+ results.forEach(r=>{
+  if(!r||!(r.topic in out))return;
+  if(r.ok)out[r.topic]=mode==='unsub'?'off':'on';
+  else if(mode!=='unsub')out[r.topic]='pending';
+ });
+ const dropped=Array.isArray(resp.dropped)?resp.dropped:[];
+ dropped.forEach(d=>{if(d in out)out[d]=mode==='unsub'?'off':'pending'});
+ return out;
+}
+function p2PingSummary(states){
+ return P2_PING_TOPICS.map(t=>{
+  const s=(states&&states[t[0]])||'off';
+  if(s==='on')return t[1]+' on';
+  if(s==='pending')return t[1]+' activates after the sender update';
+  return t[1]+' off';
+ }).join(' · ');
+}
+// Which face the Notifications card shows, pure over a capability
+// snapshot so the harness pins every state: the public edition
+// strips the card, missing push plumbing is the installed-app
+// message, a denied permission is the browser-settings message,
+// and only a stored device token counts as on.
+function p2PingCardState(env){
+ if(!env||env.publicEdition)return 'stripped';
+ if(!env.hasSW||!env.hasPush||!env.hasNotif)return 'unsupported';
+ if(env.permission==='denied')return 'denied';
+ return env.hasToken?'on':'off';
+}
+// The exact payload the match-ping confirm sheet shows and the
+// /match-ping call sends — one builder, so what you read on the
+// sheet is what goes out.
+function p2MatchPingPayload(summary){
+ const body=String(summary||'').replace(/\s+/g,' ').trim();
+ return {title:'New WTS/WTB match',body:body||'Our lists match — see the Trade tab in mAI collector.'};
 }
 // ==== END PURE CORE ====
 // ---------- Value movers (Home card) ----------
@@ -13606,67 +13665,163 @@ function renderSources(){
  rec.innerHTML=SOURCE_ROWS_REC.map(row).join('');
  full.innerHTML=SOURCE_ROWS_FULL.map(row).join('');
 }
-// ================= Push 2.0.0 — Squad pings (dormant-safe) =================
+// ================= Push 2.0.1 — Squad pings, wired for real (FCM) =================
+// The mai-pings Worker is FCM-based: this device holds an FCM
+// registration token and the worker subscribes that token to
+// topics (sightings / matches / test). The Firebase compat SDK
+// loads LAZILY — only when the user first turns notifications on —
+// so a device that never enables pings never pays for it, and the
+// public edition never renders the card or loads anything. The
+// token + per-topic states live under their own localStorage key,
+// outside the collection payload, so they never ride a backup
+// export. Per-topic states come only from the worker's own
+// answers (see p2PingApplyResult): a topic the worker drops shows
+// as "activates after the sender update", never as on.
 const PUSH_STORE_KEY='mai-collector-push-v1';
 const PING_TOPICS=[['sightings','Sightings — squad shelf reports near you'],['matches','Matches — WTS/WTB matches from your squad'],['test','Test — fenced test pings only']];
+const FCM_CONFIG={apiKey:'AIzaSyBWePP76QLpQnQJ-1HdWxsqDwHKWVFwDkY',authDomain:'mai-collector.firebaseapp.com',projectId:'mai-collector',storageBucket:'mai-collector.firebasestorage.app',messagingSenderId:'192419768162',appId:'1:192419768162:web:7857386bad3a7ee611ee3b'};
+const FCM_VAPID_KEY='BCOUEKbOEAaYlUp_kKeUZNBoxQPalz9GJW92b6S8t_S0S-AblTHQtFTMYkXcN8D2m6bo0Onjnf8vPW0t2j7apeQ';
+const FCM_SDK_URLS=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'];
 function pushStore(){try{return JSON.parse(localStorage.getItem(PUSH_STORE_KEY)||'{}')}catch(e){return{}}}
 function pushStoreSave(s){try{localStorage.setItem(PUSH_STORE_KEY,JSON.stringify(s))}catch(e){}}
-function pushSupported(){return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)}
-function urlB64ToUint8Array(s){const pad='='.repeat((4-s.length%4)%4);const b=(s+pad).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(b);const out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
+function pingStatesOf(store){const st=(store&&store.states)||{};const out={};P2_PING_TOPICS.forEach(t=>{out[t[0]]=st[t[0]]||'off'});return out}
+function pingWantOf(store){const w=(store&&store.want)||{};return {sightings:w.sightings!==false,matches:w.matches!==false,test:!!w.test}}
+let fcmSdkPromise=null,fcmMsg=null;
+function fcmLoadSdk(){
+ if(window.firebase&&window.firebase.messaging)return Promise.resolve(window.firebase);
+ if(fcmSdkPromise)return fcmSdkPromise;
+ fcmSdkPromise=new Promise((resolve,reject)=>{
+  let left=FCM_SDK_URLS.length;
+  FCM_SDK_URLS.forEach(u=>{
+   const s=document.createElement('script');s.src=u;s.async=true;
+   s.onload=()=>{left--;if(!left)resolve(window.firebase)};
+   s.onerror=()=>reject(new Error('Firebase SDK failed to load'));
+   document.head.appendChild(s);
+  });
+ });
+ return fcmSdkPromise;
+}
+async function fcmMessaging(){
+ if(fcmMsg)return fcmMsg;
+ const fb=await fcmLoadSdk();
+ if(!fb||!fb.messaging)throw new Error('Firebase messaging unavailable');
+ try{fb.initializeApp(FCM_CONFIG)}catch(e){/* already initialized */}
+ fcmMsg=fb.messaging();
+ try{fcmMsg.onMessage(pingForeground)}catch(e){}
+ return fcmMsg;
+}
+function pingForeground(payload){
+ const n=(payload&&payload.notification)||{},d=(payload&&payload.data)||{};
+ const title=n.title||d.title||'mAI collector';
+ const body=n.body||d.body||'';
+ toast(body?(title+' — '+body):title);
+ if((d.topic||'')==='sightings'){try{pipPost('pip','Sighting ping just landed: '+(body||title))}catch(e){}}
+}
+async function pingWorker(path,payload){
+ const r=await fetch(PINGS_WORKER+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ let j=null;try{j=await r.json()}catch(e){}
+ return {ok:r.ok,json:j};
+}
+async function pingSyncTopics(topics,mode){
+ const store=pushStore();if(!store.token||!topics.length)return false;
+ try{
+  const res=await pingWorker(mode==='unsub'?'/unsubscribe':'/subscribe',{token:store.token,topics:topics});
+  if(!res.json)return false;
+  store.states=p2PingApplyResult(pingStatesOf(store),res.json,mode);pushStoreSave(store);
+  return true;
+ }catch(e){return false}
+}
+function pingSetStatus(txt){const el=document.getElementById('pingStatus');if(el)el.textContent=txt}
 function renderPingsCard(){
  const card=document.getElementById('pingsCard'),bodyEl=document.getElementById('pingsBody');if(!card||!bodyEl)return;
  if(PUBLIC_EDITION){card.hidden=true;return}
  card.hidden=false;
- if(!pushSupported()){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Push needs the installed app on this device — install mAI collector, open it from your home screen, and these toggles wake up. Nothing is subscribed from a regular browser tab.</p>';return}
- const store=pushStore();const topics=store.topics||{};
- bodyEl.innerHTML=PING_TOPICS.map(t=>'<label class="toggle" style="margin-top:8px"><input type="checkbox" data-pingtopic="'+t[0]+'"'+(topics[t[0]]?' checked':'')+'><span><b>'+esc(t[0][0].toUpperCase()+t[0].slice(1))+'</b><small>'+esc(t[1])+'</small></span></label>').join('')
-  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="pingTestBtn">Send a test ping</button></div>'
-  +'<p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="pingStatus" role="status">'+(store.sub?'Subscribed on this device — toggles update your topics with the ping service.':'Not subscribed yet — turn a topic on and this device subscribes.')+'</p>';
- bodyEl.querySelectorAll('[data-pingtopic]').forEach(cb=>cb.onchange=()=>pingSetTopic(cb.dataset.pingtopic,cb.checked));
- const tb=bodyEl.querySelector('#pingTestBtn');if(tb)tb.onclick=()=>pingPublish('test','mAI collector test ping','Test ping — your squad pings are wired.',true);
-}
-function pingSetStatus(txt){const el=document.getElementById('pingStatus');if(el)el.textContent=txt}
-async function pingEnsureSubscription(){
  const store=pushStore();
- if(store.sub)return store.sub;
- const perm=await Notification.requestPermission();
- if(perm!=='granted'){pingSetStatus('Notifications are off for this app — allow them in your device settings, then flip a topic on again.');return null}
- let key='';
- try{const r=await fetch(PINGS_WORKER+'/vapid-public-key');if(r.ok)key=(await r.text()).trim()}catch(e){}
- if(!key){pingSetStatus('Couldn’t reach the ping service — nothing changed. PiP and everything else still work.');return null}
- try{
-  const reg=await navigator.serviceWorker.ready;
-  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8Array(key)});
-  const sj=sub.toJSON();
-  store.sub=sj;pushStoreSave(store);
-  return sj;
- }catch(e){pingSetStatus('This device refused the subscription — nothing changed.');return null}
+ const face=p2PingCardState({publicEdition:PUBLIC_EDITION,hasSW:'serviceWorker' in navigator,hasPush:'PushManager' in window,hasNotif:'Notification' in window,permission:('Notification' in window)?Notification.permission:'default',hasToken:!!store.token});
+ if(face==='unsupported'){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Push needs the installed app on this device — install mAI collector, open it from your home screen, and these switches wake up. Nothing is subscribed from a regular browser tab.</p>';return}
+ if(face==='denied'){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Notifications are blocked in your browser settings. Allow notifications for this site there, then come back here and turn a topic on.</p>';return}
+ const on=face==='on';
+ const states=pingStatesOf(store),want=pingWantOf(store);
+ bodyEl.innerHTML=PING_TOPICS.map(t=>'<label class="toggle" style="margin-top:8px"><input type="checkbox" data-pingtopic="'+t[0]+'"'+((on?states[t[0]]==='on':want[t[0]])?' checked':'')+'><span><b>'+esc(t[0][0].toUpperCase()+t[0].slice(1))+'</b><small>'+esc(t[1])+'</small></span></label>').join('')
+  +(on
+   ?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="pingTestBtn">Send a test ping</button><button type="button" class="btn danger" id="pingOffBtn">Turn off all notifications</button></div>'
+   :'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pingEnableBtn">Turn on notifications</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Pick your topics above first — turning notifications on subscribes this device to the ones you picked.</p>')
+  +'<p class="ping-summary" id="pingStatus" role="status">'+(on?esc(p2PingSummary(states)):'Not turned on for this device yet.')+'</p>';
+ bodyEl.querySelectorAll('[data-pingtopic]').forEach(cb=>cb.onchange=()=>pingSetTopic(cb.dataset.pingtopic,cb.checked));
+ const eb=bodyEl.querySelector('#pingEnableBtn');if(eb)eb.onclick=pingEnable;
+ const tb=bodyEl.querySelector('#pingTestBtn');if(tb)tb.onclick=pingSendTest;
+ const ob=bodyEl.querySelector('#pingOffBtn');if(ob)ob.onclick=pingDisableAll;
 }
-async function pingSetTopic(topic,on){
- const store=pushStore();store.topics=store.topics||{};
- if(on){
-  const sub=await pingEnsureSubscription();
-  if(!sub){renderPingsCard();return}
-  store.topics[topic]=true;pushStoreSave(store);
-  try{await fetch(PINGS_WORKER+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub,topics:Object.keys(store.topics).filter(k=>store.topics[k])})});pingSetStatus('Subscribed — '+topic+' pings are on for this device.')}catch(e){pingSetStatus('Saved on this device; the ping service didn’t answer, so it will catch up next time a topic changes.')}
- } else {
-  delete store.topics[topic];pushStoreSave(store);
-  if(store.sub){try{await fetch(PINGS_WORKER+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:store.sub,topics:Object.keys(store.topics).filter(k=>store.topics[k])})})}catch(e){}}
-  pingSetStatus(topic+' pings are off for this device.');
+async function pingEnable(){
+ pingSetStatus('Turning on…');
+ let perm=('Notification' in window)?Notification.permission:'denied';
+ try{perm=await Notification.requestPermission()}catch(e){}
+ if(perm==='denied'){renderPingsCard();return}
+ if(perm!=='granted'){pingSetStatus('Notifications weren’t allowed — nothing changed. Allow them, then tap Turn on again.');return}
+ let msg=null;
+ try{msg=await fcmMessaging()}catch(e){}
+ if(!msg){pingSetStatus('Couldn’t load the notification pieces — check your connection and tap Turn on again. Nothing was subscribed.');return}
+ let token='';
+ try{const reg=await navigator.serviceWorker.ready;token=await msg.getToken({vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:reg})}catch(e){}
+ if(!token){pingSetStatus('This device didn’t hand back a notification token — tap Turn on to try again.');return}
+ const store=pushStore();store.token=token;pushStoreSave(store);
+ const want=pingWantOf(store);
+ const topics=PING_TOPICS.map(t=>t[0]).filter(t=>want[t]);
+ if(topics.length){
+  const synced=await pingSyncTopics(topics,'sub');
+  renderPingsCard();
+  if(!synced)pingSetStatus('This device is registered, but the ping service didn’t answer — flip a topic off and on to retry the subscription.');
+  return;
  }
  renderPingsCard();
 }
-async function pingPublish(topic,title,bodyText,announce){
+async function pingSetTopic(topic,onWanted){
+ const store=pushStore();
+ const want=pingWantOf(store);want[topic]=!!onWanted;store.want=want;pushStoreSave(store);
+ if(!store.token){renderPingsCard();return}
+ pingSetStatus('Updating…');
+ const synced=await pingSyncTopics([topic],onWanted?'sub':'unsub');
+ renderPingsCard();
+ if(!synced)pingSetStatus('Couldn’t reach the ping service — that change is saved on this device only. Flip the topic again to retry.');
+}
+async function pingSendTest(){
+ const store=pushStore();if(!store.token)return;
+ pingSetStatus('Sending a test ping…');
  try{
-  const r=await fetch(PINGS_WORKER+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:topic,title:title,body:bodyText})});
-  if(announce)pingSetStatus(r.ok?'Test ping sent — watch this device.':'The ping service didn’t accept that — nothing was sent.');
-  return r.ok;
- }catch(e){if(announce)pingSetStatus('Couldn’t reach the ping service — nothing was sent.');return false}
+  const res=await pingWorker('/test',{token:store.token});
+  pingSetStatus(res.ok&&res.json&&res.json.ok?'Test sent — check your notifications.':'The ping service didn’t accept that test — nothing was sent.');
+ }catch(e){pingSetStatus('Couldn’t reach the ping service — nothing was sent.')}
 }
-async function pingsPostMatch(summary){
- const ok=await pingPublish('matches','New WTS/WTB match',summary,false);
- toast(ok?'Ping sent to your squad’s matches topic.':'Couldn’t reach the ping service — copy the match message instead.');
+async function pingDisableAll(){
+ const store=pushStore();if(!store.token)return;
+ pingSetStatus('Turning everything off…');
+ await pingSyncTopics(PING_TOPICS.map(t=>t[0]),'unsub');
+ if(fcmMsg&&fcmMsg.deleteToken){try{await fcmMsg.deleteToken()}catch(e){}}
+ const s2=pushStore();delete s2.token;s2.states={};pushStoreSave(s2);
+ renderPingsCard();
+ toast('Notifications off for this device.');
 }
+let pingMatchPayload=null;
+function pingsPostMatch(summary){
+ pingMatchPayload=p2MatchPingPayload(summary);
+ const dlg=document.getElementById('pingConfirmDialog');
+ if(!dlg){pingSendMatch();return}
+ document.getElementById('pingConfirmTitle').textContent=pingMatchPayload.title;
+ document.getElementById('pingConfirmBody').textContent=pingMatchPayload.body;
+ dlg.showModal();
+}
+async function pingSendMatch(){
+ if(!pingMatchPayload)return;
+ const payload=pingMatchPayload;pingMatchPayload=null;
+ try{
+  const res=await pingWorker('/match-ping',payload);
+  toast(res.ok&&res.json&&res.json.ok?'Ping sent to your squad.':'Couldn’t send the ping — the ping service didn’t accept it. Copy the match message instead.');
+ }catch(e){toast('Couldn’t reach the ping service — copy the match message instead.')}
+}
+(function(){
+ const cs=document.getElementById('pingConfirmSend');if(cs)cs.onclick=()=>{const d=document.getElementById('pingConfirmDialog');if(d&&d.open)d.close();pingSendMatch()};
+ const cc=document.getElementById('pingConfirmCancel');if(cc)cc.onclick=()=>{pingMatchPayload=null;const d=document.getElementById('pingConfirmDialog');if(d&&d.open)d.close()};
+})();
 // ---------- Push 2.0.0 wiring ----------
 (function(){
  document.querySelectorAll('[data-tview]').forEach(b=>b.addEventListener('click',()=>{tradeView=b.dataset.tview;renderTrade()}));
