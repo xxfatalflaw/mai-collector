@@ -2230,6 +2230,19 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 .dg-detail .dg-d-status{font-size:13px;font-weight:700;overflow-wrap:anywhere}
 .dg-detail .dg-d-price{font-weight:800;color:var(--accent2)}
 .dg-detail .dg-d-close{align-self:start;flex:0 0 auto}
+/* ============ Push 2.5.8 — partial price failures leave the header pill ============
+   The failure detail no longer rides the global header: the pill
+   keeps neutral as-of / up-to-date wording on every screen. On
+   Home — and only Home — one quiet inline note sits under the
+   collection total while prices are outstanding: the count, a
+   small Retry, and a dismiss that holds for the session. Calm
+   card2 surface, muted text, no red, no banner weight. */
+.home-price-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-size:12.5px;color:var(--muted)}
+.home-price-note[hidden]{display:none}
+.home-price-note .hpn-text{flex:1 1 auto;min-width:0}
+.home-price-note .btn{min-height:30px;padding:3px 10px;font-size:12px;flex:0 0 auto}
+.hpn-dismiss{flex:0 0 auto;width:30px;height:30px;min-height:30px;border:none;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;border-radius:8px;padding:0}
+.hpn-dismiss:hover{color:var(--ink);background:var(--card)}
 </style>
 </head>
 <body>
@@ -2248,7 +2261,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <section class="panel active" id="panel-home">
 <div id="firstRun" class="hero-card" style="margin-top:14px;margin-bottom:10px" hidden></div>
 <div id="frSpacer" aria-hidden="true"></div>
-<div class="hsec" data-hsec="total" style="margin-top:14px"><button type="button" class="hsec-head" data-hsec-toggle="total" aria-expanded="true"><span class="hsec-main"><span class="hsec-title">Total collection value</span><span class="hsec-sum" id="hsecSum-total"></span></span><span class="hsec-chev" aria-hidden="true">▾</span></button><div class="hsec-body" data-hsec-body="total"><div class="home-total"><div><strong id="homeTotal">$0.00</strong><div class="home-delta" id="homeDelta"></div></div></div></div></div>
+<div class="hsec" data-hsec="total" style="margin-top:14px"><button type="button" class="hsec-head" data-hsec-toggle="total" aria-expanded="true"><span class="hsec-main"><span class="hsec-title">Total collection value</span><span class="hsec-sum" id="hsecSum-total"></span></span><span class="hsec-chev" aria-hidden="true">▾</span></button><div class="hsec-body" data-hsec-body="total"><div class="home-total"><div><strong id="homeTotal">$0.00</strong><div class="home-delta" id="homeDelta"></div></div></div><div class="home-price-note" id="homePriceNote" hidden><span class="hpn-text" id="homePriceNoteText"></span><button type="button" class="btn small" id="homePriceRetryBtn">Retry</button><button type="button" class="hpn-dismiss" id="homePriceDismissBtn" aria-label="Dismiss this note for now">×</button></div></div></div>
 <div class="hsec" data-hsec="slab"><button type="button" class="hsec-head" data-hsec-toggle="slab" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Slabratory</span><span class="hsec-sum" id="hsecSum-slab"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="slab" hidden><div class="hsum-rows"><button type="button" class="hsum-row" data-slabgo aria-label="Trophy shelf — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Trophy shelf</span><span class="hsum-sub" id="homeSlabShelfSub"></span></span><span class="hsum-val" id="homeSlabVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-slabgo aria-label="Candidates in queue — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Candidates in queue</span><span class="hsum-sub" id="homeSlabQueueSub"></span></span><span class="hsum-val" id="homeSlabQueueVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-slabgo aria-label="Last grade added — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Last grade added</span><span class="hsum-sub" id="homeSlabLastSub"></span></span><span class="hsum-val" id="homeSlabLastVal"></span><span class="arrow" aria-hidden="true">›</span></button></div></div></div>
 <div class="hsec" data-hsec="hunt" hidden><button type="button" class="hsec-head" data-hsec-toggle="hunt" aria-expanded="true"><span class="hsec-main"><span class="hsec-title">Hunt next</span><span class="hsec-sum" id="hsecSum-hunt"></span></span><span class="hsec-chev" aria-hidden="true">▾</span></button><div class="hsec-body" data-hsec-body="hunt"><button type="button" class="hero-card" id="huntHero" hidden aria-label="Hunt next — open this card"></button><button type="button" class="btn small" id="huntShopBtn" hidden>Shop missing</button></div></div>
 <div class="hsec" data-hsec="movers"><button type="button" class="hsec-head" data-hsec-toggle="movers" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Movers (7 days)</span><span class="hsec-sum" id="hsecSum-movers"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="movers" hidden><div class="hero-card" id="homeMovers"></div></div></div>
@@ -2427,7 +2440,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. The linked ones below are simply the ones David actually uses. Join free servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Ones I use</h4><p style="color:var(--muted);margin:6px 0 0;font-size:13px;font-weight:700">Start here — the three free ones</p><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">Also in my rotation</p><div id="sourcesFull"></div><h4 style="margin:18px 0 2px;font-size:16px">Others out there</h4><div id="sourcesOthers"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.7 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.8 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -11794,16 +11807,22 @@ const PRICES_AT_KEY='mai-collector-prices-at';
 // failed sets retry ONCE, quietly, on a timer; if they still
 // miss, a calm note ("N prices couldn’t refresh") shows ONCE
 // per session as an ordinary toast in a price context (Home /
-// binder) — navigating away dismisses it like any toast — and
-// the durable state lives where prices live: the top-bar prices
-// pill's calm line and the binder ⋯ menu's Refresh prices item
-// ("N sets didn’t update, tap to retry") until a refresh lands
-// every set, which clears it silently. True offline (hosted
-// unreachable, nothing applied) keeps its Offline wording.
+// binder) — navigating away dismisses it like any toast.
+// Push 2.5.8 — the failure state does NOT ride the global header
+// pill either: the pill keeps neutral as-of / up-to-date wording
+// on every screen, failure or not. The durable detail lives
+// only where prices live: the binder ⋯ menu's Refresh prices
+// item ("N sets didn’t update, tap to retry"), the Settings
+// Prices section note, and ONE quiet inline note under Home's
+// collection total (dismissible for the session) — until a
+// refresh lands every set, which clears it silently. True
+// offline (hosted unreachable, nothing applied) keeps its
+// Offline wording.
 let priceFailCount=0;        // sets that didn't update in the latest refresh (0 = all landed)
 let priceFailKeys=[];        // their target keys — the quiet retry pulls only these
 let priceFailNotified=false; // the once-per-session calm notice has fired
 let priceRetryTimer=null;    // the pending quiet retry, if any
+let priceFailNoteDismissed=false; // Push 2.5.8: the Home inline note was dismissed for this session
 // Push 1.4.12: there is NO prices pill in the binder header any
 // more, so there is nothing for syncSetPrice to paint there — it
 // stays as a no-op seam for its existing callers (the lastRefresh
@@ -12081,17 +12100,41 @@ async function refreshPricesCore(opts){
 // result records the count + keys, arms the ONE quiet retry,
 // and offers the once-per-session calm notice.
 function clearPriceFailures(){
- priceFailCount=0;priceFailKeys=[];
+ priceFailCount=0;priceFailKeys=[];priceFailNoteDismissed=false;
  if(priceRetryTimer){clearTimeout(priceRetryTimer);priceRetryTimer=null}
+ try{syncHomePriceNote()}catch(e){}
+}
+// Push 2.5.8 — the Home inline price note: the only standing
+// on-screen home for the partial-failure detail outside the
+// Settings Prices note and the binder ⋯ line. It sits under
+// Home's collection total, shows only while sets are outstanding
+// and the user hasn't dismissed it this session, and its Retry
+// runs the same quiet failed-sets pull the timer would.
+function syncHomePriceNote(){
+ const el=document.getElementById('homePriceNote');if(!el)return;
+ const show=priceFailCount>0&&!priceFailNoteDismissed;
+ el.hidden=!show;
+ if(show){
+  const t=document.getElementById('homePriceNoteText');
+  if(t)t.textContent=priceFailCount+' price'+(priceFailCount===1?'':'s')+' couldn’t refresh — last good prices still showing';
+  if(!el.dataset.wired){
+   el.dataset.wired='1';
+   const rb=document.getElementById('homePriceRetryBtn');
+   if(rb)rb.addEventListener('click',()=>{if(priceRetryTimer){clearTimeout(priceRetryTimer);priceRetryTimer=null}runPriceRetry()});
+   const db=document.getElementById('homePriceDismissBtn');
+   if(db)db.addEventListener('click',()=>{priceFailNoteDismissed=true;syncHomePriceNote()});
+  }
+ }
 }
 function maybeShowPriceFailNotice(){
  if(!priceFailCount||priceFailNotified)return;
- if(currentPanel!=='home'&&currentPanel!=='tracker')return; // price contexts only — on any other screen the pill / menu line carries it, and landing on Home or a binder offers the notice then
+ if(currentPanel!=='home'&&currentPanel!=='tracker')return; // price contexts only — on any other screen the Home note / ⋯ menu line carries it, and landing on Home or a binder offers the notice then
  priceFailNotified=true;
  toast(priceFailCount+' price'+(priceFailCount===1?'':'s')+' couldn’t refresh — your last good prices are still showing. They’ll retry on their own.');
 }
 function handlePartialPriceFailure(r){
  priceFailCount=r.failed;priceFailKeys=(r.failedKeys||[]).slice();
+ try{syncHomePriceNote()}catch(e){} // Push 2.5.8: the Home note follows the count (a fresh failure also un-dismisses nothing — the flag only resets on a full landing)
  if(priceRetryTimer)clearTimeout(priceRetryTimer);
  priceRetryTimer=setTimeout(()=>{priceRetryTimer=null;runPriceRetry()},20000); // quiet: no spinner, no pill churn — it just lands or updates the count
  maybeShowPriceFailNotice();
@@ -12102,7 +12145,7 @@ async function runPriceRetry(){
  if(!r||r.empty)return;
  if(r.failed){
   priceFailCount=r.failed;priceFailKeys=(r.failedKeys||[]).slice();
-  setPriceStatus('Prices: '+priceFailCount+' price'+(priceFailCount===1?'':'s')+' couldn’t refresh · last good prices still showing','The last refresh landed most sets; '+priceFailCount+' couldn’t refresh and kept their previous prices. The Refresh prices line in a set’s ⋯ menu keeps the count until a refresh lands them.');
+  setPriceStatus(null,'The last refresh landed most sets; '+priceFailCount+' couldn’t refresh and kept their previous prices. The Refresh prices line in a set’s ⋯ menu keeps the count until a refresh lands them.'); // Push 2.5.8: null label — the header pill keeps the neutral wording the landing set; the detail lives in this Settings note, the Home inline note, and the ⋯ line
   maybeShowPriceFailNotice(); // the retry was the quiet part — if it still misses, the once-per-session notice may fire now
   renderAll();
  } else {
@@ -12114,7 +12157,7 @@ async function runPriceRetry(){
 }
 // Harness seam (Push 2.5.6 verification): read the failure state
 // and flush the quiet retry without waiting out its timer.
-try{window.__priceFail={state:()=>({count:priceFailCount,notified:priceFailNotified,retryPending:!!priceRetryTimer,keys:priceFailKeys.slice()}),flushRetry:()=>{if(priceRetryTimer){clearTimeout(priceRetryTimer);priceRetryTimer=null}return runPriceRetry()}}}catch(e){}
+try{window.__priceFail={state:()=>({count:priceFailCount,notified:priceFailNotified,retryPending:!!priceRetryTimer,keys:priceFailKeys.slice(),noteDismissed:priceFailNoteDismissed,noteVisible:(()=>{const el=document.getElementById('homePriceNote');return !!el&&!el.hidden})(),pillText:(()=>{const l=document.getElementById('lastRefresh');return l?l.textContent:''})()}),flushRetry:()=>{if(priceRetryTimer){clearTimeout(priceRetryTimer);priceRetryTimer=null}return runPriceRetry()},dismissNote:()=>{priceFailNoteDismissed=true;syncHomePriceNote()}}}catch(e){}
 // Manual Refresh: a force-refresh — it pulls now regardless of when
 // the last pull was. Push 1.4.12: success is a HOSTED refresh — the
 // status line names the hosted build's as-of stamp and the user
@@ -12142,10 +12185,13 @@ async function refreshPrices(){
   toast('Prices refreshed'+(r.changed?' — '+r.changed+' price'+(r.changed===1?'':'s')+' changed':''));
   renderAll();
  } else if(r.done){
-  // Push 2.5.6: partial landing — calm pill line, the failed sets
-  // retry once quietly, and the count lives on the pill + the
-  // ⋯ menu's Refresh prices line until a refresh lands them.
-  setPriceStatus('Prices: refreshed '+r.done+' of '+r.total+' sets · hosted data as of '+(asOf||stamp)+' · '+r.failed+' price'+(r.failed===1?'':'s')+' couldn’t refresh','Last refresh '+stamp+': '+r.done+' of '+r.total+' tracked sets refreshed from hosted data, '+r.changed+' prices changed. '+r.failed+' price'+(r.failed===1?'':'s')+' couldn’t refresh and kept their previous prices — they retry once on their own shortly, and the Refresh prices line in a set’s ⋯ menu keeps the count until then.');
+  // Push 2.5.6: partial landing — the failed sets retry once
+  // quietly. Push 2.5.8: the pill gets the SAME neutral as-of
+  // line a full landing gets (no failure text in the header);
+  // the count lives in the Settings note below, the Home inline
+  // note, and the ⋯ menu's Refresh prices line until a refresh
+  // lands them.
+  setPriceStatus('Prices: refreshed · hosted data as of '+(asOf||stamp)+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Last refresh '+stamp+': '+r.done+' of '+r.total+' tracked sets refreshed from hosted data, '+r.changed+' prices changed. '+r.failed+' price'+(r.failed===1?'':'s')+' couldn’t refresh and kept their previous prices — they retry once on their own shortly, and the Refresh prices line in a set’s ⋯ menu keeps the count until then.');
   toast('Prices refreshed for '+r.done+' of '+r.total+' sets');
   handlePartialPriceFailure(r);
   renderAll();
@@ -12191,9 +12237,11 @@ async function maybeAutoRefreshPrices(reason){
   renderAll();
  } else if(r.done){
   // Push 2.5.6: partial auto-refresh — no "failed — tap Refresh"
-  // nag on the pill; the missed sets retry once quietly and the
-  // count waits on the pill + ⋯ menu line until they land.
-  setPriceStatus('Prices: auto-refreshed '+r.done+' of '+r.total+' sets '+stamp+' · '+r.failed+' price'+(r.failed===1?'':'s')+' couldn’t refresh','Auto-refresh pulled '+r.done+' of '+r.total+' tracked sets; '+r.failed+' couldn’t refresh and kept their previous prices. They retry once on their own shortly — or tap Refresh prices any time.');
+  // nag; the missed sets retry once quietly. Push 2.5.8: the
+  // pill gets the same neutral up-to-date line a full landing
+  // gets; the count waits in the Settings note, the Home inline
+  // note, and the ⋯ menu line until they land.
+  setPriceStatus('Prices: up to date · auto-refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Auto-refresh pulled '+r.done+' of '+r.total+' tracked sets; '+r.failed+' couldn’t refresh and kept their previous prices. They retry once on their own shortly — or tap Refresh prices any time.');
   handlePartialPriceFailure(r);
   renderAll();
  } else {
@@ -13024,6 +13072,7 @@ function renderHomeExtras(){
   else if(week.length===1){hd.textContent='Daily snapshots started today — the 7-day change shows once a few days are on file.';hd.classList.remove('up')}
   else{hd.textContent='';hd.classList.remove('up')}
  }
+ try{syncHomePriceNote()}catch(e){} // Push 2.5.8: the inline price-failure note follows the failure state on every Home render
  try{syncHomeSections()}catch(e){} // Push 2.4.5: section summaries + open states follow every Home render
 }
 function takeDailySnapshot(){
