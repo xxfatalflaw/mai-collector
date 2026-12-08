@@ -1991,7 +1991,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.1 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.2 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -14034,8 +14034,52 @@ function tradeSetMark(p,info,patch){
  if(!(cur.qty>0))cur.qty=1;
  tradeMarks[k]=cur;
 }
+// Push 2.3.2: the condition note commits on INPUT, not only on the
+// blur-fired change event. The old change-only wiring lost edits
+// whenever a re-render landed before the commit — a sibling field's
+// change (Qty / Ask re-render their view), a Copy tap, a view
+// switch, or a reload rebuilt the field from the mark, whose cond
+// still held the old value, so the note snapped back to the default
+// and the listing block never saw it. Every [data-mcond] field in
+// every view (Set list, Have, Listing text) wires through
+// wireCondInputs: typing writes the mark at once and debounce-saves
+// it; change commits + saves immediately; and flushTradeCond runs
+// at the top of renderTrade and inside the Copy handlers, so a
+// still-focused field's text is on the mark before anything
+// re-renders or reads it. Clearing the field stores '' — p23CondOf
+// then yields the default note again, in the field's placeholder,
+// the listing block, and the title's short form alike.
+let tradeCondTimer=null;
+function tradeCondCommit(inp){
+ const m=tradeMarks[inp.dataset.mcond];if(!m)return false;
+ const v=inp.value.trim();
+ if(m.cond!==v){m.cond=v;m.updatedAt=Date.now()}
+ saveState();return true;
+}
+function flushTradeCond(scope){
+ (scope||document).querySelectorAll('[data-mcond]').forEach(inp=>{const m=tradeMarks[inp.dataset.mcond];if(m&&m.cond!==inp.value.trim()){m.cond=inp.value.trim();m.updatedAt=Date.now();saveState()}});
+}
+function refreshListingBlock(inp){
+ const block=inp.closest?inp.closest('.listing-block'):null;if(!block)return;
+ const pre=block.querySelector('.listing-text');if(!pre)return;
+ const r=tradeRowsOf('wts').find(x=>x.key===inp.dataset.mcond);if(!r)return;
+ pre.textContent=p23ListingBlock(tradeListingRow(r));
+}
+function wireCondInputs(body,onCommit){
+ body.querySelectorAll('[data-mcond]').forEach(inp=>{
+  inp.addEventListener('input',()=>{
+   const m=tradeMarks[inp.dataset.mcond];if(!m)return;
+   const v=inp.value.trim();
+   if(m.cond!==v){m.cond=v;m.updatedAt=Date.now()}
+   clearTimeout(tradeCondTimer);
+   tradeCondTimer=setTimeout(()=>{saveState();if(onCommit)onCommit(inp)},280);
+  });
+  inp.addEventListener('change',()=>{clearTimeout(tradeCondTimer);if(tradeCondCommit(inp)&&onCommit)onCommit(inp)});
+ });
+}
 function renderTrade(){
  const body=document.getElementById('tradeBody');if(!body)return;
+ flushTradeCond(body); // Push 2.3.2: a pending condition edit lands on its mark before the rebuild below replaces the field
  document.querySelectorAll('[data-tview]').forEach(b=>b.classList.toggle('on',b.dataset.tview===tradeView));
  if(tradeView==='setlist')renderTradeSetList(body);
  else if(tradeView==='have')renderTradeMarks(body,'wts');
@@ -14089,7 +14133,7 @@ function wireTradeSetList(body,info,products){
  });
  body.querySelectorAll('[data-mqty]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mqty];if(m){m.qty=Math.max(1,Math.floor(+inp.value||1));m.updatedAt=Date.now();saveState();renderTrade()}});
  body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState();renderTrade()}});
- body.querySelectorAll('[data-mcond]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mcond];if(m){m.cond=inp.value.trim();m.updatedAt=Date.now();saveState()}});
+ wireCondInputs(body);
  body.querySelectorAll('[data-many]').forEach(b=>b.onclick=()=>{const m=tradeMarks[b.dataset.many];if(m){m.anyPrinting=!m.anyPrinting;m.updatedAt=Date.now();saveState();renderTrade()}});
  body.querySelectorAll('[data-bulk]').forEach(b=>b.onclick=()=>{
   const mode=b.dataset.bulk;let n=0;
@@ -14111,7 +14155,7 @@ function renderTradeMarks(body,side){
   +'<button type="button" class="btn small danger" data-unmark="'+esc(r.key)+'">Remove</button></div></div></div>').join('')+'</div>';
  body.querySelectorAll('[data-mqty]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mqty];if(m){m.qty=Math.max(1,Math.floor(+inp.value||1));m.updatedAt=Date.now();saveState();renderTrade()}});
  body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState()}});
- body.querySelectorAll('[data-mcond]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mcond];if(m){m.cond=inp.value.trim();m.updatedAt=Date.now();saveState()}});
+ wireCondInputs(body);
  body.querySelectorAll('[data-many]').forEach(b=>b.onclick=()=>{const m=tradeMarks[b.dataset.many];if(m){m.anyPrinting=!m.anyPrinting;saveState();renderTrade()}});
  body.querySelectorAll('[data-unmark]').forEach(b=>b.onclick=()=>{delete tradeMarks[b.dataset.unmark];saveState();renderTrade();toast('Mark removed.')});
  body.querySelectorAll('[data-sold]').forEach(b=>b.onclick=()=>openSoldDialog(b.dataset.sold));
@@ -14147,9 +14191,9 @@ function renderTradeListing(body,modeChips){
  const blocks=rows.map(r=>{const lr=tradeListingRow(r);return '<div class="listing-block"><pre class="listing-text">'+esc(p23ListingBlock(lr))+'</pre><div class="listing-ctrls"><span class="field"><label>Ask $</label><input type="number" min="0" step="0.01" value="'+(r.ask>0?r.ask:'')+'" data-mask="'+esc(r.key)+'"></span><span class="field lc-cond"><label>Condition note</label><input type="text" value="'+esc(r.cond||'')+'" placeholder="'+esc(P23_COND_DEFAULT)+'" data-mcond="'+esc(r.key)+'"></span><button type="button" class="btn small primary" data-lcopy="'+esc(r.key)+'">Copy listing</button></div></div>'}).join('');
  body.innerHTML=modeChips+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn primary" id="listingCopyAll">Copy all listings</button></div><div class="trade-list">'+blocks+'</div><p class="trade-note">One ready block per WTS item — title, set, number, printing, condition, market reference and your ask, with the shipping line at the bottom. Copy one or copy all, then post it wherever you sell. The condition note defaults to “'+esc(P23_COND_DEFAULT)+'” — edit it per item here, in the Set list, or in the Have list, and it sticks.</p>';
  body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState();renderTrade()}});
- body.querySelectorAll('[data-mcond]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mcond];if(m){m.cond=inp.value.trim();m.updatedAt=Date.now();saveState();renderTrade()}});
- body.querySelectorAll('[data-lcopy]').forEach(b=>b.onclick=()=>{const r=tradeRowsOf('wts').find(x=>x.key===b.dataset.lcopy);if(r)tradeCopy(p23ListingBlock(tradeListingRow(r)),'Listing copied — paste it into your post.')});
- const ca=body.querySelector('#listingCopyAll');if(ca)ca.onclick=()=>tradeCopy(p23ListingText(tradeRowsOf('wts').map(tradeListingRow)),'All listings copied — one block per item.');
+ wireCondInputs(body,refreshListingBlock);
+ body.querySelectorAll('[data-lcopy]').forEach(b=>b.onclick=()=>{flushTradeCond(body);const r=tradeRowsOf('wts').find(x=>x.key===b.dataset.lcopy);if(r)tradeCopy(p23ListingBlock(tradeListingRow(r)),'Listing copied — paste it into your post.')});
+ const ca=body.querySelector('#listingCopyAll');if(ca)ca.onclick=()=>{flushTradeCond(body);tradeCopy(p23ListingText(tradeRowsOf('wts').map(tradeListingRow)),'All listings copied — one block per item.')};
 }
 function renderTradeSheet(body,modeChips){
  const rows=tradeRowsOf('wts');
