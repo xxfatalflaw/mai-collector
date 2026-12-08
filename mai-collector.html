@@ -2440,12 +2440,13 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="pipPackLine">Persona pack: built-in — checking for the hosted pack…</p>
 <details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced — Optional: connect a smarter brain</summary>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0">PiP works fully without this. Nothing here is needed.</p>
-<div class="bridge-presets" role="group" aria-label="Brain provider" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" data-bridge-provider="mypc" aria-pressed="true">My PC</button><button type="button" class="btn small" data-bridge-provider="gemini" aria-pressed="false">Gemini</button><button type="button" class="btn small" data-bridge-provider="openrouter" aria-pressed="false">OpenRouter</button><button type="button" class="btn small" data-bridge-provider="groq" aria-pressed="false">Groq</button><button type="button" class="btn small" data-bridge-provider="other" aria-pressed="false">Other</button></div>
+<div class="bridge-presets" role="group" aria-label="Brain provider" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" data-bridge-provider="mypc" aria-pressed="true">My PC</button><button type="button" class="btn small" data-bridge-provider="local" aria-pressed="false">On this phone</button><button type="button" class="btn small" data-bridge-provider="gemini" aria-pressed="false">Gemini</button><button type="button" class="btn small" data-bridge-provider="openrouter" aria-pressed="false">OpenRouter</button><button type="button" class="btn small" data-bridge-provider="groq" aria-pressed="false">Groq</button><button type="button" class="btn small" data-bridge-provider="other" aria-pressed="false">Other</button></div>
 <div class="brain-steps" id="bridgeSteps" hidden></div>
-<div class="field" style="margin-top:10px"><label>Endpoint URL</label><input type="text" id="setBridgeUrl" placeholder="http://100.x.x.x:8799" autocomplete="off"></div>
-<div class="field" style="margin-top:8px"><label>Model name</label><input type="text" id="setBridgeModel" placeholder="The model the brain should use" autocomplete="off"></div>
+<div class="field" style="margin-top:10px" id="bridgeUrlField"><label>Endpoint URL</label><input type="text" id="setBridgeUrl" placeholder="http://100.x.x.x:8799" autocomplete="off"></div>
+<div class="field" style="margin-top:8px" id="bridgeModelField"><label>Model name</label><input type="text" id="setBridgeModel" placeholder="The model the brain should use" autocomplete="off"></div>
 <div class="field" id="bridgeKeyField" style="margin-top:8px;display:none"><label>API key</label><input type="password" id="setBridgeKey" placeholder="Paste your key" autocomplete="off"></div>
 <div class="field" style="margin-top:8px" id="bridgeTokenField"><label>Pairing token</label><input type="password" id="setBridgeToken" placeholder="Paste the token from the mAI app" autocomplete="off"></div>
+<div id="localBrainPanel" hidden style="margin-top:10px"><p style="color:var(--muted);font-size:13px;margin:0">PiP can think with a model that runs entirely on this phone. Nothing leaves the device. It’s a one-time download; PiP’s built-in brain keeps working without it.</p><div id="localTierCards" role="radiogroup" aria-label="On-device model size" style="display:grid;gap:8px;margin-top:10px"></div><p id="localDeviceNote" style="color:var(--muted);font-size:13px;margin:8px 0 0"></p><p id="localCacheLine" style="color:var(--ink);font-size:13px;margin:8px 0 0"></p><div id="localProgressWrap" hidden style="margin-top:10px"><div style="background:var(--card2);border:1px solid var(--line);border-radius:999px;height:14px;overflow:hidden"><div id="localProgressBar" style="height:100%;width:0%;background:var(--accent);transition:width .2s ease"></div></div><p id="localProgressText" style="color:var(--muted);font-size:12.5px;margin:4px 0 0"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="localDownloadBtn">Download model</button><button type="button" class="btn danger" id="localRemoveBtn" hidden>Remove model</button></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Models re-download on a new device — model files are never part of backups or exports.</p></div>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="bridgePrivacyNote" hidden>Your collection summaries go to this provider. Photos never leave this device.</p>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Keys and tokens are stored only in this browser, sent only to the endpoint above, and left out of backups and exports. The brain only ever receives compact collection summaries — totals, top sets, recent adds — never photos or your full collection.</p>
 <p class="brain-pack-line" id="promptPackLine">Prompt pack: checking…</p>
@@ -2458,9 +2459,9 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
-<div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. The linked ones below are simply the ones David actually uses. Join free servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Ones I use</h4><p style="color:var(--muted);margin:6px 0 0;font-size:13px;font-weight:700">Start here — the three free ones</p><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">Also in my rotation</p><div id="sourcesFull"></div><h4 style="margin:18px 0 2px;font-size:16px">Others out there</h4><div id="sourcesOthers"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p></div>
+<div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. Join servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Recommended news</h4><div id="sourcesNews"></div><h4 style="margin:18px 0 2px;font-size:16px">Recommended alert services</h4><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">More services out there</p><div id="sourcesFull"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p><h4 style="margin:18px 0 2px;font-size:16px">Recommended pages to follow</h4><div id="sourcesFollow"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.9 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.6.0 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -3444,7 +3445,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},ripPip:true};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,localTier:"M",localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},ripPip:true};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -14154,12 +14155,13 @@ function pipRespond(raw){
 // falls back to PiP with a plain-words note — never a dead panel,
 // never an error code. PiP works fully with none of this.
 let maiState={status:'off',at:0};
-const BRAIN_PROVIDERS=['mypc','gemini','openrouter','groq','other'];
+const BRAIN_PROVIDERS=['mypc','local','gemini','openrouter','groq','other'];
 function brainProvider(){return BRAIN_PROVIDERS.indexOf(settings.bridgeProvider)>-1?settings.bridgeProvider:'mypc'}
-function brainName(){const p=brainProvider();return p==='gemini'?'Gemini':p==='openrouter'?'OpenRouter':p==='groq'?'Groq':p==='other'?'Other':'mAI'}
-function brainIsCloud(){return brainProvider()!=='mypc'}
+function brainName(){const p=brainProvider();return p==='gemini'?'Gemini':p==='openrouter'?'OpenRouter':p==='groq'?'Groq':p==='other'?'Other':p==='local'?'On this phone':'mAI'}
+function brainIsCloud(){const p=brainProvider();return p!=='mypc'&&p!=='local'}
+function brainIsLocal(){return brainProvider()==='local'}
 function brainCred(){return brainProvider()==='mypc'?String(settings.bridgeToken||'').trim():String(settings.bridgeKey||'').trim()}
-function brainConfigComplete(){return !!String(settings.bridgeUrl||'').trim()&&!!brainCred()}
+function brainConfigComplete(){if(brainIsLocal())return localModelReady();return !!String(settings.bridgeUrl||'').trim()&&!!brainCred()}
 function maiConfigured(){return settings.companionOn!==false&&settings.companionPresence==='brain'&&brainConfigComplete()&&settings.bridgeTestedOk===true}
 function maiHeaders(){const h={'Content-Type':'application/json'};const tk=brainCred();if(tk)h.Authorization='Bearer '+tk;return h}
 // ---------- Prompt pack (Push 1.14.0) ----------
@@ -14255,6 +14257,7 @@ async function brainCloudChat(userText,probeOnly){
 // model-name wording in Test, the health announcement, and the
 // chat fallback could never surface.
 async function maiHealth(){
+ if(brainIsLocal())return {status:localModelReady()?'ready':'away'};
  const url=String(settings.bridgeUrl||'').trim().replace(/\/+$/,'');
  if(!url)return {status:'away'};
  if(brainIsCloud()){
@@ -14313,6 +14316,7 @@ function pipRenderMaiLine(){
 // and are stripped from backups and exports like the flat fields.
 const BRIDGE_PRESETS={
  mypc:{endpoint:'',model:'',steps:'',keyUrl:'',keyLabel:''},
+ local:{endpoint:'',model:'',steps:'',keyUrl:'',keyLabel:''},
  gemini:{endpoint:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-3.5-flash-lite',keyUrl:'https://aistudio.google.com/apikey',keyLabel:'Get a free key',steps:['Tap Get a free key (opens Google AI Studio).','Sign in with Google, tap Create API key.','Copy the key and paste it below.'],note:'This preset uses Flash-Lite because its free daily allowance is much larger than regular Flash\u2019s. Free limits change and aren\u2019t guaranteed — the exact numbers live on the AI Studio rate-limit page. When a limit hits, PiP carries on with his built-in brain.',termsNote:'On Google\u2019s free tier, Google may use what you send to improve its models.'},
  openrouter:{endpoint:'https://openrouter.ai/api/v1',model:'meta-llama/llama-3.3-70b-instruct:free',keyUrl:'https://openrouter.ai/keys',keyLabel:'Get a free key',steps:['Tap Get a free key (opens OpenRouter).','Create an account, open Keys, create a key.','Paste it below. Free models end in :free.']},
  groq:{endpoint:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',keyUrl:'https://console.groq.com/keys',keyLabel:'Get a free key',steps:['Tap Get a free key (opens Groq Console).','Create an account, open API Keys, create one.','Paste it below.']},
@@ -14322,7 +14326,7 @@ const BRIDGE_DEFAULT_ENDPOINTS={mypc:'',gemini:BRIDGE_PRESETS.gemini.endpoint,op
 function bridgeSlotSave(){
  if(!settings.bridgeSlots||typeof settings.bridgeSlots!=='object')settings.bridgeSlots={};
  const prev=settings.bridgeSlots[brainProvider()]||{};
- settings.bridgeSlots[brainProvider()]={url:String(settings.bridgeUrl||''),model:String(settings.bridgeModel||''),key:String(settings.bridgeKey||''),token:String(settings.bridgeToken||''),modelEdited:!!prev.modelEdited};
+ settings.bridgeSlots[brainProvider()]={url:String(settings.bridgeUrl||''),model:String(settings.bridgeModel||''),key:String(settings.bridgeKey||''),token:String(settings.bridgeToken||''),modelEdited:!!prev.modelEdited,localTier:String(settings.localTier||'M'),localCachedTier:String(settings.localCachedTier||'')};
 }
 function bridgeMarkModelEdited(){
  try{
@@ -14355,10 +14359,12 @@ function bridgeSlotLoad(prov){
  settings.bridgeModel=sl?String(sl.model||''):pre.model;
  settings.bridgeKey=sl?String(sl.key||''):'';
  settings.bridgeToken=sl?String(sl.token||''):'';
+ if(prov==='local'&&sl){if(sl.localTier)settings.localTier=String(sl.localTier);if(sl.localCachedTier!=null)settings.localCachedTier=String(sl.localCachedTier||'')}
 }
 function bridgeRenderSteps(){
  const box=document.getElementById('bridgeSteps');if(!box)return;
  const prov=brainProvider(),pre=BRIDGE_PRESETS[prov];
+ if(prov==='local'){box.hidden=true;box.innerHTML='';return}
  if(prov==='mypc'){
   box.hidden=false;
   box.innerHTML='<ol><li>Run the bridge on your PC (it serves this app\u2019s brain contract).</li><li>Scan its pairing QR below, or type the endpoint and pairing token.</li><li>Tap Test connection.</li></ol><p>mAI on your PC is the private, unlimited path — nothing leaves your network.</p>';
@@ -14382,9 +14388,14 @@ function bridgeRenderFields(){
  const bm=document.getElementById('setBridgeModel');if(bm&&bm.value!==String(settings.bridgeModel||''))bm.value=settings.bridgeModel||'';
  const bk=document.getElementById('setBridgeKey');if(bk&&bk.value!==String(settings.bridgeKey||''))bk.value=settings.bridgeKey||'';
  const bt=document.getElementById('setBridgeToken');if(bt&&bt.value!==String(settings.bridgeToken||''))bt.value=settings.bridgeToken||'';
- const kf=document.getElementById('bridgeKeyField');if(kf)kf.style.display=prov==='mypc'?'none':'';
+ const kf=document.getElementById('bridgeKeyField');if(kf)kf.style.display=(prov==='mypc'||prov==='local')?'none':'';
  const tf=document.getElementById('bridgeTokenField');if(tf)tf.style.display=prov==='mypc'?'':'none';
- const pn=document.getElementById('bridgePrivacyNote');if(pn)pn.hidden=prov==='mypc';
+ const uf=document.getElementById('bridgeUrlField');if(uf)uf.style.display=prov==='local'?'none':'';
+ const mf=document.getElementById('bridgeModelField');if(mf)mf.style.display=prov==='local'?'none':'';
+ const qb2=document.getElementById('bridgeQrBtn');if(qb2)qb2.style.display=prov==='local'?'none':'';
+ const lp=document.getElementById('localBrainPanel');if(lp)lp.hidden=prov!=='local';
+ if(prov==='local'){try{localRenderPanel()}catch(e){}}
+ const pn=document.getElementById('bridgePrivacyNote');if(pn)pn.hidden=prov==='mypc'||prov==='local';
  if(bu)bu.placeholder=prov==='gemini'?BRIDGE_PRESETS.gemini.endpoint:prov==='openrouter'?BRIDGE_PRESETS.openrouter.endpoint:prov==='groq'?BRIDGE_PRESETS.groq.endpoint:prov==='other'?'https://your-provider.example/v1':'http://100.x.x.x:8799';
  bridgeRenderSteps();
  const pp=document.getElementById('promptPackLine');if(pp&&!pipPromptPack)pp.textContent='Prompt pack: '+pipPromptVersion()+' — PiP\u2019s persona and rules, sent with every brain request.';
@@ -14409,6 +14420,7 @@ async function bridgeChatProbe(){
 }
 async function bridgeTest(){
  const line=document.getElementById('bridgeTestLine');
+ if(brainIsLocal()){localTestBrain();return}
  if(!String(settings.bridgeUrl||'').trim()){if(line)line.textContent='Add an endpoint first — type one above, or scan a pairing QR.';return}
  if(brainIsCloud()&&!String(settings.bridgeModel||'').trim()){if(line)line.textContent='Add a model name first — the preset\u2019s free default is a good start.';return}
  if(brainIsCloud()&&!brainCred()){if(line)line.textContent='Paste your key first — the steps above walk you through getting a free one.';return}
@@ -14436,6 +14448,217 @@ async function bridgeTest(){
  if(ok){settings.bridgeTestedOk=true;saveState();maiState={status:'ready',at:Date.now()};if(line)line.textContent='Connected — '+brainName()+' answered in '+secs+'s'+(String(settings.bridgeModel||'').trim()?' ('+String(settings.bridgeModel).trim()+')':'')+'.'}
  else{settings.bridgeTestedOk=false;saveState();if(line)line.textContent='It answered the health check but not the chat probe — PiP still works.'}
  pipApplySettings();pipRenderMaiLine();
+}
+// ---------- Push 2.6.0 — "On this phone": on-device local model ----------
+// WebLLM (@mlc-ai/web-llm 0.2.89) runs the model entirely on the
+// device over WebGPU — nothing leaves the phone. Engine setup
+// mirrors the on-device spike: context_window_size 2048, device-
+// lost capture, ONE auto engine-reload + retry on device loss,
+// Qwen3 /no_think handling + think-block stripping, max_tokens
+// capped at 300 for chat replies. Model files download once via
+// WebLLM's cache (Cache API) and work offline after.
+const LOCAL_TIERS={
+ S:{id:'Llama-3.2-1B-Instruct-q4f16_1-MLC',label:'Small (Tier S)',size:'~0.7 GB',gb:'0.7',desc:'Fast and light. Works on most phones; answers are simple.'},
+ M:{id:'Qwen3-4B-q4f16_1-MLC',label:'Medium (Tier M)',size:'~2.3 GB',gb:'2.3',desc:'The sweet spot for newer phones. Better answers, still quick.'},
+ MFP:{id:'Qwen3-4B-q4f32_1-MLC',label:'Medium, compatibility (Tier M fp32)',size:'~3.2 GB',gb:'3.2',desc:'Try this if Medium fails to start on your phone.'}
+};
+const WEBLLM_CDN='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+let localEngine=null,localEngineTier='',localDeviceLost=null,localBusy=false,localModulePromise=null;
+function localTierKey(){return LOCAL_TIERS[settings.localTier]?settings.localTier:'M'}
+function localTier(){return LOCAL_TIERS[localTierKey()]}
+function localWebGPU(){try{return typeof navigator!=='undefined'&&'gpu' in navigator}catch(e){return false}}
+function localModelReady(){return !!settings.localCachedTier&&settings.localCachedTier===localTierKey()}
+function localIsQwen(){return localTier().id.indexOf('Qwen3')===0}
+function localLoadModule(){
+ if(window.WebLLM&&(window.WebLLM.CreateMLCEngine||window.WebLLM.createMLCEngine))return Promise.resolve(window.WebLLM);
+ if(localModulePromise)return localModulePromise;
+ localModulePromise=import(WEBLLM_CDN).then(m=>{window.WebLLM=m;return m}).catch(e=>{localModulePromise=null;throw e});
+ return localModulePromise;
+}
+function localClassifyError(e){
+ const msg=String((e&&(e.message||e.reason))||e||'').toLowerCase();
+ if(localDeviceLost||msg.indexOf('device lost')>-1||msg.indexOf('device was lost')>-1||msg.indexOf('devicelost')>-1||msg.indexOf('device_removed')>-1)return 'devicelost';
+ return 'away';
+}
+const LOCAL_DEVICE_LOST_MSG='This phone\u2019s graphics driver stopped the model. Try the compatibility tier, or PiP\u2019s built-in brain.';
+async function localCreateEngine(onProgress){
+ const mod=await localLoadModule();
+ const create=mod.CreateMLCEngine||mod.createMLCEngine;
+ if(!create)throw new Error('WebLLM unavailable');
+ localDeviceLost=null;
+ const tier=localTier();
+ const engine=await create(tier.id,{initProgressCallback:onProgress||function(){},logLevel:'SILENT'},{context_window_size:2048});
+ try{
+  const dev=engine&&(engine.device||(engine.mlcrEngine&&engine.mlcrEngine.device));
+  if(dev&&dev.lost&&typeof dev.lost.then==='function')dev.lost.then(info=>{localDeviceLost=info||{reason:'lost'};localEngine=null;localEngineTier=''});
+ }catch(e){}
+ localEngine=engine;localEngineTier=localTierKey();
+ return engine;
+}
+async function localEnsureEngine(onProgress){
+ if(localEngine&&localEngineTier===localTierKey())return localEngine;
+ if(localEngine)await localUnloadEngine();
+ return localCreateEngine(onProgress);
+}
+async function localUnloadEngine(){
+ const eng=localEngine;localEngine=null;localEngineTier='';
+ if(eng){try{await eng.unload()}catch(e){}}
+}
+function localStripThink(text){
+ return String(text||'').replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/<think>[\s\S]*$/i,'').trim();
+}
+async function localGenerateOnce(messages,probeOnly){
+ const engine=await localEnsureEngine();
+ const msgs=messages.map(m=>({role:m.role,content:String(m.content||'')}));
+ if(localIsQwen()&&msgs.length){const last=msgs[msgs.length-1];if(last.role==='user'&&last.content.indexOf('/no_think')<0)last.content=last.content+' /no_think'}
+ const completion=await engine.chat.completions.create({messages:msgs,temperature:probeOnly?0:0.6,max_tokens:probeOnly?16:300});
+ const content=completion&&completion.choices&&completion.choices[0]&&completion.choices[0].message?completion.choices[0].message.content:'';
+ const text=localStripThink(content);
+ if(!text)throw new Error('empty reply');
+ return text;
+}
+async function localGenerate(messages,probeOnly){
+ try{return await localGenerateOnce(messages,probeOnly)}
+ catch(e){
+  if(localClassifyError(e)!=='devicelost')throw e;
+  // One auto engine-reload + retry on device loss (spike rule).
+  await localUnloadEngine();localDeviceLost=null;
+  return await localGenerateOnce(messages,probeOnly);
+ }
+}
+function localSplitActions(content){
+ let text=String(content||'').trim(),actions=[];
+ const m=text.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/i)||text.match(/(\{\s*"actions"\s*:\s*\[[\s\S]*?\]\s*\})\s*$/);
+ if(m){try{const aj=JSON.parse(m[1]);if(aj&&Array.isArray(aj.actions))actions=aj.actions}catch(e){actions=[]}text=text.replace(m[0],'').trim()}
+ return {text:text||'…',actions:actions};
+}
+async function pipAskLocal(text){
+ await pipLoadPromptPack();
+ let res=null;
+ try{
+  const raw=await localGenerate([{role:'system',content:pipBrainSystem()},{role:'user',content:String(text||'')}],false);
+  res=localSplitActions(raw);
+ }catch(e){
+  maiState={status:'away',at:Date.now()};renderPipSessionBits();pipRenderMaiLine();
+  pipPost('pip','The on-phone model couldn\u2019t answer — PiP\u2019s built-in brain handled it.',{kind:'away'});
+  const fb=pipRespond(text);
+  pipPost('pip',fb?fb.text:pipSay('fallback',{}),fb&&fb.card?{card:fb.card}:null);
+  return;
+ }
+ maiState={status:'ready',at:Date.now()};renderPipSessionBits();pipRenderMaiLine();
+ pipPost('pip',res.text);
+ (res.actions||[]).forEach(a=>{
+  if(!a||a.productId==null)return;
+  if(['add','extra','open'].indexOf(a.type)<0)return;
+  const found=pipFindCardById(a.productId,a.subType);
+  if(!found)return; // invalid productId: dropped silently, reply kept
+  if(a.type==='add'||a.type==='extra')found._preset=a.type;
+  pipPost('pip',(a.label||'Proposed action:'),{card:found,kind:'proposal'});
+  if(a.type==='open')openSearchCard(found.catId,found.groupId,found.productId,found.subType,found.setName||'');
+ });
+}
+async function localTestBrain(){
+ const line=document.getElementById('bridgeTestLine');
+ if(!localWebGPU()){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='This browser can\u2019t run on-device models (no WebGPU). PiP\u2019s built-in brain still works.';pipApplySettings();return}
+ if(!localModelReady()){if(line)line.textContent='Download the model first — the button is right above.';return}
+ if(line)line.textContent='Loading the on-phone model…';
+ const t0=performance.now();
+ try{
+  await localEnsureEngine(r=>localProgressRender(r));
+  const txt=await localGenerate([{role:'user',content:'Reply with the word ready'}],true);
+  const secs=((performance.now()-t0)/1000).toFixed(1);
+  if(txt){settings.bridgeTestedOk=true;saveState();maiState={status:'ready',at:Date.now()};if(line)line.textContent='It works — replied in '+secs+'s. PiP can use this brain.'}
+  else{settings.bridgeTestedOk=false;saveState();if(line)line.textContent='The model started but didn\u2019t answer — PiP still works.'}
+ }catch(e){
+  settings.bridgeTestedOk=false;saveState();
+  if(line)line.textContent=localClassifyError(e)==='devicelost'?LOCAL_DEVICE_LOST_MSG:'Couldn\u2019t start the on-phone model — PiP still works. Check your connection for the first download, then try again.';
+ }
+ localProgressHide();
+ pipApplySettings();pipRenderMaiLine();
+}
+function localProgressRender(report){
+ const wrap=document.getElementById('localProgressWrap'),bar=document.getElementById('localProgressBar'),txt=document.getElementById('localProgressText');
+ if(!wrap||!report)return;
+ wrap.hidden=false;
+ const p=(typeof report.progress==='number')?report.progress:0;
+ if(bar)bar.style.width=Math.round(p*100)+'%';
+ if(txt){
+  const total=localTier().gb;
+  const mbDone=(parseFloat(total)*1024*p);
+  txt.textContent=(report.text?String(report.text)+' — ':'')+(mbDone>=1024?(mbDone/1024).toFixed(2)+' GB':Math.round(mbDone)+' MB')+' of '+total+' GB · '+Math.round(p*100)+'%';
+ }
+}
+function localProgressHide(){const wrap=document.getElementById('localProgressWrap');if(wrap)wrap.hidden=true}
+async function localDownload(){
+ if(localBusy)return;
+ const line=document.getElementById('bridgeTestLine');
+ if(!localWebGPU()){if(line)line.textContent='This browser can\u2019t run on-device models (no WebGPU). PiP\u2019s built-in brain still works.';return}
+ localBusy=true;
+ const btn=document.getElementById('localDownloadBtn');if(btn)btn.disabled=true;
+ if(line)line.textContent='Downloading '+localTier().label+' — this happens once.';
+ try{
+  await localUnloadEngine();
+  await localCreateEngine(r=>localProgressRender(r));
+  settings.localCachedTier=localTierKey();settings.bridgeTestedOk=false;
+  try{bridgeSlotSave()}catch(e){}
+  saveState();
+  if(line)line.textContent='Downloaded — now tap Test connection to check it on this phone.';
+ }catch(e){
+  if(line)line.textContent=localClassifyError(e)==='devicelost'?LOCAL_DEVICE_LOST_MSG:'The download didn\u2019t finish — check your connection and try again. PiP still works.';
+ }
+ localBusy=false;if(btn)btn.disabled=false;
+ localProgressHide();
+ try{localRenderPanel()}catch(err){}
+ pipApplySettings();
+}
+async function localRemove(){
+ if(localBusy)return;
+ localBusy=true;
+ try{
+  await localUnloadEngine();
+  const mod=await localLoadModule().catch(()=>null);
+  const tierId=LOCAL_TIERS[settings.localCachedTier]?LOCAL_TIERS[settings.localCachedTier].id:localTier().id;
+  if(mod){
+   try{if(typeof mod.deleteModelInCache==='function')await mod.deleteModelInCache(tierId)}catch(e){}
+   try{if(typeof mod.deleteModelAllInfoInCache==='function')await mod.deleteModelAllInfoInCache(tierId)}catch(e){}
+  }
+  try{if(window.caches){const keys=await caches.keys();for(const k of keys){if(k.indexOf('webllm')>-1||k.indexOf('mlc')>-1)await caches.delete(k)}}}catch(e){}
+ }catch(e){}
+ settings.localCachedTier='';settings.bridgeTestedOk=false;
+ try{bridgeSlotSave()}catch(e){}
+ saveState();localBusy=false;
+ const line=document.getElementById('bridgeTestLine');if(line)line.textContent='Model removed from this device.';
+ try{localRenderPanel()}catch(err){}
+ pipApplySettings();
+ toast('On-phone model removed.');
+}
+function localRenderPanel(){
+ const cards=document.getElementById('localTierCards');if(!cards)return;
+ const sel=localTierKey();
+ cards.innerHTML=Object.keys(LOCAL_TIERS).map(k=>{const t=LOCAL_TIERS[k];return '<label class="toggle"><input type="radio" name="localTier" value="'+k+'"'+(k===sel?' checked':'')+'><span><b>'+esc(t.label)+' — '+esc(t.id)+'</b><small>'+esc(t.size)+' download · '+esc(t.desc)+'</small></span></label>'}).join('');
+ cards.querySelectorAll('input[name="localTier"]').forEach(r=>{r.onchange=()=>{if(!r.checked)return;settings.localTier=r.value;settings.bridgeTestedOk=false;try{bridgeSlotSave()}catch(e){}saveState();localUnloadEngine();localRenderPanel();pipApplySettings()}});
+ const note=document.getElementById('localDeviceNote');
+ if(note){
+  const bits=[];
+  if(!localWebGPU())bits.push('This browser can\u2019t run on-device models (no WebGPU). PiP\u2019s built-in brain still works.');
+  else{
+   const dm=(typeof navigator!=='undefined'&&navigator.deviceMemory)?navigator.deviceMemory:0;
+   if(dm&&dm<4)bits.push('This phone reports limited memory — Small is the safer pick here.');
+   const ua=String((typeof navigator!=='undefined'&&navigator.userAgent)||'');
+   if(/iphone|ipad|ipod/i.test(ua)&&(sel==='M'||sel==='MFP'))bits.push('On iPhone, Medium can close the tab on some models — Small is safer.');
+  }
+  note.textContent=bits.join(' ');
+  note.style.display=bits.length?'':'none';
+ }
+ const cache=document.getElementById('localCacheLine');
+ if(cache){
+  if(settings.localCachedTier&&LOCAL_TIERS[settings.localCachedTier]){
+   const ct=LOCAL_TIERS[settings.localCachedTier];
+   cache.textContent='Downloaded ✓ · '+ct.gb+' GB on this device ('+ct.label+')'+(settings.localCachedTier===sel?'':' — pick Download to get the selected size.');
+  }else cache.textContent='Not downloaded yet on this device.';
+ }
+ const rb=document.getElementById('localRemoveBtn');if(rb)rb.hidden=!settings.localCachedTier;
+ const db=document.getElementById('localDownloadBtn');if(db){db.disabled=!localWebGPU()||localBusy;db.textContent=localModelReady()?'Download model (already on this device)':'Download model'}
 }
 // Pairing QR: decode with the browser's own detector first, then
 // the shipped ZXing reader (a dedicated QR reader — the sealed
@@ -14557,6 +14780,7 @@ async function pipAskCloud(text){
  });
 }
 async function pipAskMai(text){
+ if(brainIsLocal()){pipAskLocal(text);return}
  if(brainIsCloud()){pipAskCloud(text);return}
  const h=await maiHealth();
  maiState={status:h.status,at:Date.now(),trio:h.trio||null};
@@ -14755,7 +14979,7 @@ function pipRenderStorage(){
  if(on)on.onchange=e=>{settings.companionOn=e.target.checked;saveState();pipApplySettings();if(!settings.companionOn&&currentPanel==='pip')navigateTo('home');toast(settings.companionOn?'PiP is on.':'PiP is off — no companion anywhere, no companion calls.')};
  const pres=document.getElementById('setCompanionPresence');
  if(pres)pres.onchange=e=>{
-  if(e.target.value==='brain'&&!brainConfigComplete()){toast('Set the brain up under Advanced first — provider, endpoint, and its '+(brainProvider()==='mypc'?'pairing token':'key')+'.');pres.value='pip';return}
+  if(e.target.value==='brain'&&!brainConfigComplete()){toast(brainIsLocal()?'Download the on-phone model under Advanced first.':'Set the brain up under Advanced first — provider, endpoint, and its '+(brainProvider()==='mypc'?'pairing token':'key')+'.');pres.value='pip';return}
   if(e.target.value==='brain'&&settings.bridgeTestedOk!==true){toast('Tap Test connection under Advanced first — the brain joins the picker once a test passes.');pres.value='pip';return}
   settings.companionPresence=e.target.value;saveState();maiNoteShown='';pipApplySettings();
   if(settings.companionPresence==='brain')pipMaiHealthCheck(true);
@@ -14773,6 +14997,7 @@ function pipRenderStorage(){
   // outgoing provider's fields, load the incoming provider's
   // (or its prefilled free defaults on first visit).
   bridgeSlotSave();
+  if(prev==='local'&&next!=='local'){try{localUnloadEngine()}catch(e){}}
   settings.bridgeProvider=next;
   bridgeSlotLoad(next);
   bridgeFieldEdited();
@@ -14782,6 +15007,8 @@ function pipRenderStorage(){
  const bk=document.getElementById('setBridgeKey');if(bk)bk.onchange=e=>{settings.bridgeKey=e.target.value.trim();bridgeFieldEdited()};
  const bm=document.getElementById('setBridgeModel');if(bm)bm.onchange=e=>{settings.bridgeModel=e.target.value.trim();bridgeMarkModelEdited();bridgeFieldEdited()};
  const tb=document.getElementById('bridgeTestBtn');if(tb)tb.onclick=()=>bridgeTest();
+ const ldb=document.getElementById('localDownloadBtn');if(ldb)ldb.onclick=()=>localDownload();
+ const lrb=document.getElementById('localRemoveBtn');if(lrb)lrb.onclick=()=>localRemove();
  const qb=document.getElementById('bridgeQrBtn');if(qb)qb.onclick=()=>bridgeQrStart();
  const qc=document.getElementById('bridgeQrCancel');if(qc)qc.onclick=()=>{bridgeQrStop();const v=document.getElementById('bridgeQrView');if(v)v.hidden=true};
  const qp=document.getElementById('bridgeQrPhotoBtn');if(qp)qp.onclick=()=>{const v=document.getElementById('bridgeQrView');if(v)v.hidden=false;const f=document.getElementById('bridgeQrFile');if(f)f.click()};
@@ -16041,33 +16268,50 @@ function renderProtection(){
  box.innerHTML='<div class="trade-list">'+list.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+'</span><span class="tr-meta">'+money(r.price)+(r.foil?' · foil':'')+(r.hit&&r.price<2?' · hit':'')+(r.subType?' · '+esc(shortPrinting(r.subType)):'')+'</span></div><button type="button" class="btn small primary" data-sleevenow="'+r.itemId+'">Sleeved ✓</button></div>').join('')+'</div>';
  box.querySelectorAll('[data-sleevenow]').forEach(b=>b.onclick=()=>{const it=items.find(i=>i.id===+b.dataset.sleevenow);if(it){it.sleeved=true;saveState();renderProtection();toast('Marked sleeved.')}});
 }
-// ================= Push 2.0.0 — Free alert sources =================
-// Push 2.4.9: two tiers — "Ones I use" (linked, Tier 1) and
-// "Others out there" (named only, no links, Tier 2).
-const SOURCE_ROWS_REC=[
- {name:'Pokemon Restocks and Alerts',url:'https://discord.gg/pkmnalerts',sub:'Free · big free restock server with state channels'},
- {name:'Poke RestockR',url:'https://discord.gg/pokemon-restock-alerts',sub:'Free tier · paid tiers are personal subscriptions'},
- {name:'PKMNTCGDeals',url:'https://discord.com/servers/pkmntcgdeals-752692218245939223',sub:'Free · deals at or below MSRP and restock chatter'}
+// ================= Push 2.6.0 — Sources =================
+// Three plainly-recommended categories: news, alert services,
+// pages to follow. No first-person-usage framing anywhere.
+// Alert-service safety labels stay verbatim; the named-only
+// services carry no links (no verified public invites on record).
+const SOURCE_ROWS_NEWS=[
+ {name:'PokéBeach',url:'https://www.pokebeach.com/',sub:'Daily Pokémon TCG news: set reveals, product lineups, release dates.'},
+ {name:'Serebii',url:'https://www.serebii.net/',sub:'Fast Pokémon news across the TCG, games, and anime.'},
+ {name:'Pokémon.com news',url:'https://www.pokemon.com/us/news',sub:'Official announcements and product releases from The Pokémon Company.'},
+ {name:'TCGplayer News',url:'https://www.tcgplayer.com/content/topics/news',sub:'Market reporting and set coverage across trading card games.'},
+ {name:'TCGplayer Pokémon articles',url:'https://www.tcgplayer.com/content/pokemon/articles',sub:'Pokémon price trends, buyer\u2019s guides, and deck coverage.'}
 ];
-const SOURCE_ROWS_ALSO=[
- {name:'PokePings',url:'https://discord.gg/pokemonrestocks',sub:'Free tier · Premium exists for instant alerts — a paid tier is a personal subscription'},
- {name:'CCN',url:'https://discord.gg/ccnusa',sub:'Paid service · personal use only — do not forward pings'},
- {name:'TCG Notify',url:'https://discord.gg/tcgnotify',sub:'Personal use only — do not forward pings'}
+const SOURCE_ROWS_REC=[
+ {name:'Pokemon Restocks and Alerts',url:'https://discord.gg/pkmnalerts',sub:'Free · large restock-alert community.'},
+ {name:'Poke RestockR',url:'https://discord.gg/pokemon-restock-alerts',sub:'Free tier · premium paid tiers available.'},
+ {name:'PKMNTCGDeals',url:'https://discord.com/servers/pkmntcgdeals-752692218245939223',sub:'Free · deals and restock alerts.'},
+ {name:'PokePings',url:'https://discord.gg/pokemonrestocks',sub:'Limited free tier · Premium paid service for instant alerts · personal use only — do not forward pings.'},
+ {name:'CCN',url:'https://discord.gg/ccnusa',sub:'Premium paid service · personal use only — do not forward pings.'},
+ {name:'TCG Notify',url:'https://discord.gg/tcgnotify',sub:'Free · personal use only — do not forward pings.'}
 ];
 const SOURCE_ROWS_OTHERS=[
- {name:'TrackaLacker',sub:'Free restock tracker with a website, apps, and a Discord; follow single products for alerts.'},
- {name:'Restockd',sub:'Free restock app with a Discord; push alerts for specific products.'},
- {name:'PokeNotify',sub:'Paid alert app with a Discord; covers several countries.'},
- {name:'Poke Alerts',sub:'Paid alert app with a Discord; trial offered.'},
- {name:'Shiny Town',sub:'Paid community mixing restock alerts with a buy/sell/trade marketplace.'}
+ {name:'TrackaLacker',sub:'Free alerts · optional premium paid tiers.'},
+ {name:'Restockd',sub:'Free.'},
+ {name:'PokeNotify',sub:'Free app · optional premium paid subscription.'},
+ {name:'Poke Alerts',sub:'Premium paid service · 3-day trial.'},
+ {name:'Shiny Town',sub:'Premium paid service.'}
+];
+const SOURCE_ROWS_FOLLOW=[
+ {name:'Pokémon TCG on X',url:'https://x.com/PokemonTCG',sub:'X · @PokemonTCG — Official TCG announcements and reveals.'},
+ {name:'Pokémon on X',url:'https://x.com/Pokemon',sub:'X · @Pokemon — Official Pokémon news across games and TCG.'},
+ {name:'Pokémon TCG on Instagram',url:'https://www.instagram.com/pokemontcg/',sub:'Instagram · @pokemontcg — Official card reveals and product photos.'},
+ {name:'Pokémon on Instagram',url:'https://www.instagram.com/pokemon/',sub:'Instagram · @pokemon — Official Pokémon updates.'},
+ {name:'Serebii on X',url:'https://x.com/SerebiiNet',sub:'X · @SerebiiNet — News updates as they land.'},
+ {name:'TCGplayer on Instagram',url:'https://www.instagram.com/tcgplayer_com/',sub:'Instagram · @tcgplayer_com — Market snapshots and set coverage.'},
+ {name:'Pokémon on YouTube',url:'https://www.youtube.com/@pokemon',sub:'YouTube · @pokemon — Official trailers, reveals, and event streams.'}
 ];
 function renderSources(){
- const rec=document.getElementById('sourcesRec'),full=document.getElementById('sourcesFull'),others=document.getElementById('sourcesOthers');if(!rec||!full)return;
- const row=r=>'<div class="src-row"><div class="src-main"><span class="src-name">'+esc(r.name)+'</span><span class="src-sub">'+esc(r.sub)+'</span></div><a href="'+esc(r.url)+'" target="_blank" rel="noopener">Join ↗</a></div>';
+ const news=document.getElementById('sourcesNews'),rec=document.getElementById('sourcesRec'),full=document.getElementById('sourcesFull'),follow=document.getElementById('sourcesFollow');if(!rec||!full)return;
+ const linkRow=(r,btn)=>'<div class="src-row"><div class="src-main"><span class="src-name">'+esc(r.name)+'</span><span class="src-sub">'+esc(r.sub)+'</span></div><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+btn+'</a></div>';
  const plainRow=r=>'<div class="src-row"><div class="src-main"><span class="src-name">'+esc(r.name)+'</span><span class="src-sub">'+esc(r.sub)+'</span></div></div>';
- rec.innerHTML=SOURCE_ROWS_REC.map(row).join('');
- full.innerHTML=SOURCE_ROWS_ALSO.map(row).join('');
- if(others)others.innerHTML=SOURCE_ROWS_OTHERS.map(plainRow).join('');
+ if(news)news.innerHTML=SOURCE_ROWS_NEWS.map(r=>linkRow(r,'Visit ↗')).join('');
+ rec.innerHTML=SOURCE_ROWS_REC.map(r=>linkRow(r,'Join ↗')).join('');
+ full.innerHTML=SOURCE_ROWS_OTHERS.map(plainRow).join('');
+ if(follow)follow.innerHTML=SOURCE_ROWS_FOLLOW.map(r=>linkRow(r,'Follow ↗')).join('');
 }
 // ================= Push 2.0.1 — Squad pings, wired for real (FCM) =================
 // The mai-pings Worker is FCM-based: this device holds an FCM
