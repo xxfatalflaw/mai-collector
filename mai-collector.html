@@ -2049,7 +2049,7 @@ dialog .in{scroll-padding-bottom:24px}
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.6 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.7 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -13561,7 +13561,7 @@ function pipRenderMaiLine(){
 // and are stripped from backups and exports like the flat fields.
 const BRIDGE_PRESETS={
  mypc:{endpoint:'',model:'',steps:'',keyUrl:'',keyLabel:''},
- gemini:{endpoint:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-2.0-flash',keyUrl:'https://aistudio.google.com/apikey',keyLabel:'Get a free key',steps:['Tap Get a free key (opens Google AI Studio).','Sign in with Google, tap Create API key.','Copy the key and paste it below.']},
+ gemini:{endpoint:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-3.5-flash-lite',keyUrl:'https://aistudio.google.com/apikey',keyLabel:'Get a free key',steps:['Tap Get a free key (opens Google AI Studio).','Sign in with Google, tap Create API key.','Copy the key and paste it below.'],note:'This preset uses Flash-Lite because its free daily allowance is much larger than regular Flash\u2019s. Free limits change and aren\u2019t guaranteed — the exact numbers live on the AI Studio rate-limit page. When a limit hits, PiP carries on with his built-in brain.',termsNote:'On Google\u2019s free tier, Google may use what you send to improve its models.'},
  openrouter:{endpoint:'https://openrouter.ai/api/v1',model:'meta-llama/llama-3.3-70b-instruct:free',keyUrl:'https://openrouter.ai/keys',keyLabel:'Get a free key',steps:['Tap Get a free key (opens OpenRouter).','Create an account, open Keys, create a key.','Paste it below. Free models end in :free.']},
  groq:{endpoint:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',keyUrl:'https://console.groq.com/keys',keyLabel:'Get a free key',steps:['Tap Get a free key (opens Groq Console).','Create an account, open API Keys, create one.','Paste it below.']},
  other:{endpoint:'',model:'',steps:'',keyUrl:'',keyLabel:''}
@@ -13569,7 +13569,32 @@ const BRIDGE_PRESETS={
 const BRIDGE_DEFAULT_ENDPOINTS={mypc:'',gemini:BRIDGE_PRESETS.gemini.endpoint,openrouter:BRIDGE_PRESETS.openrouter.endpoint,groq:BRIDGE_PRESETS.groq.endpoint,other:''};
 function bridgeSlotSave(){
  if(!settings.bridgeSlots||typeof settings.bridgeSlots!=='object')settings.bridgeSlots={};
- settings.bridgeSlots[brainProvider()]={url:String(settings.bridgeUrl||''),model:String(settings.bridgeModel||''),key:String(settings.bridgeKey||''),token:String(settings.bridgeToken||'')};
+ const prev=settings.bridgeSlots[brainProvider()]||{};
+ settings.bridgeSlots[brainProvider()]={url:String(settings.bridgeUrl||''),model:String(settings.bridgeModel||''),key:String(settings.bridgeKey||''),token:String(settings.bridgeToken||''),modelEdited:!!prev.modelEdited};
+}
+function bridgeMarkModelEdited(){
+ try{
+  if(!settings.bridgeSlots||typeof settings.bridgeSlots!=='object')settings.bridgeSlots={};
+  const prov=brainProvider();
+  if(!settings.bridgeSlots[prov]||typeof settings.bridgeSlots[prov]!=='object')settings.bridgeSlots[prov]={};
+  settings.bridgeSlots[prov].modelEdited=true;
+ }catch(e){}
+}
+// Push 2.3.7: the Gemini preset's default model moved from
+// gemini-2.0-flash to gemini-3.5-flash-lite (Flash-Lite's free
+// daily allowance is far larger). A saved Gemini slot still
+// holding the OLD default — and never edited by the user —
+// follows the preset; a model name the user typed (or a pairing
+// QR supplied) is never overwritten.
+function migrateGeminiModelDefault(){
+ const OLD='gemini-2.0-flash',NEW=BRIDGE_PRESETS.gemini.model;
+ let changed=false;
+ try{
+  const sl=(settings.bridgeSlots&&settings.bridgeSlots.gemini)||null;
+  if(sl&&String(sl.model||'')===OLD&&!sl.modelEdited){sl.model=NEW;changed=true}
+  if(brainProvider()==='gemini'&&String(settings.bridgeModel||'')===OLD&&!(sl&&sl.modelEdited)){settings.bridgeModel=NEW;changed=true}
+ }catch(e){}
+ if(changed)saveState();
 }
 function bridgeSlotLoad(prov){
  const sl=(settings.bridgeSlots&&settings.bridgeSlots[prov])||null;
@@ -13595,7 +13620,8 @@ function bridgeRenderSteps(){
  box.hidden=false;
  box.innerHTML='<ol>'+pre.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'
   +'<a class="btn primary" href="'+esc(pre.keyUrl)+'" target="_blank" rel="noopener">'+esc(pre.keyLabel)+'</a>'
-  +'<p>Free tiers have daily limits — when a limit hits, PiP carries on with his built-in brain.</p>';
+  +(pre.note?'<p>'+esc(pre.note)+'</p>':'<p>Free tiers have daily limits — when a limit hits, PiP carries on with his built-in brain.</p>')
+  +(pre.termsNote?'<p>'+esc(pre.termsNote)+'</p>':'');
 }
 function bridgeRenderFields(){
  const prov=brainProvider();
@@ -13695,7 +13721,7 @@ function applyBridgeQr(text){
  const qrProv={pc:'mypc',mypc:'mypc',gemini:'gemini',openrouter:'openrouter',groq:'groq',other:'other',custom:'other'}[String(j.provider||'').trim().toLowerCase()];
  if(qrProv&&qrProv!==brainProvider()){bridgeSlotSave();settings.bridgeProvider=qrProv;bridgeSlotLoad(qrProv)}
  settings.bridgeUrl=String(j.endpoint).trim();
- if(j.model)settings.bridgeModel=String(j.model);
+ if(j.model){settings.bridgeModel=String(j.model);bridgeMarkModelEdited()}
  if(j.key)settings.bridgeKey=String(j.key);
  if(j.token){if(brainProvider()==='mypc')settings.bridgeToken=String(j.token);else settings.bridgeKey=String(j.token)}
  try{bridgeSlotSave()}catch(e){}
@@ -14002,7 +14028,7 @@ function pipRenderStorage(){
  const bu=document.getElementById('setBridgeUrl');if(bu)bu.onchange=e=>{settings.bridgeUrl=e.target.value.trim();bridgeFieldEdited()};
  const bt=document.getElementById('setBridgeToken');if(bt)bt.onchange=e=>{settings.bridgeToken=e.target.value.trim();bridgeFieldEdited()};
  const bk=document.getElementById('setBridgeKey');if(bk)bk.onchange=e=>{settings.bridgeKey=e.target.value.trim();bridgeFieldEdited()};
- const bm=document.getElementById('setBridgeModel');if(bm)bm.onchange=e=>{settings.bridgeModel=e.target.value.trim();bridgeFieldEdited()};
+ const bm=document.getElementById('setBridgeModel');if(bm)bm.onchange=e=>{settings.bridgeModel=e.target.value.trim();bridgeMarkModelEdited();bridgeFieldEdited()};
  const tb=document.getElementById('bridgeTestBtn');if(tb)tb.onclick=()=>bridgeTest();
  const qb=document.getElementById('bridgeQrBtn');if(qb)qb.onclick=()=>bridgeQrStart();
  const qc=document.getElementById('bridgeQrCancel');if(qc)qc.onclick=()=>{bridgeQrStop();const v=document.getElementById('bridgeQrView');if(v)v.hidden=true};
@@ -15315,7 +15341,7 @@ function renderVisiblePanel(){
  ['tracker','sealed','slabs','scan','home','trade','showday'].forEach(p=>{if(p!==currentPanel)panelDirty[p]=true});
 }
 function renderAll(){renderVisiblePanel();updateStats();saveState()}
-loadState();try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
+loadState();try{migrateGeminiModelDefault()}catch(e){}try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
 primeAllCustomSets(); // custom sets are local data — their product lists exist from the first paint, so Home search and totals see them with no set opened
 try{takeDailySnapshot()}catch(e){}
 try{recordPriceHist(items.filter(i=>i&&i.productId!=null).map(i=>({productId:i.productId,subType:i.subType||'',marketPrice:i.price||0})))}catch(e){} // Push 1.8.0: day-one point for every owned printing, from its stored price
