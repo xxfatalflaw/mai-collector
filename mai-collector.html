@@ -1703,11 +1703,96 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 .slab-summary .ss-label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .soldslab-line{font-weight:700;overflow-wrap:anywhere}
 .soldslab-line .net-pos{color:var(--up)}
+/* ============ Push 2.2.0 (SW v54) — Show-day mode ============
+   A card-show companion mode: big type, big tap targets, answers
+   readable at arm's length and tappable one-handed. The text-fit
+   discipline is stricter here, not looser: at 360px with the
+   larger type, names wrap anywhere, flex children shrink
+   (min-width:0), money never truncates, and the big action
+   buttons wrap their labels instead of squeezing them. */
+.sd-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.sd-head .sd-title{font-size:24px;font-weight:800;margin:0;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.sd-exit{min-height:52px;padding:10px 18px;font-size:16.5px;font-weight:800;flex:0 0 auto}
+.sd-dayline{color:var(--muted);font-size:14.5px;margin:-6px 0 12px;overflow-wrap:anywhere}
+.sd-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}
+.sd-nav button{min-height:52px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;padding:8px 4px;min-width:0;overflow-wrap:anywhere}
+.sd-nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sd-bigbtn{display:flex;gap:12px;align-items:center;width:100%;min-height:76px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px;font:inherit;cursor:pointer;text-align:left;margin:0 0 10px}
+.sd-bigbtn:hover{border-color:var(--accent)}
+.sd-bigbtn .sd-bb-main{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.sd-bigbtn .sd-bb-name{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.sd-bigbtn .sd-bb-sub{color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.sd-bigbtn .sd-bb-arrow{flex:0 0 auto;font-size:26px;color:var(--muted)}
+.sd-totals{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.sd-totals .sd-tot{flex:1 1 100px;min-width:0;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 12px;display:grid;gap:1px}
+.sd-tot .sd-tot-label{font-size:12px;font-weight:800;color:var(--muted);overflow-wrap:anywhere}
+.sd-tot .sd-tot-val{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-tot .sd-tot-val.pos{color:var(--up)}
+.sd-tot .sd-tot-val.neg{color:var(--amber)}
+.sd-searchrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.sd-searchrow input{flex:1 1 180px;min-width:0;min-height:58px;font-size:19px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.sd-scanbtn{min-height:58px;padding:10px 20px;font-size:17.5px;font-weight:800;flex:0 0 auto}
+.sd-list{display:grid;gap:8px}
+.sd-row{display:flex;gap:12px;align-items:center;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer;text-align:left;min-width:0}
+.sd-row:hover{border-color:var(--accent)}
+.sd-row.static{cursor:default}
+.sd-row.static:hover{border-color:var(--line)}
+.sd-row .sd-r-main{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.sd-r-name{font-size:17.5px;font-weight:800;overflow-wrap:anywhere}
+.sd-r-num{color:var(--muted);font-weight:700}
+.sd-r-meta{color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.sd-r-own{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.sd-r-vals{flex:0 0 auto;text-align:right;display:grid;gap:1px}
+.sd-r-price{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-r-ask{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-grouphead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:16px 0 8px;min-width:0}
+.sd-grouphead .sd-g-name{font-size:18.5px;font-weight:800;overflow-wrap:anywhere;min-width:0}
+.sd-grouphead .sd-g-meta{color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.sd-grouphead .sd-g-total{margin-left:auto;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px;display:grid;gap:10px;min-width:0}
+.sd-art{width:100%;max-height:300px;object-fit:contain;border-radius:10px;background:var(--card2)}
+.sd-artph{width:100%;height:150px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:var(--muted)}
+.sd-c-name{font-size:23px;font-weight:800;margin:0;overflow-wrap:anywhere}
+.sd-c-set{color:var(--muted);font-size:16px;overflow-wrap:anywhere}
+.sd-c-market{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-c-market small{font-size:14px;color:var(--muted);font-weight:700;white-space:normal;overflow-wrap:anywhere}
+.sd-c-own{font-size:18px;font-weight:800;overflow-wrap:anywhere}
+.sd-c-own .have{color:var(--up)}
+.sd-c-max{font-size:17px;font-weight:800;color:var(--accent2);overflow-wrap:anywhere}
+.sd-field{display:grid;gap:4px;min-width:0}
+.sd-field label{font-size:14px;font-weight:800;color:var(--muted);overflow-wrap:anywhere}
+.sd-field input{min-height:56px;font-size:20px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 14px;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.sd-verdict{font-size:20px;font-weight:800;overflow-wrap:anywhere;min-height:28px}
+.sd-verdict.deal{color:var(--up)}
+.sd-verdict.over{color:var(--amber)}
+.sd-verdict.none{color:var(--muted);font-size:16.5px;font-weight:700}
+.sd-protect{font-size:16.5px;font-weight:700;overflow-wrap:anywhere}
+.sd-actions{display:grid;gap:8px}
+.sd-actions .btn{min-height:60px;font-size:18.5px;font-weight:800;white-space:normal;overflow-wrap:anywhere}
+.sd-done{border:1px solid var(--up);border-radius:12px;background:var(--card2);padding:11px 13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.sd-done .sd-done-txt{flex:1 1 auto;min-width:0;font-size:16.5px;font-weight:700;overflow-wrap:anywhere}
+.sd-done .btn{flex:0 0 auto;min-height:48px;font-size:16px}
+.sd-note{color:var(--muted);font-size:14px;margin:10px 0 0;overflow-wrap:anywhere}
+.sd-confirm{border:1px solid var(--accent);border-radius:14px;background:var(--card2);padding:12px 14px;display:grid;gap:10px;min-width:0}
+.sd-confirm .sd-cf-txt{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.sd-logrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;min-width:0}
+.sd-logrow .sd-l-main{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+.sd-l-kind{font-size:12px;font-weight:800;color:var(--muted);overflow-wrap:anywhere}
+.sd-l-name{font-size:16.5px;font-weight:700;overflow-wrap:anywhere}
+.sd-l-meta{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.sd-l-amt{flex:0 0 auto;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-logrow .btn{flex:0 0 auto;min-height:44px}
+.sd-summary{border:1px solid var(--accent);border-radius:16px;background:var(--card);padding:14px;display:grid;gap:6px;min-width:0;margin-top:14px}
+.sd-summary h3{margin:0;font-size:19px;overflow-wrap:anywhere}
+.sd-summary p{margin:0;font-size:16px;overflow-wrap:anywhere}
+.sd-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sd-btnrow .btn{min-height:52px;font-size:16.5px;font-weight:800;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:380px){.sd-nav{grid-template-columns:repeat(3,1fr)}.sd-c-market{font-size:26px}}
 </style>
 </head>
 <body>
 <button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open the More menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
-<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
+<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
 <div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
 <div class="brand"><div><b>mAI collector</b><span>Scanner runs on this device</span></div></div>
@@ -1728,6 +1813,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="homeMovers" style="margin-bottom:10px"></div>
 <button type="button" id="continueStrip" class="notice continue-card" style="margin-bottom:10px" hidden aria-label="Continue where you left off"></button>
 <div class="hero-card" id="homeYourSets" style="margin-bottom:10px"></div>
+<button type="button" class="hero-card homerow" id="homeShowDayBtn" style="margin-bottom:10px" aria-label="Show day — open the card-show companion mode"><span style="flex:1 1 auto;min-width:0;text-align:left"><b>Show day</b><span style="display:block;color:var(--muted);font-size:12.5px" id="homeShowDaySub">Card-show mode — big type, fast answers, one-handed</span></span><span class="arrow" aria-hidden="true">›</span></button>
 <button type="button" class="search-entry" id="homeSearchEntry" aria-label="Open search — do I own it?"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Do I own it? Search every card…</span></button>
 </section>
 
@@ -1835,6 +1921,12 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div id="tradeBody"></div>
 </section>
 
+<!-- SHOW DAY (Push 2.2.0) -->
+<section class="panel" id="panel-showday">
+<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Show day</span></div>
+<div id="showDayBody"></div>
+</section>
+
 <!-- SETTINGS -->
 <section class="panel" id="panel-settings">
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Settings</span></div>
@@ -1848,7 +1940,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, scan photos, and saved price history. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p><h4 style="margin:14px 0 6px">Estimate history</h4><p style="color:var(--muted);font-size:13px;margin:0" id="estHistLine">Checking…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn danger" id="clearEstHistBtn">Clear estimate history</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Clearing resets the Slabratory’s estimate track record to zero returns — and offers Undo right after. Your slabs, submissions, and sold results stay exactly as they are.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Companion — PiP</h3><label class="toggle"><input type="checkbox" id="setCompanion" checked><span><b>PiP companion</b><small>PiP is this app's own little companion: he works the scanner, files cards (only when you confirm), keeps session totals, and answers collection questions from your data — all on this device. Off = no PiP anywhere and no companion network calls.</small></span></label>
 <div class="two" style="margin-top:12px"><div class="field"><label>Who's in the companion?</label><select id="setCompanionPresence"><option value="pip">PiP — just PiP</option></select></div><div class="field"><label>PiP's chattiness</label><select id="setPipChat"><option value="quiet">Quiet — facts only</option><option value="helpful">Helpful — flags &amp; light reactions</option><option value="entertainer">Entertainer — full pack energy</option></select></div></div>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="pipPresenceNote">PiP is the companion — he runs the scanner, the filing and the counts, all on this device.</p>
@@ -1876,7 +1968,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.1.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.2.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -3327,6 +3419,104 @@ function p21TrackRecord(records){
  });
  return {n:n,gradeRight:gradeRight,valueWithin:valueWithin};
 }
+// ---------- Show-day mode (Push 2.2.0) ----------
+// The verdict a vendor's sticker price earns against the app's
+// market price. Bands are pinned: at least 10% under market is a
+// Deal, at least 10% over is Over market, and anything inside
+// ±10% reads At market. The percent is rounded to a whole number
+// BEFORE banding, so the words and the number can never disagree
+// (a 9.6% gap shows "10%" only if it also bands as a deal/over).
+// No sticker price or no market price on file → band 'none' and
+// the render layer asks for the missing number instead of
+// guessing a verdict.
+function p22Verdict(ask,market){
+ const a=Math.max(0,+ask||0),m=Math.max(0,+market||0);
+ if(!(a>0)||!(m>0))return {band:'none',pct:0,text:''};
+ const pct=Math.round((a-m)/m*100);
+ if(pct<=-10)return {band:'deal',pct:pct,text:'Deal — '+(-pct)+'% under market'};
+ if(pct>=10)return {band:'over',pct:pct,text:'Over market — '+pct+'% over'};
+ return {band:'at',pct:pct,text:'At market'};
+}
+// The sleeve / grade quick call, straight from the Protection
+// guide's own rules: $10+ is toploader territory, $2+ (or any
+// foil, or any hit) gets a sleeve, the rest is bulk-box fine.
+// A card at or above the grading floor (the user's Settings
+// number, passed in) is also a grade candidate — an estimate
+// pointer, never a promise.
+function p22ProtectCall(price,foil,hit,gradeFloor){
+ const p=Math.max(0,+price||0);
+ const protect=p>=10?'toploader':((p>=2||foil||hit)?'sleeve':'bulk');
+ const grade=p>0&&(+gradeFloor||0)>0&&p>=(+gradeFloor||0);
+ return {protect:protect,grade:grade};
+}
+// Want list grouping: WTB rows grouped by set, cheapest set
+// total first (the set you can finish for the least money leads),
+// rows inside a group by market price low → high. A row's line
+// cost is market × qty. Pure over plain rows so the harness
+// pins the grouping, the order, and every total.
+function p22GroupWants(rows){
+ const groups=[],byKey={};
+ (rows||[]).forEach(r=>{
+  if(!r)return;
+  const gk=(r.catId!=null&&r.groupId!=null)?('s'+String(r.catId)+':'+String(r.groupId)):('n'+String(r.setName||''));
+  let g=byKey[gk];
+  if(!g){g={key:gk,setName:String(r.setName||''),catId:r.catId!=null?r.catId:null,groupId:r.groupId!=null?r.groupId:null,rows:[],total:0,count:0};byKey[gk]=g;groups.push(g)}
+  const line=Math.round((Math.max(0,+r.market||0)*Math.max(0,+r.qty||0))*100)/100;
+  g.rows.push(Object.assign({},r,{line:line}));g.total=Math.round((g.total+line)*100)/100;g.count+=Math.max(0,+r.qty||0);
+ });
+ groups.forEach(g=>g.rows.sort((a,b)=>((+a.market||0)-(+b.market||0))||String(a.name||'').localeCompare(String(b.name||''))));
+ groups.sort((a,b)=>(a.total-b.total)||String(a.setName).localeCompare(String(b.setName)));
+ return groups;
+}
+function p22WantTotal(rows){
+ let t=0;(rows||[]).forEach(r=>{if(r)t+=Math.max(0,+r.market||0)*Math.max(0,+r.qty||0)});
+ return Math.round(t*100)/100;
+}
+// "Sold today" reads the Trade sold log's own date stamps —
+// only entries whose date IS the given day count, at the price
+// and qty actually logged.
+function p22SoldToday(entries,dateStr){
+ let total=0,count=0;
+ (entries||[]).forEach(e=>{
+  if(!e||String(e.date||'')!==String(dateStr||''))return;
+  count++;total+=Math.max(0,+e.price||0)*Math.max(0,+e.qty||0);
+ });
+ return {total:Math.round(total*100)/100,count:count};
+}
+// Show-log totals: buys spend, sells take in, net is what the
+// day made (sold − spent — negative means the day cost money,
+// which is most show days and the log says so plainly).
+function p22LogTotals(entries){
+ let spent=0,sold=0,buys=0,sells=0,passes=0;
+ (entries||[]).forEach(e=>{
+  if(!e)return;
+  if(e.kind==='buy'){buys++;spent+=Math.max(0,+e.price||0)}
+  else if(e.kind==='sell'){sells++;sold+=Math.max(0,+e.price||0)}
+  else if(e.kind==='pass')passes++;
+ });
+ spent=Math.round(spent*100)/100;sold=Math.round(sold*100)/100;
+ return {spent:spent,sold:sold,net:Math.round((sold-spent)*100)/100,buys:buys,sells:sells,passes:passes};
+}
+// The copyable end-of-day recap: a fixed shape — header, the
+// money lines, then one line per log entry in the order they
+// happened. Prices named in it are the app's market prices and
+// the prices actually paid / taken, never live vendor quotes.
+function p22RecapText(entries,dateLabel){
+ const t=p22LogTotals(entries);
+ const lines=['Show day recap — '+String(dateLabel||'')];
+ lines.push('Bought '+t.buys+' · spent $'+t.spent.toFixed(2));
+ lines.push('Sold '+t.sells+' · took in $'+t.sold.toFixed(2));
+ lines.push('Net: '+(t.net<0?'−$':'+$')+Math.abs(t.net).toFixed(2));
+ if(t.passes)lines.push('Passed on '+t.passes);
+ (entries||[]).forEach(e=>{
+  if(!e)return;
+  const nm=String(e.name||'')+(e.number?' #'+e.number:'')+(e.setName?' · '+e.setName:'');
+  if(e.kind==='buy')lines.push('BUY '+nm+' — '+((+e.price||0)>0?('paid $'+(Math.max(0,+e.price||0)).toFixed(2)+' (market $'+(Math.max(0,+e.market||0)).toFixed(2)+')'):('paid not noted (market $'+(Math.max(0,+e.market||0)).toFixed(2)+')')));
+  else if(e.kind==='sell')lines.push('SELL '+nm+' — $'+(Math.max(0,+e.price||0)).toFixed(2));
+  else if(e.kind==='pass')lines.push('PASS '+nm+' — market $'+(Math.max(0,+e.market||0)).toFixed(2));
+ });
+ return lines.join('\n');
+}
 // ==== END PURE CORE ====
 // ---------- Value movers (Home card) ----------
 function ownedMoverInputs(){
@@ -3608,7 +3798,7 @@ function slabUndoToast(msg,snap){
  const el=document.getElementById('toast');if(!el)return;
  el.innerHTML=esc(msg)+' <button type="button" id="slabUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
  el.classList.add('show');
- const b=document.getElementById('slabUndoBtn');if(b)b.onclick=()=>{slabRestoreSnap(snap);toast('Restored.')};
+ const b=document.getElementById('slabUndoBtn');if(b)b.onclick=()=>{slabRestoreSnap(snap);try{renderEstHistLine()}catch(e){}toast('Restored.')};
  if(slabUndoTimer)clearTimeout(slabUndoTimer);slabUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
 }
 function gradeNumOf(g){
@@ -3965,13 +4155,13 @@ let lastSavedAt=0;           // savedAt of the newest save this tab has seen or 
 let contentStamp=0;          // savedAt of the content currently in memory — its true version stamp
 let lastContentSig='';       // signature of that content, so an unchanged re-render keeps the stamp
 function contentSigOf(d){
- try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[],d.slabSubs||[],d.slabSold||[],d.slabReturns||[],d.upcMap||{},d.tradeMarks||{},d.soldLog||[],d.friendLists||{}])}catch(e){return ''}
+ try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[],d.slabSubs||[],d.slabSold||[],d.slabReturns||[],d.upcMap||{},d.tradeMarks||{},d.soldLog||[],d.friendLists||{},d.showDay||null,d.showLog||[]])}catch(e){return ''}
 }
 function payloadHasContent(d){
- return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.slabSubs)&&d.slabSubs.length>0)||(Array.isArray(d.slabQ)&&d.slabQ.length>0)||(Array.isArray(d.slabSold)&&d.slabSold.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.tradeMarks&&typeof d.tradeMarks==='object'&&Object.keys(d.tradeMarks).length>0)||(Array.isArray(d.soldLog)&&d.soldLog.length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
+ return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.slabSubs)&&d.slabSubs.length>0)||(Array.isArray(d.slabQ)&&d.slabQ.length>0)||(Array.isArray(d.slabSold)&&d.slabSold.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.tradeMarks&&typeof d.tradeMarks==='object'&&Object.keys(d.tradeMarks).length>0)||(Array.isArray(d.soldLog)&&d.soldLog.length>0)||(Array.isArray(d.showLog)&&d.showLog.length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
 }
 function currentPayload(scansArr){
- return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),slabSubs:(typeof slabSubs!=='undefined'?slabSubs:[]),slabSold:(typeof slabSoldLog!=='undefined'?slabSoldLog:[]),slabReturns:(typeof slabReturns!=='undefined'?slabReturns:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),upcMap:(typeof upcLocal!=='undefined'?upcLocal:{}),tradeMarks:(typeof tradeMarks!=='undefined'?tradeMarks:{}),soldLog:(typeof soldLog!=='undefined'?soldLog:[]),friendLists:(typeof friendLists!=='undefined'?friendLists:{wts:[],wtb:[]}),savedAt:Date.now()};
+ return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),slabSubs:(typeof slabSubs!=='undefined'?slabSubs:[]),slabSold:(typeof slabSoldLog!=='undefined'?slabSoldLog:[]),slabReturns:(typeof slabReturns!=='undefined'?slabReturns:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),upcMap:(typeof upcLocal!=='undefined'?upcLocal:{}),tradeMarks:(typeof tradeMarks!=='undefined'?tradeMarks:{}),soldLog:(typeof soldLog!=='undefined'?soldLog:[]),friendLists:(typeof friendLists!=='undefined'?friendLists:{wts:[],wtb:[]}),showDay:(typeof showDay!=='undefined'?showDay:{active:false}),showLog:(typeof showLog!=='undefined'?showLog:[]),savedAt:Date.now()};
 }
 let lastWrittenSig='';       // signature of the last payload that actually landed in storage
 let lastWriteOk=false;       // that landing succeeded (a failed write must never be "skipped" later)
@@ -4454,6 +4644,11 @@ function applyLoadedData(d){
   if(d.tradeMarks&&typeof d.tradeMarks==='object'&&!Array.isArray(d.tradeMarks)&&typeof tradeMarks!=='undefined'){const clean={};Object.keys(d.tradeMarks).forEach(k=>{const m=d.tradeMarks[k];if(!m||typeof m!=='object'||(m.side!=='wts'&&m.side!=='wtb'))return;clean[k]={side:m.side,qty:Math.max(0,+m.qty||0),ask:Math.max(0,+m.ask||0),anyPrinting:!!m.anyPrinting,name:String(m.name||''),number:String(m.number||''),setName:String(m.setName||''),catId:m.catId!=null?m.catId:null,groupId:m.groupId!=null?m.groupId:null,productId:m.productId!=null?m.productId:null,subType:String(m.subType||''),market:Math.max(0,+m.market||0),updatedAt:+m.updatedAt||0}});tradeMarks=clean}
   if(Array.isArray(d.soldLog)&&typeof soldLog!=='undefined')soldLog=d.soldLog.filter(x=>x&&typeof x==='object'&&typeof x.id==='number'&&typeof x.name==='string').map(x=>({id:x.id,key:String(x.key||''),name:x.name,number:String(x.number||''),setName:String(x.setName||''),qty:Math.max(0,+x.qty||0),price:Math.max(0,+x.price||0),date:String(x.date||''),at:+x.at||0,undo:(x.undo&&typeof x.undo==='object')?x.undo:null}));
   if(d.friendLists&&typeof d.friendLists==='object'&&typeof friendLists!=='undefined'){const fl={wts:[],wtb:[]};['wts','wtb'].forEach(k=>{if(Array.isArray(d.friendLists[k]))fl[k]=d.friendLists[k].filter(r=>r&&typeof r==='object'&&typeof r.name==='string').slice(0,500)});friendLists=fl}
+  // Push 2.2.0: Show-day state rides the same save + backup — the
+  // mode flag (the mode persists until exited, across reloads)
+  // and the show log, sanitized to the known entry shape.
+  if(d.showDay&&typeof d.showDay==='object'&&typeof showDay!=='undefined')showDay={active:!!d.showDay.active};
+  if(Array.isArray(d.showLog)&&typeof showLog!=='undefined')showLog=d.showLog.filter(x=>x&&typeof x==='object'&&typeof x.id==='number'&&(x.kind==='buy'||x.kind==='sell'||x.kind==='pass')).map(x=>({id:x.id,kind:x.kind,name:String(x.name||''),number:String(x.number||''),setName:String(x.setName||''),productId:x.productId!=null?x.productId:null,subType:String(x.subType||''),price:Math.max(0,+x.price||0),market:Math.max(0,+x.market||0),at:+x.at||0,date:String(x.date||''),undo:(x.undo&&typeof x.undo==='object')?x.undo:null})).slice(0,500);
   if(Array.isArray(d.migPending))migPending=d.migPending.filter(x=>x&&typeof x==='object'&&typeof x.itemId==='number');
   if(Array.isArray(d.customCollections))customCollections=d.customCollections.filter(x=>x&&typeof x==='object'&&x.id&&Array.isArray(x.sets));
   if(typeof d.customSeq==='number'&&d.customSeq>0)customSeq=d.customSeq;
@@ -4476,6 +4671,7 @@ function updateStorageMeter(){
 }
 function applySettingsToUI(){
  updateStorageMeter();
+ try{renderEstHistLine()}catch(e){}
  try{
   const sg=document.getElementById('setGrid');if(sg)sg.value=String(settings.grid);
   const sss=document.getElementById('setSealedSort');if(sss)sss.value=settings.sealedSort;
@@ -4514,7 +4710,7 @@ function toggleItemCollected(id){const it=items.find(i=>i.id===id);if(!it||it.ki
 // exactly one step, so inside Collection a back steps Group -> Category ->
 // Game -> Home, and the Back button does the same thing the swipe does.
 let currentPanel='home';
-const panelDirty={tracker:true,sealed:true,slabs:true,scan:true,home:true,search:true,settings:true,trade:true}; // Push 1.9.3: panels renderAll skipped while hidden re-render on show
+const panelDirty={tracker:true,sealed:true,slabs:true,scan:true,home:true,search:true,settings:true,trade:true,showday:true}; // Push 1.9.3: panels renderAll skipped while hidden re-render on show
 let historyStack=[];
 function snapshot(){let p=currentPanel;if(p==='scan'){try{p=pipCamMode?'pip':'scan'}catch(e){p='scan'}}return {panel:p,game:nav.game,catId:nav.cat?nav.cat.id:null,group:nav.group?{id:nav.group.groupId,name:nav.group.name||'',abbr:nav.group.abbreviation||''}:null}}
 // ---------- Remember the current screen across a refresh ----------
@@ -4524,11 +4720,11 @@ function snapshot(){let p=currentPanel;if(p==='scan'){try{p=pipCamMode?'pip':'sc
 // keeps, with a sessionStorage copy as a fallback for webviews that
 // reload the page from its original address. A refresh therefore
 // re-opens the same screen instead of falling back to Home.
-const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','search','trade'];
+const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','search','trade','showday'];
 // Push 2.0.0: the Push 2 surfaces are LIVE — the old deep-link
 // names land on the real sections (Trade tab, the Sealed shelf's
 // rip tools, Settings' sources + pings cards).
-const PUSH2_LIVE={'trade':'trade','sale':'trade','wts':'trade','iso':'trade','market':'trade','local-market':'trade','show-day':'trade','showday':'trade','sources':'settings','curated':'settings','curated-sources':'settings','pings':'settings','rip':'sealed','rip-session':'sealed','random-rip':'sealed'};
+const PUSH2_LIVE={'trade':'trade','sale':'trade','wts':'trade','iso':'trade','market':'trade','local-market':'trade','show-day':'showday','sources':'settings','curated':'settings','curated-sources':'settings','pings':'settings','rip':'sealed','rip-session':'sealed','random-rip':'sealed'};
 const PUSH2_PANELS=[];
 const PUSH2_NOTE='That section is coming in the next push — Push 1 is Collection + scanner.';
 function push2Note(){setTimeout(()=>toast(PUSH2_NOTE),60)}
@@ -4642,7 +4838,7 @@ function pushHistory(){
  if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
-function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderPingsCard()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}}if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
+function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderPingsCard()}catch(e){}try{renderEstHistLine()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}}if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade();else if(name==='showday')renderShowDay()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
 const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
 function applyState(s){
  nav.game=s.game||null;nav.cat=null;
@@ -10813,6 +11009,8 @@ function mergeBackupData(d){
  // friend list in the backup replaces an empty one here.
  if(d.tradeMarks&&typeof d.tradeMarks==='object')Object.keys(d.tradeMarks).forEach(k=>{if(!tradeMarks[k])tradeMarks[k]=d.tradeMarks[k]});
  if(Array.isArray(d.soldLog))d.soldLog.forEach(bs=>{if(bs&&typeof bs.id==='number'&&!soldLog.some(s=>s.id===bs.id))soldLog.push(bs)});
+ // Push 2.2.0: the show log merges too — entries union by id.
+ if(Array.isArray(d.showLog))d.showLog.forEach(bs=>{if(bs&&typeof bs.id==='number'&&!showLog.some(s=>s.id===bs.id))showLog.push(bs)});
  if(d.friendLists&&typeof d.friendLists==='object'){['wts','wtb'].forEach(k=>{if(Array.isArray(d.friendLists[k])&&d.friendLists[k].length&&!(friendLists[k]&&friendLists[k].length))friendLists[k]=d.friendLists[k]})}
  if(d.research)Object.keys(d.research).forEach(k=>{if(!research[k])research[k]=d.research[k]});
  if(d.userCatalog){const uc=d.userCatalog;(uc.games||[]).forEach(g=>{if(userCatalog.games.indexOf(g)===-1)userCatalog.games.push(g)});(uc.cats||[]).forEach(c=>{if(!userCatalog.cats.some(x=>String(x.id)===String(c.id)))userCatalog.cats.push(c)});(uc.groups||[]).forEach(g=>{if(!isGroupAdded(g.catId,g.groupId))userCatalog.groups.push(g)})}
@@ -11906,6 +12104,7 @@ function renderHomeExtras(){
  renderYourSets();
  renderHunt();
  try{renderMovers()}catch(e){}
+ try{sdHomeLine()}catch(e){}
  const cs=document.getElementById('continueStrip');
  if(cs){
   const parts=[];
@@ -13947,6 +14146,378 @@ function renderTradeMatch(body){
  const mc=body.querySelector('#matchCopy');if(mc)mc.onclick=()=>tradeCopy(msgLines.join('\n'),'Match message copied.');
  const mp=body.querySelector('#matchPing');if(mp)mp.onclick=()=>pingsPostMatch(msgLines.join(' '));
 }
+// ================= Push 2.2.0 — Show-day mode =================
+// A card-show companion mode over the SAME state as the main
+// app: the collection (items), the Trade marks (tradeMarks),
+// and the Trade sold log (soldLog). Nothing here keeps its own
+// counts — Bought files through p2FileCounts (the one filing
+// rule), Mark sold settles through p2ApplySold (extras first),
+// and every action lands in the persistent show log with an
+// Undo payload that reverses it exactly. The mode flag rides
+// the payload, so the mode survives a reload until exited.
+let showDay={active:false};
+let showLog=[]; // {id,kind:'buy'|'sell'|'pass',name,number,setName,productId,subType,price,market,at,date,undo}
+let sdView='home'; // home | check | want | sell | log
+let sdQuery='',sdCard=null,sdDone=null,sdSellKey=null,sdAskVal='',sdPaidVal='',sdMaxVal='';
+function sdTodayStr(){return dateInputStr()}
+function sdDateLabel(){try{return new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}catch(e){return sdTodayStr()}}
+function sdAsOfNote(){
+ let s='Market prices are the app’s tcgcsv prices';
+ try{if(typeof hostedBuiltISO!=='undefined'&&hostedBuiltISO)s+=' · hosted data as of '+hostedBuiltLabel(hostedBuiltISO)}catch(e){}
+ return s+' — not live vendor quotes.';
+}
+function sdEnter(){showDay.active=true;sdView='home';saveState();navigateTo('showday')}
+function sdExit(){showDay.active=false;saveState();goHome()}
+function sdFindProductEntry(productId,subType){
+ if(productId==null)return null;
+ const keys=Object.keys(productCache);
+ for(let i=0;i<keys.length;i++){const pc=productCache[keys[i]];if(!pc||pc.status!=='ready'||!Array.isArray(pc.products))continue;const p=pc.products.find(x=>String(x.productId)===String(productId)&&String(x.subType||'')===String(subType||''));if(p)return {p:p,pc:pc}}
+ return null;
+}
+function sdLiveMarket(card){
+ if(!card)return 0;
+ const e=card.productId!=null?sdFindProductEntry(card.productId,card.subType||''):null;
+ if(e)return +e.p.marketPrice||0;
+ if(card.productId!=null){const it=items.find(i=>i.productId!=null&&printingKeyOf(i.productId,i.subType)===printingKeyOf(card.productId,card.subType||''));if(it&&+it.price>0)return +it.price}
+ return Math.max(0,+card.market||0);
+}
+function sdCardArt(card){
+ if(!card)return '';
+ if(card.img)return card.img;
+ const e=card.productId!=null?sdFindProductEntry(card.productId,card.subType||''):null;
+ if(e&&e.p.imageUrl)return e.p.imageUrl;
+ try{return slabArtFor({productId:card.productId,subType:card.subType||'',img:''})}catch(err){return ''}
+}
+function sdOwnedOf(card){
+ if(!card)return null;
+ if(card.productId!=null)return findOwned({productId:card.productId,subType:card.subType||'',number:card.number||''});
+ if(card.itemId!=null)return items.find(i=>i.id===card.itemId)||null;
+ return null;
+}
+function sdOwnedHTML(card){
+ const o=sdOwnedOf(card);
+ if(!o||copiesOf(o)===0)return 'Missing';
+ const ex=o.t||0;
+ if(o.c>0)return '<span class="have">Collected ✓</span>'+(ex?(' · '+ex+' extra'+(ex===1?'':'s')):'');
+ return 'Extras only ×'+ex;
+}
+function sdLoadSet(catId,groupId,name){
+ const key=String(catId)+':'+String(groupId);
+ const pc=productCache[key];
+ if(pc&&(pc.status==='ready'||pc.status==='loading'))return;
+ let cat=null;
+ for(const g of GAMES){const c=g.cats.find(x=>String(x.id)===String(catId));if(c){cat=c;break}}
+ if(!cat){const info=catInfo(catId);cat={id:(typeof catId==='string'&&isNaN(+catId))?catId:+catId,name:info?info.name:('Category '+catId),display:info?info.display:undefined}}
+ const grp={groupId:(typeof groupId==='string'&&isNaN(+groupId))?groupId:+groupId,name:name||''};
+ try{const pr=loadProductsFor(cat,grp);if(pr&&pr.then)pr.then(()=>{if(currentPanel==='showday'&&sdCard)renderShowDay()})}catch(e){}
+}
+function sdSearchCards(q){
+ q=(q||'').trim();if(q.length<2)return [];
+ const ql=q.toLowerCase(),qn=normNum(q);
+ const trailM=q.match(/^(.*\S)\s+(\d{1,4}[a-zA-Z]?)$/);
+ const qName=(trailM&&normName(trailM[1]).length>=2)?trailM[1].toLowerCase():ql;
+ const qNumOnly=trailM?normNum(trailM[2]):'';
+ const numBaseHit=n=>!!qNumOnly&&!!n&&normNum(String(n).split('/')[0])===qNumOnly;
+ const nameNumHit=(name,number)=>!!qNumOnly&&String(name||'').toLowerCase().indexOf(qName)>-1&&numBaseHit(number);
+ const hit=(name,number)=>String(name||'').toLowerCase().indexOf(ql)>-1||(!!number&&!!qn&&normNum(number)===qn)||nameNumHit(name,number);
+ const tier=(name,number)=>{if(qn&&number&&normNum(number)===qn)return 0;if(nameNumHit(name,number))return 0;const nl=String(name||'').toLowerCase();if(nl===ql)return 1;if(nl.indexOf(ql)===0)return 2;return 3};
+ const rows=[],seen=new Set();
+ const push=c=>{const k=c.productId!=null?printingKeyOf(c.productId,c.subType||''):('item'+c.itemId);if(seen.has(k))return;seen.add(k);c.tier=tier(c.name,c.number);rows.push(c)};
+ items.forEach(i=>{if(i.kind==='sealed')return;const num=i.productId!=null?(extractCardNumber(i.name)||''):'';if(!hit(i.name,num))return;push({productId:i.productId!=null?i.productId:null,subType:i.subType||'',name:i.name,number:num,setName:'',catId:i.catId!=null?i.catId:null,groupId:i.groupId!=null?i.groupId:null,img:'',market:+i.price||0,foil:false,hit:false,itemId:i.id})});
+ Object.keys(productCache).forEach(k=>{const pc=productCache[k];if(!pc||pc.status!=='ready'||!Array.isArray(pc.products))return;pc.products.forEach(p=>{if(!isValidCardNumber(p.number)||!hit(p.name,p.number))return;push({productId:p.productId,subType:p.subType||'',name:p.name,number:p.number||'',setName:pc.groupName||'',catId:pc.catId,groupId:pc.groupId,img:p.imageUrl||'',market:+p.marketPrice||0,foil:!!isFoilPrinting(p),hit:!!isHitCard(p),itemId:null})})});
+ (typeof indexEntries!=='undefined'?indexEntries:[]).forEach(e=>{if(!hit(e.name,e.number))return;const sub=subTypeHintFromName(e.name,(e.subTypes&&e.subTypes.length)?e.subTypes:['']);push({productId:e.productId,subType:sub,name:e.name,number:e.number||'',setName:e.set||'',catId:e.catId!=null?e.catId:null,groupId:e.groupId!=null?e.groupId:null,img:(typeof siblingArtMap!=='undefined'&&siblingArtMap[String(e.productId)])||'',market:0,foil:/foil/i.test(sub),hit:false,itemId:null})});
+ rows.sort((a,b)=>a.tier-b.tier);
+ return rows.slice(0,12);
+}
+function sdOpenCard(cand){
+ sdCard=cand;sdDone=null;sdAskVal='';sdPaidVal='';
+ const mark=cand.productId!=null?tradeMarks[printingKeyOf(cand.productId,cand.subType||'')]:null;
+ sdMaxVal=(mark&&mark.side==='wtb'&&mark.ask>0)?String(mark.ask):'';
+ sdView='check';
+ if(cand.productId!=null&&cand.catId!=null&&cand.groupId!=null&&!sdFindProductEntry(cand.productId,cand.subType||''))sdLoadSet(cand.catId,cand.groupId,cand.setName||'');
+ renderShowDay();
+ const body=document.getElementById('showDayBody');if(body)body.scrollIntoView({block:'start'});
+}
+function sdHeadHTML(){
+ const views=[['home','Home'],['check','Check'],['want','Wants'],['sell','Sells'],['log','Log']];
+ return '<div class="sd-head"><h2 class="sd-title">Show day</h2><button type="button" class="btn sd-exit" id="sdExitBtn">Exit show day</button></div>'
+  +'<p class="sd-dayline">'+esc(sdDateLabel())+' · '+esc(sdAsOfNote())+'</p>'
+  +'<nav class="sd-nav" aria-label="Show day views">'+views.map(v=>'<button type="button" data-sdview="'+v[0]+'"'+(sdView===v[0]?' class="on" aria-current="page"':'')+'>'+v[1]+'</button>').join('')+'</nav>';
+}
+function sdTotalsHTML(){
+ const t=p22LogTotals(showLog);
+ const netCls=t.net>0?' pos':(t.net<0?' neg':'');
+ return '<div class="sd-totals"><span class="sd-tot"><span class="sd-tot-label">Spent today</span><span class="sd-tot-val">'+money(t.spent)+'</span></span><span class="sd-tot"><span class="sd-tot-label">Sold today</span><span class="sd-tot-val">'+money(t.sold)+'</span></span><span class="sd-tot"><span class="sd-tot-label">Net</span><span class="sd-tot-val'+netCls+'">'+(t.net<0?'−':'+')+money(Math.abs(t.net)).slice(0)+'</span></span></div>';
+}
+function renderShowDay(){
+ const body=document.getElementById('showDayBody');if(!body)return;
+ let h=sdHeadHTML();
+ if(sdView==='home')h+=sdViewHomeHTML();
+ else if(sdView==='check')h+=sdViewCheckHTML();
+ else if(sdView==='want')h+=sdViewWantHTML();
+ else if(sdView==='sell')h+=sdViewSellHTML();
+ else if(sdView==='log')h+=sdViewLogHTML();
+ body.innerHTML=h;
+ wireShowDay(body);
+}
+function sdViewHomeHTML(){
+ const wants=tradeRowsOf('wtb').length,sells=tradeRowsOf('wts').length;
+ return sdTotalsHTML()
+  +'<button type="button" class="sd-bigbtn" data-sdgo="check"><span class="sd-bb-main"><span class="sd-bb-name">Check a card</span><span class="sd-bb-sub">Price, owned or not, and the verdict — before you pay</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>'
+  +'<button type="button" class="sd-bigbtn" data-sdgo="want"><span class="sd-bb-main"><span class="sd-bb-name">My want list</span><span class="sd-bb-sub">'+wants+' wanted · '+money(p22WantTotal(sdWantRowsLive()))+' to finish</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>'
+  +'<button type="button" class="sd-bigbtn" data-sdgo="sell"><span class="sd-bb-main"><span class="sd-bb-name">My sell list</span><span class="sd-bb-sub">'+sells+' marked for sale · sold today '+money(p22SoldToday(soldLog,sdTodayStr()).total)+'</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>'
+  +'<button type="button" class="sd-bigbtn" data-sdgo="log"><span class="sd-bb-main"><span class="sd-bb-name">Show log</span><span class="sd-bb-sub">'+showLog.length+' logged · buys, sells and passes with the day’s totals</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>';
+}
+function sdViewCheckHTML(){
+ let h='<div class="sd-searchrow"><input type="text" id="sdSearch" placeholder="Card name or number…" aria-label="Search a card by name or number" value="'+esc(sdQuery)+'" autocomplete="off"><button type="button" class="btn primary sd-scanbtn" id="sdScanBtn">Scan</button></div>'
+  +'<div id="sdResults">'+sdResultsHTML()+'</div>';
+ if(sdCard)h+=sdCardHTML();
+ else h+='<p class="sd-note">Search the card index, your sets, and your collection — or scan it. Tap a result for the big answer card.</p>';
+ return h;
+}
+function sdResultsHTML(){
+ if((sdQuery||'').trim().length<2)return '';
+ const rows=sdSearchCards(sdQuery);
+ if(!rows.length)return '<p class="sd-note">No matches in the index or your collection for “'+esc(sdQuery)+'”. Check the spelling, or scan the card.</p>';
+ return '<div class="sd-list" style="margin-bottom:12px">'+rows.map((c,i)=>{
+  const mkt=sdLiveMarket(c);
+  return '<button type="button" class="sd-row" data-sdresult="'+i+'"><span class="sd-r-main"><span class="sd-r-name">'+esc(cleanDisplayName(c.name))+(c.number?' <span class="sd-r-num">#'+esc(c.number)+'</span>':'')+'</span><span class="sd-r-meta">'+esc(c.setName||'')+(c.subType?' · '+esc(shortPrinting(c.subType||'Normal')):'')+'</span><span class="sd-r-own">'+sdOwnedHTML(c)+'</span></span><span class="sd-r-vals"><span class="sd-r-price">'+(mkt>0?money(mkt):'—')+'</span></span></button>';
+ }).join('')+'</div>';
+}
+function sdCardHTML(){
+ const card=sdCard;if(!card)return '';
+ const live=card.productId!=null?sdFindProductEntry(card.productId,card.subType||''):null;
+ if(live){card.market=+live.p.marketPrice||0;if(live.p.imageUrl)card.img=live.p.imageUrl;if(!card.setName)card.setName=live.pc.groupName||'';card.foil=!!isFoilPrinting(live.p);card.hit=!!isHitCard(live.p)}
+ const market=sdLiveMarket(card);
+ const art=sdCardArt(card);
+ const mark=card.productId!=null?tradeMarks[printingKeyOf(card.productId,card.subType||'')]:null;
+ const pc=p22ProtectCall(market,!!card.foil,!!card.hit,gradeSettings().floor);
+ const protectTxt=(pc.protect==='toploader'?'Toploader it':(pc.protect==='sleeve'?'Sleeve it':'Bulk box is fine'))+(pc.grade?' · Grade candidate (est.)':'');
+ let h='<div class="sd-card">'
+  +(art?('<img class="sd-art" src="'+esc(art)+'" alt="'+esc(cleanDisplayName(card.name))+' card art" onerror="this.style.display=\'none\'">'):('<div class="sd-artph" aria-hidden="true">'+esc((cleanDisplayName(card.name)||'?').split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase()||'?')+'</div>'))
+  +'<div><h3 class="sd-c-name">'+esc(cleanDisplayName(card.name))+(card.number?' <span class="sd-r-num">#'+esc(card.number)+'</span>':'')+'</h3><div class="sd-c-set">'+esc(card.setName||'')+(card.subType?' · '+esc(shortPrinting(card.subType||'Normal')):'')+'</div></div>'
+  +'<div class="sd-c-market">'+(market>0?money(market):'No price yet')+' <small>market</small></div>'
+  +'<div class="sd-c-own">'+sdOwnedHTML(card)+'</div>'
+  +(mark&&mark.side==='wtb'?('<div class="sd-c-max">'+(mark.ask>0?('Your max: '+money(mark.ask)):'On your want list — no max set')+'</div>'):'')
+  +(mark&&mark.side==='wts'?('<div class="sd-c-max">Marked for sale — ask '+money(mark.ask>0?mark.ask:market)+'</div>'):'')
+  +'<div class="sd-field"><label for="sdAsk">Price on the sticker ($)</label><input type="number" id="sdAsk" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="'+esc(sdAskVal)+'"></div>'
+  +'<div class="sd-verdict none" id="sdVerdict" role="status"></div>'
+  +'<div class="sd-protect">'+esc(protectTxt)+'</div>'
+  +'<div class="sd-field"><label for="sdPaid">Paid $ (optional — for “Bought it”)</label><input type="number" id="sdPaid" min="0" step="0.01" inputmode="decimal" placeholder="What you actually pay" value="'+esc(sdPaidVal)+'"></div>'
+  +'<div class="sd-field"><label for="sdMax">Your max $ (optional — for “Add to wants”)</label><input type="number" id="sdMax" min="0" step="0.01" inputmode="decimal" placeholder="Any price" value="'+esc(sdMaxVal)+'"></div>';
+ if(sdDone)h+='<div class="sd-done"><span class="sd-done-txt">'+esc(sdDone.text)+'</span>'+(sdDone.undoable?'<button type="button" class="btn" id="sdDoneUndo">Undo</button>':'')+'</div>';
+ h+='<div class="sd-actions"><button type="button" class="btn primary" id="sdBoughtBtn">Bought it</button><button type="button" class="btn" id="sdWantBtn">'+(mark&&mark.side==='wtb'?'Update want':'Add to wants')+'</button><button type="button" class="btn" id="sdPassBtn">Pass</button></div>'
+  +'<p class="sd-note">'+esc(sdAsOfNote())+'</p></div>';
+ return h;
+}
+function sdSyncVerdict(){
+ const v=document.getElementById('sdVerdict');if(!v||!sdCard)return;
+ const ask=parseFloat(sdAskVal);
+ const market=sdLiveMarket(sdCard);
+ const r=p22Verdict(isNaN(ask)?0:ask,market);
+ let txt='',cls='sd-verdict none';
+ if(r.band==='none')txt=market>0?'Enter the sticker price for the verdict.':'No market price on file for this printing yet — open its set once and the price fills in.';
+ else{txt=r.text;cls='sd-verdict'+(r.band==='deal'?' deal':(r.band==='over'?' over':''))}
+ const mark=sdCard.productId!=null?tradeMarks[printingKeyOf(sdCard.productId,sdCard.subType||'')]:null;
+ if(mark&&mark.side==='wtb'&&mark.ask>0&&!isNaN(ask)&&ask>mark.ask)txt+=(txt?' · ':'')+'Over your '+money(mark.ask)+' max';
+ v.textContent=txt;v.className=cls;
+}
+function sdDoBought(){
+ const card=sdCard;if(!card)return;
+ const market=sdLiveMarket(card);
+ const paid=parseFloat(sdPaidVal);const paidOk=!isNaN(paid)&&paid>0;
+ let it=sdOwnedOf(card);
+ const created=!it;
+ const prev=it?{c:it.c||0,t:it.t||0,paid:(it.paid!=null?it.paid:null),paidDate:it.paidDate||''}:null;
+ if(!it){
+  it={id:itemSeq++,name:card.name,kind:'single',sub:'pack',price:market,c:0,t:0,catId:card.catId!=null?card.catId:null,productId:card.productId!=null?card.productId:null,subType:card.subType||'',groupId:card.groupId!=null?card.groupId:null};
+  items.push(it);
+ }
+ const nc=p2FileCounts({c:it.c,t:it.t},1,0);
+ it.c=nc.c;it.t=nc.t;
+ if(market>0)it.price=market;
+ if(paidOk){it.paid=paid;it.paidDate=sdTodayStr()}
+ const entry={id:itemSeq++,kind:'buy',name:card.name,number:card.number||'',setName:card.setName||'',productId:card.productId!=null?card.productId:null,subType:card.subType||'',price:paidOk?paid:0,market:market,at:Date.now(),date:sdTodayStr(),undo:{itemId:it.id,created:created,c:prev?prev.c:0,t:prev?prev.t:0,paid:prev?prev.paid:null,paidDate:prev?prev.paidDate:''}};
+ showLog.push(entry);
+ sdDone={entryId:entry.id,undoable:true,text:'Bought — filed as '+((prev&&prev.c>0)?'an extra':'collected')+(paidOk?(' · paid '+money(paid)):'')+'.'};
+ saveState();renderAll();renderShowDay();
+ toast('Bought — '+cleanDisplayName(card.name)+' filed. Undo is on the card and in the Show log.');
+}
+function sdDoWant(){
+ const card=sdCard;if(!card||card.productId==null){toast('This one has no catalog printing to mark — add it by hand in Collection first.');return}
+ const key=printingKeyOf(card.productId,card.subType||'');
+ const existing=tradeMarks[key];
+ if(existing&&existing.side==='wts'){toast('Already marked for sale — the want didn’t replace it. Change it in Trade if you meant to.');return}
+ const max=parseFloat(sdMaxVal);const maxOk=!isNaN(max)&&max>0;
+ const prev=existing?JSON.parse(JSON.stringify(existing)):null;
+ tradeSetMark({productId:card.productId,subType:card.subType||'',name:card.name,number:card.number||'',marketPrice:sdLiveMarket(card)},{name:card.setName||'',catId:card.catId!=null?card.catId:null,groupId:card.groupId!=null?card.groupId:null},{side:'wtb',qty:existing?Math.max(1,existing.qty||1):1,ask:maxOk?max:(existing?existing.ask||0:0),anyPrinting:existing?!!existing.anyPrinting:false});
+ sdDone={wantKey:key,wantPrev:prev,undoable:true,text:'On your want list'+(maxOk?(' · your max '+money(max)):'')+'.'};
+ saveState();renderAll();renderShowDay();
+ toast('Added to your want list.');
+}
+function sdDoPass(){
+ const card=sdCard;if(!card)return;
+ const entry={id:itemSeq++,kind:'pass',name:card.name,number:card.number||'',setName:card.setName||'',productId:card.productId!=null?card.productId:null,subType:card.subType||'',price:0,market:sdLiveMarket(card),at:Date.now(),date:sdTodayStr(),undo:null};
+ showLog.push(entry);
+ sdCard=null;sdDone=null;
+ saveState();renderShowDay();
+ toast('Passed on '+cleanDisplayName(card.name)+' — it’s in the Show log.');
+}
+function sdUndoDone(){
+ if(!sdDone)return;
+ if(sdDone.entryId!=null){sdUndoLogEntry(sdDone.entryId);return}
+ if(sdDone.wantKey){
+  if(sdDone.wantPrev)tradeMarks[sdDone.wantKey]=sdDone.wantPrev;else delete tradeMarks[sdDone.wantKey];
+  sdDone=null;saveState();renderAll();renderShowDay();toast('Want mark undone.');
+ }
+}
+function sdUndoLogEntry(id){
+ const ix=showLog.findIndex(e=>e.id===id);if(ix<0)return;
+ const e=showLog[ix],u=e.undo||{};
+ if(e.kind==='buy'){
+  let it=items.find(i=>i.id===u.itemId)||(e.productId!=null?findOwned({productId:e.productId,subType:e.subType||'',number:e.number||''}):null);
+  if(it){
+   if(u.created)items=items.filter(i=>i.id!==it.id);
+   else{it.c=u.c||0;it.t=u.t||0;if(u.paid==null){delete it.paid;it.paidDate=''}else{it.paid=u.paid;it.paidDate=u.paidDate||''}}
+  }
+ } else if(e.kind==='sell'){
+  const si=soldLog.findIndex(x=>x.id===u.soldId);if(si>-1)soldLog.splice(si,1);
+  let it=items.find(i=>i.id===u.itemId)||(e.productId!=null?findOwned({productId:e.productId,subType:e.subType||'',number:e.number||''}):null);
+  if(it){it.c=u.c||0;it.t=u.t||0}
+  if(u.mark)tradeMarks[u.key||printingKeyOf(e.productId,e.subType||'')]=u.mark;
+ }
+ showLog.splice(ix,1);
+ if(sdDone&&sdDone.entryId===id)sdDone=null;
+ saveState();renderAll();renderShowDay();
+ toast('Undone — counts and marks are back where they were.');
+}
+function sdWantRowsLive(){
+ return tradeRowsOf('wtb').map(r=>{const live=sdLiveMarket({productId:r.productId,subType:r.subType||'',market:r.market});return Object.assign({},r,{market:live})});
+}
+function sdViewWantHTML(){
+ const rows=sdWantRowsLive();
+ if(!rows.length)return '<div class="notice"><b>Nothing on your want list yet</b><p>Check a card and tap “Add to wants”, or mark WTB in the Trade tab — both write the same list.</p></div>';
+ const groups=p22GroupWants(rows);
+ let h='<p style="font-size:19px;font-weight:800;margin:0 0 6px">Total to finish wants: '+money(p22WantTotal(rows))+'</p><p class="sd-note" style="margin:0 0 6px">Cheapest set to finish first. Tap a card to check it.</p>';
+ groups.forEach((g,gi)=>{
+  let prog='';
+  if(g.catId!=null&&g.groupId!=null){const pr=setProgress(g.catId,g.groupId);if(pr&&pr.total!=null)prog=' · '+pr.owned+'/'+pr.total+' collected'}
+  h+='<div class="sd-grouphead"><span class="sd-g-name">'+esc(g.setName||'Other')+'</span><span class="sd-g-meta">'+g.rows.length+' wanted'+esc(prog)+'</span><span class="sd-g-total">'+money(g.total)+'</span></div><div class="sd-list">'
+   +g.rows.map(r=>'<button type="button" class="sd-row" data-sdwant="'+esc(r.key)+'"><span class="sd-r-main"><span class="sd-r-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span class="sd-r-num">#'+esc(r.number)+'</span>':'')+'</span><span class="sd-r-meta">'+(r.subType?esc(shortPrinting(r.subType||'Normal'))+' · ':'')+(r.ask>0?('Your max '+money(r.ask)):'No max set')+'</span><span class="sd-r-own">'+sdOwnedHTML({productId:r.productId,subType:r.subType||'',number:r.number||''})+'</span></span><span class="sd-r-vals"><span class="sd-r-price">'+money(r.market)+'</span>'+(r.qty>1?'<span class="sd-r-ask">× '+r.qty+'</span>':'')+'</span></button>').join('')+'</div>';
+ });
+ return h;
+}
+function sdViewSellHTML(){
+ const rows=tradeRowsOf('wts');
+ const st=p22SoldToday(soldLog,sdTodayStr());
+ let h='<p style="font-size:19px;font-weight:800;margin:0 0 10px">Sold today: '+money(st.total)+' ('+st.count+')</p>';
+ if(!rows.length)return h+'<div class="notice"><b>Nothing marked for sale yet</b><p>Mark printings WTS in the Trade tab and they show up here with their ask prices.</p></div>';
+ h+='<div class="sd-list">'+rows.map(r=>{
+  const key=r.key;
+  let row='<button type="button" class="sd-row" data-sdsell="'+esc(key)+'"><span class="sd-r-main"><span class="sd-r-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span class="sd-r-num">#'+esc(r.number)+'</span>':'')+'</span><span class="sd-r-meta">'+esc(r.setName||'')+(r.subType?' · '+esc(shortPrinting(r.subType||'Normal')):'')+' · market '+money(sdLiveMarket({productId:r.productId,subType:r.subType||'',market:r.market}))+'</span></span><span class="sd-r-vals"><span class="sd-r-price">'+money(r.ask>0?r.ask:r.market)+'</span><span class="sd-r-ask">ask'+(r.qty>1?' · × '+r.qty:'')+'</span></span></button>';
+  if(sdSellKey===key){
+   row+='<div class="sd-confirm"><span class="sd-cf-txt">Mark sold — the count comes off your extras first.</span><div class="sd-field"><label for="sdSellPrice">Sold price $ (each)</label><input type="number" id="sdSellPrice" min="0" step="0.01" inputmode="decimal" value="'+(r.ask>0?r.ask:(r.market||''))+'"></div><div class="sd-field"><label for="sdSellQty">Qty</label><input type="number" id="sdSellQty" min="1" step="1" inputmode="numeric" value="'+Math.max(1,r.qty||1)+'"></div><div class="sd-actions"><button type="button" class="btn primary" id="sdSellConfirm">Confirm sale</button><button type="button" class="btn" id="sdSellCancel">Cancel</button></div></div>';
+  }
+  return row;
+ }).join('')+'</div><p class="sd-note">Sales settle exactly like the Trade tab: extras first, the collection copy only with a confirm, and every sale carries an Undo in the Show log.</p>';
+ return h;
+}
+function sdDoSell(){
+ const m=sdSellKey?tradeMarks[sdSellKey]:null;if(!m)return;
+ const priceEl=document.getElementById('sdSellPrice'),qtyEl=document.getElementById('sdSellQty');
+ const price=Math.max(0,parseFloat(priceEl?priceEl.value:'')||0);
+ const qty=Math.max(1,Math.floor(parseFloat(qtyEl?qtyEl.value:'')||1));
+ const owned=findOwned({productId:m.productId,subType:m.subType||'',number:m.number||''});
+ const counts=owned?{c:owned.c||0,t:owned.t||0}:{c:0,t:0};
+ const res=p2ApplySold(counts,qty);
+ if(!res.ok){toast(res.error==='not-enough'?'You don’t have that many copies to sell.':'Nothing to sell.');return}
+ const key=sdSellKey;
+ const finish=()=>{
+  const undoMark=JSON.parse(JSON.stringify(m));
+  const soldEntry={id:itemSeq++,key:key,productId:m.productId,subType:m.subType||'',name:m.name,number:m.number,setName:m.setName,qty:qty,price:price,date:sdTodayStr(),at:Date.now(),undo:{c:counts.c,t:counts.t,mark:undoMark,itemId:owned?owned.id:null}};
+  if(owned){owned.c=res.c;owned.t=res.t}
+  m.qty-=qty;
+  if(m.qty<=0)delete tradeMarks[key];else m.updatedAt=Date.now();
+  soldLog.unshift(soldEntry);
+  showLog.push({id:itemSeq++,kind:'sell',name:m.name,number:m.number||'',setName:m.setName||'',productId:m.productId,subType:m.subType||'',price:Math.round(price*qty*100)/100,market:Math.max(0,+m.market||0),at:Date.now(),date:sdTodayStr(),undo:{soldId:soldEntry.id,key:key,c:counts.c,t:counts.t,mark:undoMark,itemId:owned?owned.id:null}});
+  sdSellKey=null;saveState();renderAll();renderShowDay();
+  toast('Sold — '+qty+' × '+cleanDisplayName(m.name)+' at '+money(price)+'. Undo is in the Show log.');
+ };
+ if(res.needsCollectionCopy)confirmAction('This sale takes your collection copy of '+cleanDisplayName(m.name)+'. Extras go first; the collection copy is the last one out. Sell it?',finish,'Sell the collection copy?','Sell it');
+ else finish();
+}
+function sdViewLogHTML(){
+ const t=p22LogTotals(showLog);
+ let h=sdTotalsHTML();
+ if(!showLog.length)return h+'<div class="notice"><b>Nothing logged yet</b><p>Buys, sells, and passes from Check a card and your sell list land here as they happen — with the day’s totals and a recap you can copy.</p></div>';
+ const rows=showLog.slice().sort((a,b)=>b.at-a.at);
+ h+='<div class="sd-list">'+rows.map(e=>{
+  const kind=e.kind==='buy'?'BOUGHT':(e.kind==='sell'?'SOLD':'PASSED');
+  const amt=e.kind==='buy'?(e.price>0?('−'+money(e.price)):'paid not noted'):(e.kind==='sell'?('+'+money(e.price)):money(e.market)+' market');
+  return '<div class="sd-logrow"><span class="sd-l-main"><span class="sd-l-kind">'+kind+'</span><span class="sd-l-name">'+esc(cleanDisplayName(e.name))+(e.number?' <span class="sd-r-num">#'+esc(e.number)+'</span>':'')+'</span><span class="sd-l-meta">'+esc(e.setName||'')+'</span></span><span class="sd-l-amt">'+esc(amt)+'</span><button type="button" class="btn small" data-sdundo="'+e.id+'">Undo</button></div>';
+ }).join('')+'</div>';
+ h+='<div class="sd-summary"><h3>End of day</h3>'
+  +'<p>Bought '+t.buys+' · spent '+money(t.spent)+'</p><p>Sold '+t.sells+' · took in '+money(t.sold)+'</p><p><b>Net: '+(t.net<0?'−':'+')+money(Math.abs(t.net))+'</b>'+(t.passes?(' · passed on '+t.passes):'')+'</p>'
+  +'<p class="sd-note" style="margin:0">'+esc(sdAsOfNote())+'</p>'
+  +'<div class="sd-btnrow"><button type="button" class="btn primary" id="sdCopyRecap">Copy recap</button><button type="button" class="btn danger" id="sdClearLog">Clear log</button><button type="button" class="btn" id="sdEndDay">End show day</button></div></div>';
+ return h;
+}
+function wireShowDay(body){
+ const exit=body.querySelector('#sdExitBtn');if(exit)exit.onclick=()=>sdExit();
+ body.querySelectorAll('[data-sdview]').forEach(b=>b.onclick=()=>{sdView=b.dataset.sdview;renderShowDay()});
+ body.querySelectorAll('[data-sdgo]').forEach(b=>b.onclick=()=>{sdView=b.dataset.sdgo;renderShowDay()});
+ const si=body.querySelector('#sdSearch');
+ if(si){let t=null;si.addEventListener('input',()=>{sdQuery=si.value;clearTimeout(t);t=setTimeout(()=>{const box=document.getElementById('sdResults');if(box){box.innerHTML=sdResultsHTML();wireSdResults(box)}},160)})}
+ const scan=body.querySelector('#sdScanBtn');if(scan)scan.onclick=()=>showTab('scan');
+ wireSdResults(body);
+ const ask=body.querySelector('#sdAsk');if(ask){ask.addEventListener('input',()=>{sdAskVal=ask.value;sdSyncVerdict()});sdSyncVerdict()}
+ const paid=body.querySelector('#sdPaid');if(paid)paid.addEventListener('input',()=>{sdPaidVal=paid.value});
+ const mx=body.querySelector('#sdMax');if(mx)mx.addEventListener('input',()=>{sdMaxVal=mx.value});
+ const bb=body.querySelector('#sdBoughtBtn');if(bb)bb.onclick=()=>sdDoBought();
+ const wb=body.querySelector('#sdWantBtn');if(wb)wb.onclick=()=>sdDoWant();
+ const pb=body.querySelector('#sdPassBtn');if(pb)pb.onclick=()=>sdDoPass();
+ const du=body.querySelector('#sdDoneUndo');if(du)du.onclick=()=>sdUndoDone();
+ body.querySelectorAll('[data-sdwant]').forEach(b=>b.onclick=()=>{const m=tradeMarks[b.dataset.sdwant];if(!m)return;sdOpenCard({productId:m.productId,subType:m.subType||'',name:m.name,number:m.number||'',setName:m.setName||'',catId:m.catId!=null?m.catId:null,groupId:m.groupId!=null?m.groupId:null,img:'',market:m.market||0,foil:false,hit:false,itemId:null})});
+ body.querySelectorAll('[data-sdsell]').forEach(b=>b.onclick=()=>{sdSellKey=(sdSellKey===b.dataset.sdsell)?null:b.dataset.sdsell;renderShowDay()});
+ const sc=body.querySelector('#sdSellConfirm');if(sc)sc.onclick=()=>sdDoSell();
+ const sx=body.querySelector('#sdSellCancel');if(sx)sx.onclick=()=>{sdSellKey=null;renderShowDay()};
+ body.querySelectorAll('[data-sdundo]').forEach(b=>b.onclick=()=>sdUndoLogEntry(+b.dataset.sdundo));
+ const cp=body.querySelector('#sdCopyRecap');if(cp)cp.onclick=()=>tradeCopy(p22RecapText(showLog.slice().sort((a,b)=>a.at-b.at),sdDateLabel()),'Recap copied — paste it anywhere.');
+ const cl=body.querySelector('#sdClearLog');if(cl)cl.onclick=()=>confirmAction('Clear the whole show log? Buys, sells, and passes recorded today are removed — the sales and filings themselves stay done (undo them from the log first if you need them reversed).',()=>{showLog=[];sdDone=null;saveState();renderShowDay();toast('Show log cleared.')},'Clear the show log?','Clear log');
+ const ed=body.querySelector('#sdEndDay');if(ed)ed.onclick=()=>sdExit();
+}
+function wireSdResults(scope){
+ scope.querySelectorAll('[data-sdresult]').forEach(b=>b.onclick=()=>{
+  const rows=sdSearchCards(sdQuery);const c=rows[+b.dataset.sdresult];if(c)sdOpenCard(c);
+ });
+}
+function sdHomeLine(){
+ const el=document.getElementById('homeShowDaySub');if(!el)return;
+ if(showDay.active){const t=p22LogTotals(showLog);el.textContent='Show day is ON — spent '+money(t.spent)+' · sold '+money(t.sold)+' · tap to jump back in'}
+ else el.textContent='Card-show mode — big type, fast answers, one-handed';
+}
+// Push 2.2.0 (fold-in): Settings → Grading gains "Clear estimate
+// history" — it resets ONLY the Slabratory track-record log
+// (slabReturns) to the 0-return state, riding the slab snapshot
+// Undo so the records come back exactly if it was a mistake.
+function renderEstHistLine(){
+ const el=document.getElementById('estHistLine');if(!el)return;
+ const n=(typeof slabReturns!=='undefined'&&Array.isArray(slabReturns))?slabReturns.length:0;
+ el.textContent=n?('Track record on file: '+n+' returned submission'+(n===1?'':'s')+' graded against their estimates.'):('Track record on file: no returns yet.');
+ const b=document.getElementById('clearEstHistBtn');if(b)b.disabled=!n;
+}
+function clearEstHistory(){
+ if(!slabReturns.length){toast('No estimate history to clear — no returns recorded yet.');return}
+ const snap=slabStateSnap();
+ const n=slabReturns.length;
+ slabReturns=[];
+ saveState();renderAll();renderEstHistLine();
+ slabUndoToast('Estimate history cleared — '+n+' return'+(n===1?'':'s')+' removed from the track record.',snap);
+}
+(function(){
+ const hb=document.getElementById('homeShowDayBtn');if(hb)hb.onclick=()=>sdEnter();
+ const cb=document.getElementById('clearEstHistBtn');if(cb)cb.onclick=()=>clearEstHistory();
+})();
 // ================= Push 2.0.0 — Rip Session + Random Rip =================
 let ripSetupOpen=false,ripPlan={},ripSession=null;
 function ripShelfItems(){return items.filter(i=>i.kind==='sealed'&&(i.c||0)>0&&!/code card/i.test(i.name||''))}
@@ -14272,8 +14843,9 @@ function renderVisiblePanel(){
  else if(currentPanel==='scan')renderScans();
  else if(currentPanel==='home')renderHomeExtras();
  else if(currentPanel==='trade')renderTrade();
+ else if(currentPanel==='showday')renderShowDay();
  panelDirty[currentPanel]=false;
- ['tracker','sealed','slabs','scan','home','trade'].forEach(p=>{if(p!==currentPanel)panelDirty[p]=true});
+ ['tracker','sealed','slabs','scan','home','trade','showday'].forEach(p=>{if(p!==currentPanel)panelDirty[p]=true});
 }
 function renderAll(){renderVisiblePanel();updateStats();saveState()}
 loadState();try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
@@ -14343,6 +14915,10 @@ restorePriceStatus(); // if prices were already pulled this session (and are on 
  }catch(e){historyArmed=false}
  persistNav();
 })();
+// Push 2.2.0: Show-day mode persists until exited — a reload
+// mid-show lands back inside the mode, whatever screen the nav
+// restore above picked.
+try{if(typeof showDay!=='undefined'&&showDay.active&&currentPanel!=='showday')navigateTo('showday')}catch(e){}
 // Phone-folder data file: recover the linked file (if any) and make
 // it the home — read it first, adopt it when it holds the collection
 // or the newer copy, otherwise seed it from this browser's save.
