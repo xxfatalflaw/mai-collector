@@ -1441,7 +1441,9 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 @media(max-width:380px){.pocket-grid{grid-template-columns:minmax(0,1fr)!important}}
 /* (4) Toasts dock FIXED above the bottom job bar: visible and
    tappable at any scroll position, never covering the job bar.
-   Undo toasts hold for 7s (JS timers). */
+   Push 2.3.1: an Undo owns the dock across in-app navigation for
+   up to 60s (JS dock state) — same element, same footprint, so it
+   still never covers the job bar or content actions. */
 .toast-zone{position:fixed;left:0;right:0;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:800;display:flex;justify-content:center;padding:0 10px;pointer-events:none;max-width:none;margin:0}
 body.jb-on .toast-zone{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .toast{margin:0;pointer-events:none}
@@ -1989,7 +1991,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.1 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2264,10 +2266,11 @@ function showMigSummary(){
  if(!migPending.length)return;
  const el=document.getElementById('toast');if(!el)return;
  const n=migPending.length;
+ delete el.dataset.dock;
  el.innerHTML=esc(n+' card'+(n===1?'':'s')+' matched to printings.')+' <button type="button" id="migReviewBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Review</button>';
  el.classList.add('show');
- const b=document.getElementById('migReviewBtn');if(b)b.onclick=()=>{el.classList.remove('show');openMigSheet()};
- if(migToastTimer)clearTimeout(migToastTimer);migToastTimer=setTimeout(()=>el.classList.remove('show'),6000);
+ const b=document.getElementById('migReviewBtn');if(b)b.onclick=()=>{settleToast();openMigSheet()};
+ if(migToastTimer)clearTimeout(migToastTimer);migToastTimer=setTimeout(()=>{migToastTimer=null;settleToast()},6000);
 }
 // The banner rides at the top of Collection (tree and set views) —
 // persistent until the review is done, dismissible for the session.
@@ -2678,24 +2681,67 @@ document.getElementById('csCreate').addEventListener('click',()=>{
 // Every destructive bulk action first writes a full backup snapshot
 // under its own localStorage key AND keeps an in-memory copy of the
 // items array, so the Undo toast restores the exact prior state.
-let actionUndoTimer=null;
+// ---------- Push 2.3.1 — persistent Undo dock ----------
+// The most recent Undoable action owns the toast dock across
+// in-app navigation: it stays until it is dismissed (×), replaced
+// by a newer Undoable action, or 60 seconds pass — whichever comes
+// first. Session-only: a reload drops it. Every Undo toast in the
+// app (marks, removals, clear history, sold, filings, catalog and
+// PiP actions) routes through dockUndoShow; plain notes and the
+// migration summary borrow the slot briefly and hand it back via
+// settleToast, and showPanel's hideToast re-renders a live dock
+// instead of dismissing it.
+const UNDO_DOCK_MS=60000;
+let undoDock=null,undoDockTimer=null; // {msg,undo,onExpire}
+function dockUndoShow(msg,undoFn,onExpire){
+ const el=document.getElementById('toast');if(!el)return;
+ undoDock={msg:msg,undo:undoFn,onExpire:onExpire||null};
+ if(undoDockTimer)clearTimeout(undoDockTimer);
+ undoDockTimer=setTimeout(()=>{
+  undoDockTimer=null;const d=undoDock;undoDock=null;
+  if(d&&d.onExpire)try{d.onExpire()}catch(e){}
+  const t=document.getElementById('toast');
+  if(t&&t.dataset.dock==='1'){delete t.dataset.dock;t.classList.remove('show')}
+ },UNDO_DOCK_MS);
+ renderDockUndo();
+}
+function renderDockUndo(){
+ const el=document.getElementById('toast');if(!el||!undoDock)return;
+ el.dataset.dock='1';
+ el.innerHTML=esc(undoDock.msg)+' <button type="button" id="dockUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button> <button type="button" id="dockXBtn" aria-label="Dismiss" style="margin-left:2px;min-height:28px;min-width:28px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:700;cursor:pointer">✕</button>';
+ el.classList.add('show');
+ const b=document.getElementById('dockUndoBtn');
+ if(b)b.onclick=()=>{const d=undoDock;clearDockUndo();if(d)try{d.undo()}catch(e){}};
+ const x=document.getElementById('dockXBtn');
+ if(x)x.onclick=()=>{clearDockUndo();const t=document.getElementById('toast');if(t)t.classList.remove('show')};
+}
+function clearDockUndo(){
+ undoDock=null;
+ if(undoDockTimer){clearTimeout(undoDockTimer);undoDockTimer=null}
+ const el=document.getElementById('toast');if(el)delete el.dataset.dock;
+}
+// A transient toast (plain note, migration summary) held the slot
+// and finished: a live dock takes the slot back; otherwise hide.
+function settleToast(){
+ const el=document.getElementById('toast');if(!el)return;
+ if(undoDock)renderDockUndo();
+ else{delete el.dataset.dock;el.classList.remove('show')}
+}
 function snapshotBeforeAction(){
  try{localStorage.setItem('mai-collector-v1-preaction',JSON.stringify(currentPayload()))}catch(e){}
  return JSON.parse(JSON.stringify(items));
 }
 function showActionUndoToast(msg,snapshotItems,onUndo){
- const el=document.getElementById('toast');if(!el)return;
- el.innerHTML=esc(msg)+' <button type="button" id="actionUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
- el.classList.add('show');
- const b=document.getElementById('actionUndoBtn');if(b)b.onclick=()=>{items=snapshotItems;saveState();renderAll();if(onUndo)try{onUndo()}catch(e){}toast('Restored.')};
- if(actionUndoTimer)clearTimeout(actionUndoTimer);actionUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
+ dockUndoShow(msg,()=>{items=snapshotItems;saveState();renderAll();if(onUndo)try{onUndo()}catch(e){}toast('Restored.')});
 }
 // ---------- Toast (small in-page status note) ----------
 let toastTimer=null;
-function toast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
-// A toast belongs to the section where it fired — switching sections
-// dismisses it at once instead of letting it linger over the new page.
-function hideToast(){const t=document.getElementById('toast');if(t)t.classList.remove('show');if(toastTimer){clearTimeout(toastTimer);toastTimer=null}}
+function toast(msg){const t=document.getElementById('toast');if(!t)return;delete t.dataset.dock;t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastTimer=null;settleToast()},2800)}
+// A plain toast belongs to the section where it fired — switching
+// sections dismisses it at once instead of letting it linger over
+// the new page. Push 2.3.1: a live Undo dock is the exception —
+// navigation re-renders it rather than killing the Undo.
+function hideToast(){if(toastTimer){clearTimeout(toastTimer);toastTimer=null}if(undoDock){renderDockUndo();return}const t=document.getElementById('toast');if(t)t.classList.remove('show')}
 // ---------- Remove confirmation ----------
 // Every Remove in the app asks first, through this dialog —
 // nothing is removed on a single tap any more.
@@ -3873,13 +3919,8 @@ function soldLinksHTML(name,number,setName){
  return '<div class="sold-links"><a href="'+esc(L.psa10)+'" target="_blank" rel="noopener">Check sold prices ↗ · PSA 10</a><a href="'+esc(L.psa9)+'" target="_blank" rel="noopener">Check sold prices ↗ · PSA 9</a></div>'
   +'<p class="sold-note">Live sold prices open on eBay — estimates here stay labeled (est.).</p>';
 }
-let slabUndoTimer=null;
 function slabUndoToast(msg,snap){
- const el=document.getElementById('toast');if(!el)return;
- el.innerHTML=esc(msg)+' <button type="button" id="slabUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
- el.classList.add('show');
- const b=document.getElementById('slabUndoBtn');if(b)b.onclick=()=>{slabRestoreSnap(snap);try{renderEstHistLine()}catch(e){}toast('Restored.')};
- if(slabUndoTimer)clearTimeout(slabUndoTimer);slabUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
+ dockUndoShow(msg,()=>{slabRestoreSnap(snap);try{renderEstHistLine()}catch(e){}toast('Restored.')});
 }
 function gradeNumOf(g){
  if(typeof g==='number')return g;
@@ -5379,8 +5420,13 @@ function markToggleCollected(p){
  if(settings.companionOn!==false&&nav.cat&&nav.group){try{if(pipWriteJokeIfReady({name:p.name,productId:p.productId,subType:p.subType||'',number:p.number||'',catId:nav.cat.id,groupId:nav.group.groupId},it))saveState()}catch(e){}}
  if(settings.companionOn!==false&&nav.cat&&nav.group){try{pipAfterFile({name:p.name,price:+p.marketPrice||0,catId:nav.cat.id,groupId:nav.group.groupId,productId:p.productId,number:p.number||'',subType:p.subType||'',rarity:p.rarity||''})}catch(e){}}
 }
-let lastUndo=null,undoTimer=null;
-function showUndoToast(msg){const el=document.getElementById('toast');if(!el)return;el.innerHTML=esc(msg||'Removed from collection.')+' <button type="button" id="undoBtn" style="margin-left:8px;min-height:28px;padding:2px 10px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';el.classList.add('show');const b=document.getElementById('undoBtn');if(b)b.onclick=()=>{if(lastUndo){const it=items.find(i=>i.id===lastUndo.itemId);if(it){it.c=lastUndo.c;it.t=lastUndo.t}lastUndo=null;renderAll();toast('Restored')}};if(undoTimer)clearTimeout(undoTimer);undoTimer=setTimeout(()=>{el.classList.remove('show');lastUndo=null},7000)}
+let lastUndo=null;
+function showUndoToast(msg){
+ const u=lastUndo;
+ dockUndoShow(msg||'Removed from collection.',()=>{
+  if(u){const it=items.find(i=>i.id===u.itemId);if(it){it.c=u.c;it.t=u.t}if(lastUndo===u)lastUndo=null;renderAll();toast('Restored')}
+ },()=>{if(lastUndo===u)lastUndo=null});
+}
 // The full categories list goes through the same tcgFetchText helper
 // as the groups list, with the same JSON validation — but it is
 // fetched ONLY on demand, when the + Add menu is opened. Nothing about
@@ -6822,13 +6868,8 @@ function openActionMenu(anchor,items){
 // addSnapshot/addMenuToast pair below).
 function catalogSnapshot(){return{items:JSON.parse(JSON.stringify(items)),catalog:JSON.parse(JSON.stringify(userCatalog))}}
 function catalogRestore(snap){items=snap.items;userCatalog=snap.catalog;refreshGames();saveState();renderAll()}
-let catUndoTimer=null;
 function catalogUndoToast(msg,snap){
- const el=document.getElementById('toast');if(!el)return;
- el.innerHTML=esc(msg)+' <button type="button" id="catUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
- el.classList.add('show');
- const b=document.getElementById('catUndoBtn');if(b)b.onclick=()=>{catalogRestore(snap);toast('Restored.')};
- if(catUndoTimer)clearTimeout(catUndoTimer);catUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
+ dockUndoShow(msg,()=>{catalogRestore(snap);toast('Restored.')});
 }
 // Untrack every tracked set in the given categories (keep-marks
 // tombstones, exactly like removeGroup). Returns how many left.
@@ -7064,7 +7105,6 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',()=>closeActionMenu(false));
 ['addDialog','cardDialog'].forEach(id=>{const d=document.getElementById(id);if(d)d.addEventListener('cancel',e=>{const m=actionMenuEl();if(m&&!m.hidden){e.preventDefault();closeActionMenu(true)}})});
-let setUndoTimer=null;
 function removeTrackedSet(catId,groupId,name){
  const label=name||'this set';
  confirmAction('“'+label+'” will leave your tracking — your collected and extras marks stay saved and come back if you re-add it.',()=>{
@@ -7077,11 +7117,7 @@ function removeTrackedSet(catId,groupId,name){
   // its marks exactly. Erasing marks lives only in the binder's
   // Remove all (marks) action.
   removeGroup(catId,groupId);
-  const el=document.getElementById('toast');if(!el)return;
-  el.innerHTML=esc(label)+' removed <button type="button" id="setUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
-  el.classList.add('show');
-  const b=document.getElementById('setUndoBtn');if(b)b.onclick=()=>{items=snapItems;userCatalog=snapCatalog;refreshGames();saveState();renderAll();toast('Restored “'+label+'” and its marks.')};
-  if(setUndoTimer)clearTimeout(setUndoTimer);setUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
+  dockUndoShow(label+' removed',()=>{items=snapItems;userCatalog=snapCatalog;refreshGames();saveState();renderAll();toast('Restored “'+label+'” and its marks.')});
  },'Remove '+label+'?','Remove');
 }
 // First-tap fix: on touch screens the first tap on a freshly loaded
@@ -7350,17 +7386,31 @@ function maiCollectionHTML(){
 // inert under the modal dialog, so it could never be tapped here.
 // Removal everywhere in the sheet is the keep-marks path
 // (removeGroup's tombstone): marks stay saved and return on re-add.
-let addToastTimer=null;
+let addToastTimer=null,addToastState=null; // Push 2.3.1: {msg,snap} while the sheet's Undo is live
 function addSnapshot(){return{items:JSON.parse(JSON.stringify(items)),catalog:JSON.parse(JSON.stringify(userCatalog))}}
 function addRestore(snap){items=snap.items;userCatalog=snap.catalog;refreshGames();saveState();if(currentPanel==='tracker')renderTracker();const ad=document.getElementById('addDialog');if(ad&&ad.open)renderAddMenu()}
 function addMenuToast(msg,snap){
  const bar=document.getElementById('addToast');if(!bar)return;
- bar.innerHTML=`<span class="grow">${esc(msg)}</span>${snap?`<button type="button" id="addToastUndo">Undo</button>`:''}`;
+ addToastState=snap?{msg:msg,snap:snap}:null;
+ bar.innerHTML=`<span class="grow">${esc(msg)}</span>${snap?`<button type="button" id="addToastUndo">Undo</button><button type="button" id="addToastX" aria-label="Dismiss">✕</button>`:''}`;
  bar.hidden=false;
- const b=document.getElementById('addToastUndo');if(b)b.onclick=()=>{addRestore(snap);bar.hidden=true;if(addToastTimer)clearTimeout(addToastTimer)};
+ const b=document.getElementById('addToastUndo');if(b)b.onclick=()=>{addRestore(snap);bar.hidden=true;addToastState=null;if(addToastTimer)clearTimeout(addToastTimer)};
+ const x=document.getElementById('addToastX');if(x)x.onclick=()=>{bar.hidden=true;addToastState=null;if(addToastTimer)clearTimeout(addToastTimer)};
  if(addToastTimer)clearTimeout(addToastTimer);
- addToastTimer=setTimeout(()=>{bar.hidden=true},7000);
+ // Push 2.3.1: the sheet's Undo holds for the same 60s as the
+ // dock, and closing the sheet hands a live one to the dock.
+ addToastTimer=setTimeout(()=>{bar.hidden=true;addToastState=null},UNDO_DOCK_MS);
 }
+// Push 2.3.1: closing the Add sheet used to kill its Undo with
+// it — a live one moves into the persistent dock instead.
+const addDialogEl=document.getElementById('addDialog');
+if(addDialogEl)addDialogEl.addEventListener('close',()=>{
+ if(!addToastState)return;
+ const st=addToastState;addToastState=null;
+ const bar=document.getElementById('addToast');if(bar)bar.hidden=true;
+ if(addToastTimer)clearTimeout(addToastTimer);
+ dockUndoShow(st.msg,()=>{addRestore(st.snap);toast('Restored.')});
+});
 function addMenuAddSet(catId,groupId){
  if(isGroupAdded(catId,groupId))return;
  const gc=groupCache[catId];
@@ -12555,16 +12605,9 @@ function pipFilePrinting(m,mode){
   renderAll();
  }};
 }
-let pipUndoTimer=null;
 function pipUndoToast(msg,undoFn){
- const el=document.getElementById('toast');if(!el)return;
- el.innerHTML=esc(msg)+' <button type="button" id="pipUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
- el.classList.add('show');
  let fired=false;
- const b=document.getElementById('pipUndoBtn');
- if(b)b.onclick=()=>{if(fired)return;fired=true;try{undoFn()}catch(e){}try{renderPipThread();renderPipConfirm()}catch(e){}el.classList.remove('show');toast('Restored.')};
- if(pipUndoTimer)clearTimeout(pipUndoTimer);
- pipUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
+ dockUndoShow(msg,()=>{if(fired)return;fired=true;try{undoFn()}catch(e){}try{renderPipThread();renderPipConfirm()}catch(e){}toast('Restored.')});
 }
 function pipQueueSlab(card){
  const prod={productId:card.productId,subType:card.subType||'',name:card.name,number:card.number||''};
