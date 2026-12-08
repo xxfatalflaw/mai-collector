@@ -1717,7 +1717,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 .sd-head .sd-title{font-size:24px;font-weight:800;margin:0;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .sd-exit{min-height:52px;padding:10px 18px;font-size:16.5px;font-weight:800;flex:0 0 auto}
 .sd-dayline{color:var(--muted);font-size:14.5px;margin:-6px 0 12px;overflow-wrap:anywhere}
-.sd-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 14px}
+.sd-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}
 .sd-nav button{min-height:52px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;padding:8px 4px;min-width:0;overflow-wrap:anywhere}
 .sd-nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .sd-bigbtn{display:flex;gap:12px;align-items:center;width:100%;min-height:76px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px;font:inherit;cursor:pointer;text-align:left;margin:0 0 10px}
@@ -1790,10 +1790,15 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 .sd-summary p{margin:0;font-size:16px;overflow-wrap:anywhere}
 .sd-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sd-btnrow .btn{min-height:52px;font-size:16.5px;font-weight:800;white-space:normal;overflow-wrap:anywhere}
-/* Push 2.5.5: six Show day chips again (the pre-2.5.4 set) — at
-   phone widths the nav folds to two rows of three so every chip
-   label stays whole on one line. */
-@media(max-width:520px){.sd-nav{grid-template-columns:repeat(3,1fr)}}
+/* Push 2.5.7: five Show day chips (the Xchange chip is gone) in
+   ONE row at every width — David's screenshot is the spec: Home ·
+   Check · Wants · Sells · Log, evenly spaced, never wrapped to
+   two rows. Phone widths keep the single row and just tighten
+   the gaps and chip padding (then the font a step at ≤380px) so
+   all five labels stay whole on one line at 360px — labels never
+   truncate. */
+@media(max-width:520px){.sd-nav{gap:4px}.sd-nav button{font-size:14px;padding:8px 2px}}
+@media(max-width:380px){.sd-nav{gap:3px}.sd-nav button{font-size:13px;padding:8px 1px}}
 @media(max-width:380px){.sd-c-market{font-size:26px}}
 /* ============ Push 2.3.0 (SW v56) — storefront exports ============
    Listing text + sale sheet image out of the Trade → Export view.
@@ -2422,7 +2427,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. The linked ones below are simply the ones David actually uses. Join free servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Ones I use</h4><p style="color:var(--muted);margin:6px 0 0;font-size:13px;font-weight:700">Start here — the three free ones</p><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">Also in my rotation</p><div id="sourcesFull"></div><h4 style="margin:18px 0 2px;font-size:16px">Others out there</h4><div id="sourcesOthers"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.6 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.7 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -15395,20 +15400,17 @@ function sdOpenCard(cand){
  const body=document.getElementById('showDayBody');if(body)body.scrollIntoView({block:'start'});
 }
 function sdHeadHTML(){
- // Push 2.5.5: the Show day chip set is restored to its pre-2.5.4
- // set, in its pre-2.5.4 order — Home · Wants · Sells · Log ·
- // Xchange · Check, Check chip back. Xchange is a door, not a
- // Show day view: its chip leaves the panel for the Xchange
- // section (openXchangeView), the same way the Check tab's Scan
- // button leaves for the scanner. RiP w/ PiP and Slabratory are
- // NOT chips here — they stay reachable from the ☰ drawer only,
- // exactly as before 2.5.4.
- const views=[['home','Home'],['want','Wants'],['sell','Sells'],['log','Log'],['trade','Xchange'],['check','Check']];
+ // Push 2.5.7: the Show day chips are exactly Home · Check ·
+ // Wants · Sells · Log, in that order, in ONE row (David's
+ // screenshot, 2026-12-08 18:02 EST). The Xchange chip is gone
+ // (David, 2026-12-08) — Xchange itself is untouched and stays
+ // fully reachable from the ☰ drawer and its Home overview card;
+ // only its Show day chip was removed. RiP w/ PiP and Slabratory
+ // stay drawer-only here too, as before.
+ const views=[['home','Home'],['check','Check'],['want','Wants'],['sell','Sells'],['log','Log']];
  return '<div class="sd-head"><h2 class="sd-title">Show day</h2><button type="button" class="btn sd-exit" id="sdExitBtn">Exit show day</button></div>'
   +'<p class="sd-dayline">'+esc(sdDateLabel())+' · '+esc(sdAsOfNote())+'</p>'
-  +'<nav class="sd-nav" aria-label="Show day views">'+views.map(v=>v[0]==='trade'
-   ?'<button type="button" data-sdxchange>'+v[1]+'</button>'
-   :'<button type="button" data-sdview="'+v[0]+'"'+(sdView===v[0]?' class="on" aria-current="page"':'')+'>'+v[1]+'</button>').join('')+'</nav>';
+  +'<nav class="sd-nav" aria-label="Show day views">'+views.map(v=>'<button type="button" data-sdview="'+v[0]+'"'+(sdView===v[0]?' class="on" aria-current="page"':'')+'>'+v[1]+'</button>').join('')+'</nav>';
 }
 function sdTotalsHTML(){
  const t=p22LogTotals(showLog);
@@ -15670,7 +15672,6 @@ function sdViewLogHTML(){
 function wireShowDay(body){
  const exit=body.querySelector('#sdExitBtn');if(exit)exit.onclick=()=>sdExit();
  body.querySelectorAll('[data-sdview]').forEach(b=>b.onclick=()=>{sdView=b.dataset.sdview;renderShowDay()});
- const xc=body.querySelector('[data-sdxchange]');if(xc)xc.onclick=()=>openXchangeView(tradeView); // Push 2.5.5: the Xchange chip opens the Xchange section at its current view
  body.querySelectorAll('[data-sdgo]').forEach(b=>b.onclick=()=>{sdView=b.dataset.sdgo;renderShowDay()});
  const si=body.querySelector('#sdSearch');
  if(si){let t=null;si.addEventListener('input',()=>{sdQuery=si.value;clearTimeout(t);t=setTimeout(()=>{const box=document.getElementById('sdResults');if(box){box.innerHTML=sdResultsHTML();wireSdResults(box)}},160)})}
