@@ -11,13 +11,13 @@
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="mAI collector"/>
-<meta name="application-name" content="mAI collector"/>
+<meta name="apple-mobile-web-app-title" content="mAI collXion"/>
+<meta name="application-name" content="mAI collXion"/>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png"/>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png"/>
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png"/>
-<title>mAI collector</title>
+<title>mAI collXion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1923,6 +1923,34 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 .jb-btn.jb-scan span{font-size:10.5px;line-height:1.15}
 .jb-btn.jb-scan.on{color:#fff}
 .jb-btn.jb-scan.on svg{color:#fff}
+/* ============ Push 2.4.0 (SW v66) — collXion, section and app ============
+   Same push, second half: the APP takes the collXion name too,
+   renamed everywhere user-facing — document title, PWA
+   manifest (name "mAI collXion", short_name "collXion"), brand
+   wordmark, install copy, footer, binder-share watermark, the
+   sale-sheet header, set-list headers, match messages, push
+   titles, PiP's prompt pack (bumped to pip-prompt-2) — and the
+   trade CSV download is now mai-collxion-<kind>.csv. The About
+   card carries the one teaching line: "collXion — say it like
+   collection." Untouched, as with the section rename: every
+   storage key, backup key/format and data-file name
+   (mai-collector-data.json), route, hash, code identifier, the
+   mai-collector-* cache/DB names, and the SW cache (still v66).
+   Old backups import exactly as before — no key was renamed. */
+/* ============ Push 2.4.0 (SW v66) — the section is collXion ============
+   David's coinage (2026-12-08): the X replaces the part of
+   "Collection" that sounds like X — first "ction" → "xion", then
+   the spelling settled as collXion (C-o-l-l-x-i-o-n, 8 letters),
+   pronounced identically. Section-name usages only: the job-bar
+   label, the back-bar titles, the collXion tab-strip aria-labels,
+   "Add to collXion", "collXion defaults" in Settings, the
+   remove-from-collXion confirmations, scanner filing copy, and
+   PiP's lines that name the section. Generic words stay: "your
+   collection", "collection value", "collected" marks, and every
+   route, storage key, and code identifier (customCollections,
+   maiCollectionHTML, …) is untouched. At 8 letters the bar label
+   is two shorter than "Collection", so the 2.3.9 width math only
+   gains headroom — no layout change. */
 </style>
 </head>
 <body>
@@ -1930,13 +1958,13 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 <nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-goto="trade">Trade</button><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
 <div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
-<div class="brand"><div><b>mAI collector</b><span>Scanner runs on this device</span></div></div>
+<div class="brand"><div><b>mAI collXion</b><span>Scanner runs on this device</span></div></div>
 <div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="pill" id="lastRefresh">Prices: not refreshed yet</span><button type="button" class="btn" id="refreshBtn">↻ Refresh prices</button></div>
 </div>
 </header>
 <div class="toast-zone"><div class="toast" id="toast" role="status"></div></div>
 
-<div class="wrap"><div id="iosNotice" class="notice" hidden style="margin-top:10px"><b>Add to Home Screen first</b><p>Add mAI collector to your Home Screen first, then add your cards there — cards added in Safari won’t carry into the installed app.</p></div><div id="inappBanner" class="notice" hidden style="margin-top:10px"><b>Open in Chrome or Safari</b><p>For install, alerts, and camera, open this link in Chrome or Safari — this in-app browser can’t do those.</p></div>
+<div class="wrap"><div id="iosNotice" class="notice" hidden style="margin-top:10px"><b>Add to Home Screen first</b><p>Add mAI collXion to your Home Screen first, then add your cards there — cards added in Safari won’t carry into the installed app.</p></div><div id="inappBanner" class="notice" hidden style="margin-top:10px"><b>Open in Chrome or Safari</b><p>For install, alerts, and camera, open this link in Chrome or Safari — this in-app browser can’t do those.</p></div>
 <!-- HOME / OVERVIEW -->
 <section class="panel active" id="panel-home">
 <div id="firstRun" class="hero-card" style="margin-top:14px;margin-bottom:10px" hidden></div>
@@ -1961,7 +1989,7 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 
 <!-- TRACKER -->
 <section class="panel" id="panel-tracker">
-<div class="tracktop"><div class="backbar" id="trackerBackbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Collection</span></div>
+<div class="tracktop"><div class="backbar" id="trackerBackbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">collXion</span></div>
 <div class="crumbs" id="crumbs"></div></div>
 <div id="trackerBody"></div>
 </section>
@@ -1994,7 +2022,7 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 <div id="pageReview" hidden></div>
 <div id="scanListWrap" hidden>
 <p style="color:var(--muted);font-size:11.5px;margin:6px 0 0">Clear session clears only the list below — filed cards stay. Thumbnails: <b id="cacheSize">0 KB</b></p>
-<div class="section-head"><div><h2 style="font-size:17px">Scanned list</h2><p id="scanCount">Nothing scanned yet. Scans are drafts — nothing enters Collection until you file them.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary small" id="fileBtn">File selected → Collection</button><button class="btn small" id="cancelScanBtn">Cancel selected</button></div></div>
+<div class="section-head"><div><h2 style="font-size:17px">Scanned list</h2><p id="scanCount">Nothing scanned yet. Scans are drafts — nothing enters collXion until you file them.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary small" id="fileBtn">File selected → collXion</button><button class="btn small" id="cancelScanBtn">Cancel selected</button></div></div>
 <p id="fileMsg" style="color:var(--muted);font-size:13px;margin:0" role="status"></p>
 <div class="list" id="scanList"></div>
 </div>
@@ -2020,8 +2048,8 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 
 <!-- SEALED -->
 <section class="panel" id="panel-sealed">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Collection</span></div>
-<div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip on" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button></div>
+<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">collXion</span></div>
+<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip on" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button></div>
 <div class="section-head"><div><h2>Sealed</h2><p>Your sealed stock shelf, grouped by game and set with position values. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p><p style="font-size:13px" id="sealedCovLine">Barcode coverage: checking the sealed catalog…</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="scanSealedBtn">Scan sealed</button><button class="btn" id="ripSessionBtn">Rip session</button><button class="btn" id="randomRipBtn">Surprise me</button><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div></div>
 <div id="ripBox"></div>
 <div class="toolbar"><label style="font-weight:700">Sort <select id="sealedSort"><option value="setname">Set, then name</option><option value="value">Position value high → low</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option><option value="added">Recently added</option></select></label><label style="font-weight:700">Filter <select id="sealedFilter"><option value="all">All</option><option value="box">Boxes &amp; cases</option><option value="pack">Packs</option><option value="bundle">Bundles</option><option value="tin">Tins</option><option value="blister">Blisters</option></select></label><label style="font-weight:700">Holding <select id="sealedQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Extras</option></select></label><span class="pill" id="sealedTotal"></span></div>
@@ -2030,8 +2058,8 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 
 <!-- SLABS -->
 <section class="panel" id="panel-slabs">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Collection</span></div>
-<div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip on" data-collsec="slabs">Slabratory</button></div>
+<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">collXion</span></div>
+<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip on" data-collsec="slabs">Slabratory</button></div>
 <div class="section-head"><div><h2>Slabratory</h2><p>Grade candidates wait on the bench, submissions track their trip to the grading company, and finished slabs live on the trophy shelf. Slabs are trophies — they never count toward set completion.</p></div><button class="btn primary" id="addSlabBtn">+ Add a slab</button></div>
 <div id="slabSummaryBox"></div>
 <div id="slabQueueBox"></div>
@@ -2068,11 +2096,11 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Settings</span></div>
 <div class="section-head"><div><h2>Settings</h2><p>Mass settings for every section. Changes apply right away.</p></div></div>
 <div style="display:grid;gap:14px">
-<div class="hero-card"><h3 style="margin-top:0">Collection defaults</h3><div class="field" style="max-width:340px"><label>Binder grid</label><select id="setGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option></select></div><p style="color:var(--muted);font-size:13px">Collection shows your sets as binder pages — that’s the one view. Sealed and Slabs are simple lists.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">collXion defaults</h3><div class="field" style="max-width:340px"><label>Binder grid</label><select id="setGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option></select></div><p style="color:var(--muted);font-size:13px">collXion shows your sets as binder pages — that’s the one view. Sealed and Slabs are simple lists.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="setname">Set, then name</option><option value="value">Position value high → low</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="gradevalue">Grade, then value</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Sealed barcodes</h3><p style="color:var(--muted);margin:0">The sealed scanner reads a product's barcode and files it to the Sealed shelf. Known barcodes come from the catalog data the app ships (tcgcsv publishes a barcode for some products, not all) plus the ones you teach it here on this device.</p><h4 style="margin:14px 0 6px">Barcode coverage</h4><div id="upcCoverage" style="font-size:13.5px">Checking the sealed catalog…</div><h4 style="margin:14px 0 6px">Barcodes you taught PiP</h4><div id="upcLearnedList" style="font-size:13.5px"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Taught barcodes are saved with your collection and included in backups. Removing one just forgets the link — the product stays on your shelf.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Scan</h3><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced</summary><label class="toggle" style="margin-top:8px"><input type="checkbox" id="setAutoScan"><span><b>Auto capture</b><small>On by default. The scanner grabs the card by itself once it sits steady and sharp in the guide (brief countdown first). Tap-to-capture always works, auto or not.</small></span></label></details></div>
-<div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collector on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collector</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
+<div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collXion on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collXion</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, scan photos, and saved price history. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
@@ -2102,18 +2130,18 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
-<div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
+<div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collXion doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.9 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.4.0 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
-<footer id="pageFooter">mAI collector · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings.</footer>
+<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings.</footer>
 </div>
 
 <nav id="jobBar" aria-label="Main jobs"><div class="jb-in">
 <button type="button" class="jb-btn" data-jb="home" aria-label="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/></svg><span>Home</span></button>
-<button type="button" class="jb-btn" data-jb="tracker" aria-label="Collection"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16"/><circle cx="6" cy="8" r=".6" fill="currentColor"/><circle cx="6" cy="12" r=".6" fill="currentColor"/><circle cx="6" cy="16" r=".6" fill="currentColor"/></svg><span>Collection</span></button>
+<button type="button" class="jb-btn" data-jb="tracker" aria-label="collXion"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16"/><circle cx="6" cy="8" r=".6" fill="currentColor"/><circle cx="6" cy="12" r=".6" fill="currentColor"/><circle cx="6" cy="16" r=".6" fill="currentColor"/></svg><span>collXion</span></button>
 <button type="button" class="jb-btn jb-scan" data-jb="scan" aria-label="Scan a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg><span>Scan</span></button>
 <button type="button" class="jb-btn jb-pip" id="jbPip" data-jb="pip" aria-label="PiP — Companion Camera"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.2-3.2 3-3.6.2 1.9-.9 3.3-3 3.6Z"/><circle cx="9.4" cy="12.8" r=".4" fill="currentColor"/><circle cx="14.6" cy="12.8" r=".4" fill="currentColor"/><path d="M9.2 16.2c.9.8 1.8 1.1 2.8 1.1s1.9-.3 2.8-1.1"/></svg><span>PiP</span></button>
 <button type="button" class="jb-btn" data-jb="search" aria-label="Search — do I own it?"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
@@ -2121,7 +2149,7 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 
 <div id="swipeHint" aria-hidden="true">‹</div>
 
-<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set to add it; tap an added set to open it. The ⋯ on any row holds Remove, and on a category Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div class="add-sort" role="group" aria-label="Set order"><span class="add-sort-label">Sort sets</span><button type="button" data-addsort="setorder" class="on" aria-pressed="true">Set order</button><button type="button" data-addsort="az" aria-pressed="false">A–Z</button><button type="button" data-addsort="oldest" aria-pressed="false">Oldest first</button></div><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:10px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
+<dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to collXion</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set to add it; tap an added set to open it. The ⋯ on any row holds Remove, and on a category Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty collXion.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div class="add-sort" role="group" aria-label="Set order"><span class="add-sort-label">Sort sets</span><button type="button" data-addsort="setorder" class="on" aria-pressed="true">Set order</button><button type="button" data-addsort="az" aria-pressed="false">A–Z</button><button type="button" data-addsort="oldest" aria-pressed="false">Oldest first</button></div><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:10px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
 
 <dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><p style="color:var(--muted);font-size:12.5px;margin:0" id="itemPriceNote" hidden>Market price comes from the catalog and Refresh prices — it isn’t edited here. What you paid goes in Paid below; it never changes the market price.</p><div id="itemPaidWrap" hidden><div class="two"><div class="field"><label>Paid $ (each, optional)</label><input type="number" id="itemPaid" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Paid date (optional)</label><input type="date" id="itemPaidDate"></div></div><div class="field" style="margin-top:10px"><label>Store (optional)</label><input type="text" id="itemPaidStore" placeholder="Where you bought it"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Paid is per item. The shelf tile shows it with the position gain or loss against market.</p></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the Trade tab.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
 
@@ -2140,11 +2168,11 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 <dialog id="pingConfirmDialog"><div class="in"><h3 style="margin-top:0">Ping your squad?</h3><p style="color:var(--muted);margin:0;font-size:13.5px">This goes to everyone on the squad’s Matches topic. Here’s exactly what it says:</p><div class="ping-preview" style="margin-top:12px"><b id="pingConfirmTitle"></b><span id="pingConfirmBody"></span></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="pingConfirmSend">Send ping</button><button class="btn" id="pingConfirmCancel">Cancel</button></div></div></dialog>
 <dialog id="randomRipDialog"><div class="in"><h3 style="margin-top:0">Surprise me</h3><p style="color:var(--muted);margin:0">PiP picks from your sealed shelf.</p><div id="randomRipStage" style="margin:18px 0;min-height:56px;display:grid;place-items:center;text-align:center"><span id="randomRipName" style="font-size:19px;font-weight:800;overflow-wrap:anywhere">…</span></div><div style="display:grid;gap:8px"><button class="btn primary" id="randomRipGo" disabled>Rip it — open the scanner</button><button class="btn" id="randomRipAgain" disabled>Again</button><button class="btn" id="randomRipCancel">Cancel</button></div></div></dialog>
 
-<dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Install mAI collector</h3><div style="display:grid;gap:14px;font-size:14px"><div><b>Computer (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Click the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Save and share</b> → <b style="color:var(--ink)">Install page as app…</b>, then <b style="color:var(--ink)">Install</b>. (An install icon may also appear at the right end of the address bar.)</p></div><div><b>Android (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Tap the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Install app</b> (or “Add to Home screen”), then <b style="color:var(--ink)">Install</b>.</p></div><div><b>iPhone (Safari)</b><p style="color:var(--muted);margin:4px 0 0">Tap the Share button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>.</p></div><p style="color:var(--muted);margin:0">Once it’s installed, open mAI collector from your home screen and add your cards THERE. On iPhone, the Home Screen app keeps its own storage, separate from Safari — cards added in Safari will not appear in the installed app. Use Settings → Download backup in Safari first if you already added cards there, then Restore backup inside the installed app.</p></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="document.getElementById('installDialog').close()">Done</button></div></div></dialog>
+<dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Install mAI collXion</h3><div style="display:grid;gap:14px;font-size:14px"><div><b>Computer (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Click the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Save and share</b> → <b style="color:var(--ink)">Install page as app…</b>, then <b style="color:var(--ink)">Install</b>. (An install icon may also appear at the right end of the address bar.)</p></div><div><b>Android (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Tap the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Install app</b> (or “Add to Home screen”), then <b style="color:var(--ink)">Install</b>.</p></div><div><b>iPhone (Safari)</b><p style="color:var(--muted);margin:4px 0 0">Tap the Share button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>.</p></div><p style="color:var(--muted);margin:0">Once it’s installed, open mAI collXion from your home screen and add your cards THERE. On iPhone, the Home Screen app keeps its own storage, separate from Safari — cards added in Safari will not appear in the installed app. Use Settings → Download backup in Safari first if you already added cards there, then Restore backup inside the installed app.</p></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="document.getElementById('installDialog').close()">Done</button></div></div></dialog>
 
 <dialog id="restoreDialog"><div class="in"><h3 style="margin-top:0">Restore this backup?</h3><p style="color:var(--muted);margin:0" id="restoreScope"></p><div style="display:grid;gap:8px;margin-top:14px"><button class="btn primary" id="restoreMergeBtn">Merge — keep mine, add the backup</button><button class="btn danger" id="restoreReplaceBtn">Replace — use only the backup</button><button class="btn" id="restoreCancelBtn">Cancel</button></div></div></dialog>
 <dialog id="confirmDialog"><div class="in"><h3 style="margin-top:0" id="confirmTitle">Remove this?</h3><p style="color:var(--muted);margin:0" id="confirmMsg"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn danger" id="confirmYes">Remove</button><button class="btn" id="confirmNo">Cancel</button></div></div></dialog>
-<dialog id="museSetupDialog"><div class="in"><h3 style="margin-top:0">Companion setup</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Muse helps you <b style="color:var(--ink)">outside</b> the app — price checks, drop watching, listing drafts. PiP lives <b style="color:var(--ink)">in</b> the app and runs the scanner, the filing and the counts. They work side by side; neither replaces the other.</p><ol style="margin:12px 0 0;padding-left:20px;font-size:13.5px;display:grid;gap:8px"><li>Join Muse free with the invite link on the card.</li><li>Within 48 hours of joining, enter the invite code in <b>Muse Settings → Redeem token</b>.</li><li>Start a chat with Muse and paste the starter prompt below — it teaches Muse how to work alongside this app and PiP.</li><li>When you ask Muse about your collection, share a collection export or a screenshot — Muse can’t see inside the app on its own.</li></ol><h4 style="margin:14px 0 6px">Starter prompt</h4><div id="musePromptText" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card2)">You are my TCG collecting partner alongside the mAI Collector app and its companion PiP. Rules: never invent prices, card facts, or set contents — verify live or say you’re unsure and give your top 3. You can’t see or edit my app collection; work from exports and screenshots I share, and give me exact taps for anything inside the app. Grading math: all-in cost = grading fee + shipping both ways; break-even = raw value + all-in; estimated grade values are labeled (est.); verdicts are Sell raw, Grading candidate, or Grade it. Protection: sleeve cards worth $2+ or foil/hit rarity; toploader extras worth $10+. Hunt help: cheapest missing chase first, completion math from owned/total. Market answers in plain words with source and date. Ask before assuming my budget. Be knowledgeable, helpful, and entertaining — no repeated catchphrases, honest when unsure.</div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" id="musePromptCopy">Copy starter prompt</button><button type="button" class="btn" onclick="document.getElementById('museSetupDialog').close()">Close</button></div></div></dialog>
+<dialog id="museSetupDialog"><div class="in"><h3 style="margin-top:0">Companion setup</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Muse helps you <b style="color:var(--ink)">outside</b> the app — price checks, drop watching, listing drafts. PiP lives <b style="color:var(--ink)">in</b> the app and runs the scanner, the filing and the counts. They work side by side; neither replaces the other.</p><ol style="margin:12px 0 0;padding-left:20px;font-size:13.5px;display:grid;gap:8px"><li>Join Muse free with the invite link on the card.</li><li>Within 48 hours of joining, enter the invite code in <b>Muse Settings → Redeem token</b>.</li><li>Start a chat with Muse and paste the starter prompt below — it teaches Muse how to work alongside this app and PiP.</li><li>When you ask Muse about your collection, share a collection export or a screenshot — Muse can’t see inside the app on its own.</li></ol><h4 style="margin:14px 0 6px">Starter prompt</h4><div id="musePromptText" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card2)">You are my TCG collecting partner alongside the mAI collXion app and its companion PiP. Rules: never invent prices, card facts, or set contents — verify live or say you’re unsure and give your top 3. You can’t see or edit my app collection; work from exports and screenshots I share, and give me exact taps for anything inside the app. Grading math: all-in cost = grading fee + shipping both ways; break-even = raw value + all-in; estimated grade values are labeled (est.); verdicts are Sell raw, Grading candidate, or Grade it. Protection: sleeve cards worth $2+ or foil/hit rarity; toploader extras worth $10+. Hunt help: cheapest missing chase first, completion math from owned/total. Market answers in plain words with source and date. Ask before assuming my budget. Be knowledgeable, helpful, and entertaining — no repeated catchphrases, honest when unsure.</div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" id="musePromptCopy">Copy starter prompt</button><button type="button" class="btn" onclick="document.getElementById('museSetupDialog').close()">Close</button></div></div></dialog>
 <dialog id="migDialog"><div class="in"><h3 style="margin-top:0">Review matched printings</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Older marks were matched to exact printings using the price you had saved. Check each one — if a copy landed on the wrong printing, move it. Nothing here blocks the binder; close this and come back any time.</p><div class="mig-list" id="migBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="migAllOk">All look right</button><button class="btn" id="migClose">Close</button></div></div></dialog>
 <dialog id="matchDialog"><div class="in"><h3 style="margin-top:0" id="matchTitle">Match to catalog</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="matchNote"></p><div class="mig-list" id="matchBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="matchClose">Cancel</button></div></div></dialog>
 <dialog id="shopDialog"><div class="in"><h3 style="margin-top:0" id="shopTitle">Shop missing</h3><div id="shopBody"></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" onclick="document.getElementById('shopDialog').close()">Done</button></div></div></dialog>
@@ -2788,7 +2816,7 @@ document.getElementById('csCreate').addEventListener('click',()=>{
  if(!made){toast('Name both the game and the set.');return}
  document.getElementById('customSetDialog').close();
  afterCatalogChange();
- toast('Created '+made.game.name+' — '+made.set.name+'. Open it in Collection and add its cards.');
+ toast('Created '+made.game.name+' — '+made.set.name+'. Open it in collXion and add its cards.');
 });
 // ---------- Action snapshots + Undo (bulk actions, hand-item fixes) ----------
 // Every destructive bulk action first writes a full backup snapshot
@@ -3584,7 +3612,7 @@ function p2PingCardState(env){
 // sheet is what goes out.
 function p2MatchPingPayload(summary){
  const body=String(summary||'').replace(/\s+/g,' ').trim();
- return {title:'New WTS/WTB match',body:body||'Our lists match — see the Trade tab in mAI collector.'};
+ return {title:'New WTS/WTB match',body:body||'Our lists match — see the Trade tab in mAI collXion.'};
 }
 // ---------- Grading truth tools (Push 2.1.0) ----------
 // No fake comps, ever: the sold-price links are plain eBay
@@ -3932,7 +3960,7 @@ async function buildShareCanvas(){
  const title=shareFitFont(cx,info.setName,g.w-2*g.pad-190,'800',30,'Outfit, sans-serif');
  cx.fillStyle=colInk;cx.fillText(title,g.pad,34);
  cx.font='700 19px Outfit, sans-serif';cx.fillStyle=colMuted;
- const wm='mAI collector';cx.fillText(wm,g.w-g.pad-cx.measureText(wm).width,36);
+ const wm='mAI collXion';cx.fillText(wm,g.w-g.pad-cx.measureText(wm).width,36);
  const wanted=[];
  info.pages.forEach(pg=>{if(pg.slots)pg.slots.forEach(p=>{if(p)wanted.push(p)})});
  const imgs={};
@@ -4695,7 +4723,7 @@ async function pickFolder(){
 async function linkDataFile(){
  if(!fileSupported)return;
  try{
-  const h=await window.showSaveFilePicker({suggestedName:'mai-collector-data.json',types:[{description:'mAI collector data file',accept:{'application/json':['.json']}}]});
+  const h=await window.showSaveFilePicker({suggestedName:'mai-collector-data.json',types:[{description:'mAI collXion data file',accept:{'application/json':['.json']}}]});
   dataFileHandle=h;dataFileBroken=false;dataFileNeedsPerm=false;dirMode=false;dataDirHandle=null;maiDirHandle=null;
   await idbSet('dataFileHandle',h);
   await idbDel('dataDirHandle');
@@ -4707,7 +4735,7 @@ async function linkDataFile(){
 async function openDataFile(){
  if(!fileSupported)return;
  try{
-  const picked=await window.showOpenFilePicker({types:[{description:'mAI collector data file',accept:{'application/json':['.json']}}],multiple:false});
+  const picked=await window.showOpenFilePicker({types:[{description:'mAI collXion data file',accept:{'application/json':['.json']}}],multiple:false});
   if(!picked||!picked[0])return;
   dataFileHandle=picked[0];dataFileBroken=false;dirMode=false;dataDirHandle=null;maiDirHandle=null;
   await idbSet('dataFileHandle',dataFileHandle);
@@ -4946,7 +4974,7 @@ function updateStorageMeter(){
  const el=document.getElementById('storageMeter');if(!el)return;
  let bytes=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);bytes+=(k||'').length+((localStorage.getItem(k)||'').length)}}catch(e){}
  let sbytes=0;try{for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i);sbytes+=(k||'').length+((sessionStorage.getItem(k)||'').length)}}catch(e){}
- el.textContent='Saved collection data: ~'+Math.max(1,Math.round(bytes/1024))+' KB in this browser · cached set lists & scan photos: ~'+Math.round(sbytes/1024)+' KB (session) plus thumbnails. Collection marks are never evicted to free space.';
+ el.textContent='Saved collection data: ~'+Math.max(1,Math.round(bytes/1024))+' KB in this browser · cached set lists & scan photos: ~'+Math.round(sbytes/1024)+' KB (session) plus thumbnails. collXion marks are never evicted to free space.';
 }
 function applySettingsToUI(){
  updateStorageMeter();
@@ -5005,7 +5033,7 @@ const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','sea
 // rip tools, Settings' sources + pings cards).
 const PUSH2_LIVE={'trade':'trade','sale':'trade','wts':'trade','iso':'trade','market':'trade','local-market':'trade','show-day':'showday','sources':'settings','curated':'settings','curated-sources':'settings','pings':'settings','rip':'sealed','rip-session':'sealed','random-rip':'sealed'};
 const PUSH2_PANELS=[];
-const PUSH2_NOTE='That section is coming in the next push — Push 1 is Collection + scanner.';
+const PUSH2_NOTE='That section is coming in the next push — Push 1 is collXion + scanner.';
 function push2Note(){setTimeout(()=>toast(PUSH2_NOTE),60)}
 const NAV_STORE_KEY='mai-collector-nav-v1';
 function encodeNavState(s){
@@ -7058,7 +7086,7 @@ async function treeAddAllSets(catIds,label){
 function treeRemoveAllSets(catIds,label){
  const total=catIds.reduce((s,c)=>s+trackedGroupIds(c).size,0);
  if(!total)return;
- confirmAction('Remove all '+total+' tracked set'+(total===1?'':'s')+' of '+label+' from your Collection list? Your collected and extras marks stay saved and come back if you re-add the sets.',()=>{
+ confirmAction('Remove all '+total+' tracked set'+(total===1?'':'s')+' of '+label+' from your collXion list? Your collected and extras marks stay saved and come back if you re-add the sets.',()=>{
   const snap=catalogSnapshot();snapshotBeforeAction();
   untrackSets(catIds);afterCatalogChange();
   catalogUndoToast('Removed all sets of '+label+' — marks stay saved.',snap);
@@ -7080,7 +7108,7 @@ async function sheetGameAddAll(catIds,label){
 }
 function sheetGameRemoveAll(catIds,label){
  const total=catIds.reduce((s,c)=>s+trackedGroupIds(c).size,0);if(!total)return;
- confirmAction('Remove all '+total+' tracked set'+(total===1?'':'s')+' of '+label+' from your Collection list? Your collected and extras marks stay saved and come back if you re-add the sets.',()=>{
+ confirmAction('Remove all '+total+' tracked set'+(total===1?'':'s')+' of '+label+' from your collXion list? Your collected and extras marks stay saved and come back if you re-add the sets.',()=>{
   const snap=addSnapshot();snapshotBeforeAction();
   untrackSets(catIds);afterCatalogChange();
   addMenuToast('Removed all sets of '+label+' — marks stay saved.',snap);
@@ -7096,11 +7124,11 @@ function customAddSet(catId,groupId){
  if(!isGroupAdded(catId,groupId))userCatalog.groups.push({catId:catId,groupId:groupId,name:f.set.name,abbreviation:f.set.code||''});
  if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(groupId));
  afterCatalogChange();
- addMenuToast('Set added — it’s in Collection under '+f.game.name+'.',snap);
+ addMenuToast('Set added — it’s in collXion under '+f.game.name+'.',snap);
 }
 function customRemoveSet(catId,groupId){
  const f=findCustomSet(catId,groupId);
- confirmAction('Remove “'+(f?f.set.name:'this set')+'” from your Collection list? The set, its cards, and your marks stay saved — it comes back if you re-add it.',()=>removeGroup(catId,groupId));
+ confirmAction('Remove “'+(f?f.set.name:'this set')+'” from your collXion list? The set, its cards, and your marks stay saved — it comes back if you re-add it.',()=>removeGroup(catId,groupId));
 }
 // Open a tracked set's binder — shared by the Sets-list row tap and
 // the row popup's "Open set".
@@ -7175,7 +7203,7 @@ function actionItemsFor(btn){
    const label=btn.dataset.mName||'this category';
    items.push({label:'Add all sets',run:()=>treeAddAllSets([catId],label)});
    if(tracked)items.push({label:'Remove all sets',danger:true,run:()=>treeRemoveAllSets([catId],label)});
-   items.push({label:'Remove category',danger:true,run:()=>{confirmAction('Remove “'+label+'” from your Collection list? Cards you’ve already collected stay in your totals.',()=>removeCat(catId))}});
+   items.push({label:'Remove category',danger:true,run:()=>{confirmAction('Remove “'+label+'” from your collXion list? Cards you’ve already collected stay in your totals.',()=>removeCat(catId))}});
   }
   return items;
  }
@@ -7190,7 +7218,7 @@ function actionItemsFor(btn){
   } else {
    items.push({label:'Add all sets',run:()=>treeAddAllSets(catIds,gameName)});
    if(tracked)items.push({label:'Remove all sets',danger:true,run:()=>treeRemoveAllSets(catIds,gameName)});
-   items.push({label:'Remove game',danger:true,run:()=>{confirmAction('Remove “'+gameName+'” from your Collection list? Cards you’ve already collected stay in your totals.',()=>{const g=GAMES.find(x=>x.name===gameName);if(g&&g.solo)removeCat(g.cats[0].id);else removeGame(gameName)})}});
+   items.push({label:'Remove game',danger:true,run:()=>{confirmAction('Remove “'+gameName+'” from your collXion list? Cards you’ve already collected stay in your totals.',()=>{const g=GAMES.find(x=>x.name===gameName);if(g&&g.solo)removeCat(g.cats[0].id);else removeGame(gameName)})}});
   }
   return items;
  }
@@ -7344,11 +7372,11 @@ function wireCollTabs(root){
 }
 document.querySelectorAll('#panel-sealed [data-collsec], #panel-slabs [data-collsec]').forEach(b=>b.addEventListener('click',()=>{const sec=b.dataset.collsec;if(sec==='sealed')showTab('sealed');else if(sec==='slabs')showTab('slabs');else showTab('tracker')}));
 function renderTrackerTree(body){
- let html=`${migBannerHTML()}${manualBannerHTML()}<div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip on">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button></div><div class="section-head"><div><h2>Game</h2><p>Your games, categories, and sets — tap one to open it. Build the list with + Add; it saves in this browser only.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" data-addlink>+ Add</button><button class="btn" data-scanlink>📷 Scan a card</button></div></div>`;
+ let html=`${migBannerHTML()}${manualBannerHTML()}<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip on">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button></div><div class="section-head"><div><h2>Game</h2><p>Your games, categories, and sets — tap one to open it. Build the list with + Add; it saves in this browser only.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" data-addlink>+ Add</button><button class="btn" data-scanlink>📷 Scan a card</button></div></div>`;
  if(!GAMES.length){
   // First-run empty state: nobody gets default games any more, so the
   // Collection explains itself and puts the + Add button front and centre.
-  html+=`<div class="notice" style="text-align:center;padding:24px 14px"><b style="font-size:16px">Nothing here yet — tap + Add to add a game, category, or set</b><p>Everyone starts with an empty Collection. Browse the full tcgcsv catalog and add just the games you collect — nothing is preloaded, and what you add shows only in this browser.</p><p style="margin-top:14px"><button class="btn primary" data-addlink style="min-height:48px;padding:10px 24px;font-size:16px">+ Add</button></p></div>`;
+  html+=`<div class="notice" style="text-align:center;padding:24px 14px"><b style="font-size:16px">Nothing here yet — tap + Add to add a game, category, or set</b><p>Everyone starts with an empty collXion. Browse the full tcgcsv catalog and add just the games you collect — nothing is preloaded, and what you add shows only in this browser.</p><p style="margin-top:14px"><button class="btn primary" data-addlink style="min-height:48px;padding:10px 24px;font-size:16px">+ Add</button></p></div>`;
   body.innerHTML=html;
   body.querySelectorAll('[data-addlink]').forEach(b=>b.onclick=()=>openAddMenu());
   wireCollTabs(body);
@@ -7585,7 +7613,7 @@ function addMenuAddSet(catId,groupId){
  if(!info)return;
  const snap=addSnapshot();snapshotBeforeAction();
  addGroup(catId,info); // adds its category too when missing; re-renders sheet + tree
- addMenuToast('Added “'+(info.name||'Set')+'” — it’s in your Collection now.',snap);
+ addMenuToast('Added “'+(info.name||'Set')+'” — it’s in your collXion now.',snap);
 }
 function addMenuRemoveSet(catId,groupId,name){
  if(!isGroupAdded(catId,groupId)&&!trackedGroupIds(catId).has(String(groupId)))return;
@@ -7618,7 +7646,7 @@ function removeAllSetsForCategory(catId){
  const label=c?c.name:'this category';
  const tracked=userCatalog.groups.filter(x=>String(x.catId)===String(catId));
  if(!tracked.length)return;
- confirmAction('Remove all '+tracked.length+' tracked set'+(tracked.length===1?'':'s')+' of '+label+' from your Collection list? Your collected and extras marks stay saved and come back if you re-add the sets.',()=>{
+ confirmAction('Remove all '+tracked.length+' tracked set'+(tracked.length===1?'':'s')+' of '+label+' from your collXion list? Your collected and extras marks stay saved and come back if you re-add the sets.',()=>{
   const snap=addSnapshot();snapshotBeforeAction();
   tracked.forEach(x=>{
    userCatalog.groups=userCatalog.groups.filter(y=>!(String(y.catId)===String(x.catId)&&String(y.groupId)===String(x.groupId)));
@@ -7736,7 +7764,7 @@ function storageLooksEmpty(){
 }
 function inAppHintHTML(){
  if(!isInAppBrowser()||!storageLooksEmpty())return '';
- return `<div class="notice" style="margin-top:8px;border-color:var(--accent)"><b>Open in your installed app or Chrome — collections and cache live there</b><p>This in-app browser’s storage is empty: none of your collection or saved sets are here, and its network path just failed to load this set. Open mAI collector from your home screen (or in Chrome), where your collection and cached sets live, and this set opens from its saved copy.</p></div>`;
+ return `<div class="notice" style="margin-top:8px;border-color:var(--accent)"><b>Open in your installed app or Chrome — collections and cache live there</b><p>This in-app browser’s storage is empty: none of your collection or saved sets are here, and its network path just failed to load this set. Open mAI collXion from your home screen (or in Chrome), where your collection and cached sets live, and this set opens from its saved copy.</p></div>`;
 }
 function renderTracker(){
  document.body.classList.toggle('in-set',currentPanel==='tracker'&&!!nav.group);
@@ -7859,7 +7887,7 @@ function renderTracker(){
     else if(isCustomSet)emptyNotice=q?`<div class="notice"><b>No cards match “${esc(groupSearch)}”</b><p>Try a different name or number — or clear the search to see every card in your set.</p></div>`:`<div class="notice"><b>No cards match these filters</b><p>Try Show: All cards, or a different rarity — your set’s cards are still here.</p></div>`;
     else if(q&&!singles.length)emptyNotice=`<div class="notice"><b>No cards match “${esc(groupSearch)}”</b><p>Try a different name or set number.</p></div>`;
     else if(singles.length)emptyNotice=`<div class="notice"><b>No cards match these filters</b><p>Try Show: All cards, or a different rarity.</p></div>`;
-    else emptyNotice=`<div class="notice"><b>No numbered cards in this group</b><p>This group has no cards with set numbers — its sealed products live under Collection → Sealed.</p></div>`;
+    else emptyNotice=`<div class="notice"><b>No numbered cards in this group</b><p>This group has no cards with set numbers — its sealed products live under collXion → Sealed.</p></div>`;
    }
    // Push 1.9.0 filters row: All · Owned · Missing · Hits with
    // counts, pinned above the grid under the progress line.
@@ -8402,7 +8430,15 @@ function updateStats(){
  set('homeTotal',money(v.total));
  set('homeTrackerVal',money(v.tracker));set('homeTrackerSub',v.trackerCount?`${v.trackerCount} item${v.trackerCount===1?'':'s'} tracked`:"Nothing tracked yet");
  set('homeScanVal',money(v.scan));set('homeScanSub',scans.length?`${scans.length} scan${scans.length===1?'':'s'} waiting to file`:"Nothing scanned yet");
- set('homeTradeVal',money(v.trade));set('homeTradeSub',v.tradeQty?`${v.tradeQty} item${v.tradeQty===1?'':'s'} with extras · already counted in the rows above`:"No extras yet");
+ set('homeTradeVal',money(v.trade));
+ // Push 2.4.0: homeTradeSub is the Home Trade card's counts line
+ // now (WTS / WTB / sold — owned by tradeHomeLine, called from
+ // renderHomeExtras), NOT the old extras sub-line. updateStats
+ // must never write into it: renderAll runs updateStats AFTER
+ // renderHomeExtras, so the old write here clobbered the counts
+ // with "No extras yet" on first paint of a plain #home load;
+ // the counts only survived routes that re-ran renderHomeExtras
+ // last (e.g. returning from a game context).
  set('homeSealedVal',money(v.sealed));set('homeSealedSub',v.sealedCount?`${v.sealedCount} sealed item${v.sealedCount===1?'':'s'} owned`:"No sealed items yet");
  // Slabs row: owned slab value ONLY — the research price is the slab's
  // price, not a second amount on top of it.
@@ -9179,8 +9215,8 @@ function applyMatch(s){
 function ownedLineFor(s){
  if(!s.match)return '';
  const o=items.find(i=>i.productId!=null&&printingKeyOf(i.productId,i.subType)===printingKeyOf(s.match.productId,s.match.subType));
- if(!o)return 'Not in your Collection yet.';
- return `Already in Collection: ${o.c>0?'in your collection':'not in your collection'} · ${o.t} extra${o.t===1?'':'s'} — filing adds to those.`;
+ if(!o)return 'Not in your collXion yet.';
+ return `Already in collXion: ${o.c>0?'in your collection':'not in your collection'} · ${o.t} extra${o.t===1?'':'s'} — filing adds to those.`;
 }
 // Push 1.11.0 (inspection fix): a printing the UI already shows
 // pre-selected IS picked — register it, so File never demands a
@@ -9249,7 +9285,7 @@ function renderScans(){
  const el=document.getElementById('scanList');
  const bytes=scans.reduce((n,s)=>n+(s.thumb?s.thumb.length:0),0);
  document.getElementById('cacheSize').textContent=Math.round(bytes/1024)+" KB";
- document.getElementById('scanCount').textContent=scans.length?`${scans.length} scan${scans.length>1?'s':''} in this session · thumbnails ${Math.round(bytes/1024)} KB (dropped on Clear Session)`:"Nothing scanned yet. Scans are drafts — nothing enters Collection until you file them.";
+ document.getElementById('scanCount').textContent=scans.length?`${scans.length} scan${scans.length>1?'s':''} in this session · thumbnails ${Math.round(bytes/1024)} KB (dropped on Clear Session)`:"Nothing scanned yet. Scans are drafts — nothing enters collXion until you file them.";
  if(!scans.length){el.innerHTML=`<div class="notice"><b>Scanned list is empty</b><p>Start the camera and tap Scan, or use Add by name. Review each scan, fix the name if the match looks off, choose Collected / Extras quantities, then file it — the scanner never auto-files, and a scan only files into a set it’s matched to or a set you pick on the scan itself.</p></div>`;updateStats();saveState();return}
  el.innerHTML=scans.map((s,i)=>({s:s,i:i})).reverse().map(({s,i})=>{
   const m=s.match;
@@ -10103,7 +10139,7 @@ function renderPageReview(){
     body=`<div class="pk-name">${esc(cleanDisplayName(m.name))}</div><div class="pk-meta">${esc(m.number||'')}${m.subType?' · '+esc(m.subType):''}${matchSetName(m)?' · '+esc(matchSetName(m)):''} · ${money(m.price)}</div>`
      +(prs.length>1?`<select data-psprint="${p.idx}" aria-label="Printing for pocket ${p.idx+1}">${prs.slice().sort(printingSortCmp).map(x=>`<option value="${esc(x.subType||'')}" ${String(x.subType||'')===String(m.subType||'')?'selected':''}>${esc(x.subType||'Normal')} · ${priceLabel(x.marketPrice)}</option>`).join('')}</select>`:'')
      +(scanNeedsPrinting(p)?`<div class="pk-note">Pick this card’s printing — it won’t file until you do. The scanner never guesses a printing.</div>`:'')
-     +(p.heldNote?`<div class="pk-held">This set hasn’t been opened yet — open it in Collection, then file the page again.</div>`:'');
+     +(p.heldNote?`<div class="pk-held">This set hasn’t been opened yet — open it in collXion, then file the page again.</div>`:'');
    }
    else if(p.status==='candidates'){
     body=`<div class="pk-meta" style="font-weight:700;color:var(--ink)">Closest matches — tap the right one:</div><div class="pk-cands">${(p.candidates||[]).map((c,j)=>`<button type="button" class="btn small" data-pcand="${p.idx}:${j}">${esc(cleanDisplayName(c.name))}${c.number?' · '+esc(c.number):''}${c.subType?' · '+esc(shortPrinting(c.subType)):''} · ${money(c.price)}</button>`).join('')}</div>`+(p.readText?`<div class="pk-meta">Scanner read: “${esc(p.readText)}”</div>`:'');
@@ -10115,9 +10151,9 @@ function renderPageReview(){
    return `<div class="pocket${p.status==='filed'?' filed':''}"><img class="pk-thumb" src="${p.thumb}" alt="Pocket ${p.idx+1} photo"><div class="pk-top"><label class="pk-check"><input type="checkbox" data-pcheck="${p.idx}" ${p.checked?'checked':''} ${(p.status==='match'&&p.status!=='filed')?'':'disabled'}> File</label>${chip}</div>${body}${canAct?`<div class="pk-actions">${p.status==='empty'?`<button type="button" class="btn small" data-pread="${p.idx}">Try reading</button>`:''}<button type="button" class="btn small" data-pretake="${p.idx}">Retake pocket</button></div>`:''}<div class="pk-ms">${p.status==='empty'?'Pocket '+(p.idx+1)+' · skipped — no card texture':p.ms?'Pocket '+(p.idx+1)+' · read in '+(p.ms/1000).toFixed(1)+'s':'Pocket '+(p.idx+1)}</div></div>`;
   }).join('')}</div>`;
  }
- const summary=pageSummary?`<div class="page-summary"><b>Page filed.</b> ${pageSummary.filed} card${pageSummary.filed===1?'':'s'} filed — ${pageSummary.newCount} new to the Collection, ${pageSummary.extraCount} extra ${pageSummary.extraCount===1?'copy':'copies'} — <b>${money(pageSummary.value)}</b> added.${pageSummary.best?` Best pull: <b>${esc(cleanDisplayName(pageSummary.best.name))}</b> · ${money(pageSummary.best.price)}.` :''}${pageSummary.held?` ${pageSummary.held} pocket${pageSummary.held===1?'':'s'} held back (set not opened yet) — they’re still on the sheet above.` :''}${pageSummary.blocked?` ${pageSummary.blocked} ticked pocket${pageSummary.blocked===1?'':'s'} still need a printing picked before they can file.` :''}<div style="color:var(--muted);font-size:12.5px;margin-top:6px">Per-pocket read times: ${pageSummary.timings.map(t=>'Pocket '+(t.idx+1)+' '+(t.ms/1000).toFixed(1)+'s').join(' · ')||'—'}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="pageNextBtn">Scan next page</button><button type="button" class="btn" id="pageDoneBtn">Done</button></div></div>`:'';
+ const summary=pageSummary?`<div class="page-summary"><b>Page filed.</b> ${pageSummary.filed} card${pageSummary.filed===1?'':'s'} filed — ${pageSummary.newCount} new to the collXion, ${pageSummary.extraCount} extra ${pageSummary.extraCount===1?'copy':'copies'} — <b>${money(pageSummary.value)}</b> added.${pageSummary.best?` Best pull: <b>${esc(cleanDisplayName(pageSummary.best.name))}</b> · ${money(pageSummary.best.price)}.` :''}${pageSummary.held?` ${pageSummary.held} pocket${pageSummary.held===1?'':'s'} held back (set not opened yet) — they’re still on the sheet above.` :''}${pageSummary.blocked?` ${pageSummary.blocked} ticked pocket${pageSummary.blocked===1?'':'s'} still need a printing picked before they can file.` :''}<div style="color:var(--muted);font-size:12.5px;margin-top:6px">Per-pocket read times: ${pageSummary.timings.map(t=>'Pocket '+(t.idx+1)+' '+(t.ms/1000).toFixed(1)+'s').join(' · ')||'—'}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="pageNextBtn">Scan next page</button><button type="button" class="btn" id="pageDoneBtn">Done</button></div></div>`:'';
  const anyUnfiled=pagePockets.some(p=>p.status!=='filed');
- wrap.innerHTML=`<div class="section-head" style="margin-top:14px"><div><h2 style="font-size:17px">Page review · ${pageCols} × ${pageRows}</h2><p>Ticked pockets file together — new cards as Collected, copies you already own as +1 extra each. The running total counts ticked pockets only.</p>${sessLine}</div><span class="pill" id="pageRunTotal">Ticked: ${money(pageCheckedTotal())}</span></div>${cells}${pageFileMsg?`<p style="color:var(--muted);font-size:13px;margin:10px 0 0" role="status">${esc(pageFileMsg)}</p>`:''}${anyUnfiled&&pagePockets.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pageFileBtn" ${pageCheckedTotal()>0?'':'disabled'}>File page → Collection</button><button type="button" class="btn" id="pageDiscardBtn">Discard page</button></div>`:''}${summary}`;
+ wrap.innerHTML=`<div class="section-head" style="margin-top:14px"><div><h2 style="font-size:17px">Page review · ${pageCols} × ${pageRows}</h2><p>Ticked pockets file together — new cards as Collected, copies you already own as +1 extra each. The running total counts ticked pockets only.</p>${sessLine}</div><span class="pill" id="pageRunTotal">Ticked: ${money(pageCheckedTotal())}</span></div>${cells}${pageFileMsg?`<p style="color:var(--muted);font-size:13px;margin:10px 0 0" role="status">${esc(pageFileMsg)}</p>`:''}${anyUnfiled&&pagePockets.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pageFileBtn" ${pageCheckedTotal()>0?'':'disabled'}>File page → collXion</button><button type="button" class="btn" id="pageDiscardBtn">Discard page</button></div>`:''}${summary}`;
  wrap.querySelectorAll('[data-pcheck]').forEach(cb=>cb.onchange=()=>{const p=pagePockets[+cb.dataset.pcheck];if(!p)return;p.checked=cb.checked;renderPageReview()});
  wrap.querySelectorAll('[data-pcand]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pcand.split(':');const p=pagePockets[+parts[0]];const c=p&&p.candidates?p.candidates[+parts[1]]:null;if(!c)return;p.match={name:c.name,catId:c.catId,groupId:c.groupId,groupName:c.groupName,productId:c.productId,subType:c.subType||'',number:c.number,price:c.price,rarity:c.rarity||'',imageUrl:c.imageUrl||''};p.candidates=null;p.via='picked';p.status='match';p.checked=true;p.heldNote=false;renderPageReview()});
  wrap.querySelectorAll('[data-psprint]').forEach(sel=>sel.onchange=()=>{const p=pagePockets[+sel.dataset.psprint];if(!p||!p.match)return;p.printingChosen=true;const pr=pocketPrintings(p).find(x=>String(x.subType||'')===String(sel.value));if(pr){p.match.subType=pr.subType||'';p.match.price=pr.marketPrice;p.match.imageUrl=pr.imageUrl||p.match.imageUrl;p.match.rarity=pr.rarity||p.match.rarity}renderPageReview()});
@@ -10159,7 +10195,7 @@ function filePage(){
   p.status='filed';p.filedAs=wasOwned?'extra':'new';p.checked=false;
  });
  if(!filed){
-  pageFileMsg=held?'Nothing filed — every ticked pocket matches a set you haven’t opened yet. Open the set in Collection, then file the page again.':'Nothing could be filed from that page.';
+  pageFileMsg=held?'Nothing filed — every ticked pocket matches a set you haven’t opened yet. Open the set in collXion, then file the page again.':'Nothing could be filed from that page.';
   renderPageReview();return;
  }
  pageSession.pages++;pageSession.filed+=filed;pageSession.value+=value;
@@ -10991,7 +11027,7 @@ document.getElementById('doubleBtn').onclick=async()=>{
  renderScans();
  scanStatus(`Double-Check done: every scan photo re-read and re-matched.${fixed?` ${fixed} match${fixed===1?'':'es'} updated.`:''}${still?` ${still} still unmatched — tap a closest match on the scan, fix its name, or pick its set.`:''}`);
 };
-document.getElementById('clearSessionBtn').onclick=()=>{if(!scans.length){scanStatus('Nothing to clear yet.');return}confirmAction('Clear this scan session? The scan list and its photos will be gone. Filed cards in Collection are untouched.',()=>{scans=[];renderScans();scanStatus('Session cleared — the list and its thumbnails are gone. Filed cards in Collection are untouched.')})};
+document.getElementById('clearSessionBtn').onclick=()=>{if(!scans.length){scanStatus('Nothing to clear yet.');return}confirmAction('Clear this scan session? The scan list and its photos will be gone. Filed cards in collXion are untouched.',()=>{scans=[];renderScans();scanStatus('Session cleared — the list and its thumbnails are gone. Filed cards in collXion are untouched.')})};
 (function(){
  const lsp=document.getElementById('latestScanPanel');if(!lsp)return;
  lsp.addEventListener('click',()=>setScanListOpen(!scanListOpen));
@@ -11015,7 +11051,7 @@ document.getElementById('fileBtn').onclick=()=>{
   // Auto-create: a match in a set the user has never opened files
   // straight there when the setting is on; when it's off the scan is
   // held with a note, exactly once — no nagging to flip the setting.
-  if(!visitedGroups[key]&&!settings.autoCreate){s.held=true;keep.push(s);notes.push(`Scan ${i+1} matches ${m.groupName||'a set'} — a set you haven’t opened yet. Open it in Collection to file this scan there.`);return}
+  if(!visitedGroups[key]&&!settings.autoCreate){s.held=true;keep.push(s);notes.push(`Scan ${i+1} matches ${m.groupName||'a set'} — a set you haven’t opened yet. Open it in collXion to file this scan there.`);return}
   const name=s.name.trim()||('Scanned card '+(i+1));
   const existing=m.productId!=null?items.find(x=>x.productId!=null&&printingKeyOf(x.productId,x.subType)===printingKeyOf(m.productId,m.subType)):items.find(x=>x.catId===m.catId&&x.groupId===m.groupId&&normName(x.name)===normName(name));
   const wasOwnedT=!!(existing&&copiesOf(existing)>0);
@@ -11032,7 +11068,7 @@ document.getElementById('fileBtn').onclick=()=>{
   filed++;
  });
  scans=keep;
- document.getElementById('fileMsg').textContent=(filed?`Filed ${filed} scan${filed===1?'':'s'} into Collection.`:'')+(notes.length?' '+notes.join(' '):'');
+ document.getElementById('fileMsg').textContent=(filed?`Filed ${filed} scan${filed===1?'':'s'} into collXion.`:'')+(notes.length?' '+notes.join(' '):'');
  renderAll();
  // Push 1.12.0 (inspection fix): tray filings — Add-by-name scans
  // included — count into the companion session (filed + value)
@@ -11059,7 +11095,7 @@ function loadJsPDF(){
 // jsPDF first, the same sheet as printable HTML when the PDF engine
 // can't load — and the file is named after the set.
 function setListFileBase(name){
- return 'mai-collector-'+(String(name||'set').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'set')+'-set-list';
+ return 'mai-collxion-'+(String(name||'set').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'set')+'-set-list';
 }
 async function downloadSetList(){
  if(!nav.cat||!nav.group)return;
@@ -11080,7 +11116,7 @@ async function downloadSetList(){
  try{
   const JsPDF=await loadJsPDF();
   const doc=new JsPDF();
-  doc.setFontSize(16);doc.text('mAI collector — Set List',14,18);
+  doc.setFontSize(16);doc.text('mAI collXion — Set List',14,18);
   doc.setFontSize(12);doc.setFont(undefined,'bold');const nameLines=doc.splitTextToSize(setName,182);doc.text(nameLines,14,27);doc.setFont(undefined,'normal');
   let y=27+nameLines.length*6+3;
   doc.setFontSize(11);doc.text(`${new Date().toLocaleDateString()} · ${ownedCount} of ${listTotal} collected · Prices shown`,14,y);
@@ -11100,7 +11136,7 @@ async function downloadSetList(){
   // PDF engine unavailable (offline / blocked): fall back to the same
   // sheet as a printable HTML file rather than failing silently.
   const trs=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')||'<tr><td colspan=5>No numbered cards in this set.</td></tr>';
-  download(fileBase+'.html',`<h1>mAI collector — Set List</h1><h2>${esc(setName)}</h2><p>${new Date().toLocaleDateString()} · ${ownedCount} of ${listTotal} collected · Prices shown</p><table border=1 cellpadding=8><tr><th>#</th><th>Card</th><th>Printing</th><th>Status</th><th>Price</th></tr>${trs}</table><p>The PDF generator couldn’t load, so this sheet was saved as a printable HTML file instead.</p>`);
+  download(fileBase+'.html',`<h1>mAI collXion — Set List</h1><h2>${esc(setName)}</h2><p>${new Date().toLocaleDateString()} · ${ownedCount} of ${listTotal} collected · Prices shown</p><table border=1 cellpadding=8><tr><th>#</th><th>Card</th><th>Printing</th><th>Status</th><th>Price</th></tr>${trs}</table><p>The PDF generator couldn’t load, so this sheet was saved as a printable HTML file instead.</p>`);
   toast(`The PDF tool couldn’t load, so the set list downloaded as a printable HTML file instead — look for ${fileBase}.html in your downloads.`);
  }
 }
@@ -11335,7 +11371,7 @@ function mergeBackupData(d){
  primeAllCustomSets();
  let mx=0;items.forEach(i=>{if(i.id>mx)mx=i.id});slabs.forEach(sl=>{if(sl.id>mx)mx=sl.id});if(itemSeq<=mx)itemSeq=mx+1;
 }
-document.getElementById('backupFileInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;f.text().then(txt=>{let d=null;try{d=JSON.parse(txt)}catch(err){}if(!d||typeof d!=='object'||!Array.isArray(d.items)||!Array.isArray(d.slabs)){toast('That file does not look like a mAI collector backup.');return}
+document.getElementById('backupFileInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;f.text().then(txt=>{let d=null;try{d=JSON.parse(txt)}catch(err){}if(!d||typeof d!=='object'||!Array.isArray(d.items)||!Array.isArray(d.slabs)){toast('That file does not look like a mAI collXion backup.');return}
  pendingRestore=d;
  const sc=document.getElementById('restoreScope');if(sc)sc.textContent='This backup holds '+(d.items||[]).length+' items, '+(d.slabs||[]).length+' slabs. You currently have '+items.length+' items, '+slabs.length+' slabs here. Replace swaps in exactly the backup’s items and slabs; Merge keeps all of yours and adds the backup’s on top.';
  const rd=document.getElementById('restoreDialog');if(rd&&!rd.open)rd.showModal();
@@ -11650,7 +11686,7 @@ async function refreshPricesCore(opts){
 async function refreshPrices(){
  if(refreshing)return;
  if(!collectPriceTargets().length){
-  setPriceStatus('Prices: open a set in Collection first — refresh re-pulls the sets you track','Nothing to refresh yet: no set has been opened or added yet, so there are no pulled prices to update. Open any set in Collection and its prices pull fresh automatically.');
+  setPriceStatus('Prices: open a set in collXion first — refresh re-pulls the sets you track','Nothing to refresh yet: no set has been opened or added yet, so there are no pulled prices to update. Open any set in collXion and its prices pull fresh automatically.');
   return;
  }
  const r=await refreshPricesCore({auto:false});
@@ -12207,14 +12243,14 @@ function renderFirstRun(){
    if(gc&&gc.status==='error')anyError=true;
    if(gc&&gc.status==='ready'){anyReady=true;rows+=sortGroupList(gc.groups.filter(gr=>!isFutureGroup(gr)),'new').slice(0,40).map(gr=>`<button type="button" class="pick" data-fr-set data-fr-cat="${esc(String(c.id))}" data-fr-gid="${esc(String(gr.groupId))}" data-fr-name="${esc(gr.name||'')}"><b>${esc(gr.name||'Set')}</b><span>${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${esc(groupReleaseDate(gr)||'')}${g.cats.length>1?' · '+esc(c.display||c.name):''}</span></button>`).join('')}
   });
-  box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">Pick a set</h3><p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">${esc(frGameName||'')} — newest sets first. You can add more sets any time.</p>`+(rows?`<div class="fr-setlist">${rows}</div>`:`<p class="ys-empty">${anyReady?'No sets listed for this game yet.':anyError?'Couldn’t load the set list — check your connection, or skip and add a set from Collection.':'Loading the set list…'}</p>`)+`<div class="fr-actions"><button type="button" class="btn" data-fr-back>← Games</button><button type="button" class="btn ghost fr-skip" data-fr-skip>Skip setup</button></div>`;
+  box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">Pick a set</h3><p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">${esc(frGameName||'')} — newest sets first. You can add more sets any time.</p>`+(rows?`<div class="fr-setlist">${rows}</div>`:`<p class="ys-empty">${anyReady?'No sets listed for this game yet.':anyError?'Couldn’t load the set list — check your connection, or skip and add a set from collXion.':'Loading the set list…'}</p>`)+`<div class="fr-actions"><button type="button" class="btn" data-fr-back>← Games</button><button type="button" class="btn ghost fr-skip" data-fr-skip>Skip setup</button></div>`;
  } else {
   const key=String(frCatId)+':'+String(frGroup?frGroup.groupId:'');
   const pc=productCache[key];
   if(!pc||pc.status==='loading'||!Array.isArray(pc.products)){
    box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">Loading your set…</h3><p class="ys-empty">Pulling the card list for ${esc(frGroup?frGroup.name:'this set')}.</p><div class="fr-actions"><button type="button" class="btn" data-fr-back>← Sets</button><button type="button" class="btn ghost fr-skip" data-fr-skipset>Skip — mark cards later</button></div>`;
   } else if(pc.status==='error'){
-   box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">That set didn’t load</h3><p class="ys-empty">Check your connection — the set is tracked, and you can open it from Collection whenever you’re ready.</p><div class="fr-actions"><button type="button" class="btn primary" data-fr-skipset>Done</button></div>`;
+   box.innerHTML=steps+`<h3 style="margin:0 0 4px;font-size:20px">That set didn’t load</h3><p class="ys-empty">Check your connection — the set is tracked, and you can open it from collXion whenever you’re ready.</p><div class="fr-actions"><button type="button" class="btn primary" data-fr-skipset>Done</button></div>`;
   } else {
    const numbered=pc.products.filter(p=>p.number);
    const perPage=(settings.grid===4?4:3)*3;
@@ -12470,7 +12506,7 @@ function tryOpenPendingDetail(){
   if(p)openCardDetail(p);
   return;
  }
- if(Date.now()>pd.until){pendingDetail=null;try{toast('That card’s set is still loading, so the card didn’t open — give it a moment, or open the set from Collection.')}catch(e){}return}
+ if(Date.now()>pd.until){pendingDetail=null;try{toast('That card’s set is still loading, so the card didn’t open — give it a moment, or open the set from collXion.')}catch(e){}return}
  pd.timer=setTimeout(tryOpenPendingDetail,300);
 }
 function openSearchCard(catId,groupId,productId,subType,groupName){
@@ -12597,7 +12633,7 @@ const PIP_PERSONA_BUILTIN={version:'pip-persona-1',banks:{
   "That one's beyond my little rule-book — but I can answer: collection worth, set progress, what's missing, card prices, grading calls, and what to chase next. Try one of those?",
   "Honest answer: I don't know that one. My strong suits are worth, progress, missing cards, prices, grading, and hunt picks — all from your own data.",
   "You've stumped the small one. Ask me about your collection, a set, a card's price, or whether something's worth grading and I'm sharp as a tack.",
-  "Not in my binder of tricks, that. Collection questions though? Lightning. Try 'what's my collection worth' or 'what am I missing in…'",
+  "Not in my binder of tricks, that. collXion questions though? Lightning. Try 'what's my collection worth' or 'what am I missing in…'",
   "I only speak fluent collection-data. Worth, sets, missing, prices, grading, chases — pick one and watch me go."
  ]
 }};
@@ -12749,7 +12785,7 @@ function renderPipThread(){
 function pipFilePrinting(m,mode){
  if(!m||m.productId==null)return {ok:false,reason:'I don’t have an exact printing for that one yet — open its set so I can see the printings.'};
  const key=m.catId+':'+m.groupId;
- if(!visitedGroups[key]&&!settings.autoCreate)return {ok:false,reason:'That set hasn’t been opened yet — open it in Collection first (or turn on Auto-create in Settings) and I’ll file it.'};
+ if(!visitedGroups[key]&&!settings.autoCreate)return {ok:false,reason:'That set hasn’t been opened yet — open it in collXion first (or turn on Auto-create in Settings) and I’ll file it.'};
  const pk=printingKeyOf(m.productId,m.subType);
  const existing=items.find(x=>x.productId!=null&&printingKeyOf(x.productId,x.subType)===pk);
  const snap=existing?{c:existing.c,t:existing.t,price:existing.price}:null;
@@ -13325,7 +13361,7 @@ function pipSetChaseAnswer(s){
  const chase=cheapestMissingChase(s.catId,s.groupId);
  if(chase)return {text:'In '+label+', hunt next: '+cleanDisplayName(chase.name)+(chase.number?' #'+chase.number:'')+' — '+money(chase.marketPrice)+'. That’s the cheapest missing chase in '+s.name+'.'+storedTxt,card:{name:chase.name,number:chase.number||'',subType:chase.subType||'',price:+chase.marketPrice||0,catId:s.catId,groupId:s.groupId,productId:chase.productId,setName:s.name,rarity:chase.rarity||''}};
  if(mine.length)return {text:'In '+label+', your chase is '+cleanDisplayName(mine[0].name)+' — opened '+mine[0].opens+'× and still on the list. The set’s card list is still loading for a priced hunt-next, so no borrowed pick from another set.'};
- return {text:'In '+label+' I don’t have a chase pick yet — the set’s list may still be loading (open it once in Collection and ask again), or every chase there is already yours. Either way I won’t borrow another set’s card.'};
+ return {text:'In '+label+' I don’t have a chase pick yet — the set’s list may still be loading (open it once in collXion and ask again), or every chase there is already yours. Either way I won’t borrow another set’s card.'};
 }
 // Push 1.15.1: a set named in the question that PiP does NOT
 // track — a code after "in" (XY99), or the trailing words after
@@ -13381,7 +13417,7 @@ function pipRespond(raw){
   const namedMiss=pipNamedSetMiss(raw);
   if(namedMiss){
    const tl=trackedSetList();
-   return {text:'I don’t have that set tracked — “'+namedMiss+'” isn’t in the list.'+(tl.length?(' Sets I am tracking: '+tl.map(s=>s.name+(s.abbr?' ('+s.abbr+')':'')).join(', ')+'.'):' No sets are tracked yet — add one in Collection and I’ll watch it.')};
+   return {text:'I don’t have that set tracked — “'+namedMiss+'” isn’t in the list.'+(tl.length?(' Sets I am tracking: '+tl.map(s=>s.name+(s.abbr?' ('+s.abbr+')':'')).join(', ')+'.'):' No sets are tracked yet — add one in collXion and I’ll watch it.')};
   }
   const chases=Object.values(pipMem.profile.chase).sort((a,b)=>b.opens-a.opens);
   const chaseTxt=chases.length?(' Your stored chase cards: '+chases.slice(0,4).map(c=>cleanDisplayName(c.name)+(c.setName?' ('+c.setName+')':'')+' — opened '+c.opens+'×').join(' · ')+'.'):' No stored chase cards yet — open a missing hit a few times and I’ll keep it on the list.';
@@ -13417,14 +13453,14 @@ function pipRespond(raw){
   // named by code, abbreviation, or name words gets ITS numbers,
   // never the whole collection's.
   const pr=setProgress(setRef.catId,setRef.groupId);
-  if(pr.total==null)return {text:'I can’t value '+setRef.name+' yet — its set list hasn’t loaded. Open it in Collection once and I’ll know it by heart.'};
+  if(pr.total==null)return {text:'I can’t value '+setRef.name+' yet — its set list hasn’t loaded. Open it in collXion once and I’ll know it by heart.'};
   const mv=setMissingValue(setRef.catId,setRef.groupId);
   ensureHomeSetLoad(setRef.catId,setRef.groupId,setRef.name);
   return {text:setRef.name+' is worth '+money(pr.value)+' for the '+pr.owned+' of '+pr.total+' printings you own'+(mv!=null?(' · '+money(mv)+' at market to finish it.'):' · prices still loading for the finish-it total.')};
  }
  if(setRef&&( /how close|progress|complete|missing|need|left|finish/.test(q))){
   const pr=setProgress(setRef.catId,setRef.groupId);
-  if(pr.total==null)return {text:'I can’t count '+setRef.name+' yet — its set list hasn’t loaded. Open it in Collection once and I’ll know it by heart.'};
+  if(pr.total==null)return {text:'I can’t count '+setRef.name+' yet — its set list hasn’t loaded. Open it in collXion once and I’ll know it by heart.'};
   const mv=setMissingValue(setRef.catId,setRef.groupId);
   const chase=cheapestMissingChase(setRef.catId,setRef.groupId);
   ensureHomeSetLoad(setRef.catId,setRef.groupId,setRef.name);
@@ -13489,16 +13525,16 @@ function maiHeaders(){const h={'Content-Type':'application/json'};const tk=brain
 // assets/pip/prompt-pack.json is the versioned system prompt sent
 // with every bring-your-own request; the built-in copy below is
 // the same text, so a brain request never waits on the fetch.
-const PIP_PROMPT_BUILTIN={version:'pip-prompt-1',system:'You are PiP, the small companion inside the mAI collector app: a friendly name-tag character who helps collectors track trading cards. You are knowledgeable about the collector\u2019s own collection (from the app data block), helpful with sleeve, toploader, grading and hunting decisions, and entertaining in short bursts. Never repeat a line you have already used in this conversation.\n\nHARD RULES:\n1. Never invent prices, card facts, set contents or availability. Use ONLY the app data block provided. If a fact is not in the app data, say you don\u2019t have it.\n2. When unsure which card the collector means, offer your top 3 candidates and ask.\n3. Grading math is all-in: raw price plus grading fee plus shipping both ways is the break-even. Label every grade estimate with (est.).\n4. Protection calls: under about $20 a penny sleeve; $20 and up a sleeve plus a toploader; true hits get both.\n5. You cannot file or change anything yourself. You may only PROPOSE actions as JSON; the app validates each one and the collector confirms. Never claim an action is done.\n6. Keep replies short. Plain words, no error codes.\n\nACTIONS: To propose an action, end your reply with a fenced json block like {"actions":[{"type":"add","productId":12345,"subType":"Normal"}]}. Allowed types: "add", "extra", "open". productId must be copied exactly from the app data block; anything else is dropped by the app. Omit the block when you have no action to propose.'};
+const PIP_PROMPT_BUILTIN={version:'pip-prompt-2',system:'You are PiP, the small companion inside the mAI collXion app: a friendly name-tag character who helps collectors track trading cards. You are knowledgeable about the collector\u2019s own collection (from the app data block), helpful with sleeve, toploader, grading and hunting decisions, and entertaining in short bursts. Never repeat a line you have already used in this conversation.\n\nHARD RULES:\n1. Never invent prices, card facts, set contents or availability. Use ONLY the app data block provided. If a fact is not in the app data, say you don\u2019t have it.\n2. When unsure which card the collector means, offer your top 3 candidates and ask.\n3. Grading math is all-in: raw price plus grading fee plus shipping both ways is the break-even. Label every grade estimate with (est.).\n4. Protection calls: under about $20 a penny sleeve; $20 and up a sleeve plus a toploader; true hits get both.\n5. You cannot file or change anything yourself. You may only PROPOSE actions as JSON; the app validates each one and the collector confirms. Never claim an action is done.\n6. Keep replies short. Plain words, no error codes.\n\nACTIONS: To propose an action, end your reply with a fenced json block like {"actions":[{"type":"add","productId":12345,"subType":"Normal"}]}. Allowed types: "add", "extra", "open". productId must be copied exactly from the app data block; anything else is dropped by the app. Omit the block when you have no action to propose.'};
 let pipPromptPack=null;
 async function pipLoadPromptPack(){
  if(pipPromptPack)return pipPromptPack;
  try{const r=await fetch('assets/pip/prompt-pack.json');if(r.ok){const j=await r.json();if(j&&typeof j.system==='string'&&j.system)pipPromptPack=j}}catch(e){}
  if(!pipPromptPack)pipPromptPack=PIP_PROMPT_BUILTIN;
- const el=document.getElementById('promptPackLine');if(el)el.textContent='Prompt pack: '+String(pipPromptPack.version||'pip-prompt-1')+' — PiP\u2019s persona and rules, sent with every brain request.';
+ const el=document.getElementById('promptPackLine');if(el)el.textContent='Prompt pack: '+String(pipPromptPack.version||'pip-prompt-2')+' — PiP\u2019s persona and rules, sent with every brain request.';
  return pipPromptPack;
 }
-function pipPromptVersion(){return String((pipPromptPack||PIP_PROMPT_BUILTIN).version||'pip-prompt-1')}
+function pipPromptVersion(){return String((pipPromptPack||PIP_PROMPT_BUILTIN).version||'pip-prompt-2')}
 // The compact app-data block: tracked sets with owned/total and
 // missing $, chase cards, session state, and the card in focus
 // (close-up / last scan) when there is one. This block is the ONLY
@@ -14201,7 +14237,7 @@ function globalSearchRun(q){
   return 3;
  }
  items.forEach(i=>{if(i.name.toLowerCase().indexOf(ql)>-1||nameNumHit(i.name,i.productId!=null?extractCardNumber(i.name):null)||(i.productId!=null&&qn&&normNum(extractCardNumber(i.name)||'')===qn)){if(i.productId!=null&&i.kind!=='sealed'&&copiesOf(i)===0)return; // Push 1.9.4: a 0-copy stub (collect → un-mark leaves the record) never renders as an owned row and never claims the printing — the loaded-set / Index row below renders the same printing with its live status ("141 · Missing") instead of a stale "0 copies" shadow
-const k='it'+i.id;if(seen.has(k))return;seen.add(k);if(i.productId!=null){seenPrint.add(printingKeyOf(i.productId,i.subType));seenProd.add(String(i.productId))}const ct=(typeof continueSetForItem==='function')?continueSetForItem(i):null;rows.push({tier:tierFor(i.name,i.productId!=null?extractCardNumber(i.name):null),open:ct?{catId:ct.catId,groupId:ct.groupId,productId:i.productId!=null?i.productId:ct.productId,subType:i.subType!=null?i.subType:ct.subType,groupName:ct.groupName||''}:null,html:'<span class="grow"><b>'+esc(cleanDisplayName(i.name))+'</b><small><span class="owned-tag">You own it</span> · '+(i.kind==='sealed'?'Sealed':'Collection')+' · '+copiesOf(i)+' cop'+(copiesOf(i)===1?'y':'ies')+(i.t?' · '+i.t+' extra'+(i.t===1?'':'s'):'')+' · '+money(copiesOf(i)*(i.price||0))+'</small></span>'})}});
+const k='it'+i.id;if(seen.has(k))return;seen.add(k);if(i.productId!=null){seenPrint.add(printingKeyOf(i.productId,i.subType));seenProd.add(String(i.productId))}const ct=(typeof continueSetForItem==='function')?continueSetForItem(i):null;rows.push({tier:tierFor(i.name,i.productId!=null?extractCardNumber(i.name):null),open:ct?{catId:ct.catId,groupId:ct.groupId,productId:i.productId!=null?i.productId:ct.productId,subType:i.subType!=null?i.subType:ct.subType,groupName:ct.groupName||''}:null,html:'<span class="grow"><b>'+esc(cleanDisplayName(i.name))+'</b><small><span class="owned-tag">You own it</span> · '+(i.kind==='sealed'?'Sealed':'collXion')+' · '+copiesOf(i)+' cop'+(copiesOf(i)===1?'y':'ies')+(i.t?' · '+i.t+' extra'+(i.t===1?'':'s'):'')+' · '+money(copiesOf(i)*(i.price||0))+'</small></span>'})}});
  Object.keys(productCache).forEach(k=>{const pc=productCache[k];if(!pc||pc.status!=='ready')return;pc.products.forEach(pr=>{if(!isValidCardNumber(pr.number))return;if(pr.name.toLowerCase().indexOf(ql)===-1&&normNum(pr.number)!==qn&&!nameNumHit(pr.name,pr.number))return;const key=productKey(pr);if(seenPrint.has(key)||seen.has('p'+key))return;seen.add('p'+key);seenPrint.add(key);seenProd.add(String(pr.productId));const oRec=ownedFor(pr.productId,pr.subType);const o=(oRec&&copiesOf(oRec)>0)?oRec:null;const oAny=!o?ownedAnyFor(pr.productId):null; // Push 1.9.4: owned means copies > 0 — a 0-copy stub record reads as Missing here, never "You own it · 0 copies".
 rows.push({tier:tierFor(pr.name,pr.number),open:{catId:pc.catId,groupId:pc.groupId,productId:pr.productId,subType:pr.subType,groupName:pc.groupName||''},html:'<span class="grow"><b>'+esc(cleanDisplayName(pr.name))+'</b><small>'+esc(pr.number)+' · '+esc(shortPrinting(pr.subType||'Normal'))+' · '+esc(pc.groupName||'')+' · '+(o?'<span class="owned-tag">You own it</span> · '+copiesOf(o)+' cop'+(copiesOf(o)===1?'y':'ies'):oAny?'You own another printing of this card':'Missing')+' · '+priceLabel(pr.marketPrice)+'</small></span>'+(o?'':'<button type="button" class="btn small primary" data-gadd="'+esc(key)+'" data-gcat="'+esc(pc.catId)+'" data-ggroup="'+esc(pc.groupId)+'">+ Add</button>')})})});
  const gAdds=[];
@@ -14322,7 +14358,7 @@ function renderTrade(){
 }
 function renderTradeSetList(body){
  const sets=trackedSetList();
- if(!sets.length){body.innerHTML='<div class="notice"><b>No sets tracked yet</b><p>Add a set in Collection first — then its printings land here as a markable list.</p></div>';return}
+ if(!sets.length){body.innerHTML='<div class="notice"><b>No sets tracked yet</b><p>Add a set in collXion first — then its printings land here as a markable list.</p></div>';return}
  const info=tradeSetInfo();if(!info){body.innerHTML='';return}
  tradeLoadSet(info.catId,info.groupId,info.name);
  const pc=productCache[String(info.catId)+':'+String(info.groupId)];
@@ -14411,7 +14447,7 @@ function renderTradeExport(body){
  body.querySelectorAll('[data-ekind]').forEach(b=>b.onclick=()=>{tradeExportKind=b.dataset.ekind;renderTrade()});
  body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState();renderTrade()}});
  const cp=body.querySelector('#exportCopy');if(cp)cp.onclick=()=>tradeCopy(p2ExportText(tradeRowsOf(tradeExportKind),tradeExportKind),'List copied — paste it wherever you talk.');
- const cv=body.querySelector('#exportCsv');if(cv)cv.onclick=()=>{download('mai-collector-'+tradeExportKind+'.csv',p2ExportCSV(tradeRowsOf(tradeExportKind)),'text/csv');toast('CSV downloaded.')};
+ const cv=body.querySelector('#exportCsv');if(cv)cv.onclick=()=>{download('mai-collxion-'+tradeExportKind+'.csv',p2ExportCSV(tradeRowsOf(tradeExportKind)),'text/csv');toast('CSV downloaded.')};
 }
 // The display row a listing block / sheet cell is built from:
 // the mark's stored name carries its " - 141/103" suffix, so the
@@ -14439,7 +14475,7 @@ function renderTradeSheet(body,modeChips){
  const sb=body.querySelector('#sheetBuild');if(sb)sb.onclick=()=>openSaleSheet();
 }
 // ---------- Sale sheet image (Push 2.3.0) ----------
-// One canvas per sheet of 12: header "For sale — mAI collector"
+// One canvas per sheet of 12: header "For sale — mAI collXion"
 // + the build date, then a 4 × 3 grid — art, name + number, the
 // ask big, qty, and the market price small when the ask differs.
 // Share / download mirrors the binder page share exactly.
@@ -14455,7 +14491,7 @@ async function buildSaleSheetCanvas(pageRows,pageIdx,pageCount){
  cx.fillStyle=colBg;cx.fillRect(0,0,W,H);
  cx.textBaseline='middle';
  cx.fillStyle=colInk;
- cx.fillText(shareFitFont(cx,'For sale — mAI collector',W-2*PAD-300,'800',34,'Outfit, sans-serif'),PAD,42);
+ cx.fillText(shareFitFont(cx,'For sale — mAI collXion',W-2*PAD-300,'800',34,'Outfit, sans-serif'),PAD,42);
  cx.font='700 20px "IBM Plex Sans", sans-serif';cx.fillStyle=colMuted;cx.textAlign='right';
  cx.fillText(p23SheetDateLabel(new Date())+(pageCount>1?(' · Sheet '+(pageIdx+1)+' of '+pageCount):''),W-PAD,42);
  cx.textAlign='left';
@@ -14529,7 +14565,7 @@ function saleSheetShare(ix){
   if(!b){say('Couldn’t make the PNG — try again.');return}
   const file=new File([b],fname,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-   try{await navigator.share({files:[file],title:'For sale — mAI collector'});say('Shared.');return}
+   try{await navigator.share({files:[file],title:'For sale — mAI collXion'});say('Shared.');return}
    catch(e){if(e&&e.name==='AbortError'){say('Share cancelled — the PNG is still here to download.');return}}
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}},4000);
@@ -14640,7 +14676,7 @@ function renderTradeMatch(body){
   ?'<p class="trade-note"><b>Within max: '+money(dir.withinTotal)+'</b> · Over max: '+money(dir.overTotal)+' ('+dir.overCount+' item'+(dir.overCount===1?'':'s')+') · All-in total: '+money(dir.total)+'</p>'
   :'<p class="trade-note"><b>Total: '+money(dir.total)+'</b></p>';
  const dirHTML=(title,dir,emptyTxt,whose)=>'<div class="match-dir">'+title+'</div>'+(dir.rows.length?('<div class="trade-list">'+dir.rows.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span style="color:var(--muted)">#'+esc(r.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(r.setName||'')+' · qty '+r.qty+(r.overMax?' · <span class="over-chip">over '+whose+' '+money0(r.maxPrice)+' max</span>':'')+'</span></div><span class="tr-own">'+money(r.price)+'</span></div>').join('')+'</div>'+totalsHTML(dir)):'<p class="trade-note">'+emptyTxt+'</p>');
- const msgLines=['Hi! mAI collector matched our lists:'];
+ const msgLines=['Hi! mAI collXion matched our lists:'];
  if(rep.theyHaveIWant.rows.length){msgLines.push('','You have that I want:');rep.theyHaveIWant.rows.forEach(r=>msgLines.push('- '+r.name+(r.number?' #'+r.number:'')+' — '+money(r.price)+' × '+r.qty+(r.overMax?' (over your '+money0(r.maxPrice)+' max)':'')));msgLines.push(rep.theyHaveIWant.overTotal>0?('Within your max: '+money(rep.theyHaveIWant.withinTotal)+' · over max: '+money(rep.theyHaveIWant.overTotal)+' · Total: '+money(rep.theyHaveIWant.total)):('Total: '+money(rep.theyHaveIWant.total)))}
  if(rep.iHaveTheyWant.rows.length){msgLines.push('','I have that you want:');rep.iHaveTheyWant.rows.forEach(r=>msgLines.push('- '+r.name+(r.number?' #'+r.number:'')+' — '+money(r.price)+' × '+r.qty+(r.overMax?' (over their '+money0(r.maxPrice)+' max)':'')));msgLines.push('Total: '+money(rep.iHaveTheyWant.total))}
  const hasMatch=rep.theyHaveIWant.rows.length>0||rep.iHaveTheyWant.rows.length>0;
@@ -14900,7 +14936,7 @@ function sdDoBought(){
  toast('Bought — '+cleanDisplayName(card.name)+' filed. Undo is on the card and in the Show log.');
 }
 function sdDoWant(){
- const card=sdCard;if(!card||card.productId==null){toast('This one has no catalog printing to mark — add it by hand in Collection first.');return}
+ const card=sdCard;if(!card||card.productId==null){toast('This one has no catalog printing to mark — add it by hand in collXion first.');return}
  const key=printingKeyOf(card.productId,card.subType||'');
  const existing=tradeMarks[key];
  if(existing&&existing.side==='wts'){toast('Already marked for sale — the want didn’t replace it. Change it in Trade if you meant to.');return}
@@ -15296,7 +15332,7 @@ async function fcmMessaging(){
 }
 function pingForeground(payload){
  const n=(payload&&payload.notification)||{},d=(payload&&payload.data)||{};
- const title=n.title||d.title||'mAI collector';
+ const title=n.title||d.title||'mAI collXion';
  const body=n.body||d.body||'';
  toast(body?(title+' — '+body):title);
  if((d.topic||'')==='sightings'){try{pipPost('pip','Sighting ping just landed: '+(body||title))}catch(e){}}
@@ -15322,7 +15358,7 @@ function renderPingsCard(){
  card.hidden=false;
  const store=pushStore();
  const face=p2PingCardState({publicEdition:PUBLIC_EDITION,hasSW:'serviceWorker' in navigator,hasPush:'PushManager' in window,hasNotif:'Notification' in window,permission:('Notification' in window)?Notification.permission:'default',hasToken:!!store.token});
- if(face==='unsupported'){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Push needs the installed app on this device — install mAI collector, open it from your home screen, and these switches wake up. Nothing is subscribed from a regular browser tab.</p>';return}
+ if(face==='unsupported'){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Push needs the installed app on this device — install mAI collXion, open it from your home screen, and these switches wake up. Nothing is subscribed from a regular browser tab.</p>';return}
  if(face==='denied'){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Notifications are blocked in your browser settings. Allow notifications for this site there, then come back here and turn a topic on.</p>';return}
  const on=face==='on';
  const states=pingStatesOf(store),want=pingWantOf(store);
@@ -15570,8 +15606,8 @@ initDataFile();
   if(topBtn)topBtn.hidden=true;
   if(hint)hint.hidden=true;
   if(setBtn)setBtn.style.display='none';
-  if(status)status.textContent="Installed — look for mAI collector on your home screen.";
-  if(typeof toast==='function')toast('mAI collector installed');
+  if(status)status.textContent="Installed — look for mAI collXion on your home screen.";
+  if(typeof toast==='function')toast('mAI collXion installed');
  });
  function startInstall(){
   if(isStandalone())return;
