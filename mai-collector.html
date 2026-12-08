@@ -218,8 +218,16 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .pocket.missing .pocket-art img{opacity:.55}
 .pocket.missing .pocket-info{opacity:1}
 .prodthumb.missing-thumb{opacity:.55}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:var(--card);color:var(--ink);border:1px solid var(--accent);border-radius:999px;padding:10px 16px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:90;max-width:92vw;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Push 1.12.1 — toasts live in a reserved in-flow zone under the
+   top bar (the #toast element sits in .toast-zone in the markup):
+   they take layout space instead of floating, so a toast can
+   never cover a control, a heading, or the footer, and can never
+   render offscreen. In binder-fit the fit box shrinks to make
+   room for the zone rather than letting it overlap the binder. */
+.toast-zone{max-width:1180px;margin:0 auto;padding:0 10px;position:relative;z-index:45}
+.toast{display:none;background:var(--card);color:var(--ink);border:1px solid var(--accent);border-radius:16px;padding:10px 16px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);pointer-events:none;margin:8px auto 0;max-width:min(92vw,640px);text-align:center;overflow-wrap:anywhere}
+.toast.show{display:block}
+body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 68px)}
 /* The toast itself never takes taps (clicks pass through to the page),
    but the buttons it carries — Undo, Review — MUST: a child with
    pointer-events:auto receives events even under a none parent. Without
@@ -1180,13 +1188,45 @@ body.no-companion #jobBar .jb-in{grid-template-columns:1fr 1fr 1.25fr 1fr}
    container at phone and unfolded widths — nothing spills over a
    border or covers a neighbour. */
 body.no-companion #pipBar,body.no-companion #pipDock{display:none!important}
-.camera-view.pip-on .cam-controls{bottom:106px}
-#pipBar{max-height:102px}
-.pip-caption{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pip-caption{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+/* Push 1.12.1 — TEXT-FIT HARD GATE + in-flow Pip bar. The Pip bar
+   is a flex item of the camera column (markup moved out of
+   .camera-view): it takes real layout space, so the scanner
+   controls are never underneath it in any state. [hidden] is
+   enforced with !important — the old author-level display:flex
+   on #pipBar silently defeated the hidden attribute, which is
+   why #scan and Just-scan kept showing the bar. Captions wrap to
+   3 full lines and the bar grows; nothing truncates mid-word. */
+#pipBar[hidden],#pipDock[hidden]{display:none!important}
+#pipBar{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto;margin:8px 8px 0;max-height:none}
+.camera-view.pip-on .cam-controls,.camera-view.pip-on.just-scan .cam-controls{bottom:8px}
+/* The camera-status pill sizes to its text — no line clamp, so
+   "Camera blocked — …" never clips a third line. */
+.cam-status{display:block;-webkit-line-clamp:unset;overflow:visible;min-width:0}
+/* The guide (and the hint text inside it) stays clear of the
+   control row at the bottom of the camera view. */
+#guideFrame{max-height:min(82%,calc(100% - 148px))}
+.cam-hint{max-width:100%;padding:0}
+/* Bottom job bar: every label fits whole at 360px — smaller type
+   and tighter spacing, never an ellipsis. */
+.jb-btn span{overflow:visible;text-overflow:clip}
+@media(max-width:380px){.jb-btn{font-size:11px;letter-spacing:0;padding:5px 1px}#jobBar .jb-in{gap:4px}}
+/* Page-pocket printing dropdowns: full price stays visible in
+   the closed select ("Normal · $0.16", never "$0."). */
+.pocket-grid .pocket select{font-size:11px;letter-spacing:-.01em;padding:0 16px 0 6px;text-overflow:clip}
+/* The scan's set picker keeps its label clear of the chevron. */
+.scan-form .sf select{padding-right:26px}
+/* Close-up condition chips wrap inside the sheet; sheets never
+   scroll sideways. */
+.cond-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+dialog .in{overflow-x:hidden}
+/* The extras badge sits over the art's bottom-left — the card's
+   HP (top-right) is never covered. */
+.pocket-extra{top:auto;bottom:24px;left:6px;right:auto}
 .pip-sess{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
 .jb-btn{min-width:0}
-.jb-btn span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:380px){.jb-btn{font-size:11px;padding:5px 2px}}
+.jb-btn span{max-width:100%;white-space:nowrap}
+@media(max-width:380px){.jb-btn{font-size:10.5px;padding:5px 1px}}
 .cam-btn{overflow-wrap:anywhere}
 .pip-msg{min-width:0}
 .pip-bubble{min-width:0;overflow-wrap:anywhere}
@@ -1202,7 +1242,6 @@ body.no-companion #pipBar,body.no-companion #pipDock{display:none!important}
 .pip-past{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--card);margin-top:8px;font-size:13.5px}
 .pip-past small{color:var(--muted);display:block}
 body.jb-on .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-body.jb-on .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 /* Home search entry: a fake input that opens the full-screen
    "Do I own it?" search (panel-search). */
 .search-entry{width:100%;display:flex;align-items:center;gap:9px;min-height:48px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;text-align:left}
@@ -1388,6 +1427,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="pill" id="lastRefresh">Prices: not refreshed yet</span><button type="button" class="btn" id="refreshBtn">↻ Refresh prices</button></div>
 </div>
 </header>
+<div class="toast-zone"><div class="toast" id="toast" role="status"></div></div>
 
 <div class="wrap"><div id="iosNotice" class="notice" hidden style="margin-top:10px"><b>Add to Home Screen first</b><p>Add mAI collector to your Home Screen first, then add your cards there — cards added in Safari won’t carry into the installed app.</p></div><div id="inappBanner" class="notice" hidden style="margin-top:10px"><b>Open in Chrome or Safari</b><p>For install, alerts, and camera, open this link in Chrome or Safari — this in-app browser can’t do those.</p></div>
 <!-- HOME / OVERVIEW -->
@@ -1404,7 +1444,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <!-- SEARCH ("Do I own it?", full-screen — opened from the job bar or Home) -->
 <section class="panel" id="panel-search">
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Search</span></div>
-<div class="hero-card" style="margin-top:6px"><h3 style="margin:0 0 6px;font-size:16px">Do I own it?</h3><input type="text" id="globalSearch" placeholder="Search every card — name or set number (e.g. Heracross, FB11-006)…" aria-label="Search your collection and the card index" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="globalResults" style="display:grid;gap:6px;margin-top:8px"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Searches your collection plus the built-in card index — no set needs to be loaded first.</p></div>
+<div class="hero-card" style="margin-top:6px"><h3 style="margin:0 0 6px;font-size:16px">Do I own it?</h3><input type="text" id="globalSearch" placeholder="Card name or set…" aria-label="Search your collection and the card index" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="globalResults" style="display:grid;gap:6px;margin-top:8px"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Searches your collection plus the built-in card index — no set needs to be loaded first.</p></div>
 </section>
 
 <!-- TRACKER -->
@@ -1416,12 +1456,11 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 
 <!-- SCAN -->
 <section class="panel" id="panel-scan">
-<div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with a card and hold it steady — it captures itself when the frame turns green, or tap the view to capture right away.</span></div>
-<div class="frame" id="guideFrame" aria-hidden="true"></div><div id="pageGuide" aria-hidden="true"></div><div id="autoCount" aria-hidden="true" hidden></div>
+<div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="frame" id="guideFrame"><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with a card and hold it steady — it captures itself when the frame turns green, or tap the view to capture right away.</span></div></div><div id="pageGuide" aria-hidden="true"></div><div id="autoCount" aria-hidden="true" hidden></div>
 <div class="cam-top"><div class="cam-status" id="scanStatus" role="status">Getting the reader ready…</div><span class="ready-pill" id="scanReady" role="status">Getting ready…</span><button class="cam-clear" id="autoBtn" type="button">Auto capture: On</button><button class="cam-clear" id="clearSessionBtn" type="button">Clear session</button></div>
 <div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="pageModeBtn" type="button">Scan a page</button><button class="cam-btn" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button><button class="cam-btn" id="pipCamBtn" type="button">Pip: Off</button><button class="cam-btn" id="justScanBtn" type="button" hidden>Just scan: Off</button><button class="cam-btn" id="doubleBtn" type="button">✓ Double-Check</button></div>
-<div id="pipBar" hidden><span class="pip-chip" id="pipBarChip" data-mood="idle"></span><div class="pip-bar-main"><div class="pip-bar-line"><b id="pipBarName">Pip</b><span id="pipBarPresence"></span></div><div class="pip-caption" id="pipCaption" role="status">Pip's here — show me a card.</div></div><div class="pip-bar-side"><span class="pip-sess" id="pipSessTotals"></span><button type="button" class="cam-clear" id="pipEndBtn">End session</button></div></div>
 </div>
+<div id="pipBar" hidden><span class="pip-chip" id="pipBarChip" data-mood="idle"></span><div class="pip-bar-main"><div class="pip-bar-line"><b id="pipBarName">Pip</b><span id="pipBarPresence"></span></div><div class="pip-caption" id="pipCaption" role="status">Pip's here — show me a card.</div></div><div class="pip-bar-side"><span class="pip-sess" id="pipSessTotals"></span><button type="button" class="cam-clear" id="pipEndBtn">End session</button></div></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 <canvas id="scanCanvas" style="display:none"></canvas>
 <div class="latest-scan" id="latestScanPanel" aria-live="polite" role="button" tabindex="0" aria-expanded="false" title="Tap to show or hide the scanned list"><div class="ls-grow"><div class="ls-label">Latest scan</div><div class="ls-name">No scan yet</div><div class="ls-meta">Scan a card and its match will show here.</div></div></div>
@@ -1431,7 +1470,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <div class="pip-dock-head"><span class="pip-chip sm" id="pipDockChip" data-mood="idle"></span><b>Companion session</b><span class="pip-dock-sub" id="pipDockSub">Pip's work stream + talk — same thread as the Pip tab.</span><button type="button" class="btn small" id="pipChatGo" style="margin-left:auto">Pip chat →</button></div>
 <div id="pipConfirm"></div>
 <div class="pip-thread compact" id="pipThreadCam"></div>
-<div class="pip-inputrow"><input type="text" id="pipInputCam" placeholder="Ask Pip — or talk while you rip…" aria-label="Message Pip from the camera"><button type="button" class="btn" id="pipMicCam" hidden aria-label="Speak your message"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button type="button" class="btn primary" id="pipSendCam">Send</button></div>
+<div class="pip-inputrow"><input type="text" id="pipInputCam" placeholder="Ask Pip…" aria-label="Message Pip from the camera"><button type="button" class="btn" id="pipMicCam" hidden aria-label="Speak your message"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button type="button" class="btn primary" id="pipSendCam">Send</button></div>
 </div>
 <div id="pageReview" hidden></div>
 <div id="scanListWrap" hidden>
@@ -1456,7 +1495,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <button type="button" class="chip" data-pipask="Any price movers in my sets?">Price movers</button>
 </div>
 <div class="pip-thread" id="pipThread"></div>
-<div class="pip-inputrow" style="margin-top:10px"><input type="text" id="pipInput" placeholder="Ask Pip about your collection…" aria-label="Message Pip"><button type="button" class="btn" id="pipMic" hidden aria-label="Speak your message"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button type="button" class="btn primary" id="pipSend">Send</button></div>
+<div class="pip-inputrow" style="margin-top:10px"><input type="text" id="pipInput" placeholder="Ask Pip…" aria-label="Message Pip"><button type="button" class="btn" id="pipMic" hidden aria-label="Speak your message"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button type="button" class="btn primary" id="pipSend">Send</button></div>
 <div id="pipPastWrap" style="margin-top:16px"></div>
 </section>
 
@@ -1507,7 +1546,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (Pip weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — Pip infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">Pip storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset Pip's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.12.0 (Pip is the scanner front door) build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.12.1 (text-fit gate + Pip fixes) build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1531,8 +1570,6 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
 <dialog id="slabDialog"><div class="in"><h3 style="margin-top:0" id="slabDialogTitle">Add a slab</h3><div style="display:grid;gap:10px"><div class="field"><label>Card name</label><input type="text" id="slabCard" placeholder="Type the card name"></div><div class="two"><div class="field"><label>Company</label><input type="text" id="slabCompany" value="PSA"></div><div class="field"><label>Grade</label><input type="text" id="slabGrade" value="10"></div></div><div class="field"><label>Cert # (optional)</label><input type="text" id="slabCert" placeholder="e.g. 81234567"></div><div class="field"><label>Price ($) — check recent eBay sold listings</label><input type="number" id="slabPrice" min="0" step="0.01" placeholder="0.00"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="slabCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="slabTrade" value="0" min="0"></div></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveSlabBtn">Save slab</button><button class="btn danger" id="deleteSlabBtn" style="display:none">Remove slab</button><button class="btn" onclick="document.getElementById('slabDialog').close()">Cancel</button></div></div></dialog>
 
 <dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Install mAI collector</h3><div style="display:grid;gap:14px;font-size:14px"><div><b>Computer (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Click the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Save and share</b> → <b style="color:var(--ink)">Install page as app…</b>, then <b style="color:var(--ink)">Install</b>. (An install icon may also appear at the right end of the address bar.)</p></div><div><b>Android (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Tap the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Install app</b> (or “Add to Home screen”), then <b style="color:var(--ink)">Install</b>.</p></div><div><b>iPhone (Safari)</b><p style="color:var(--muted);margin:4px 0 0">Tap the Share button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>.</p></div><p style="color:var(--muted);margin:0">Once it’s installed, open mAI collector from your home screen and add your cards THERE. On iPhone, the Home Screen app keeps its own storage, separate from Safari — cards added in Safari will not appear in the installed app. Use Settings → Download backup in Safari first if you already added cards there, then Restore backup inside the installed app.</p></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="document.getElementById('installDialog').close()">Done</button></div></div></dialog>
-
-<div class="toast" id="toast" role="status"></div>
 
 <dialog id="restoreDialog"><div class="in"><h3 style="margin-top:0">Restore this backup?</h3><p style="color:var(--muted);margin:0" id="restoreScope"></p><div style="display:grid;gap:8px;margin-top:14px"><button class="btn primary" id="restoreMergeBtn">Merge — keep mine, add the backup</button><button class="btn danger" id="restoreReplaceBtn">Replace — use only the backup</button><button class="btn" id="restoreCancelBtn">Cancel</button></div></div></dialog>
 <dialog id="confirmDialog"><div class="in"><h3 style="margin-top:0" id="confirmTitle">Remove this?</h3><p style="color:var(--muted);margin:0" id="confirmMsg"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn danger" id="confirmYes">Remove</button><button class="btn" id="confirmNo">Cancel</button></div></div></dialog>
@@ -6719,7 +6756,7 @@ if(document.getElementById('saveResearchBtn'))document.getElementById('saveResea
 let scanStream=null,ocrLoading=null;
 function scanStatus(msg){const el=document.getElementById('scanStatus');if(el)el.textContent=msg||''}
 function scanSetOptionsHTML(selKey){
- let opts=`<option value="">Choose the set this scan belongs to…</option>`;
+ let opts=`<option value="">Set for this scan…</option>`;
  const loaded=new Set();
  Object.keys(productCache).forEach(k=>{const pc=productCache[k];if(pc&&pc.status==='ready'){loaded.add(k);opts+=`<option value="${esc(k)}" ${k===selKey?'selected':''}>${esc(setNameFor(pc))}</option>`}});
  userCatalog.groups.forEach(g=>{const k=String(g.catId)+':'+String(g.groupId);if(loaded.has(k))return;loaded.add(k);opts+=`<option value="load|${esc(String(g.catId))}|${esc(String(g.groupId))}|${esc(g.name||'')}">${esc(g.name||('Set '+g.groupId))} — tap to load this set</option>`});
@@ -7361,6 +7398,53 @@ async function ocrText(canvas,slot){
  }
  return '';
 }
+// Push 1.12.1 — HP is not a collector number. The generic
+// extractor's last-resort bare number happily returns the "130"
+// from a Pokémon card's "130 HP" (top strip), and that bare
+// number then drove number matching onto whatever card is
+// numbered 130. The OCR path uses this stricter reader instead:
+// fraction and code numbers are trusted anywhere; a BARE number
+// counts only when it stands alone on its own line (the way a
+// collector number actually prints) and never on an HP line.
+// Typed Add-by-name entries keep the permissive extractor —
+// there, "Heracross 130" really does mean collector number 130.
+function ocrExtractNumber(text,strip){
+ if(!text)return null;
+ const any=extractCardNumber(text);
+ if(any&&(any.indexOf('/')>-1||/[A-Z]{2,}/.test(any)||any.indexOf('-')>-1))return any;
+ const lines=String(text).toUpperCase().split('\n').map(x=>x.trim());
+ for(const L of lines){
+  if(/\bHP\b/.test(L))continue;
+  const mm=L.match(/^[^A-Z0-9]*(\d{1,3}[A-Z]?)[^A-Z0-9]*$/);
+  if(mm)return mm[1];
+ }
+ if(strip==='bottom'){
+  for(const L of lines){
+   if(/\bHP\b/.test(L))continue;
+   const mm=L.match(/\b(\d{1,3}[A-Z]?)\b/);
+   if(mm&&!/[A-Z]{2,}/.test(L.replace(mm[0],'')))return mm[1];
+  }
+ }
+ return null;
+}
+// The same distrust at decision time, for evidence assembled
+// from any source: a bare number that only ever appears riding
+// on a name line or an HP line is an HP value, not a collector
+// number — drop it and let the name lead (with top-3 candidates
+// when the name alone can't settle).
+function trustedOcrNumber(ev){
+ const n=ev&&ev.number;if(!n)return null;
+ const s=String(n).toUpperCase();
+ if(s.indexOf('/')>-1||/[A-Z]{2,}/.test(s)||s.indexOf('-')>-1)return n;
+ const bare=s.replace(/[^0-9]/g,'');if(!bare)return n;
+ const lines=(ev.lineCands||[]).map(c=>String(c.line||'').toUpperCase());
+ const standalone=lines.some(L=>{const t=L.replace(/[^A-Z0-9]/g,'');return t===s||t===bare});
+ if(standalone)return n;
+ const onName=lines.some(L=>L.indexOf(bare)>-1&&nameTokens(coreNameOf(L)).length>0);
+ const onHp=lines.some(L=>/\bHP\b/.test(L)&&L.indexOf(bare)>-1);
+ if(onName||onHp)return null;
+ return n;
+}
 async function ocrCardEvidence(cardCanvas){
  // Push 1.9.1: strips are downscaled to the smallest size OCR still
  // reads reliably (1050px wide, was 1400), and each round's two
@@ -7374,7 +7458,7 @@ async function ocrCardEvidence(cardCanvas){
  let number=null;const lineCands=[];
  function eat(text,strip){
   if(!text)return;
-  if(!number)number=extractCardNumber(text);
+  if(!number)number=ocrExtractNumber(text,strip);
   const lines=text.split('\n').map(x=>x.trim()).filter(x=>x.length>=3&&/[A-Za-z]/.test(x));
   lines.forEach(line=>lineCands.push({line:line,strip:strip}));
   // A name split across two printed lines ("Cyber" / "Engage") never
@@ -7426,8 +7510,9 @@ function decideInScope(ev,rk){
   const bm=bestNameMatch(c.line,rk);
   if(bm&&bm.best&&(!bestLine||bm.best.score>bestLine.bm.best.score))bestLine={bm:bm,line:c.line};
  });
- if(ev.number){
-  const res=matchFromEvidence(ev.number,ev.lineCands.map(c=>c.line),rk);
+ const evNum=trustedOcrNumber(ev);
+ if(evNum){
+  const res=matchFromEvidence(evNum,ev.lineCands.map(c=>c.line),rk);
   if(res.match){
    // Cross-check: a confident, clearly different name read beats a
    // possibly misread number; anything less and the number stands.
@@ -7670,6 +7755,11 @@ function pocketThumb(cell){
  c.getContext('2d').drawImage(cell,0,0,tw,th);
  return c.toDataURL('image/jpeg',0.72);
 }
+function pocketNameAgreement(p,m){
+ let b=0;
+ ((p.ev&&p.ev.lineCands)||[]).forEach(c=>{const s=matchScore(c.line,m.name);if(s>b)b=s});
+ return b;
+}
 function decidePocket(p){
  // The verdict for one pocket, from its stored OCR evidence —
  // decideFromEvidence IS the single-card decider, 1.9.3 gates and
@@ -7679,7 +7769,29 @@ function decidePocket(p){
  const d=decideFromEvidence(ev);
  p.ms=(ev.ocrMs||0)+Math.round(performance.now()-t0);
  p.match=d.match||null;p.candidates=d.candidates||null;p.via=d.via||null;p.readText=d.readText||'';p.printingChosen=false;p.heldNote=false;
- if(d.match){p.status='match';p.checked=true}
+ if(d.match){
+  // Push 1.12.1 — a pocket is NEVER pre-ticked on a weak or
+  // cross-game read. The decider's settled match is re-checked
+  // against the name the camera actually read: a fraction-number
+  // match needs only modest name agreement (the fraction is
+  // near-unique), everything else needs a strong name, and a
+  // match outside the set the user is standing in needs a
+  // near-exact name. Anything weaker is demoted to top-3
+  // candidates, unticked — the Virizion pocket that came back
+  // pre-ticked as a $0.00 MTG token can never happen again.
+  const agree=pocketNameAgreement(p,d.match);
+  const ctxK=scanContextKey();
+  const cross=!!ctxK&&(String(d.match.catId)+':'+String(d.match.groupId))!==ctxK;
+  const fracNum=String((ev&&ev.number)||'').indexOf('/')>-1;
+  const weak=fracNum?(agree<0.35||(cross&&agree<0.6)):(agree<0.62||(cross&&agree<0.92));
+  if(weak){
+   const cs=[],seen=new Set();
+   [d.match].concat(d.candidates||[]).forEach(c=>{const k=printingKeyOf(c.productId,c.subType);if(seen.has(k))return;seen.add(k);if(cs.length<3)cs.push(c)});
+   p.match=null;p.candidates=cs;p.via=null;p.status='candidates';p.checked=false;
+   return;
+  }
+  p.status='match';p.checked=true;
+ }
  else if(d.candidates&&d.candidates.length){p.status='candidates';p.checked=false}
  else{p.status='unreadable';p.checked=false}
 }
@@ -7841,7 +7953,7 @@ function filePage(){
  try{pipOnPageFiled(pageSummary)}catch(e){}
  // Push 1.12.0: page pockets run the same post-filing layer as
  // every other path (jokes, once-per-completion, hit memory).
- if(pipCamMode&&settings.companionOn!==false&&settings.justScan!==true)fileable.forEach(p=>{if(p.status==='filed')try{pipAfterFile({name:p.match.name,price:p.match.price,catId:p.match.catId,groupId:p.match.groupId,subType:p.match.subType||'',rarity:p.match.rarity||''})}catch(e){}});
+ if(pipCamMode&&settings.companionOn!==false&&settings.justScan!==true)fileable.forEach(p=>{if(p.status==='filed')try{pipAfterFile({name:p.match.name,price:p.match.price,catId:p.match.catId,groupId:p.match.groupId,productId:p.match.productId,number:p.match.number||'',subType:p.match.subType||'',rarity:p.match.rarity||''})}catch(e){}});
  pageFileMsg='';
  renderAll();
  renderPageReview();
@@ -8061,7 +8173,7 @@ document.getElementById('fileBtn').onclick=()=>{
    if(m.price)existing.price=m.price;
   }
   else items.push({id:itemSeq++,name,kind:'single',sub:'pack',price:m.price||0,c:s.fc>0?1:0,t:(s.fc>0?s.fc-1:0)+s.ft,catId:m.catId,productId:m.productId!=null?m.productId:null,subType:m.subType||'',groupId:m.groupId});
-  fFiled.push({name:name,price:+m.price||0,wasOwned:wasOwnedT,catId:m.catId,groupId:m.groupId,subType:m.subType||'',rarity:m.rarity||''});
+  fFiled.push({name:name,price:+m.price||0,wasOwned:wasOwnedT,catId:m.catId,groupId:m.groupId,productId:m.productId!=null?m.productId:null,number:m.number||'',subType:m.subType||'',rarity:m.rarity||''});
   filed++;
  });
  scans=keep;
@@ -9068,8 +9180,9 @@ function decideFromIndex(ev){
   const bm=bestIndexNameMatch(c.line);
   if(bm&&bm.best&&(!bestLine||bm.best.score>bestLine.bm.best.score))bestLine={bm:bm,line:c.line};
  });
- if(ev.number){
-  const hits=indexByNumber.get(numKey(ev.number))||[];
+ const evNum2=trustedOcrNumber(ev);
+ if(evNum2){
+  const hits=indexByNumber.get(numKey(evNum2))||[];
   if(hits.length){
    let best=null;
    ev.lineCands.forEach(c=>{hits.forEach(e=>{const s=matchScore(c.line,e.name);if(!best||s>best.score)best={score:s,e:e,line:c.line}})});
@@ -9428,7 +9541,10 @@ function renderHomeExtras(){
  if(cs){
   const parts=[];
   try{const sn=storedNavState();if(sn&&sn.group&&sn.group.name)parts.push('Last set: <b>'+esc(sn.group.name)+'</b>')}catch(e){}
-  const recent=items.slice().sort((a,b)=>b.id-a.id).slice(0,3);
+  // Push 1.12.1: Recent adds reflects CURRENT ownership only —
+  // a record whose copies are gone (Undo, Remove all) never
+  // lingers here as a stale name.
+  const recent=items.filter(i=>copiesOf(i)>0).slice().sort((a,b)=>b.id-a.id).slice(0,3);
   if(recent.length)parts.push('Recent adds: '+recent.map(i=>esc(cleanDisplayName(i.name))).join(', '));
   if(scans.length)parts.push(scans.length+' scan'+(scans.length===1?'':'s')+' waiting in the tray');
   if(parts.length){cs.hidden=false;cs.innerHTML='<span class="continue-main"><span class="continue-title">Continue</span><span class="continue-sub">'+parts.join(' · ')+'</span></span><span class="continue-arrow" aria-hidden="true">›</span>'}else cs.hidden=true;
@@ -9783,7 +9899,7 @@ function pipUndoToast(msg,undoFn){
  el.classList.add('show');
  let fired=false;
  const b=document.getElementById('pipUndoBtn');
- if(b)b.onclick=()=>{if(fired)return;fired=true;try{undoFn()}catch(e){}el.classList.remove('show');toast('Restored.')};
+ if(b)b.onclick=()=>{if(fired)return;fired=true;try{undoFn()}catch(e){}try{renderPipThread();renderPipConfirm()}catch(e){}el.classList.remove('show');toast('Restored.')};
  if(pipUndoTimer)clearTimeout(pipUndoTimer);
  pipUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
 }
@@ -9810,7 +9926,9 @@ function pipRunCardAction(m){
    // Push 1.12.0 (inspection fix): wording follows the action —
    // Collected says Collected — and Undo restores the review
    // card's state too, so no stale "Done ✓" survives an undo.
-   pipPost('pip',pipSay(act==='extra'?'filedExtra':'filed',{name:cleanDisplayName(card.name)}));
+   // Push 1.12.1: Quiet files in terse facts only — "Name →
+   // Collected." / "Name → +1 Extra." — never a persona pool line.
+   pipPost('pip',pipChatty()==='quiet'?(cleanDisplayName(card.name)+' → '+(act==='extra'?'+1 Extra.':'Collected.')):pipSay(act==='extra'?'filedExtra':'filed',{name:cleanDisplayName(card.name)}));
    pipSessionNote({name:card.name,price:card.price,catId:card.catId,groupId:card.groupId},wasExtra?'extra':'new',r);
    pipUndoToast('Filed '+cleanDisplayName(card.name)+'.',()=>{r.undo();m.done=false;m.confirm=null;renderPipThread()});
    pipAfterFile(card);
@@ -9829,9 +9947,19 @@ function pipAfterFile(card){
   // shows it (pipRenderMemView) and pipNarrateMatch calls it back
   // when the next copy shows up.
   try{
-   const own=findOwned({productId:card.productId,subType:card.subType||'',number:card.number||''});
+   // Push 1.12.1: several filing paths (camera confirm, tray,
+   // page batch) reached this layer WITHOUT a productId, so the
+   // owned-copy lookup silently failed and the joke was never
+   // written even though callbacks referenced it. Resolve the
+   // printing from the loaded set list when the id is missing.
+   let pid=card.productId;
+   if(pid==null){
+    const pc=productCache[String(card.catId)+':'+String(card.groupId)];
+    if(pc&&pc.products){const hit=pc.products.find(x=>normName(x.name)===normName(card.name)&&(!card.number||normNum(x.number)===normNum(card.number)));if(hit)pid=hit.productId}
+   }
+   const own=pid!=null?findOwned({productId:pid,subType:card.subType||'',number:card.number||''}):null;
    if(own&&(own.t||0)>=3){
-    const k=printingKeyOf(card.productId,card.subType);
+    const k=printingKeyOf(pid,card.subType);
     const jk=pipMem.profile.jokes.find(j=>j.key===k);
     if(jk){jk.count=own.t;jk.at=Date.now()}else pipMem.profile.jokes.push({key:k,text:'the '+cleanDisplayName(card.name)+' army',count:own.t,at:Date.now()});
    }
@@ -9848,7 +9976,13 @@ function pipAfterFile(card){
    if(!pipMem.profile.celebrated[ck]){
     pipMem.profile.celebrated[ck]=Date.now();
     const s=trackedSetList().find(x=>String(x.catId)===String(card.catId)&&String(x.groupId)===String(card.groupId));
-    if(!quiet){
+    if(quiet){
+     // Push 1.12.1: Quiet still reports completion — once, and
+     // terse: "Set complete: ME06 228/228."
+     const line='Set complete: '+((s&&s.abbr)?s.abbr+' ':'')+pr.owned+'/'+pr.total+'.';
+     pipPost('pip',line,{kind:'flag'});
+     if(pipCamMode&&settings.justScan!==true)pipCaption(line);
+    } else {
      pipSetMood('celebrating');
      pipPost('pip',pipSay('complete',{set:s?s.name:'That set',total:pr.total}),{kind:'flag'});
     }
@@ -9892,7 +10026,7 @@ function pipEndSession(manual){
  const s=pipSession;pipSession=null;
  const pres=maiConfigured()?'Pip + Mai':'Pip';
  const bestTxt=s.best?(' Best pull: '+cleanDisplayName(s.best.name)+' · '+money(s.best.price)+'.'):'';
- const txt=s.filed?('Session done: '+s.filed+' filed ('+s.newCount+' new, '+s.extraCount+' extra'+(s.extraCount===1?'':'s')+') · '+money(s.value)+' added.'+bestTxt):'Session over — nothing filed this time. The binder forgives you.';
+ const txt=s.filed?('Session done: '+s.filed+' filed ('+s.newCount+' new, '+s.extraCount+' extra'+(s.extraCount===1?'':'s')+') · '+money(s.value)+' added.'+bestTxt):(pipChatty()==='quiet'?'Session done: 0 filed.':'Session over — nothing filed this time. The binder forgives you.');
  pipPost('pip',txt,{kind:'sys'});
  pipMem.profile.ripStats.sessions++;
  pipMem.profile.ripStats.filed+=s.filed;
@@ -9937,7 +10071,7 @@ function pipSetCamMode(on){
  if(pipCamMode){
   pipStartSession();
   pipLoadPack();pipLoadKnowledge();
-  if(!pipJustScanOn())pipCaption(pipSay('greet',{}));
+  if(!pipJustScanOn())pipCaption(pipChatty()==='quiet'?'Ready.':pipSay('greet',{}));
   if(maiConfigured())pipMaiHealthCheck(true);
   renderPipThread();renderPipSessionBits();
  } else {
@@ -9972,7 +10106,7 @@ function pipPatternNote(card){
 // running joke shows up again, Pip calls the joke back (the count
 // is the live extras count from the profile).
 function pipJokeCallback(card,copies,chatty){
- if(chatty!=='entertainer'||!(copies>0))return '';
+ if(chatty==='quiet'||!(copies>0))return '';
  try{const jk=pipMem.profile.jokes.find(j=>j.key===printingKeyOf(card.productId,card.subType));if(!jk)return '';return ' And yes — '+jk.text+' stands at ×'+jk.count+'.'}catch(e){return ''}
 }
 function pipNarrateMatch(s){
@@ -9985,6 +10119,16 @@ function pipNarrateMatch(s){
  const head=cleanDisplayName(card.name)+(card.number?' #'+card.number:'')+' · '+money(card.price)+(card.setName?' · '+card.setName:'');
  if(rapid)return head+(copies>0?' · extra copy':' · new');
  const chatty=pipChatty();
+ if(chatty==='quiet'){
+  // Push 1.12.1: Quiet match lines are terse facts only — name,
+  // number, price, status, and one short sleeve / grade fact.
+  // No persona line, no pattern note, no sign-off.
+  const vq=card.price>0?gradeVerdict(card.price):null,gq=gradeSettings();
+  let fact='';
+  if(vq&&card.price>=gq.floor)fact=' · Grading call: '+vq.verdict.toLowerCase()+' (est.).';
+  else if(card.price>=10||isHitCard({marketPrice:card.price,rarity:card.rarity,subType:card.subType}))fact=' · Sleeve it.';
+  return head+(copies>0?' · already collected':' · new')+fact;
+ }
  let line='';
  const v=card.price>0?gradeVerdict(card.price):null;
  const g=gradeSettings();
@@ -10069,18 +10213,19 @@ function pipConfirmScan(mode){
  // already owned; only an Extra filing says Extra. (The running
  // joke for a 3+ extra streak is written by pipAfterFile now —
  // one writer for every filing path.)
- if(mode==='extra'&&it2&&it2.t>=3&&chatty==='entertainer')line=pipSay('army',{name:cleanDisplayName(card.name),n:it2.t});
+ if(chatty==='quiet')line=cleanDisplayName(card.name)+' → '+(mode==='extra'?'+1 Extra.':'Collected.');
+ else if(mode==='extra'&&it2&&it2.t>=3&&chatty==='entertainer')line=pipSay('army',{name:cleanDisplayName(card.name),n:it2.t});
  else if(mode==='extra'&&it2&&it2.t>=3&&chatty==='helpful')line='Filed — that’s extra #'+it2.t+' of '+cleanDisplayName(card.name)+'. Trade bait adds up.';
  else line=pipSay(mode==='extra'?'filedExtra':'filed',{name:cleanDisplayName(card.name)});
  pipCaption(line);
  pipPost('pip',line,{kind:'filed'});
- pipAfterFile({name:card.name,price:card.price,catId:m.catId,groupId:m.groupId,subType:m.subType||'',rarity:m.rarity||''});
+ pipAfterFile({name:card.name,price:card.price,catId:m.catId,groupId:m.groupId,productId:m.productId,number:m.number||'',subType:m.subType||'',rarity:m.rarity||''});
  pipPending=null;renderPipConfirm();renderPipSessionBits();
 }
 function pipOnPageRead(got,unsure,empty){
  if(settings.companionOn===false||!pipCamMode||settings.justScan===true)return;
  pipStartSession();
- const txt='That’s a binder page — I read '+got+' pocket'+(got===1?'':'s')+' clean'+(unsure?', '+unsure+' need your pick':'')+(empty?', '+empty+' empty skipped':'')+'. The review sheet below is where page pockets get confirmed — its File button files the batch and it counts toward our session.';
+ const txt=pipChatty()==='quiet'?('Page read: '+got+' matched'+(unsure?', '+unsure+' need a pick':'')+(empty?', '+empty+' empty':'')+'. Review sheet below.'):'That’s a binder page — I read '+got+' pocket'+(got===1?'':'s')+' clean'+(unsure?', '+unsure+' need your pick':'')+(empty?', '+empty+' empty skipped':'')+'. The review sheet below is where page pockets get confirmed — its File button files the batch and it counts toward our session.';
  pipCaption(txt);
  pipPost('pip',txt,{kind:'page'});
 }
@@ -10243,8 +10388,13 @@ function pipRespond(raw){
   // sleeve / grade call on the biggest single, from the ladder.
   let call='';
   try{
-   let best=null;items.forEach(i=>{if(i.productId!=null&&copiesOf(i)>0&&(+i.price||0)>0&&(!best||(+i.price||0)>(+best.price||0)))best=i});
-   if(best){const v=gradeVerdict(+best.price),g=gradeSettings();call=' Biggest single: '+cleanDisplayName(best.name)+' at '+money(best.price)+' — '+((+best.price>=g.floor)?('grading call: '+v.verdict.toLowerCase()+' · break-even ≥'+money0(v.be)+' · break-even grade '+(v.beGrade||'—')+' (est.).'):'sleeve it and keep it raw — under your $'+g.floor+' grading floor.')}
+   // Push 1.12.1: the sleeve / grade call rides the worth answer
+   // in the text itself. An owned item's stored price can be 0
+   // (index-filed before its set loaded) — fall back to the
+   // loaded set list's live price so the call never goes missing.
+   const livePrice=i=>{let p=+i.price||0;if(!(p>0)){try{const pc=productCache[String(i.catId)+':'+String(i.groupId)];const pr=pc&&pc.products?pc.products.find(x=>String(x.productId)===String(i.productId)&&String(x.subType||'')===String(i.subType||'')):null;if(pr)p=+pr.marketPrice||0}catch(e){}}return p};
+   let best=null,bestPrice=0;items.forEach(i=>{if(i.productId!=null&&copiesOf(i)>0){const p=livePrice(i);if(p>0&&p>bestPrice){best=i;bestPrice=p}}});
+   if(best){const v=gradeVerdict(bestPrice),g=gradeSettings();call=' Biggest single: '+cleanDisplayName(best.name)+' at '+money(bestPrice)+' — '+((bestPrice>=g.floor)?('grading call: '+v.verdict.toLowerCase()+' · break-even ≥'+money0(v.be)+' · break-even grade '+(v.beGrade||'—')+' (est.).'):'sleeve it and keep it raw — under your $'+g.floor+' grading floor.')}
   }catch(e){}
   return {text:'Your collection: '+money(t.v)+' across '+t.o+' items. Singles '+money(tv.tracker)+' ('+tv.trackerCount+') · sealed '+money(tv.sealed)+' · slabs '+money(tv.slab)+'.'+(top?' Biggest set: '+top.name+' at '+money(top.value)+'.':'')+call};
  }
@@ -10439,6 +10589,7 @@ function pipPanelOpened(){
  if(!pipThread.length){
   const chaseList=Object.values(pipMem.profile.chase).filter(c=>c.opens>=2).sort((a,b)=>b.opens-a.opens);
   if(chaseList.length&&pipChatty()!=='quiet')pipPost('pip',pipSay('greetChase',{name:cleanDisplayName(chaseList[0].name),set:chaseList[0].setName||'its set'}));
+  else if(pipChatty()==='quiet')pipPost('pip','Ready. Quiet mode — facts only.');
   else pipPost('pip',pipSay('greet',{}));
   const rec=pipRecall('session rip');
   if(rec.length&&pipChatty()==='entertainer')pipPost('pip','Last time in here: '+rec[0].text,{kind:'flag'});
