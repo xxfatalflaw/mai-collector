@@ -1488,6 +1488,16 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 .muse-card p{color:var(--muted);font-size:13px;margin:0 0 10px;overflow-wrap:anywhere}
 .bridge-presets .btn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent) inset}
 #bridgeQrVideo{width:100%;max-height:240px;border-radius:12px;background:#000;object-fit:cover;display:block}
+/* ============ Push 1.14.0 (SW v46) — bring-your-own free model ============
+   Guided key steps, the free-key button and the honesty line wrap
+   at 360px like everything else: min-width:0, anywhere-wrapping
+   text, numbered steps in a plain list (no clipped lines). */
+.brain-steps{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card2);min-width:0}
+.brain-steps ol{margin:0;padding-left:20px;font-size:13.5px}
+.brain-steps li{margin:3px 0;overflow-wrap:anywhere}
+.brain-steps p{font-size:13px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+.brain-steps .btn{margin-top:10px;max-width:100%;overflow-wrap:anywhere}
+.brain-pack-line{font-size:13px;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere}
 /* ============ Push 1.13.2 (SW v45) — sealed search ranking + QR preset ============
    Catalog search results scroll inside their own box (the count
    line rides at the top) instead of stopping at a silent 8-row
@@ -1646,13 +1656,15 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="pipPackLine">Persona pack: built-in — checking for the hosted pack…</p>
 <details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced — Optional: connect a smarter brain</summary>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0">PiP works fully without this. Nothing here is needed.</p>
-<div class="bridge-presets" role="group" aria-label="Brain provider" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" data-bridge-provider="mypc" aria-pressed="true">My PC</button><button type="button" class="btn small" data-bridge-provider="gemini" aria-pressed="false">Gemini</button><button type="button" class="btn small" data-bridge-provider="other" aria-pressed="false">Other</button></div>
+<div class="bridge-presets" role="group" aria-label="Brain provider" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" data-bridge-provider="mypc" aria-pressed="true">My PC</button><button type="button" class="btn small" data-bridge-provider="gemini" aria-pressed="false">Gemini</button><button type="button" class="btn small" data-bridge-provider="openrouter" aria-pressed="false">OpenRouter</button><button type="button" class="btn small" data-bridge-provider="groq" aria-pressed="false">Groq</button><button type="button" class="btn small" data-bridge-provider="other" aria-pressed="false">Other</button></div>
+<div class="brain-steps" id="bridgeSteps" hidden></div>
 <div class="field" style="margin-top:10px"><label>Endpoint URL</label><input type="text" id="setBridgeUrl" placeholder="http://100.x.x.x:8799" autocomplete="off"></div>
 <div class="field" style="margin-top:8px"><label>Model name</label><input type="text" id="setBridgeModel" placeholder="The model the brain should use" autocomplete="off"></div>
 <div class="field" id="bridgeKeyField" style="margin-top:8px;display:none"><label>API key</label><input type="password" id="setBridgeKey" placeholder="Paste your key" autocomplete="off"></div>
 <div class="field" style="margin-top:8px" id="bridgeTokenField"><label>Pairing token</label><input type="password" id="setBridgeToken" placeholder="Paste the token from the mAI app" autocomplete="off"></div>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="bridgePrivacyNote" hidden>Your collection summaries go to this provider. Photos never leave this device.</p>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Keys and tokens are stored only in this browser, sent only to the endpoint above, and left out of backups and exports. The brain only ever receives compact collection summaries — totals, top sets, recent adds — never photos or your full collection.</p>
+<p class="brain-pack-line" id="promptPackLine">Prompt pack: checking…</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="bridgeQrBtn">Scan pairing QR</button><button type="button" class="btn primary" id="bridgeTestBtn">Test connection</button><span id="bridgeTestLine" role="status" style="font-size:13px;color:var(--muted);align-self:center;min-width:0;overflow-wrap:anywhere"></span></div>
 <div id="bridgeQrView" hidden style="margin-top:10px"><video id="bridgeQrVideo" playsinline muted></video><p style="font-size:13px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere" id="bridgeQrStatus" role="status">Point the camera at the pairing QR code.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn small" id="bridgeQrPhotoBtn">Use a photo</button><button type="button" class="btn small" id="bridgeQrCancel">Cancel</button></div><input type="file" id="bridgeQrFile" accept="image/*" hidden></div>
 <div class="muse-card-slot" style="margin-top:12px"></div>
@@ -1661,7 +1673,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.13.2 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.14.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2533,7 +2545,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeTestedOk:false,pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -9233,7 +9245,7 @@ async function generateProxyPDF(){
 
 // ---------- Settings wiring ----------
 (function(){const fb=document.getElementById('freeSpaceBtn');if(fb)fb.onclick=()=>{try{Object.keys(sessionStorage).filter(k=>k.indexOf('mai-collector-products-')===0||k.indexOf('mai-collector-groups-')===0).forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{Object.keys(localStorage).filter(k=>k.indexOf('mai-collector-lsp-')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}if(typeof setIdbClear==='function')setIdbClear();if(typeof setRevalidated!=='undefined')Object.keys(setRevalidated).forEach(k=>delete setRevalidated[k]);priceHist={};scans.forEach(sc=>{sc.thumb=null});Object.keys(productCache).forEach(k=>delete productCache[k]);Object.keys(groupCache).forEach(k=>delete groupCache[k]);saveState();updateStorageMeter();renderScans();toast('Freed cached set lists, scan photos, and price history. Your collection is untouched.')}})();
-document.getElementById('backupDlBtn').onclick=()=>{const data=currentPayload();try{if(data&&data.settings){data.settings=Object.assign({},data.settings);data.settings.bridgeToken='';data.settings.bridgeKey=''}}catch(e){}download('mai-collector-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,1),'application/json');toast('Backup downloaded — keep the file somewhere safe.')};
+document.getElementById('backupDlBtn').onclick=()=>{const data=currentPayload();try{if(data&&data.settings){data.settings=Object.assign({},data.settings);data.settings.bridgeToken='';data.settings.bridgeKey='';if(data.settings.bridgeSlots){const sl={};Object.keys(data.settings.bridgeSlots).forEach(k=>{sl[k]=Object.assign({},data.settings.bridgeSlots[k],{key:'',token:''})});data.settings.bridgeSlots=sl}}}catch(e){}download('mai-collector-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,1),'application/json');toast('Backup downloaded — keep the file somewhere safe.')};
 document.getElementById('backupRestoreBtn').onclick=()=>{const fi=document.getElementById('backupFileInput');if(fi)fi.click()};
 let pendingRestore=null;
 function mergeBackupData(d){
@@ -10910,7 +10922,7 @@ function pipSetCamMode(on){
  const dchip=document.getElementById('pipDockChip');if(dchip)dchip.innerHTML=pipAvatarSVG('pip',18);
  if(pipCamMode){
   pipStartSession();
-  pipLoadPack();pipLoadKnowledge();
+  pipLoadPack();pipLoadKnowledge();pipLoadPromptPack();
   if(!pipJustScanOn())pipCaption(pipChatty()==='quiet'?'Ready.':pipSay('greet',{}));
   if(maiConfigured())pipMaiHealthCheck(true);
   renderPipThread();renderPipSessionBits();
@@ -11288,23 +11300,100 @@ function pipRespond(raw){
  if(/thank/.test(q))return {text:'Any time. Tidy binders are their own reward — but I’ll take the thanks too.'};
  return null;
 }
-// ---------- Brain layer (optional bridge; Push 1.13.1) ----------
-// One fixed contract (/health, /chat, compact context) against
-// whatever endpoint the Advanced settings point at: My PC (the
-// local bridge — mAI's persona), Gemini, or another compatible
-// endpoint. PiP works fully with none of this; a brain joins the
-// companion only after a Test passes, and every failure falls
-// back to PiP with a plain-words line, never a dead panel.
+// ---------- Brain layer (optional; Push 1.13.1, direct mode 1.14.0) ----------
+// One respond() seam: PiP's rule-brain answers first; when it has
+// no answer, a TESTED bring-your-own brain takes the question —
+// My PC keeps the bridge contract (/health, /chat), while Gemini,
+// OpenRouter, Groq and Other are called DIRECTLY from the app in
+// the standard OpenAI-compatible chat shape (no PC in the middle).
+// Every brain request carries the versioned prompt pack (PiP's
+// persona + hard rules) plus a compact app-data block. Any failure
+// falls back to PiP with a plain-words note — never a dead panel,
+// never an error code. PiP works fully with none of this.
 let maiState={status:'off',at:0};
-function brainProvider(){return ['mypc','gemini','other'].indexOf(settings.bridgeProvider)>-1?settings.bridgeProvider:'mypc'}
-function brainName(){const p=brainProvider();return p==='gemini'?'Gemini':p==='other'?'Other':'mAI'}
+const BRAIN_PROVIDERS=['mypc','gemini','openrouter','groq','other'];
+function brainProvider(){return BRAIN_PROVIDERS.indexOf(settings.bridgeProvider)>-1?settings.bridgeProvider:'mypc'}
+function brainName(){const p=brainProvider();return p==='gemini'?'Gemini':p==='openrouter'?'OpenRouter':p==='groq'?'Groq':p==='other'?'Other':'mAI'}
+function brainIsCloud(){return brainProvider()!=='mypc'}
 function brainCred(){return brainProvider()==='mypc'?String(settings.bridgeToken||'').trim():String(settings.bridgeKey||'').trim()}
 function brainConfigComplete(){return !!String(settings.bridgeUrl||'').trim()&&!!brainCred()}
 function maiConfigured(){return settings.companionOn!==false&&settings.companionPresence==='brain'&&brainConfigComplete()&&settings.bridgeTestedOk===true}
 function maiHeaders(){const h={'Content-Type':'application/json'};const tk=brainCred();if(tk)h.Authorization='Bearer '+tk;return h}
+// ---------- Prompt pack (Push 1.14.0) ----------
+// assets/pip/prompt-pack.json is the versioned system prompt sent
+// with every bring-your-own request; the built-in copy below is
+// the same text, so a brain request never waits on the fetch.
+const PIP_PROMPT_BUILTIN={version:'pip-prompt-1',system:'You are PiP, the small companion inside the mAI collector app: a friendly name-tag character who helps collectors track trading cards. You are knowledgeable about the collector\u2019s own collection (from the app data block), helpful with sleeve, toploader, grading and hunting decisions, and entertaining in short bursts. Never repeat a line you have already used in this conversation.\n\nHARD RULES:\n1. Never invent prices, card facts, set contents or availability. Use ONLY the app data block provided. If a fact is not in the app data, say you don\u2019t have it.\n2. When unsure which card the collector means, offer your top 3 candidates and ask.\n3. Grading math is all-in: raw price plus grading fee plus shipping both ways is the break-even. Label every grade estimate with (est.).\n4. Protection calls: under about $20 a penny sleeve; $20 and up a sleeve plus a toploader; true hits get both.\n5. You cannot file or change anything yourself. You may only PROPOSE actions as JSON; the app validates each one and the collector confirms. Never claim an action is done.\n6. Keep replies short. Plain words, no error codes.\n\nACTIONS: To propose an action, end your reply with a fenced json block like {"actions":[{"type":"add","productId":12345,"subType":"Normal"}]}. Allowed types: "add", "extra", "open". productId must be copied exactly from the app data block; anything else is dropped by the app. Omit the block when you have no action to propose.'};
+let pipPromptPack=null;
+async function pipLoadPromptPack(){
+ if(pipPromptPack)return pipPromptPack;
+ try{const r=await fetch('assets/pip/prompt-pack.json');if(r.ok){const j=await r.json();if(j&&typeof j.system==='string'&&j.system)pipPromptPack=j}}catch(e){}
+ if(!pipPromptPack)pipPromptPack=PIP_PROMPT_BUILTIN;
+ const el=document.getElementById('promptPackLine');if(el)el.textContent='Prompt pack: '+String(pipPromptPack.version||'pip-prompt-1')+' — PiP\u2019s persona and rules, sent with every brain request.';
+ return pipPromptPack;
+}
+function pipPromptVersion(){return String((pipPromptPack||PIP_PROMPT_BUILTIN).version||'pip-prompt-1')}
+// The compact app-data block: tracked sets with owned/total and
+// missing $, chase cards, session state, and the card in focus
+// (close-up / last scan) when there is one. This block is the ONLY
+// facts a brain may use — the prompt pack says so, out loud.
+function pipBrainContext(){
+ const base=pipContext();
+ const sets=trackedSetList().map(s=>{const pr=setProgress(s.catId,s.groupId);let missingValue=0;try{const pc=productCache[String(s.catId)+':'+String(s.groupId)];if(pc&&pc.status==='ready'&&Array.isArray(pc.products)){const ownedK=new Set();items.forEach(it=>{if(it.productId!=null&&String(it.catId)===String(s.catId)&&copiesOf(it)>0)ownedK.add(printingKeyOf(it.productId,it.subType))});const seenK=new Set();pc.products.forEach(p=>{if(!isNumberedPrinting(p))return;const k=productKey(p);if(seenK.has(k))return;seenK.add(k);if(!ownedK.has(printingKeyOf(p.productId,p.subType)))missingValue+=+p.marketPrice||0})}}catch(e){}return {s:s,pr:pr,missingValue:missingValue}}).filter(x=>x.pr.total!=null).sort((a,b)=>b.pr.pct-a.pr.pct).slice(0,6).map(x=>({name:x.s.name,owned:x.pr.owned,total:x.pr.total,ownedValue:Math.round(x.pr.value*100)/100,missingCount:x.pr.missing,missingValue:Math.round(x.missingValue*100)/100}));
+ const chase=Object.values(pipMem.profile.chase).sort((a,b)=>b.opens-a.opens).slice(0,5).map(c=>({name:cleanDisplayName(c.name),set:c.setName||'',opens:c.opens}));
+ const out={totals:base.totals,trackedSets:sets,chaseCards:chase,recentAdds:base.recentAdds,huntPick:base.huntPick,session:pipSession?{filed:pipSession.filed,newCards:pipSession.newCount,extras:pipSession.extraCount,valueAdded:Math.round(pipSession.value*100)/100,bestPull:pipSession.best?{name:cleanDisplayName(pipSession.best.name),price:pipSession.best.price}:null}:{active:false}};
+ try{const fc=(typeof detailProduct!=='undefined'&&detailProduct)?detailProduct:null;if(fc&&fc.name)out.focusCard={name:cleanDisplayName(fc.name),number:fc.number||'',subType:fc.subType||'',price:+fc.marketPrice||+fc.price||0,productId:fc.productId!=null?fc.productId:undefined}}catch(e){}
+ return out;
+}
+function pipBrainSystem(){
+ const pack=pipPromptPack||PIP_PROMPT_BUILTIN;
+ return String(pack.system||'')+'\n\nAPP DATA (the only facts you may use):\n'+JSON.stringify(pipBrainContext());
+}
+// One direct chat call to a cloud preset. Returns
+// {ok:true,text,actions} or {ok:false,kind:'unauth'|'limit'|'away'}.
+async function brainCloudChat(userText,probeOnly){
+ const url=String(settings.bridgeUrl||'').trim().replace(/\/+$/,'');
+ const model=String(settings.bridgeModel||'').trim();
+ if(!url||!model)return {ok:false,kind:'away'};
+ const ctl=('AbortController' in window)?new AbortController():null;
+ const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},probeOnly?15000:25000);
+ try{
+  const msgs=probeOnly?[{role:'user',content:'Reply with the word ready'}]:[{role:'system',content:pipBrainSystem()},{role:'user',content:String(userText||'')}];
+  const r=await fetch(url+'/chat/completions',{method:'POST',headers:maiHeaders(),signal:ctl?ctl.signal:undefined,body:JSON.stringify({model:model,messages:msgs,temperature:0.6})});
+  clearTimeout(t);
+  if(r.status===401||r.status===403)return {ok:false,kind:'unauth'};
+  if(r.status===429)return {ok:false,kind:'limit'};
+  if(!r.ok)return {ok:false,kind:'away'};
+  const j=await r.json().catch(()=>null);
+  const content=j&&j.choices&&j.choices[0]&&j.choices[0].message?j.choices[0].message.content:null;
+  if(typeof content!=='string'||!content.trim())return {ok:false,kind:'away'};
+  if(probeOnly)return {ok:true,text:content.trim()};
+  // Split off a trailing actions block (fenced json or bare JSON):
+  // the text reply is what the collector reads; actions are
+  // validated one by one against the index before any card shows.
+  let text=content.trim(),actions=[];
+  const m=text.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/i)||text.match(/(\{\s*"actions"\s*:\s*\[[\s\S]*?\]\s*\})\s*$/);
+  if(m){try{const aj=JSON.parse(m[1]);if(aj&&Array.isArray(aj.actions))actions=aj.actions}catch(e){actions=[]}text=text.replace(m[0],'').trim()}
+  return {ok:true,text:text||'…',actions:actions};
+ }catch(e){clearTimeout(t);return {ok:false,kind:'away'}}
+}
 async function maiHealth(){
  const url=String(settings.bridgeUrl||'').trim().replace(/\/+$/,'');
  if(!url)return {status:'away'};
+ if(brainIsCloud()){
+  // Direct mode: cloud presets have no bridge /health — a models
+  // list call is the lightest real reachability + key check.
+  const ctl=('AbortController' in window)?new AbortController():null;
+  const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},6000);
+  try{
+   const r=await fetch(url+'/models',{method:'GET',headers:maiHeaders(),signal:ctl?ctl.signal:undefined});
+   clearTimeout(t);
+   if(r.status===401||r.status===403)return {status:'unauth'};
+   if(r.status===429)return {status:'limit'};
+   if(!r.ok)return {status:'away'};
+   return {status:'ready',trio:null};
+  }catch(e){clearTimeout(t);return {status:'away'}}
+ }
  const ctl=('AbortController' in window)?new AbortController():null;
  const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},5000);
  try{
@@ -11328,6 +11417,7 @@ async function pipMaiHealthCheck(announce){
   if(h.status==='away')pipPost('mai',brainName()+'’s away right now — PiP’s on it.',{kind:'away'});
   else if(h.status==='unauth')pipPost('mai',brainName()+'’s away right now — PiP’s on it. (That was a sign-in refusal — check the details in Settings → Companion → Advanced.)',{kind:'away'});
   else if(h.status==='busy')pipPost('mai',brainName()+'’s busy right now — PiP’s on it. Ask again in a bit and I’ll check again.',{kind:'away'});
+  else if(h.status==='limit')pipPost('mai',brainName()+' hit its free daily limit — PiP’s on it with his built-in brain.',{kind:'away'});
   else if(h.status==='ready')pipPost('mai',brainName()+' is here — talk right in this thread. PiP still runs the scanner and every filing; proposals land as cards PiP files when you confirm.',{kind:'sys'});
  }
  renderPipSessionBits();pipRenderMaiLine();
@@ -11337,10 +11427,52 @@ function pipRenderMaiLine(){
  const el=document.getElementById('pipMaiLine');if(!el)return;
  if(!maiConfigured()){el.hidden=true;el.textContent='';return}
  el.hidden=false;
- el.textContent=maiState.status==='ready'?brainName()+' is connected — in this conversation now.':maiState.status==='busy'?brainName()+' answered but is busy — PiP’s covering.':maiState.status==='unauth'?brainName()+' refused the sign-in — check it in Settings → Companion → Advanced. PiP’s covering.':brainName()+'’s away — PiP’s covering everything.';
+ el.textContent=maiState.status==='ready'?brainName()+' is connected — in this conversation now.':maiState.status==='busy'?brainName()+' answered but is busy — PiP’s covering.':maiState.status==='limit'?brainName()+' hit its free daily limit — PiP’s covering with his built-in brain.':maiState.status==='unauth'?brainName()+' refused the sign-in — check it in Settings → Companion → Advanced. PiP’s covering.':brainName()+'’s away — PiP’s covering everything.';
 }
-// ---------- Bridge setup: fields, Test, pairing QR, Muse card ----------
-const BRIDGE_DEFAULT_ENDPOINTS={mypc:'',gemini:'https://generativelanguage.googleapis.com/v1beta/openai',other:''};
+// ---------- Brain setup: presets, guided key steps, Test, pairing QR, Muse card ----------
+// Push 1.14.0: five presets. Cloud presets prefill endpoint +
+// a sensible free model; each keeps its OWN slot (endpoint,
+// model, key) so switching never mixes one provider's key into
+// another's fields. Slots live only in this browser's settings
+// and are stripped from backups and exports like the flat fields.
+const BRIDGE_PRESETS={
+ mypc:{endpoint:'',model:'',steps:'',keyUrl:'',keyLabel:''},
+ gemini:{endpoint:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-2.0-flash',keyUrl:'https://aistudio.google.com/apikey',keyLabel:'Get a free key',steps:['Tap Get a free key (opens Google AI Studio).','Sign in with Google, tap Create API key.','Copy the key and paste it below.']},
+ openrouter:{endpoint:'https://openrouter.ai/api/v1',model:'meta-llama/llama-3.3-70b-instruct:free',keyUrl:'https://openrouter.ai/keys',keyLabel:'Get a free key',steps:['Tap Get a free key (opens OpenRouter).','Create an account, open Keys, create a key.','Paste it below. Free models end in :free.']},
+ groq:{endpoint:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',keyUrl:'https://console.groq.com/keys',keyLabel:'Get a free key',steps:['Tap Get a free key (opens Groq Console).','Create an account, open API Keys, create one.','Paste it below.']},
+ other:{endpoint:'',model:'',steps:'',keyUrl:'',keyLabel:''}
+};
+const BRIDGE_DEFAULT_ENDPOINTS={mypc:'',gemini:BRIDGE_PRESETS.gemini.endpoint,openrouter:BRIDGE_PRESETS.openrouter.endpoint,groq:BRIDGE_PRESETS.groq.endpoint,other:''};
+function bridgeSlotSave(){
+ if(!settings.bridgeSlots||typeof settings.bridgeSlots!=='object')settings.bridgeSlots={};
+ settings.bridgeSlots[brainProvider()]={url:String(settings.bridgeUrl||''),model:String(settings.bridgeModel||''),key:String(settings.bridgeKey||''),token:String(settings.bridgeToken||'')};
+}
+function bridgeSlotLoad(prov){
+ const sl=(settings.bridgeSlots&&settings.bridgeSlots[prov])||null;
+ const pre=BRIDGE_PRESETS[prov]||BRIDGE_PRESETS.other;
+ settings.bridgeUrl=sl?String(sl.url||''):pre.endpoint;
+ settings.bridgeModel=sl?String(sl.model||''):pre.model;
+ settings.bridgeKey=sl?String(sl.key||''):'';
+ settings.bridgeToken=sl?String(sl.token||''):'';
+}
+function bridgeRenderSteps(){
+ const box=document.getElementById('bridgeSteps');if(!box)return;
+ const prov=brainProvider(),pre=BRIDGE_PRESETS[prov];
+ if(prov==='mypc'){
+  box.hidden=false;
+  box.innerHTML='<ol><li>Run the bridge on your PC (it serves this app\u2019s brain contract).</li><li>Scan its pairing QR below, or type the endpoint and pairing token.</li><li>Tap Test connection.</li></ol><p>mAI on your PC is the private, unlimited path — nothing leaves your network.</p>';
+  return;
+ }
+ if(prov==='other'){
+  box.hidden=false;
+  box.innerHTML='<p style="margin:0">Point this at any endpoint that speaks the standard chat shape (endpoint + model + key). PiP sends it the prompt pack plus a compact summary of your collection — never photos.</p>';
+  return;
+ }
+ box.hidden=false;
+ box.innerHTML='<ol>'+pre.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'
+  +'<a class="btn primary" href="'+esc(pre.keyUrl)+'" target="_blank" rel="noopener">'+esc(pre.keyLabel)+'</a>'
+  +'<p>Free tiers have daily limits — when a limit hits, PiP carries on with his built-in brain.</p>';
+}
 function bridgeRenderFields(){
  const prov=brainProvider();
  document.querySelectorAll('[data-bridge-provider]').forEach(b=>{const on=b.dataset.bridgeProvider===prov;b.classList.toggle('primary',on);b.setAttribute('aria-pressed',on?'true':'false')});
@@ -11351,9 +11483,12 @@ function bridgeRenderFields(){
  const kf=document.getElementById('bridgeKeyField');if(kf)kf.style.display=prov==='mypc'?'none':'';
  const tf=document.getElementById('bridgeTokenField');if(tf)tf.style.display=prov==='mypc'?'':'none';
  const pn=document.getElementById('bridgePrivacyNote');if(pn)pn.hidden=prov==='mypc';
- if(bu)bu.placeholder=prov==='gemini'?'https://generativelanguage.googleapis.com/v1beta/openai':prov==='other'?'https://your-provider.example/v1':'http://100.x.x.x:8799';
+ if(bu)bu.placeholder=prov==='gemini'?BRIDGE_PRESETS.gemini.endpoint:prov==='openrouter'?BRIDGE_PRESETS.openrouter.endpoint:prov==='groq'?BRIDGE_PRESETS.groq.endpoint:prov==='other'?'https://your-provider.example/v1':'http://100.x.x.x:8799';
+ bridgeRenderSteps();
+ const pp=document.getElementById('promptPackLine');if(pp&&!pipPromptPack)pp.textContent='Prompt pack: '+pipPromptVersion()+' — PiP\u2019s persona and rules, sent with every brain request.';
 }
 function bridgeFieldEdited(){
+ try{bridgeSlotSave()}catch(e){}
  settings.bridgeTestedOk=false;saveState();maiNoteShown='';
  const tl=document.getElementById('bridgeTestLine');if(tl)tl.textContent='';
  pipApplySettings();
@@ -11363,7 +11498,7 @@ async function bridgeChatProbe(){
  const ctl=('AbortController' in window)?new AbortController():null;
  const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},15000);
  try{
-  const r=await fetch(url+'/chat',{method:'POST',headers:maiHeaders(),signal:ctl?ctl.signal:undefined,body:JSON.stringify({message:'Ping — reply with one short line.',context:pipContext()})});
+  const r=await fetch(url+'/chat',{method:'POST',headers:maiHeaders(),signal:ctl?ctl.signal:undefined,body:JSON.stringify({message:'Reply with the word ready',context:pipContext()})});
   clearTimeout(t);
   if(!r.ok)return false;
   const j=await r.json().catch(()=>null);
@@ -11373,14 +11508,27 @@ async function bridgeChatProbe(){
 async function bridgeTest(){
  const line=document.getElementById('bridgeTestLine');
  if(!String(settings.bridgeUrl||'').trim()){if(line)line.textContent='Add an endpoint first — type one above, or scan a pairing QR.';return}
+ if(brainIsCloud()&&!String(settings.bridgeModel||'').trim()){if(line)line.textContent='Add a model name first — the preset\u2019s free default is a good start.';return}
+ if(brainIsCloud()&&!brainCred()){if(line)line.textContent='Paste your key first — the steps above walk you through getting a free one.';return}
  if(line)line.textContent='Checking…';
  const t0=performance.now();
+ if(brainIsCloud()){
+  // Direct mode: the Test IS a real minimal chat probe against
+  // the provider — no bridge health endpoint exists out there.
+  const res=await brainCloudChat('',true);
+  const csecs=((performance.now()-t0)/1000).toFixed(1);
+  if(res.ok){settings.bridgeTestedOk=true;saveState();maiState={status:'ready',at:Date.now()};if(line)line.textContent='Connected — '+brainName()+' answered in '+csecs+'s ('+String(settings.bridgeModel||'').trim()+').'}
+  else if(res.kind==='unauth'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='That key was rejected — double-check it and try again. PiP still works.'}
+  else if(res.kind==='limit'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='The free daily limit is reached — PiP still works; try again later.'}
+  else{settings.bridgeTestedOk=false;saveState();if(line)line.textContent='Couldn\u2019t reach it — check the endpoint and your connection. PiP still works.'}
+  pipApplySettings();pipRenderMaiLine();return;
+ }
  const h=await maiHealth();
  if(h.status==='unauth'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='It answered but refused the sign-in — check the '+(brainProvider()==='mypc'?'pairing token':'key')+'. PiP still works.';pipApplySettings();return}
  if(h.status!=='ready'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='Couldn’t reach it — PiP still works.';pipApplySettings();return}
  const ok=await bridgeChatProbe();
  const secs=((performance.now()-t0)/1000).toFixed(1);
- if(ok){settings.bridgeTestedOk=true;saveState();maiState={status:'ready',at:Date.now()};if(line)line.textContent='Connected — '+brainName()+' answered in '+secs+'s.'}
+ if(ok){settings.bridgeTestedOk=true;saveState();maiState={status:'ready',at:Date.now()};if(line)line.textContent='Connected — '+brainName()+' answered in '+secs+'s'+(String(settings.bridgeModel||'').trim()?' ('+String(settings.bridgeModel).trim()+')':'')+'.'}
  else{settings.bridgeTestedOk=false;saveState();if(line)line.textContent='It answered the health check but not the chat probe — PiP still works.'}
  pipApplySettings();pipRenderMaiLine();
 }
@@ -11417,12 +11565,13 @@ function applyBridgeQr(text){
  // was already selected (Gemini) in place while the endpoint,
  // token and model filled in. Map it onto the preset, and
  // bridgeRenderFields() below makes the preset's fields follow.
- const qrProv={pc:'mypc',mypc:'mypc',gemini:'gemini',other:'other',custom:'other'}[String(j.provider||'').trim().toLowerCase()];
- if(qrProv)settings.bridgeProvider=qrProv;
+ const qrProv={pc:'mypc',mypc:'mypc',gemini:'gemini',openrouter:'openrouter',groq:'groq',other:'other',custom:'other'}[String(j.provider||'').trim().toLowerCase()];
+ if(qrProv&&qrProv!==brainProvider()){bridgeSlotSave();settings.bridgeProvider=qrProv;bridgeSlotLoad(qrProv)}
  settings.bridgeUrl=String(j.endpoint).trim();
  if(j.model)settings.bridgeModel=String(j.model);
  if(j.key)settings.bridgeKey=String(j.key);
  if(j.token){if(brainProvider()==='mypc')settings.bridgeToken=String(j.token);else settings.bridgeKey=String(j.token)}
+ try{bridgeSlotSave()}catch(e){}
  settings.bridgeTestedOk=false;saveState();
  bridgeRenderFields();pipApplySettings();
  const tl=document.getElementById('bridgeTestLine');if(tl)tl.textContent='';
@@ -11470,7 +11619,39 @@ function pipContext(){
  const recent=items.slice(-3).map(i=>cleanDisplayName(i.name));
  return {totals:{value:tv.total,items:tv.owned,singles:tv.trackerCount},topSets:sets,recentAdds:recent,huntPick:pick?{name:cleanDisplayName(pick.card.name),price:+pick.card.marketPrice||0,set:pick.set.name}:null};
 }
+// Push 1.14.0 — direct mode: a cloud brain powers PiP himself.
+// The reply posts as PiP (his stream, his filings); the brain is
+// credited only in the chat header line. Proposed actions are
+// validated against the index one by one — an action whose
+// productId doesn't resolve is dropped silently, text reply kept,
+// and nothing ever files without the collector's Confirm tap.
+async function pipAskCloud(text){
+ await pipLoadPromptPack();
+ const res=await brainCloudChat(text,false);
+ if(!res.ok){
+  maiState={status:res.kind==='unauth'?'unauth':res.kind==='limit'?'limit':'away',at:Date.now()};
+  renderPipSessionBits();pipRenderMaiLine();
+  if(res.kind==='unauth')pipPost('pip',brainName()+' refused that key — I\u2019m carrying on with my built-in brain. (Fix the key in Settings → Companion → Advanced whenever.)',{kind:'away'});
+  else if(res.kind==='limit')pipPost('pip',brainName()+' hit its free daily limit — I\u2019m carrying on with my built-in brain.',{kind:'away'});
+  else pipPost('pip',brainName()+'\u2019s away right now — PiP\u2019s on it.',{kind:'away'});
+  const fb=pipRespond(text);
+  pipPost('pip',fb?fb.text:pipSay('fallback',{}),fb&&fb.card?{card:fb.card}:null);
+  return;
+ }
+ maiState={status:'ready',at:Date.now()};renderPipSessionBits();pipRenderMaiLine();
+ pipPost('pip',res.text);
+ (res.actions||[]).forEach(a=>{
+  if(!a||a.productId==null)return;
+  if(['add','extra','open'].indexOf(a.type)<0)return;
+  const found=pipFindCardById(a.productId,a.subType);
+  if(!found)return; // invalid productId: dropped silently, reply kept
+  if(a.type==='add'||a.type==='extra')found._preset=a.type;
+  pipPost('pip',(a.label||'Proposed action:'),{card:found,kind:'proposal'});
+  if(a.type==='open')openSearchCard(found.catId,found.groupId,found.productId,found.subType,found.setName||'');
+ });
+}
 async function pipAskMai(text){
+ if(brainIsCloud()){pipAskCloud(text);return}
  const h=await maiHealth();
  maiState={status:h.status,at:Date.now(),trio:h.trio||null};
  renderPipSessionBits();pipRenderMaiLine();
@@ -11500,7 +11681,7 @@ async function pipAskMai(text){
   (j.actions||[]).forEach(a=>{
    if(!a||a.productId==null)return;
    const found=pipFindCardById(a.productId,a.subType);
-   if(!found){pipPost('pip',brainName()+' suggested an action I couldn’t match to a card in the index, so I dropped it — nothing was filed.',{kind:'sys'});return}
+   if(!found)return; // Push 1.14.0: invalid productId drops silently — the text reply stands
    if(a.type==='add'||a.type==='extra'){found._preset=a.type}
    pipPost('mai',(a.label||'Proposed action:'),{card:found,by:'mai',kind:'proposal'});
    if(a.type==='open')openSearchCard(found.catId,found.groupId,found.productId,found.subType,found.setName||'');
@@ -11509,6 +11690,7 @@ async function pipAskMai(text){
   clearTimeout(t);
   pipPost('mai',brainName()+'’s away right now — PiP’s on it.',{kind:'away'});
   maiState={status:'away',at:Date.now()};renderPipSessionBits();pipRenderMaiLine();
+  const fb3=pipRespond(text);if(fb3)pipPost('pip',fb3.text,fb3.card?{card:fb3.card}:null);
  }
 }
 function pipFindCardById(productId,subType){
@@ -11567,7 +11749,7 @@ function pipSetupMic(btnId,inputId){
 }
 function pipPanelOpened(){
  if(settings.companionOn===false){navigateTo('home');return}
- pipLoadPack();pipLoadKnowledge();
+ pipLoadPack();pipLoadKnowledge();pipLoadPromptPack();
  const chip=document.getElementById('pipHeadChip');if(chip)chip.innerHTML=pipAvatarSVG('pip',34);
  if(!pipThread.length){
   const chaseList=Object.values(pipMem.profile.chase).filter(c=>c.opens>=2).sort((a,b)=>b.opens-a.opens);
@@ -11678,10 +11860,13 @@ function pipRenderStorage(){
  // presence option follows the test, so it clears too.
  document.querySelectorAll('[data-bridge-provider]').forEach(b=>{b.onclick=()=>{
   const prev=brainProvider(),next=b.dataset.bridgeProvider;
-  if(next===prev)return;
+  if(next===prev||BRAIN_PROVIDERS.indexOf(next)<0)return;
+  // Push 1.14.0: each preset keeps its own slot — save the
+  // outgoing provider's fields, load the incoming provider's
+  // (or its prefilled free defaults on first visit).
+  bridgeSlotSave();
   settings.bridgeProvider=next;
-  const cur=String(settings.bridgeUrl||'').trim();
-  if(!cur||cur===BRIDGE_DEFAULT_ENDPOINTS[prev])settings.bridgeUrl=BRIDGE_DEFAULT_ENDPOINTS[next];
+  bridgeSlotLoad(next);
   bridgeFieldEdited();
  }});
  const bu=document.getElementById('setBridgeUrl');if(bu)bu.onchange=e=>{settings.bridgeUrl=e.target.value.trim();bridgeFieldEdited()};
