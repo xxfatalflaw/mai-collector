@@ -1991,7 +1991,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.3 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.4 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -13405,6 +13405,11 @@ async function brainCloudChat(userText,probeOnly){
   return {ok:true,text:text||'…',actions:actions};
  }catch(e){clearTimeout(t);return {ok:false,kind:'away'}}
 }
+// Push 2.3.4 — maiHealth passes a classified 'model' result
+// through as status 'model' on BOTH paths (cloud /models and
+// bridge /health). It used to be remapped to 'away', so the
+// model-name wording in Test, the health announcement, and the
+// chat fallback could never surface.
 async function maiHealth(){
  const url=String(settings.bridgeUrl||'').trim().replace(/\/+$/,'');
  if(!url)return {status:'away'};
@@ -13416,7 +13421,7 @@ async function maiHealth(){
   try{
    const r=await fetch(url+'/models',{method:'GET',headers:maiHeaders(),signal:ctl?ctl.signal:undefined});
    clearTimeout(t);
-   if(!r.ok){const bodyText=await brainReadErrorBody(r);const kind=brainClassifyError(r.status,bodyText);return {status:kind==='model'?'away':kind}}
+   if(!r.ok){const bodyText=await brainReadErrorBody(r);const kind=brainClassifyError(r.status,bodyText);return {status:kind}}
    return {status:'ready',trio:null};
   }catch(e){clearTimeout(t);return {status:'away'}}
  }
@@ -13426,7 +13431,7 @@ async function maiHealth(){
   const r=await fetch(url+'/health',{method:'GET',headers:maiHeaders(),signal:ctl?ctl.signal:undefined});
   clearTimeout(t);
   if(r.status===401||r.status===403)return {status:'unauth'};
-  if(!r.ok)return {status:'away'};
+  if(!r.ok){const bodyText=await brainReadErrorBody(r);return {status:brainClassifyError(r.status,bodyText)==='model'?'model':'away'}}
   const j=await r.json().catch(()=>null);
   if(j&&j.ok)return {status:j.mai==='busy'?'busy':'ready',trio:j.trio||null};
   return {status:'away'};
