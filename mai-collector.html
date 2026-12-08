@@ -1119,7 +1119,7 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
    box and on the scan screen (its camera is full-height) —
    syncJobBar() toggles body.jb-on. 44px+ targets, safe-area
    padding, active tab in brand purple. */
-#jobBar{position:fixed;left:0;right:0;bottom:0;z-index:650;display:none;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+#jobBar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 32px);z-index:650;display:none;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 body.jb-on #jobBar{display:block}
 #jobBar .jb-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;gap:6px}
 body.no-companion #jobBar .jb-in{grid-template-columns:1fr 1fr 1.25fr 1fr}
@@ -1445,7 +1445,7 @@ dialog .in{max-height:calc(100dvh - 22px);overflow-y:auto;overscroll-behavior:co
    up to 60s (JS dock state) — same element, same footprint, so it
    still never covers the job bar or content actions. */
 .toast-zone{position:fixed;left:0;right:0;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:800;display:flex;justify-content:center;padding:0 10px;pointer-events:none;max-width:none;margin:0}
-body.jb-on .toast-zone{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.jb-on .toast-zone{bottom:calc(var(--jb-h) + 23px + var(--bottom-padding,0px))}
 .toast{margin:0;pointer-events:none}
 .toast button{pointer-events:auto}
 body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
@@ -1836,7 +1836,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
    edge: always visible, no inner scrolling to reach it. The
    negative margins + bottom offset span the .in padding so the
    bar sits flush with the sheet's bottom border. */
-:root{--jb-h:61px;--dock-h:0px}
+:root{--jb-h:93px;--dock-h:0px}
 body.jb-on .wrap{padding-bottom:calc(var(--jb-h) + 30px)}
 body.dock-on .wrap{padding-bottom:calc(60px + var(--dock-h) + 30px)}
 body.jb-on.dock-on .wrap{padding-bottom:calc(var(--jb-h) + var(--dock-h) + 38px)}
@@ -1869,6 +1869,26 @@ body.dock-on #showDayBody{padding-bottom:calc(60px + var(--dock-h) + 30px)}
 body.jb-on.dock-on #showDayBody{padding-bottom:calc(var(--jb-h) + var(--dock-h) + 38px)}
 .pip-thread,.shop-list,.mig-list,.fr-setlist,.sealed-picks.sealed-scroll,#addBody,#sbGrid{padding-bottom:14px;scroll-padding-bottom:14px}
 dialog .in{scroll-padding-bottom:24px}
+/* ============ Push 2.3.8 (SW v64) — job bar raised clear of the wallet handle ============
+   On David's Fold the bar sat flush at the screen bottom: Samsung
+   Wallet's bottom-edge quick-access handle overlapped the tap
+   targets and the button labels (Home / Collection / Scan / PiP /
+   Trade / Search) were half-clipped by the screen edge itself.
+   The bar now floats 32px above the safe-area inset (#jobBar's
+   bottom offset), so every label and full tap target sits above
+   the bottom 32px zone with clear space beneath the bar. The
+   offset stacks on env(safe-area-inset-bottom) — reported for
+   real because the viewport meta carries viewport-fit=cover —
+   so under Android 3-button navigation the bar also clears the
+   system button bar, not just the wallet handle. --jb-h is
+   published by jbClearancePx() as bar height + the bar's
+   computed bottom offset (inset + 32px; :root fallback 93px =
+   61 + 32 for the zero-inset case), so the 2.3.5/2.3.6 clearance
+   formulas — .wrap and #showDayBody bottom padding, binder fit
+   shrinking — all clear the raised bar unchanged in both
+   navigation modes, and the Undo dock (.toast-zone) rides
+   var(--jb-h) + its old 23px gap, floating above the raised
+   bar exactly as before. */
 </style>
 </head>
 <body>
@@ -2049,7 +2069,7 @@ dialog .in{scroll-padding-bottom:24px}
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.7 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.8 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2812,13 +2832,28 @@ function hideToast(){if(toastTimer){clearTimeout(toastTimer);toastTimer=null}if(
 // binder fit box shrinks by it, so the floating dock never
 // covers an interactive row (binder pagination, sealed qty
 // steppers). Called from every dock/toast state change.
+// ---------- Push 2.3.8 — job bar clearance measurement ----------
+// --jb-h must equal the distance from the viewport's bottom edge
+// to the bar's TOP edge: the bar's own height plus its computed
+// bottom offset (safe-area-inset-bottom + 32px — the inset is 0
+// under gesture navigation and ~48px under Android 3-button
+// navigation, and viewport-fit=cover makes env() report it for
+// real in the installed app). Reading the computed bottom back
+// keeps the published clearance exact in both cases; if the
+// computed value can't be read, the bare 32px lift is the floor.
+function jbClearancePx(bar){
+ if(!bar||!(bar.offsetHeight>0))return 0;
+ let off=32;
+ try{const cb=parseFloat(getComputedStyle(bar).bottom);if(isFinite(cb)&&cb>=0)off=cb;}catch(e){}
+ return bar.offsetHeight+off;
+}
 function syncDockSpace(){
  const t=document.getElementById('toast');if(!t)return;
  const on=t.classList.contains('show')&&t.dataset.dock==='1';
  if(on){const h=t.offsetHeight;if(h>0)document.documentElement.style.setProperty('--dock-h',h+'px');document.body.classList.add('dock-on')}
  else{document.body.classList.remove('dock-on');document.documentElement.style.removeProperty('--dock-h')}
 }
-window.addEventListener('resize',()=>{syncDockSpace();if(document.body.classList.contains('jb-on')){const bar=document.getElementById('jobBar');if(bar&&bar.offsetHeight>0)document.documentElement.style.setProperty('--jb-h',bar.offsetHeight+'px')}});
+window.addEventListener('resize',()=>{syncDockSpace();if(document.body.classList.contains('jb-on')){const bar=document.getElementById('jobBar');const jh=jbClearancePx(bar);if(jh>0)document.documentElement.style.setProperty('--jb-h',jh+'px')}});
 // ---------- Push 2.3.5 — modal sticky action rows ----------
 // Every dialog whose .in's last row is all buttons gets
 // .modal-actions: the row sticks to the sheet's bottom edge
@@ -5147,7 +5182,12 @@ function syncJobBar(){
  // Push 2.3.5: publish the bar's measured height — .wrap's bottom
  // clearance (bar height + safe margin) is computed from it, so
  // the last card of any jb-on view always rests clear of the bar.
- if(!hide&&bar.offsetHeight>0)document.documentElement.style.setProperty('--jb-h',bar.offsetHeight+'px');
+ // Push 2.3.8: the published value is jbClearancePx() — bar
+ // height + its computed bottom offset (safe-area inset + the
+ // 32px raise) — so every clearance fed by --jb-h (content
+ // padding, Undo dock, binder fit) clears the raised bar under
+ // both gesture and 3-button navigation.
+ if(!hide){const jh=jbClearancePx(bar);if(jh>0)document.documentElement.style.setProperty('--jb-h',jh+'px');}
  let pipOn=false;try{pipOn=!!pipCamMode}catch(e){}
  const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed'||currentPanel==='slabs')?'tracker':currentPanel==='trade'?'trade':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
  bar.querySelectorAll('[data-jb]').forEach(b=>{
