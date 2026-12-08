@@ -14,7 +14,7 @@
    feature: the Firebase/pings worker code was removed with the
    Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
    one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v42';
+var CACHE = 'mai-collector-shell-v43';
 var SHELL = [
   './',
   './index.html',
@@ -44,7 +44,14 @@ var SHELL = [
   './assets/ocr/tesseract.min.js',
   './assets/ocr/worker.min.js',
   './assets/ocr/tesseract-core-simd-lstm.wasm.js',
-  './assets/ocr/eng.traineddata.gz'
+  './assets/ocr/eng.traineddata.gz',
+  // Push 1.13.0: the sealed scanner ships with the app too — the
+  // ZXing barcode reader (fallback when the browser has no built-in
+  // BarcodeDetector) plus the sealed catalog and the UPC seed, so
+  // barcode scanning works offline with no CDN round-trip.
+  './assets/barcode/zxing.min.js',
+  './assets/sealed/catalog.json',
+  './assets/sealed/upc-seed.json'
 ];
 
 self.addEventListener('install', function (event) {
