@@ -1627,6 +1627,50 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 .shop-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
 @media(max-width:380px){.shop-row{flex-wrap:wrap}.shop-links{flex-basis:100%}}
 #sharePreview img{max-width:100%;display:block}
+/* ============ Push 2.0.0 (SW v50) — Trade, Rip Session, Protection, Sources, Pings ============
+   The bottom bar grows to six jobs. Columns are weighted so the
+   longest label ("Collection") keeps its full word at 360px:
+   at 360px the bar's inner width is ~344px, gaps take 20px, and
+   6.15fr puts ~71px under Collection — a whole word at 10.5px.
+   Same text-fit discipline as everywhere: names wrap anywhere,
+   flex children shrink, numbers never truncate. */
+#jobBar .jb-in{grid-template-columns:.95fr 1.35fr 1.15fr .8fr .95fr 1fr}
+body.no-companion #jobBar .jb-in{grid-template-columns:.95fr 1.35fr 1.15fr .95fr 1fr}
+.trade-views{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.trade-list{display:grid;gap:6px}
+.trow2{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:9px 11px;min-width:0}
+.trow2 .tr-main{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.tr-name{font-weight:700;overflow-wrap:anywhere}
+.tr-meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.tr-own{font-size:12.5px;font-weight:700}
+.tr-warn{color:var(--amber);font-size:12.5px;font-weight:700;overflow-wrap:anywhere}
+.tr-controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.tr-controls .field{flex:0 1 92px;min-width:64px}
+.tr-controls input{width:100%;min-width:0}
+.tr-controls label{font-size:11px;color:var(--muted);font-weight:700;display:block}
+.mark-chip{border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:999px;padding:5px 12px;font-weight:800;font-size:12.5px;cursor:pointer;min-height:32px}
+.mark-chip.on-wts{background:var(--accent);border-color:var(--accent);color:#fff}
+.mark-chip.on-wtb{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.trade-bulk{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.trade-note{color:var(--muted);font-size:12.5px;margin:8px 0 0;overflow-wrap:anywhere}
+textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:13px}
+.match-dir{font-weight:800;margin:14px 0 4px}
+.rip-plan-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 11px;min-width:0}
+.rip-plan-row .rp-main{flex:1 1 auto;min-width:0}
+.rip-plan-row .rp-name{font-weight:700;overflow-wrap:anywhere}
+.rip-plan-row .rp-meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.qtyctrl{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.qtyctrl button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:800;cursor:pointer}
+.qtyctrl strong{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+#ripStrip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--accent);border-radius:12px;background:var(--card);padding:8px 11px;margin-bottom:12px}
+#ripStrip[hidden]{display:none!important}
+#ripStrip .rs-txt{flex:1 1 auto;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.src-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:9px 11px;min-width:0;margin-top:6px}
+.src-row .src-main{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+.src-row .src-name{font-weight:700;overflow-wrap:anywhere}
+.src-row .src-sub{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.src-row a{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--accent2);background:var(--card2);white-space:nowrap}
+.prot-rule{font-size:13.5px;margin:0 0 6px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1675,6 +1719,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="pageModeBtn" type="button">Scan a page</button><button class="cam-btn" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button><button class="cam-btn" id="sealedModeBtn" type="button">Scan sealed</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button><button class="cam-btn" id="pipCamBtn" type="button">PiP: Off</button><button class="cam-btn" id="justScanBtn" type="button" hidden>Just scan: Off</button><button class="cam-btn" id="doubleBtn" type="button">✓ Double-Check</button></div>
 </div>
 <div id="pipBar" hidden><span class="pip-chip" id="pipBarChip" data-mood="idle"></span><div class="pip-bar-main"><div class="pip-bar-line"><b id="pipBarName">PiP</b><span id="pipBarPresence"></span></div><div class="pip-caption" id="pipCaption" role="status">PiP's here — show me a card.</div></div><div class="pip-bar-side"><span class="pip-sess" id="pipSessTotals"></span><button type="button" class="cam-clear" id="pipEndBtn">End session</button></div></div>
+<div id="ripStrip" hidden><span class="rs-txt" id="ripStripTxt" role="status"></span><button type="button" class="btn small" id="ripStripBack">Back to rip session</button></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 <canvas id="scanCanvas" style="display:none"></canvas>
 <div class="latest-scan" id="latestScanPanel" aria-live="polite" role="button" tabindex="0" aria-expanded="false" title="Tap to show or hide the scanned list"><div class="ls-grow"><div class="ls-label">Latest scan</div><div class="ls-name">No scan yet</div><div class="ls-meta">Scan a card and its match will show here.</div></div></div>
@@ -1723,7 +1768,8 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <section class="panel" id="panel-sealed">
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Collection</span></div>
 <div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip on" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button></div>
-<div class="section-head"><div><h2>Sealed</h2><p>Your sealed stock shelf, grouped by game and set with position values. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p><p style="font-size:13px" id="sealedCovLine">Barcode coverage: checking the sealed catalog…</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="scanSealedBtn">Scan sealed</button><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div></div>
+<div class="section-head"><div><h2>Sealed</h2><p>Your sealed stock shelf, grouped by game and set with position values. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p><p style="font-size:13px" id="sealedCovLine">Barcode coverage: checking the sealed catalog…</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="scanSealedBtn">Scan sealed</button><button class="btn" id="ripSessionBtn">Rip session</button><button class="btn" id="randomRipBtn">Surprise me</button><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div></div>
+<div id="ripBox"></div>
 <div class="toolbar"><label style="font-weight:700">Sort <select id="sealedSort"><option value="setname">Set, then name</option><option value="value">Position value high → low</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option><option value="added">Recently added</option></select></label><label style="font-weight:700">Filter <select id="sealedFilter"><option value="all">All</option><option value="box">Boxes &amp; cases</option><option value="pack">Packs</option><option value="bundle">Bundles</option><option value="tin">Tins</option><option value="blister">Blisters</option></select></label><label style="font-weight:700">Holding <select id="sealedQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Extras</option></select></label><span class="pill" id="sealedTotal"></span></div>
 <div id="sealedBody" style="margin-top:12px"></div>
 </section>
@@ -1737,6 +1783,21 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div id="slabSubsBox"></div>
 <div class="section-head" style="margin-top:20px"><div><h2 style="font-size:17px">Trophy shelf</h2><p>Your graded cards. Values are estimates from your grading ratios unless you set a slab’s value yourself.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="pill" id="slabTotal"></span><label style="font-weight:700;font-size:13px">Sort <select id="slabSort"><option value="gradevalue">Grade, then value</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></label></div></div>
 <div id="slabList" style="margin-top:6px"></div>
+</section>
+
+<!-- TRADE (Push 2.0.0) -->
+<section class="panel" id="panel-trade">
+<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Trade</span></div>
+<div class="section-head"><div><h2>Trade</h2><p>Mark cards WTS (want to sell) or WTB (want to buy) from a set list, export your lists, log sales, and match a friend's list against yours — all on this device. No accounts, no money through the app: you copy the message and send it wherever you two talk.</p></div></div>
+<div class="trade-views" role="group" aria-label="Trade views">
+<button type="button" class="chip on" data-tview="setlist">Set list</button>
+<button type="button" class="chip" data-tview="have">Have · WTS</button>
+<button type="button" class="chip" data-tview="want">Want · WTB</button>
+<button type="button" class="chip" data-tview="export">Export</button>
+<button type="button" class="chip" data-tview="sold">Sold</button>
+<button type="button" class="chip" data-tview="match">Match a friend</button>
+</div>
+<div id="tradeBody"></div>
 </section>
 
 <!-- SETTINGS -->
@@ -1777,7 +1838,10 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.16.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
+<div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
+<div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.0.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1789,6 +1853,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <button type="button" class="jb-btn" data-jb="tracker" aria-label="Collection"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16"/><circle cx="6" cy="8" r=".6" fill="currentColor"/><circle cx="6" cy="12" r=".6" fill="currentColor"/><circle cx="6" cy="16" r=".6" fill="currentColor"/></svg><span>Collection</span></button>
 <button type="button" class="jb-btn jb-scan" data-jb="scan" aria-label="Scan a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg><span>Scan</span></button>
 <button type="button" class="jb-btn jb-pip" id="jbPip" data-jb="pip" aria-label="PiP — Companion Camera"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.2-3.2 3-3.6.2 1.9-.9 3.3-3 3.6Z"/><circle cx="9.4" cy="12.8" r=".4" fill="currentColor"/><circle cx="14.6" cy="12.8" r=".4" fill="currentColor"/><path d="M9.2 16.2c.9.8 1.8 1.1 2.8 1.1s1.9-.3 2.8-1.1"/></svg><span>PiP</span></button>
+<button type="button" class="jb-btn" data-jb="trade" aria-label="Trade — WTS / WTB"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5H17"/><path d="m17 13 3.5 3.5L17 20"/><path d="M20.5 16.5H7"/></svg><span>Trade</span></button>
 <button type="button" class="jb-btn" data-jb="search" aria-label="Search — do I own it?"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
 </div></nav>
 
@@ -1796,7 +1861,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 
 <dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set to add it; tap an added set to open it. The ⋯ on any row holds Remove, and on a category Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div class="add-sort" role="group" aria-label="Set order"><span class="add-sort-label">Sort sets</span><button type="button" data-addsort="setorder" class="on" aria-pressed="true">Set order</button><button type="button" data-addsort="az" aria-pressed="false">A–Z</button><button type="button" data-addsort="oldest" aria-pressed="false">Oldest first</button></div><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:10px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
 
-<dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><p style="color:var(--muted);font-size:12.5px;margin:0" id="itemPriceNote" hidden>Market price comes from the catalog and Refresh prices — it isn’t edited here. What you paid goes in Paid below; it never changes the market price.</p><div id="itemPaidWrap" hidden><div class="two"><div class="field"><label>Paid $ (each, optional)</label><input type="number" id="itemPaid" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Paid date (optional)</label><input type="date" id="itemPaidDate"></div></div><div class="field" style="margin-top:10px"><label>Store (optional)</label><input type="text" id="itemPaidStore" placeholder="Where you bought it"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Paid is per item. The shelf tile shows it with the position gain or loss against market.</p></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
+<dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><p style="color:var(--muted);font-size:12.5px;margin:0" id="itemPriceNote" hidden>Market price comes from the catalog and Refresh prices — it isn’t edited here. What you paid goes in Paid below; it never changes the market price.</p><div id="itemPaidWrap" hidden><div class="two"><div class="field"><label>Paid $ (each, optional)</label><input type="number" id="itemPaid" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Paid date (optional)</label><input type="date" id="itemPaidDate"></div></div><div class="field" style="margin-top:10px"><label>Store (optional)</label><input type="text" id="itemPaidStore" placeholder="Where you bought it"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Paid is per item. The shelf tile shows it with the position gain or loss against market.</p></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the Trade tab.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
 
 <dialog id="slabDialog"><div class="in"><h3 style="margin-top:0" id="slabDialogTitle">Add a slab</h3><div style="display:grid;gap:10px"><div class="field"><label>Find it in the card index (optional — links the art and raw price)</label><input type="text" id="slabSearch" placeholder="Search card name…" autocomplete="off"><div id="slabPicks" style="display:grid;gap:6px;margin-top:6px"></div><p style="color:var(--muted);font-size:12px;margin:4px 0 0" id="slabLinkNote" hidden></p></div><div class="field"><label>Card name</label><input type="text" id="slabCard" placeholder="Type the card name"></div><div class="two"><div class="field"><label>Company</label><input type="text" id="slabCompany" value="PSA" list="slabCompanies"><datalist id="slabCompanies"><option value="PSA"></option><option value="CGC"></option><option value="BGS"></option><option value="SGC"></option><option value="TAG"></option><option value="Other"></option></datalist></div><div class="field"><label>Grade</label><input type="text" id="slabGrade" value="10"></div></div><div class="field"><label>Cert # (optional)</label><input type="text" id="slabCert" placeholder="e.g. 81234567"></div><div class="field"><label>Value ($) — yours to set; blank uses the grading-ratio estimate (est.)</label><input type="number" id="slabPrice" min="0" step="0.01" placeholder="0.00"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="slabCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="slabTrade" value="0" min="0"></div></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveSlabBtn">Save slab</button><button class="btn danger" id="deleteSlabBtn" style="display:none">Remove slab</button><button class="btn" onclick="document.getElementById('slabDialog').close()">Cancel</button></div></div></dialog>
 
@@ -1807,6 +1872,8 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <dialog id="sealedBrowseDialog"><div class="in"><h3 style="margin-top:0">Add sealed — catalog</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The sealed catalog the app ships with. Tap a product to add one to your shelf — you can Undo right after. Something unlisted? Add it by hand instead.</p><input type="text" id="sbSearch" placeholder="Search sealed products…" aria-label="Search the sealed catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div class="game-chips" id="sbGames" role="group" aria-label="Filter by game"></div><div class="sealed-count" id="sbCount" role="status" style="margin-top:10px"></div><div class="catalog-grid" id="sbGrid" style="max-height:52vh;overflow:auto;padding-right:2px"></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="sbHandBtn">Add by hand instead</button><button class="btn primary" onclick="document.getElementById('sealedBrowseDialog').close()">Done</button></div></div></dialog>
 
 <dialog id="ripDialog"><div class="in"><h3 style="margin-top:0">Rip one?</h3><p style="color:var(--muted);margin:0" id="ripMsg"></p><div style="display:grid;gap:8px;margin-top:14px"><button class="btn primary" id="ripScanBtn">Rip it — open the scanner</button><button class="btn" id="ripOnlyBtn">Just rip it</button><button class="btn" id="ripCancelBtn">Cancel</button></div></div></dialog>
+<dialog id="soldDialog"><div class="in"><h3 style="margin-top:0">Mark sold</h3><p style="color:var(--muted);margin:0" id="soldMsg"></p><div style="display:grid;gap:10px;margin-top:12px"><div class="two"><div class="field"><label>Sold price ($)</label><input type="number" id="soldPrice" min="0" step="0.01"></div><div class="field"><label>Qty</label><input type="number" id="soldQty" min="1" step="1"></div></div><div class="field" style="max-width:220px"><label>Date</label><input type="date" id="soldDate"></div><p style="color:var(--amber);font-size:13px;margin:0" id="soldWarn" hidden></p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="soldConfirmBtn">Mark sold</button><button class="btn" id="soldCancelBtn">Cancel</button></div></div></dialog>
+<dialog id="randomRipDialog"><div class="in"><h3 style="margin-top:0">Surprise me</h3><p style="color:var(--muted);margin:0">PiP picks from your sealed shelf.</p><div id="randomRipStage" style="margin:18px 0;min-height:56px;display:grid;place-items:center;text-align:center"><span id="randomRipName" style="font-size:19px;font-weight:800;overflow-wrap:anywhere">…</span></div><div style="display:grid;gap:8px"><button class="btn primary" id="randomRipGo" disabled>Rip it — open the scanner</button><button class="btn" id="randomRipAgain" disabled>Again</button><button class="btn" id="randomRipCancel">Cancel</button></div></div></dialog>
 
 <dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Install mAI collector</h3><div style="display:grid;gap:14px;font-size:14px"><div><b>Computer (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Click the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Save and share</b> → <b style="color:var(--ink)">Install page as app…</b>, then <b style="color:var(--ink)">Install</b>. (An install icon may also appear at the right end of the address bar.)</p></div><div><b>Android (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Tap the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Install app</b> (or “Add to Home screen”), then <b style="color:var(--ink)">Install</b>.</p></div><div><b>iPhone (Safari)</b><p style="color:var(--muted);margin:4px 0 0">Tap the Share button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>.</p></div><p style="color:var(--muted);margin:0">Once it’s installed, open mAI collector from your home screen and add your cards THERE. On iPhone, the Home Screen app keeps its own storage, separate from Safari — cards added in Safari will not appear in the installed app. Use Settings → Download backup in Safari first if you already added cards there, then Restore backup inside the installed app.</p></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="document.getElementById('installDialog').close()">Done</button></div></div></dialog>
 
@@ -2820,6 +2887,164 @@ function shareGeom(cols,pagesAcross){
  const h=head+(3*ph+2*gap)+foot;
  return {pw:pw,ph:ph,gap:gap,pad:pad,head:head,foot:foot,pageW:pageW,w:w,h:h,pockets:cols*3*pagesAcross};
 }
+// ---------- Push 2.0.0 pure core: PiP set matching + Trade ----------
+// PiP set matching (1.15.2 fix): a set is found by ANY of the
+// names a user actually says — the display code before the colon
+// in the set name ("ME06" in "ME06: Delta Reign (DLR)"), the
+// internal abbreviation ("DLR"), the full set name, or the
+// distinctive name words ("Delta Reign" — every distinctive word
+// present, so a stray "delta" alone never hijacks a set).
+function p2SetTokens(s){
+ const name=String((s&&s.name)||'');
+ const m=name.match(/^([A-Za-z]{1,4}\d{1,3}[A-Za-z0-9-]*)\s*:/);
+ const code=m?m[1]:'';
+ let rest=m?name.slice(m[0].length):name;
+ rest=rest.replace(/\([^)]*\)/g,' ');
+ const words=rest.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+ return {code:code,abbr:String((s&&s.abbr)||''),words:words,distinct:words.join(' ')};
+}
+function pipMatchSet(q,sets){
+ const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const nq=' '+norm(q)+' ';
+ const list=sets||[];
+ for(const s of list){const t=p2SetTokens(s);if(t.code&&nq.indexOf(' '+t.code.toLowerCase()+' ')>-1)return s;if(t.abbr&&nq.indexOf(' '+t.abbr.toLowerCase()+' ')>-1)return s}
+ for(const s of list){const nn=norm(s.name);if(nn&&nq.indexOf(nn)>-1)return s}
+ for(const s of list){const t=p2SetTokens(s);if(t.distinct&&nq.indexOf(' '+t.distinct+' ')>-1)return s}
+ for(const s of list){const t=p2SetTokens(s);const ws=t.words.filter(w=>w.length>2);if(ws.length&&ws.every(w=>nq.indexOf(' '+w+' ')>-1))return s}
+ return null;
+}
+// Trade marks are keyed by printing, exactly like the collection.
+function p2Key(pid,sub){return String(pid)+'|'+(sub||'')}
+// WTS default: the qty starts at the extras count. With no extras
+// the only sellable copy IS the collection copy — the default is
+// 1 and the caller must show "This is your collection copy".
+function p2WtsDefault(owned){
+ const c=owned?Math.max(0,+owned.c||0):0,t=owned?Math.max(0,+owned.t||0):0;
+ if(t>0)return {qty:t,collectionCopy:false};
+ if(c>0)return {qty:1,collectionCopy:true};
+ return {qty:0,collectionCopy:false};
+}
+// Sold decrement: extras go first, always. Taking the collection
+// copy needs the caller's explicit confirm (needsCollectionCopy);
+// selling more than exists is an error, never a silent clamp.
+function p2ApplySold(counts,qty){
+ const c=Math.max(0,+counts.c||0),t=Math.max(0,+counts.t||0),q=Math.max(0,Math.floor(+qty||0));
+ if(q<=0)return {ok:false,error:'qty'};
+ const fromExtras=Math.min(t,q),fromCollection=q-fromExtras;
+ if(fromCollection>c)return {ok:false,error:'not-enough',fromExtras:fromExtras,fromCollection:fromCollection};
+ return {ok:true,c:c-fromCollection,t:t-fromExtras,fromExtras:fromExtras,fromCollection:fromCollection,needsCollectionCopy:fromCollection>0};
+}
+// Export shapes. CSV columns are fixed: name,number,set,qty,
+// market,ask — a friend's app (or a spreadsheet) reads them back.
+function p2CsvCell(v){const s=String(v==null?'':v);return /[",\n]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s}
+function p2ExportCSV(rows){
+ const lines=['name,number,set,qty,market,ask'];
+ (rows||[]).forEach(r=>{lines.push([r.name||'',r.number||'',r.setName||'',Math.max(0,+r.qty||0),(+r.market||0).toFixed(2),(+r.ask||0).toFixed(2)].map(p2CsvCell).join(','))});
+ return lines.join('\n');
+}
+function p2ExportText(rows,kind){
+ const head=kind==='wtb'?'WTB — looking for:':'WTS — for sale:';
+ const lines=[head];
+ (rows||[]).forEach(r=>{lines.push(String(r.name||'')+(r.number?' #'+r.number:'')+(r.setName?' · '+r.setName:'')+' · qty '+Math.max(0,+r.qty||0)+' · '+(kind==='wtb'?('max $'+(+r.ask||0).toFixed(2)):('ask $'+(+r.ask||0).toFixed(2)+' (market $'+(+r.market||0).toFixed(2)+')')))});
+ return lines.join('\n');
+}
+// Friend-list import: accepts this app's CSV export (header row)
+// or its text export lines. Rows keep productId when the CSV came
+// from a full export; text lines match later by name + number.
+function p2ParseFriendList(text){
+ const rows=[];const raw=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!raw.length)return rows;
+ const isCsv=/^name\s*,/i.test(raw[0]);
+ const splitCsv=line=>{const out=[];let cur='',inQ=false;for(let i=0;i<line.length;i++){const ch=line[i];if(inQ){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++}else inQ=false}else cur+=ch}else if(ch==='"')inQ=true;else if(ch===','){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(x=>x.trim())};
+ raw.forEach((line,idx)=>{
+  if(isCsv){
+   if(idx===0)return;
+   const c=splitCsv(line);if(c.length<4)return;
+   rows.push({name:c[0]||'',number:c[1]||'',setName:c[2]||'',qty:Math.max(1,+c[3]||1),market:+c[4]||0,ask:+c[5]||+c[4]||0,productId:null,subType:'',anyPrinting:false});
+   return;
+  }
+  if(/^(WTS|WTB)\b/i.test(line))return; // our own text header
+  const askM=line.match(/(?:ask|max)\s*\$\s*([0-9]+(?:\.[0-9]{1,2})?)/i);
+  const qtyM=line.match(/qty\s*(\d+)/i);
+  const numM=line.match(/#\s*([0-9A-Za-z\/-]+)/);
+  const namePart=line.split('·')[0].replace(/#\s*[0-9A-Za-z\/-]+/,'').trim();
+  if(!namePart)return;
+  rows.push({name:namePart,number:numM?numM[1]:'',setName:'',qty:qtyM?Math.max(1,+qtyM[1]):1,market:askM?+askM[1]:0,ask:askM?+askM[1]:0,productId:null,subType:'',anyPrinting:false});
+ });
+ return rows;
+}
+// Match report, both directions. A want matches a have on the
+// same printing (productId + subType) when both sides carry ids,
+// else on normalized name + number. A want flagged anyPrinting
+// matches every printing of that card. Sorted by price, then
+// name. Totals are what each side would pay the other.
+function p2NormName(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function p2RowMatch(want,have){
+ if(want.productId!=null&&have.productId!=null&&String(want.productId)!==String(have.productId))return false;
+ if(p2NormName(want.name)!==p2NormName(have.name))return false;
+ const wn=String(want.number||'').replace(/^0+/,'');const hn=String(have.number||'').replace(/^0+/,'');
+ if(wn&&hn&&wn!==hn)return false;
+ if(want.productId!=null&&have.productId!=null&&!want.anyPrinting&&String(want.subType||'')!==String(have.subType||''))return false;
+ return true;
+}
+function p2MatchDirection(wants,haves){
+ const out=[];
+ (wants||[]).forEach(w=>{(haves||[]).forEach(h=>{if(p2RowMatch(w,h))out.push({name:h.name||w.name,number:h.number||w.number||'',setName:h.setName||w.setName||'',qty:Math.min(Math.max(0,+w.qty||0),Math.max(0,+h.qty||0))||Math.max(0,+h.qty||0),price:+h.ask||+h.market||0,market:+h.market||0,maxPrice:+w.ask||0})})});
+ out.sort((a,b)=>((a.price||0)-(b.price||0))||String(a.name).localeCompare(String(b.name)));
+ let total=0;out.forEach(r=>{total+=r.price*r.qty});
+ return {rows:out,total:Math.round(total*100)/100};
+}
+function p2MatchReport(myWTS,myWTB,theirWTS,theirWTB){
+ const theyHaveIWant=p2MatchDirection(myWTB,theirWTS);
+ const iHaveTheyWant=p2MatchDirection(theirWTB,myWTS);
+ return {theyHaveIWant:theyHaveIWant,iHaveTheyWant:iHaveTheyWant};
+}
+// Rip session accounting: one filed pull at a time. A pull whose
+// printing now sits at 2+ copies arrived as an extra; at exactly
+// 1 it is new to the collection.
+function p2RipAddPull(sess,pull,copiesAfter){
+ sess.filed=(sess.filed||0)+1;
+ sess.value=Math.round(((sess.value||0)+(+pull.price||0))*100)/100;
+ if((+copiesAfter||0)>=2)sess.extraCount=(sess.extraCount||0)+1;else sess.newCount=(sess.newCount||0)+1;
+ if(!sess.best||(+pull.price||0)>(+sess.best.price||0))sess.best={name:pull.name||'',price:+pull.price||0};
+ return sess;
+}
+// Random Rip pick: any shelf index is a valid landing; the roll
+// is injected so the harness can pin the edges.
+function p2RandomIndex(count,rand){
+ const n=Math.max(0,Math.floor(+count||0));if(!n)return -1;
+ const r=Math.min(0.999999,Math.max(0,+rand||0));
+ return Math.floor(r*n);
+}
+// "Cards to sleeve now": owned, not yet sleeved, and worth
+// protecting — market $2+, a foil printing, or a hit. Priciest
+// first. Pure over plain rows so the harness pins the math.
+function p2SleeveNow(rows){
+ const out=(rows||[]).filter(r=>r&&(+r.copies||0)>0&&!r.sleeved&&((+r.price||0)>=2||r.foil||r.hit));
+ out.sort((a,b)=>((+b.price||0)-(+a.price||0))||String(a.name||'').localeCompare(String(b.name||'')));
+ return out;
+}
+// Price resolution for narration (1.16.1 fix): a match that came
+// from the card index carries price 0 — the index has no prices.
+// The real price lives in the set's product list. Search the
+// given product lists for the printing (exact subType first,
+// then any printing of the same product) and return its market
+// price, or 0 when genuinely unpriced anywhere.
+function p2ResolvePrice(card,lists){
+ if(!card||card.productId==null)return 0;
+ let anyP=0;
+ const ls=lists||[];
+ for(let li=0;li<ls.length;li++){
+  const products=ls[li];if(!Array.isArray(products))continue;
+  for(let i=0;i<products.length;i++){
+   const p=products[i];
+   if(!p||String(p.productId)!==String(card.productId))continue;
+   const mp=+p.marketPrice||0;
+   if(mp>0){if(String(p.subType||'')===String(card.subType||''))return mp;if(!anyP)anyP=mp}
+  }
+ }
+ return anyP;
+}
 // ==== END PURE CORE ====
 // ---------- Value movers (Home card) ----------
 function ownedMoverInputs(){
@@ -3370,6 +3595,9 @@ function thisCopyHTML(p,owned,setName){
  }
  if(owned&&p.number){
   h+='<div class="field" style="margin-top:10px;max-width:220px"><label>Condition</label><select id="detailCond">'+['NM','LP','MP','HP','DMG'].map(c=>'<option value="'+c+'"'+((owned.condition||'NM')===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div>';
+  // Push 2.0.0: the sleeved flag lives on the owned item — the
+  // Protection guide's "cards to sleeve now" list reads it.
+  h+='<div style="margin-top:10px"><button type="button" class="mark-chip'+(owned.sleeved?' on-wtb':'')+'" data-dsleeve aria-pressed="'+(owned.sleeved?'true':'false')+'">'+(owned.sleeved?'Sleeved ✓':'Not sleeved')+'</button> <span style="color:var(--muted);font-size:12.5px">Tap to '+(owned.sleeved?'mark not sleeved':'mark this copy sleeved')+'.</span></div>';
  }
  h+='<div style="display:grid;gap:6px;margin-top:12px;max-width:300px">'+(has?qtyBtnsHTML(p,owned):('<button class="btn primary" data-dadd="'+esc(productKey(p))+'">+ Collected</button>'+((p.number||p.customCard)?('<div class="pocket-qty"><span class="pq-label">Extras</span><button data-pq="'+esc(productKey(p))+':t:-1" aria-label="Extras minus">\u2212</button><strong>'+(owned?owned.t:0)+'</strong><button data-pq="'+esc(productKey(p))+':t:1" aria-label="Extras plus">+</button></div>'):'')))+'</div>';
  return h+'</div>';
@@ -3434,13 +3662,13 @@ let lastSavedAt=0;           // savedAt of the newest save this tab has seen or 
 let contentStamp=0;          // savedAt of the content currently in memory — its true version stamp
 let lastContentSig='';       // signature of that content, so an unchanged re-render keeps the stamp
 function contentSigOf(d){
- try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[],d.slabSubs||[],d.upcMap||{}])}catch(e){return ''}
+ try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[],d.slabSubs||[],d.upcMap||{},d.tradeMarks||{},d.soldLog||[],d.friendLists||{}])}catch(e){return ''}
 }
 function payloadHasContent(d){
- return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.slabSubs)&&d.slabSubs.length>0)||(Array.isArray(d.slabQ)&&d.slabQ.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
+ return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.slabSubs)&&d.slabSubs.length>0)||(Array.isArray(d.slabQ)&&d.slabQ.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.tradeMarks&&typeof d.tradeMarks==='object'&&Object.keys(d.tradeMarks).length>0)||(Array.isArray(d.soldLog)&&d.soldLog.length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
 }
 function currentPayload(scansArr){
- return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),slabSubs:(typeof slabSubs!=='undefined'?slabSubs:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),upcMap:(typeof upcLocal!=='undefined'?upcLocal:{}),savedAt:Date.now()};
+ return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),slabSubs:(typeof slabSubs!=='undefined'?slabSubs:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),upcMap:(typeof upcLocal!=='undefined'?upcLocal:{}),tradeMarks:(typeof tradeMarks!=='undefined'?tradeMarks:{}),soldLog:(typeof soldLog!=='undefined'?soldLog:[]),friendLists:(typeof friendLists!=='undefined'?friendLists:{wts:[],wtb:[]}),savedAt:Date.now()};
 }
 let lastWrittenSig='';       // signature of the last payload that actually landed in storage
 let lastWriteOk=false;       // that landing succeeded (a failed write must never be "skipped" later)
@@ -3916,6 +4144,11 @@ function applyLoadedData(d){
    };
   }
   if(d.upcMap&&typeof d.upcMap==='object'&&!Array.isArray(d.upcMap)&&typeof upcLocal!=='undefined'){const clean={};Object.keys(d.upcMap).forEach(k=>{const v=d.upcMap[k];if(!v||typeof v!=='object')return;const code=String(k).replace(/\D/g,'');if(code.length<8)return;clean[code]={pid:v.pid!=null?v.pid:null,name:String(v.name||''),price:Math.max(0,+v.price||0),img:String(v.img||''),catId:v.catId!=null?v.catId:null,groupId:v.groupId!=null?v.groupId:null,groupName:String(v.groupName||''),game:String(v.game||''),sub:String(v.sub||''),thumb:typeof v.thumb==='string'&&v.thumb.indexOf('data:image/')===0?v.thumb:null}});upcLocal=clean}
+  // Push 2.0.0: Trade state rides the same save + backup —
+  // marks sanitized to the known shape, sold log by id.
+  if(d.tradeMarks&&typeof d.tradeMarks==='object'&&!Array.isArray(d.tradeMarks)&&typeof tradeMarks!=='undefined'){const clean={};Object.keys(d.tradeMarks).forEach(k=>{const m=d.tradeMarks[k];if(!m||typeof m!=='object'||(m.side!=='wts'&&m.side!=='wtb'))return;clean[k]={side:m.side,qty:Math.max(0,+m.qty||0),ask:Math.max(0,+m.ask||0),anyPrinting:!!m.anyPrinting,name:String(m.name||''),number:String(m.number||''),setName:String(m.setName||''),catId:m.catId!=null?m.catId:null,groupId:m.groupId!=null?m.groupId:null,productId:m.productId!=null?m.productId:null,subType:String(m.subType||''),market:Math.max(0,+m.market||0),updatedAt:+m.updatedAt||0}});tradeMarks=clean}
+  if(Array.isArray(d.soldLog)&&typeof soldLog!=='undefined')soldLog=d.soldLog.filter(x=>x&&typeof x==='object'&&typeof x.id==='number'&&typeof x.name==='string').map(x=>({id:x.id,key:String(x.key||''),name:x.name,number:String(x.number||''),setName:String(x.setName||''),qty:Math.max(0,+x.qty||0),price:Math.max(0,+x.price||0),date:String(x.date||''),at:+x.at||0,undo:(x.undo&&typeof x.undo==='object')?x.undo:null}));
+  if(d.friendLists&&typeof d.friendLists==='object'&&typeof friendLists!=='undefined'){const fl={wts:[],wtb:[]};['wts','wtb'].forEach(k=>{if(Array.isArray(d.friendLists[k]))fl[k]=d.friendLists[k].filter(r=>r&&typeof r==='object'&&typeof r.name==='string').slice(0,500)});friendLists=fl}
   if(Array.isArray(d.migPending))migPending=d.migPending.filter(x=>x&&typeof x==='object'&&typeof x.itemId==='number');
   if(Array.isArray(d.customCollections))customCollections=d.customCollections.filter(x=>x&&typeof x==='object'&&x.id&&Array.isArray(x.sets));
   if(typeof d.customSeq==='number'&&d.customSeq>0)customSeq=d.customSeq;
@@ -3976,7 +4209,7 @@ function toggleItemCollected(id){const it=items.find(i=>i.id===id);if(!it||it.ki
 // exactly one step, so inside Collection a back steps Group -> Category ->
 // Game -> Home, and the Back button does the same thing the swipe does.
 let currentPanel='home';
-const panelDirty={tracker:true,sealed:true,slabs:true,scan:true,home:true,search:true,settings:true}; // Push 1.9.3: panels renderAll skipped while hidden re-render on show
+const panelDirty={tracker:true,sealed:true,slabs:true,scan:true,home:true,search:true,settings:true,trade:true}; // Push 1.9.3: panels renderAll skipped while hidden re-render on show
 let historyStack=[];
 function snapshot(){let p=currentPanel;if(p==='scan'){try{p=pipCamMode?'pip':'scan'}catch(e){p='scan'}}return {panel:p,game:nav.game,catId:nav.cat?nav.cat.id:null,group:nav.group?{id:nav.group.groupId,name:nav.group.name||'',abbr:nav.group.abbreviation||''}:null}}
 // ---------- Remember the current screen across a refresh ----------
@@ -3986,8 +4219,12 @@ function snapshot(){let p=currentPanel;if(p==='scan'){try{p=pipCamMode?'pip':'sc
 // keeps, with a sessionStorage copy as a fallback for webviews that
 // reload the page from its original address. A refresh therefore
 // re-opens the same screen instead of falling back to Home.
-const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','search'];
-const PUSH2_PANELS=['trade','pings','sale','rip','rip-session','random-rip','show-day','showday','sources','curated','curated-sources','wts','iso','market','local-market'];
+const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','search','trade'];
+// Push 2.0.0: the Push 2 surfaces are LIVE — the old deep-link
+// names land on the real sections (Trade tab, the Sealed shelf's
+// rip tools, Settings' sources + pings cards).
+const PUSH2_LIVE={'trade':'trade','sale':'trade','wts':'trade','iso':'trade','market':'trade','local-market':'trade','show-day':'trade','showday':'trade','sources':'settings','curated':'settings','curated-sources':'settings','pings':'settings','rip':'sealed','rip-session':'sealed','random-rip':'sealed'};
+const PUSH2_PANELS=[];
 const PUSH2_NOTE='That section is coming in the next push — Push 1 is Collection + scanner.';
 function push2Note(){setTimeout(()=>toast(PUSH2_NOTE),60)}
 const NAV_STORE_KEY='mai-collector-nav-v1';
@@ -4000,6 +4237,7 @@ function encodeNavState(s){
 }
 function navStateFromParts(panel,params){
  if(panel==='collection')panel='tracker';
+ if(PUSH2_LIVE[panel])panel=PUSH2_LIVE[panel];
  if(PUSH2_PANELS.indexOf(panel)>-1)return {panel:'home',game:null,catId:null,groupId:null,push2:panel};
  if(NAV_PANELS.indexOf(panel)===-1)return null;
  return {panel:panel,game:params.get('g')||null,catId:params.get('c')||null,groupId:params.get('gid')||null};
@@ -4099,7 +4337,7 @@ function pushHistory(){
  if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
-function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{renderUpcSettings()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}}if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed')renderSealed();else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
+function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderPingsCard()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}}if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
 const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
 function applyState(s){
  nav.game=s.game||null;nav.cat=null;
@@ -4192,7 +4430,7 @@ function syncJobBar(){
  const hide=inBinder||currentPanel==='scan';
  document.body.classList.toggle('jb-on',!hide);
  let pipOn=false;try{pipOn=!!pipCamMode}catch(e){}
- const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed'||currentPanel==='slabs')?'tracker':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
+ const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed'||currentPanel==='slabs')?'tracker':currentPanel==='trade'?'trade':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
  bar.querySelectorAll('[data-jb]').forEach(b=>{
   const on=b.dataset.jb===active;
   b.classList.toggle('on',on);
@@ -5805,7 +6043,7 @@ function renderCardDetail(){
  ${has?'':`<p style="margin:8px 0 0"><span class="detail-miss-banner">Missing</span></p>`}
  <p style="margin:6px 0 0;font-size:13.5px">${has?`${owned.c>0?`In your collection`:`Not in your collection`} · <b>${owned.t} extra${owned.t===1?'':'s'} beyond your collection copy</b> · owned value <b>${money(copies*p.marketPrice)}</b>`:`Not in your collection yet — this copy is missing.`}</p>
  ${thisCopyHTML(p,owned,setName)}
- ${has&&p.number?`<p style="color:var(--muted);font-size:12px;margin:8px 0 0">Extras are copies beyond your collection copy. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p>`:''}
+ ${has&&p.number?`<p style="color:var(--muted);font-size:12px;margin:8px 0 0">Extras are copies beyond your collection copy. Marking cards to sell or trade lives in the Trade tab.</p>`:''}
  ${detailStepperHTML(idx,missList,missPos)}`;
  detailDir=0;
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');setProductQty(p,parts[1],+parts[2]);renderCardDetail()});
@@ -5826,6 +6064,7 @@ function renderCardDetail(){
  }
  body.querySelectorAll('[data-dmove]').forEach(b=>b.onclick=()=>{const pc2=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;const q=pc2?pc2.products.find(x=>String(x.productId)===String(p.productId)&&String(x.subType||'')===String(b.dataset.dmove)):null;const it=findOwned(p);if(!q||!it)return;it.subType=q.subType||'';it.price=q.marketPrice||it.price;detailProduct=q;saveState();renderAll();renderCardDetail();toast('Moved your copy to '+(q.subType||'Normal')+'.')});
  const dc=body.querySelector('#detailCond');if(dc)dc.onchange=()=>{const it=findOwned(p);if(it){it.condition=dc.value;saveState();toast('Condition saved: '+dc.value)}};
+ const dsl=body.querySelector('[data-dsleeve]');if(dsl)dsl.onclick=()=>{const it=findOwned(p);if(it){it.sleeved=!it.sleeved;saveState();renderCardDetail();toast(it.sleeved?'Marked sleeved.':'Marked not sleeved.')}};
  body.querySelectorAll('[data-dnav]').forEach(b=>b.onclick=()=>{if(lastDetailSwipe&&Date.now()-lastDetailSwipe<400)return;detailStepAny(+b.dataset.dnav)});
  body.querySelectorAll('[data-dstep]').forEach(b=>b.onclick=()=>{if(lastDetailSwipe&&Date.now()-lastDetailSwipe<400)return;detailStepAny(+b.dataset.dstep)});
  body.querySelectorAll('[data-dmode]').forEach(b=>b.onclick=()=>{detailStepMode=b.dataset.dmode==='missing'?'missing':'all';renderCardDetail()});
@@ -7460,7 +7699,7 @@ function sealedTileHTML(it){
   +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn small" data-edit-item="'+it.id+'">Edit</button><button class="btn small danger" data-del-item="'+it.id+'">Remove</button></div>'
   +'</div>'
   +'<span class="tile-menu-wrap"><button type="button" class="btn small" data-smenu="'+it.id+'" aria-haspopup="menu" aria-label="More actions for '+esc(cleanDisplayName(it.name))+'">⋯</button>'
-  +'<span class="tile-menu pop-menu" id="smenu-'+it.id+'" role="menu" hidden><button type="button" class="pop-item" data-rip="'+it.id+'">Rip one</button><button type="button" class="pop-item" disabled aria-disabled="true">Mark for sale — Coming in Push 2</button></span></span>'
+  +'<span class="tile-menu pop-menu" id="smenu-'+it.id+'" role="menu" hidden><button type="button" class="pop-item" data-rip="'+it.id+'">Rip one</button><button type="button" class="pop-item" data-tradego="1">Mark for sale — Trade tab</button></span></span>'
   +'</article>';
 }
 function renderSealed(){
@@ -7512,6 +7751,7 @@ function renderSealed(){
   m.hidden=!opening;
  });
  body.querySelectorAll('[data-rip]').forEach(b=>b.onclick=()=>{const m=document.getElementById('smenu-'+b.dataset.rip);if(m)m.hidden=true;openRipDialog(+b.dataset.rip)});
+ body.querySelectorAll('[data-tradego]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tile-menu').forEach(m=>{m.hidden=true});navigateTo('trade')});
  document.getElementById('sealedTotal').textContent="Owned value: "+money(tot);
 }
 // ---------- Rip one (Push 2 readiness hook, live decrement) ----------
@@ -10147,6 +10387,12 @@ function mergeBackupData(d){
  // here keeps its local status).
  if(Array.isArray(d.slabQ))d.slabQ.forEach(bq=>{if(bq&&typeof bq.key==='string'&&!slabCandidates.some(c=>c.key===bq.key))slabCandidates.push(bq)});
  if(Array.isArray(d.slabSubs))d.slabSubs.forEach(bs=>{if(bs&&typeof bs.id==='number'&&!slabSubs.some(s=>s.id===bs.id))slabSubs.push(bs)});
+ // Push 2.0.0: Trade merges too — marks union by printing key
+ // (this device's mark wins a tie), sold log union by id, and a
+ // friend list in the backup replaces an empty one here.
+ if(d.tradeMarks&&typeof d.tradeMarks==='object')Object.keys(d.tradeMarks).forEach(k=>{if(!tradeMarks[k])tradeMarks[k]=d.tradeMarks[k]});
+ if(Array.isArray(d.soldLog))d.soldLog.forEach(bs=>{if(bs&&typeof bs.id==='number'&&!soldLog.some(s=>s.id===bs.id))soldLog.push(bs)});
+ if(d.friendLists&&typeof d.friendLists==='object'){['wts','wtb'].forEach(k=>{if(Array.isArray(d.friendLists[k])&&d.friendLists[k].length&&!(friendLists[k]&&friendLists[k].length))friendLists[k]=d.friendLists[k]})}
  if(d.research)Object.keys(d.research).forEach(k=>{if(!research[k])research[k]=d.research[k]});
  if(d.userCatalog){const uc=d.userCatalog;(uc.games||[]).forEach(g=>{if(userCatalog.games.indexOf(g)===-1)userCatalog.games.push(g)});(uc.cats||[]).forEach(c=>{if(!userCatalog.cats.some(x=>String(x.id)===String(c.id)))userCatalog.cats.push(c)});(uc.groups||[]).forEach(g=>{if(!isGroupAdded(g.catId,g.groupId))userCatalog.groups.push(g)})}
  // Custom collections merge by id: games and sets union in, cards
@@ -11726,6 +11972,7 @@ function pipAfterFile(card){
  // Post-filing layer for EVERY filing path (camera confirm, chat
  // review cards, tray, page batch): the jokes layer, the
  // once-per-completion celebration, hit narration, episodic memory.
+ try{ripNotePull(card)}catch(e){} // Push 2.0.0: an active rip session counts every pull filed through here
  try{
   const quiet=pipChatty()==='quiet';
   // Jokes layer (Push 1.12.0): a dupe streak — 3+ extras of one
@@ -11856,14 +12103,44 @@ function pipJokeCallback(card,copies,chatty){
  if(chatty==='quiet'||!(copies>0))return '';
  try{const jk=pipMem.profile.jokes.find(j=>j.key===printingKeyOf(card.productId,card.subType));if(!jk)return '';return ' And yes — '+jk.text+' stands at ×'+jk.count+'.'}catch(e){return ''}
 }
+// Push 2.0.0 (1.16.1 fix): narration price resolution. A match
+// built from the card index carries price 0 — the index has no
+// prices — so speaking money(0) lied ("$0.00. That's a real
+// pull"). Resolve the real price from loaded set data first;
+// pipEnsurePrice additionally loads the set's hosted data when
+// it isn't on device yet. A card priced nowhere says "no price
+// yet" — never $0.00.
+function pipPriceFor(card){
+ if(!card)return 0;
+ if((+card.price||0)>0)return +card.price;
+ const lists=Object.keys(productCache).map(k=>{const pc=productCache[k];return (pc&&pc.status==='ready'&&Array.isArray(pc.products))?pc.products:null});
+ const p=p2ResolvePrice(card,lists);
+ if(p>0)card.price=p;
+ return p;
+}
+function pipEnsurePrice(m){
+ const now=pipPriceFor(m);
+ if(now>0||!m||m.catId==null||m.groupId==null)return Promise.resolve(now);
+ let cat=null;
+ for(const g of GAMES){const c=g.cats.find(x=>String(x.id)===String(m.catId));if(c){cat=c;break}}
+ if(!cat){const info=catInfo(m.catId);cat={id:(typeof m.catId==='string'&&isNaN(+m.catId))?m.catId:+m.catId,name:info?info.name:('Category '+m.catId),display:info?info.display:undefined}}
+ const grp={groupId:(typeof m.groupId==='string'&&isNaN(+m.groupId))?m.groupId:+m.groupId,name:m.groupName||matchSetName(m)||''};
+ let pr=null;
+ try{pr=loadProductsFor(cat,grp)}catch(e){}
+ const done=()=>pipPriceFor(m);
+ if(pr&&pr.then)return pr.then(done,done);
+ return Promise.resolve(done());
+}
 function pipNarrateMatch(s){
  const m=s.match;if(!m)return '';
  const card={name:s.name||m.name,number:m.number||'',subType:m.subType||'',price:+m.price||0,catId:m.catId,groupId:m.groupId,productId:m.productId,setName:matchSetName(m)||m.groupName||'',rarity:m.rarity||''};
+ pipPriceFor(card);if(card.price>0)m.price=card.price;
  const owned=findOwned({productId:m.productId,subType:m.subType||'',number:m.number||''});
  const copies=owned?copiesOf(owned):0;
  const now=Date.now();const rapid=pipSession&&(now-(pipSession.lastScanAt||0))<5000;
  if(pipSession)pipSession.lastScanAt=now;
- const head=cleanDisplayName(card.name)+(card.number?' #'+card.number:'')+' · '+money(card.price)+(card.setName?' · '+card.setName:'');
+ const priceTxt=card.price>0?money(card.price):'no price yet';
+ const head=cleanDisplayName(card.name)+(card.number?' #'+card.number:'')+' · '+priceTxt+(card.setName?' · '+card.setName:'');
  if(rapid)return head+(copies>0?' · extra copy':' · new');
  const chatty=pipChatty();
  if(chatty==='quiet'){
@@ -11879,7 +12156,8 @@ function pipNarrateMatch(s){
  let line='';
  const v=card.price>0?gradeVerdict(card.price):null;
  const g=gradeSettings();
- if(card.price>=50||(v&&v.verdict==='Grade it'&&card.price>=g.floor))line=pipSay('hitBig',{name:cleanDisplayName(card.name),price:money(card.price)});
+ if(card.price<=0)line=''; // unpriced everywhere: the head's "no price yet" carries it — no persona line may invent $0.00
+ else if(card.price>=50||(v&&v.verdict==='Grade it'&&card.price>=g.floor))line=pipSay('hitBig',{name:cleanDisplayName(card.name),price:money(card.price)});
  else if(isHitCard({marketPrice:card.price,rarity:card.rarity,subType:card.subType}))line=pipSay('hit',{name:cleanDisplayName(card.name),price:money(card.price)});
  else if(copies>0)line=pipSay('dupe',{name:cleanDisplayName(card.name),n:(owned.t||0)+1});
  else line=pipSay('dud',{name:cleanDisplayName(card.name),price:money(card.price)});
@@ -11888,25 +12166,40 @@ function pipNarrateMatch(s){
  if(card.price>=10)calls=' Toploader that one.';
  else if(isHitCard({marketPrice:card.price,rarity:card.rarity,subType:card.subType}))calls=' Sleeve that one.';
  if(v&&card.price>=g.floor&&(v.verdict==='Grade it'||v.verdict==='Grading candidate'))calls+=' Grading call: '+v.verdict.toLowerCase()+' — break-even ≥'+money0(v.be)+' · break-even grade '+(v.beGrade||'—')+' (est.).';
- return (chatty==='quiet'?line:(line+' '+head+'.'))+pipPatternNote(card)+calls+(copies>0?' You already have this one — filing makes it an extra.':' New for the binder!')+pipJokeCallback(card,copies,chatty);
+ return (chatty==='quiet'?line:((line?line+' ':'')+head+'.'))+pipPatternNote(card)+calls+(copies>0?' You already have this one — filing makes it an extra.':' New for the binder!')+pipJokeCallback(card,copies,chatty);
+}
+function presentPipMatch(s){
+ const txt=pipNarrateMatch(s);
+ pipCaption(txt);
+ const mp=s.match,mpOwned=findOwned({productId:mp.productId,subType:mp.subType||'',number:mp.number||''});
+ pipSetMood((+mp.price||0)>=10||isHitCard({marketPrice:+mp.price||0,rarity:mp.rarity||'',subType:mp.subType||''})?'excited':(mpOwned&&copiesOf(mpOwned)>0?'idle':'sympathy'));
+ pipPending={scan:s};
+ pipPost('pip',txt,{kind:'id'});
+ renderPipConfirm();
 }
 function pipOnScan(s){
  if(settings.companionOn===false||!pipCamMode||settings.justScan===true||!s)return;
  pipStartSession();
  if(s.match){
-  const txt=pipNarrateMatch(s);
-  pipCaption(txt);
-  const mp=s.match,mpOwned=findOwned({productId:mp.productId,subType:mp.subType||'',number:mp.number||''});
-  pipSetMood((+mp.price||0)>=10||isHitCard({marketPrice:+mp.price||0,rarity:mp.rarity||'',subType:mp.subType||''})?'excited':(mpOwned&&copiesOf(mpOwned)>0?'idle':'sympathy'));
-  pipPending={scan:s};
-  pipPost('pip',txt,{kind:'id'});
+  // Push 2.0.0 (1.16.1 fix): an index-built match has no price
+  // until its set's data loads. Load it BEFORE narrating, so the
+  // spoken price is the real one — Mega Rayquaza ex is $204.86,
+  // not $0.00. The caption shows a plain checking line meanwhile.
+  if(!((+s.match.price||0)>0)&&s.match.catId!=null&&s.match.groupId!=null){
+   pipCaption('Got it — checking the price on that one…');
+   pipPending={scan:s};
+   renderPipConfirm();
+   pipEnsurePrice(s.match).then(()=>{if(pipPending&&pipPending.scan===s)presentPipMatch(s)});
+   return;
+  }
+  presentPipMatch(s);
  } else if(s.candidates&&s.candidates.length){
   const txt=pipSay('unsure',{});
   pipCaption(txt);
   pipSetMood('thinking');
   pipPending={scan:s};
   pipPost('pip',txt,{kind:'unsure'});
-  s.candidates.slice(0,3).forEach(c=>pipPost('pip','',{kind:'cand',card:{name:c.name,number:c.number||'',subType:c.subType||'',price:+c.price||0,catId:c.catId,groupId:c.groupId,productId:c.productId,setName:c.groupName||matchSetName(c)||'',rarity:c.rarity||''}}));
+  s.candidates.slice(0,3).forEach(c=>{const cc={name:c.name,number:c.number||'',subType:c.subType||'',price:+c.price||0,catId:c.catId,groupId:c.groupId,productId:c.productId,setName:c.groupName||matchSetName(c)||'',rarity:c.rarity||''};pipPriceFor(cc);pipPost('pip','',{kind:'cand',card:cc})});
  } else {
   const txt=pipSay('unread',{});
   pipCaption(txt);
@@ -11925,7 +12218,7 @@ function renderPipConfirm(){
   const m=s.match;
   const owned=findOwned({productId:m.productId,subType:m.subType||'',number:m.number||''});
   const copies=owned?copiesOf(owned):0;
-  box.innerHTML='<div class="pip-card"><div class="pc-name">'+esc(cleanDisplayName(s.name||m.name))+(m.number?' <span style="color:var(--muted)">#'+esc(m.number)+'</span>':'')+'</div><div class="pc-meta">'+esc(matchSetName(m)||m.groupName||'')+(m.subType?' · '+esc(shortPrinting(m.subType)):'')+' · '+money(m.price)+' · '+(copies>0?'already in your collection':'new')+'</div><div class="pc-chips">'
+  box.innerHTML='<div class="pip-card"><div class="pc-name">'+esc(cleanDisplayName(s.name||m.name))+(m.number?' <span style="color:var(--muted)">#'+esc(m.number)+'</span>':'')+'</div><div class="pc-meta">'+esc(matchSetName(m)||m.groupName||'')+(m.subType?' · '+esc(shortPrinting(m.subType)):'')+' · '+((+m.price||0)>0?money(m.price):'no price yet')+' · '+(copies>0?'already in your collection':'new')+'</div><div class="pc-chips">'
    +(copies>0?'<button type="button" class="btn small primary" data-pipfile="extra">+1 Extra</button><button type="button" class="btn small" data-pipfile="collect">File as Collected</button>':'<button type="button" class="btn small primary" data-pipfile="collect">File as Collected</button><button type="button" class="btn small" data-pipfile="extra">+1 Extra</button>')
    +'<button type="button" class="btn small" data-pipskip="1">Skip</button></div><div class="pc-by">PiP files it — one tap, and Undo rides along.</div></div>';
   box.querySelectorAll('[data-pipfile]').forEach(b=>b.onclick=()=>pipConfirmScan(b.dataset.pipfile));
@@ -12033,13 +12326,11 @@ function pipNoteChaseOpen(p){
 // fallback bank. The future on-device model replaces this function
 // behind the same seam.
 function pipFindSet(q){
- const sets=trackedSetList();
- const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
- const nq=' '+norm(q)+' ';
- for(const s of sets){if(s.abbr&&nq.indexOf(' '+s.abbr.toLowerCase()+' ')>-1)return s}
- for(const s of sets){const nn=norm(s.name);if(nn&&nq.indexOf(nn)>-1)return s}
- for(const s of sets){const nn=norm(s.name);if(nn&&nn.split(' ').some(w=>w.length>3&&nq.indexOf(' '+w+' ')>-1)&&nn.split(' ').filter(w=>w.length>3).every(w=>nq.indexOf(w)>-1||w.length<=3))return s}
- return null;
+ // Push 2.0.0 (1.15.2 fix): the matcher lives in the pure core
+ // (pipMatchSet) — display code ("ME06"), abbreviation ("DLR"),
+ // full name, and distinctive name words ("Delta Reign") all
+ // resolve to the tracked set, for every set-scoped intent.
+ return pipMatchSet(q,trackedSetList());
 }
 function pipFindCard(q){
  const numM=String(q).match(/(\d{1,3})\s*(?:\/\s*(\d{1,3}))?/);
@@ -12195,6 +12486,16 @@ function pipRespond(raw){
   let mvTxt='';
   try{const mr=moversList().rows.find(r=>Math.abs(r.pct)>=20);if(mr)mvTxt=' Movers: '+cleanDisplayName(mr.name)+' is '+(mr.pct>=0?'up ':'down ')+Math.round(Math.abs(mr.pct))+'% '+(mr.approx?('over '+mr.spanDays+' days of history'):'this week')+' — now '+money(mr.now)+'.'}catch(e){}
   return {text:'Your collection: '+money(t.v)+' across '+t.o+' items. Singles '+money(tv.tracker)+' ('+tv.trackerCount+') · sealed '+money(tv.sealed)+' · slabs '+money(tv.slab)+'.'+(top?' Biggest set: '+top.name+' at '+money(top.value)+'.':'')+call+mvTxt};
+ }
+ if(setRef&&/worth|value/.test(q)&&!/collection|binder|everything i own/.test(q)){
+  // Push 2.0.0 (1.15.2): a set-scoped worth question — the set
+  // named by code, abbreviation, or name words gets ITS numbers,
+  // never the whole collection's.
+  const pr=setProgress(setRef.catId,setRef.groupId);
+  if(pr.total==null)return {text:'I can’t value '+setRef.name+' yet — its set list hasn’t loaded. Open it in Collection once and I’ll know it by heart.'};
+  const mv=setMissingValue(setRef.catId,setRef.groupId);
+  ensureHomeSetLoad(setRef.catId,setRef.groupId,setRef.name);
+  return {text:setRef.name+' is worth '+money(pr.value)+' for the '+pr.owned+' of '+pr.total+' printings you own'+(mv!=null?(' · '+money(mv)+' at market to finish it.'):' · prices still loading for the finish-it total.')};
  }
  if(setRef&&( /how close|progress|complete|missing|need|left|finish/.test(q))){
   const pr=setProgress(setRef.catId,setRef.groupId);
@@ -12940,14 +13241,454 @@ if(!o&&e.productId!=null){const subs=(e.subTypes&&e.subTypes.length)?e.subTypes:
 // (showPanel checks panelDirty), instead of every mark paying
 // for five full renders. The storage write rides saveState's
 // signature check: an unchanged re-render writes nothing.
+// ================= Push 2.0.0 — Trade · Rip Session · Protection · Sources · Pings =================
+// Build flag: the squad edition ships the pings UI (false). A
+// public build sets this true and the Notifications card never
+// renders — no dead toggles, no worker calls.
+const PUBLIC_EDITION=false;
+const PINGS_WORKER='https://mai-pings.xxfatalflaw.workers.dev';
+let tradeMarks={};            // p2Key(productId,subType) -> {side,qty,ask,anyPrinting,name,number,setName,catId,groupId,productId,subType,market,updatedAt}
+let soldLog=[];               // {id,key,productId,subType,name,number,setName,qty,price,date,at,undo}
+let friendLists={wts:[],wtb:[]};
+let tradeView='setlist',tradeSetKey='',tradeExportKind='wts',tradeImportKind='wts';
+function tradeRowsOf(side){return Object.keys(tradeMarks).filter(k=>tradeMarks[k].side===side).map(k=>{const m=tradeMarks[k];return {key:k,name:m.name,number:m.number,setName:m.setName,qty:m.qty,ask:m.ask,market:m.market,productId:m.productId,subType:m.subType,anyPrinting:m.anyPrinting,catId:m.catId,groupId:m.groupId}}).sort((a,b)=>String(a.name).localeCompare(String(b.name))||String(a.number).localeCompare(String(b.number),undefined,{numeric:true}))}
+function tradeSetInfo(){
+ const sets=trackedSetList();
+ if(!tradeSetKey&&sets.length)tradeSetKey=String(sets[0].catId)+':'+String(sets[0].groupId);
+ return sets.find(s=>String(s.catId)+':'+String(s.groupId)===tradeSetKey)||null;
+}
+function tradeLoadSet(catId,groupId,name){
+ const key=String(catId)+':'+String(groupId);
+ const pc=productCache[key];
+ if(pc&&(pc.status==='ready'||pc.status==='loading'))return;
+ let cat=null;
+ for(const g of GAMES){const c=g.cats.find(x=>String(x.id)===String(catId));if(c){cat=c;break}}
+ if(!cat){const info=catInfo(catId);cat={id:(typeof catId==='string'&&isNaN(+catId))?catId:+catId,name:info?info.name:('Category '+catId),display:info?info.display:undefined}}
+ const grp={groupId:(typeof groupId==='string'&&isNaN(+groupId))?groupId:+groupId,name:name||''};
+ try{const pr=loadProductsFor(cat,grp);if(pr&&pr.then)pr.then(()=>{if(currentPanel==='trade')renderTrade()})}catch(e){}
+}
+function tradeSetMark(p,info,patch){
+ const k=productKey(p);
+ if(patch===null){delete tradeMarks[k];return}
+ const cur=tradeMarks[k]||{side:patch.side||'wts',qty:0,ask:0,anyPrinting:false};
+ Object.assign(cur,patch);
+ cur.name=p.name||cur.name||'';cur.number=p.number||'';cur.setName=info?info.name:'';cur.catId=info?info.catId:null;cur.groupId=info?info.groupId:null;cur.productId=p.productId;cur.subType=p.subType||'';cur.market=+p.marketPrice||0;cur.updatedAt=Date.now();
+ if(!(cur.qty>0))cur.qty=1;
+ tradeMarks[k]=cur;
+}
+function renderTrade(){
+ const body=document.getElementById('tradeBody');if(!body)return;
+ document.querySelectorAll('[data-tview]').forEach(b=>b.classList.toggle('on',b.dataset.tview===tradeView));
+ if(tradeView==='setlist')renderTradeSetList(body);
+ else if(tradeView==='have')renderTradeMarks(body,'wts');
+ else if(tradeView==='want')renderTradeMarks(body,'wtb');
+ else if(tradeView==='export')renderTradeExport(body);
+ else if(tradeView==='sold')renderTradeSold(body);
+ else if(tradeView==='match')renderTradeMatch(body);
+}
+function renderTradeSetList(body){
+ const sets=trackedSetList();
+ if(!sets.length){body.innerHTML='<div class="notice"><b>No sets tracked yet</b><p>Add a set in Collection first — then its printings land here as a markable list.</p></div>';return}
+ const info=tradeSetInfo();if(!info){body.innerHTML='';return}
+ tradeLoadSet(info.catId,info.groupId,info.name);
+ const pc=productCache[String(info.catId)+':'+String(info.groupId)];
+ const sel='<div class="field" style="max-width:420px"><label>Set</label><select id="tradeSetSel">'+sets.map(s=>'<option value="'+esc(String(s.catId)+':'+String(s.groupId))+'"'+(String(s.catId)+':'+String(s.groupId)===tradeSetKey?' selected':'')+'>'+esc(s.name+(s.abbr?' ('+s.abbr+')':''))+'</option>').join('')+'</select></div>';
+ const bulk='<div class="trade-bulk"><button type="button" class="btn small" data-bulk="wts">WTS all extras</button><button type="button" class="btn small" data-bulk="wtb">WTB all missing</button><button type="button" class="btn small danger" data-bulk="clear">Clear marks in this set</button></div>';
+ if(!pc||pc.status!=='ready'||!Array.isArray(pc.products)){body.innerHTML=sel+bulk+'<p class="trade-note">Loading this set’s card list…</p>';wireTradeSetList(body,info,[]);return}
+ const products=pc.products.filter(isNumberedPrinting);
+ const pr=setProgress(info.catId,info.groupId);
+ const rows=products.map(p=>{
+  const owned=findOwned(p);const copies=owned?copiesOf(owned):0;const extras=owned?(owned.t||0):0;
+  const ownTxt=!owned||copies===0?'Missing':(owned.c>0?('Own '+copies+(extras?' · '+extras+' extra'+(extras===1?'':'s'):'')):('Extras only · '+extras));
+  const m=tradeMarks[productKey(p)];
+  let ctrls='';
+  if(m&&m.side==='wts'){
+   const overColl=m.qty>extras;
+   ctrls='<div class="tr-controls"><span class="field"><label>Qty</label><input type="number" min="1" step="1" value="'+m.qty+'" data-mqty="'+esc(productKey(p))+'"></span><span class="field"><label>Ask $</label><input type="number" min="0" step="0.01" value="'+m.ask+'" data-mask="'+esc(productKey(p))+'"></span></div>'
+    +(overColl?'<div class="tr-warn">This is your collection copy'+(pr.total?(' — selling it drops '+esc(info.name)+' to '+(Math.max(0,pr.owned-1))+'/'+pr.total+'.'):'')+'</div>':'');
+  } else if(m&&m.side==='wtb'){
+   ctrls='<div class="tr-controls"><span class="field"><label>Want qty</label><input type="number" min="1" step="1" value="'+m.qty+'" data-mqty="'+esc(productKey(p))+'"></span><span class="field"><label>Max $ (optional)</label><input type="number" min="0" step="0.01" value="'+(m.ask>0?m.ask:'')+'" placeholder="Any" data-mask="'+esc(productKey(p))+'"></span><button type="button" class="mark-chip'+(m.anyPrinting?' on-wtb':'')+'" data-many="'+esc(productKey(p))+'" aria-pressed="'+(m.anyPrinting?'true':'false')+'">Any printing</button></div>';
+  }
+  return '<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(p.name))+(p.number?' <span style="color:var(--muted)">#'+esc(p.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(shortPrinting(p.subType||'Normal'))+' · '+money(p.marketPrice)+'</span><span class="tr-own">'+ownTxt+'</span><div class="tr-controls">'
+   +'<button type="button" class="mark-chip'+(m&&m.side==='wts'?' on-wts':'')+'" data-mark="wts" data-mk="'+esc(productKey(p))+'" aria-pressed="'+(m&&m.side==='wts'?'true':'false')+'"'+(copies===0?' disabled title="Nothing to sell — you don’t own this printing"':'')+'>WTS</button>'
+   +'<button type="button" class="mark-chip'+(m&&m.side==='wtb'?' on-wtb':'')+'" data-mark="wtb" data-mk="'+esc(productKey(p))+'" aria-pressed="'+(m&&m.side==='wtb'?'true':'false')+'">WTB</button></div>'
+   +ctrls+'</div></div>';
+ }).join('');
+ body.innerHTML=sel+bulk+'<div class="trade-list">'+rows+'</div><p class="trade-note">Marks live here in Trade — they never change your collection counts. Only a logged sale moves a count, extras first.</p>';
+ wireTradeSetList(body,info,products);
+}
+function wireTradeSetList(body,info,products){
+ const sel=body.querySelector('#tradeSetSel');
+ if(sel)sel.onchange=()=>{tradeSetKey=sel.value;renderTrade()};
+ const byKey={};products.forEach(p=>{byKey[productKey(p)]=p});
+ body.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{
+  const p=byKey[b.dataset.mk];if(!p)return;
+  const side=b.dataset.mark;const cur=tradeMarks[b.dataset.mk];
+  if(cur&&cur.side===side){tradeSetMark(p,info,null)}
+  else if(side==='wts'){const owned=findOwned(p);const d=p2WtsDefault(owned);tradeSetMark(p,info,{side:'wts',qty:Math.max(1,d.qty),ask:+p.marketPrice||0})}
+  else{tradeSetMark(p,info,{side:'wtb',qty:1,ask:0,anyPrinting:false})}
+  saveState();renderTrade();
+ });
+ body.querySelectorAll('[data-mqty]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mqty];if(m){m.qty=Math.max(1,Math.floor(+inp.value||1));m.updatedAt=Date.now();saveState();renderTrade()}});
+ body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState();renderTrade()}});
+ body.querySelectorAll('[data-many]').forEach(b=>b.onclick=()=>{const m=tradeMarks[b.dataset.many];if(m){m.anyPrinting=!m.anyPrinting;m.updatedAt=Date.now();saveState();renderTrade()}});
+ body.querySelectorAll('[data-bulk]').forEach(b=>b.onclick=()=>{
+  const mode=b.dataset.bulk;let n=0;
+  if(mode==='clear'){Object.keys(tradeMarks).forEach(k=>{const m=tradeMarks[k];if(String(m.catId)===String(info.catId)&&String(m.groupId)===String(info.groupId)){delete tradeMarks[k];n++}});toast(n?'Cleared '+n+' mark'+(n===1?'':'s')+' in this set.':'No marks in this set to clear.')}
+  else if(mode==='wts'){products.forEach(p=>{const o=findOwned(p);if(o&&(o.t||0)>0){tradeSetMark(p,info,{side:'wts',qty:o.t,ask:+p.marketPrice||0});n++}});toast(n?('Marked '+n+' printing'+(n===1?'':'s')+' WTS at their extras counts.'): 'No extras in this set to mark.')}
+  else{products.forEach(p=>{const o=findOwned(p);if(!o||copiesOf(o)===0){tradeSetMark(p,info,{side:'wtb',qty:1,ask:0,anyPrinting:false});n++}});toast(n?('Marked '+n+' missing printing'+(n===1?'':'s')+' WTB.'): 'Nothing missing in this set.')}
+  saveState();renderTrade();
+ });
+}
+function renderTradeMarks(body,side){
+ const rows=tradeRowsOf(side);
+ if(!rows.length){body.innerHTML='<div class="notice"><b>'+(side==='wts'?'Nothing marked WTS yet':'Nothing marked WTB yet')+'</b><p>'+(side==='wts'?'Open the Set list, pick a set, and tap WTS on the printings you’d sell.':'Open the Set list, pick a set, and tap WTB on the printings you’re hunting.')+'</p></div>';return}
+ body.innerHTML='<div class="trade-list">'+rows.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span style="color:var(--muted)">#'+esc(r.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(r.setName||'')+(r.subType?' · '+esc(shortPrinting(r.subType)):'')+' · market '+money(r.market)+(r.anyPrinting?' · any printing':'')+'</span><div class="tr-controls"><span class="field"><label>Qty</label><input type="number" min="1" step="1" value="'+r.qty+'" data-mqty="'+esc(r.key)+'"></span><span class="field"><label>'+(side==='wts'?'Ask $':'Max $')+'</label><input type="number" min="0" step="0.01" value="'+(r.ask>0?r.ask:'')+'" '+(side==='wtb'?'placeholder="Any" ':'')+'data-mask="'+esc(r.key)+'"></span>'
+  +(side==='wts'?'<button type="button" class="btn small primary" data-sold="'+esc(r.key)+'">Mark sold</button>':'<button type="button" class="mark-chip'+(r.anyPrinting?' on-wtb':'')+'" data-many="'+esc(r.key)+'" aria-pressed="'+(r.anyPrinting?'true':'false')+'">Any printing</button>')
+  +'<button type="button" class="btn small danger" data-unmark="'+esc(r.key)+'">Remove</button></div></div></div>').join('')+'</div>';
+ body.querySelectorAll('[data-mqty]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mqty];if(m){m.qty=Math.max(1,Math.floor(+inp.value||1));m.updatedAt=Date.now();saveState();renderTrade()}});
+ body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState()}});
+ body.querySelectorAll('[data-many]').forEach(b=>b.onclick=()=>{const m=tradeMarks[b.dataset.many];if(m){m.anyPrinting=!m.anyPrinting;saveState();renderTrade()}});
+ body.querySelectorAll('[data-unmark]').forEach(b=>b.onclick=()=>{delete tradeMarks[b.dataset.unmark];saveState();renderTrade();toast('Mark removed.')});
+ body.querySelectorAll('[data-sold]').forEach(b=>b.onclick=()=>openSoldDialog(b.dataset.sold));
+}
+function renderTradeExport(body){
+ const rows=tradeRowsOf(tradeExportKind);
+ const txt=p2ExportText(rows,tradeExportKind);
+ body.innerHTML='<div class="trade-views" role="group" aria-label="Export list"><button type="button" class="chip'+(tradeExportKind==='wts'?' on':'')+'" data-ekind="wts">Have · WTS</button><button type="button" class="chip'+(tradeExportKind==='wtb'?' on':'')+'" data-ekind="wtb">Want · WTB</button></div>'
+  +(rows.length?('<div class="trade-list" style="margin-bottom:10px">'+rows.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span style="color:var(--muted)">#'+esc(r.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(r.setName||'')+' · qty '+r.qty+' · market '+money(r.market)+'</span></div><span class="field" style="flex:0 1 92px;min-width:64px"><label style="font-size:11px;color:var(--muted);font-weight:700;display:block">'+(tradeExportKind==='wts'?'Ask $':'Max $')+'</label><input type="number" min="0" step="0.01" value="'+(r.ask>0?r.ask:'')+'" data-mask="'+esc(r.key)+'" style="width:100%;min-width:0"></span></div>').join('')+'</div>'):'<div class="notice"><b>Nothing to export yet</b><p>Mark printings '+(tradeExportKind==='wts'?'WTS':'WTB')+' in the Set list first.</p></div>')
+  +'<div class="field"><label>Copyable list</label><textarea class="trade-io" id="exportText" readonly>'+esc(txt)+'</textarea></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="exportCopy">Copy list</button><button type="button" class="btn" id="exportCsv">Download CSV</button></div><p class="trade-note">Ask defaults to market — edit any line above and the list updates. Send the list wherever you talk; a friend pastes it into their Match view.</p>';
+ body.querySelectorAll('[data-ekind]').forEach(b=>b.onclick=()=>{tradeExportKind=b.dataset.ekind;renderTrade()});
+ body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState();renderTrade()}});
+ const cp=body.querySelector('#exportCopy');if(cp)cp.onclick=()=>tradeCopy(p2ExportText(tradeRowsOf(tradeExportKind),tradeExportKind),'List copied — paste it wherever you talk.');
+ const cv=body.querySelector('#exportCsv');if(cv)cv.onclick=()=>{download('mai-collector-'+tradeExportKind+'.csv',p2ExportCSV(tradeRowsOf(tradeExportKind)),'text/csv');toast('CSV downloaded.')};
+}
+function tradeCopy(text,okMsg){
+ const done=()=>toast(okMsg||'Copied.');
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>{fallbackCopy(text);done()})}
+ else{fallbackCopy(text);done()}
+}
+// ---------- Sold ----------
+let soldKey=null;
+function openSoldDialog(key){
+ const m=tradeMarks[key];if(!m)return;
+ soldKey=key;
+ const owned=findOwned({productId:m.productId,subType:m.subType||''});
+ const extras=owned?(owned.t||0):0;
+ document.getElementById('soldMsg').textContent='Sold '+(m.name||'this card')+(m.number?' #'+m.number:'')+'? The count comes off your extras first'+(extras?' ('+extras+' extra'+(extras===1?'':'s')+' on hand)':'')+'.';
+ document.getElementById('soldPrice').value=m.ask>0?m.ask:(m.market||0);
+ document.getElementById('soldQty').value=m.qty||1;
+ document.getElementById('soldDate').value=new Date().toISOString().slice(0,10);
+ soldWarnSync();
+ document.getElementById('soldDialog').showModal();
+}
+function soldWarnSync(){
+ const m=soldKey?tradeMarks[soldKey]:null;const w=document.getElementById('soldWarn');if(!m||!w)return;
+ const owned=findOwned({productId:m.productId,subType:m.subType||''});
+ const qty=Math.max(1,Math.floor(+document.getElementById('soldQty').value||1));
+ const extras=owned?(owned.t||0):0;
+ if(qty>extras){w.hidden=false;w.textContent='This takes your collection copy — the sale drops this printing out of your collection. You’ll be asked to confirm.'}
+ else w.hidden=true;
+}
+function doSold(){
+ const m=soldKey?tradeMarks[soldKey]:null;if(!m)return;
+ const price=Math.max(0,+document.getElementById('soldPrice').value||0);
+ const qty=Math.max(1,Math.floor(+document.getElementById('soldQty').value||1));
+ const date=document.getElementById('soldDate').value||new Date().toISOString().slice(0,10);
+ const owned=findOwned({productId:m.productId,subType:m.subType||''});
+ const counts=owned?{c:owned.c||0,t:owned.t||0}:{c:0,t:0};
+ const res=p2ApplySold(counts,qty);
+ const dlg=document.getElementById('soldDialog');if(dlg.open)dlg.close();
+ if(!res.ok){toast(res.error==='not-enough'?'You don’t have that many copies to sell.':'Nothing to sell.');return}
+ const finish=()=>{
+  const undo={c:counts.c,t:counts.t,mark:JSON.parse(JSON.stringify(m)),itemId:owned?owned.id:null};
+  if(owned){owned.c=res.c;owned.t=res.t}
+  m.qty-=qty;
+  if(m.qty<=0)delete tradeMarks[soldKey];else m.updatedAt=Date.now();
+  soldLog.unshift({id:itemSeq++,key:soldKey,productId:m.productId,subType:m.subType||'',name:m.name,number:m.number,setName:m.setName,qty:qty,price:price,date:date,at:Date.now(),undo:undo});
+  soldKey=null;saveState();renderAll();renderTrade();
+  toast('Sold logged — '+qty+' × '+cleanDisplayName(m.name)+' at '+money(price)+'. Undo lives in the Sold view.');
+ };
+ if(res.needsCollectionCopy){
+  confirmAction('This sale takes your collection copy of '+cleanDisplayName(m.name)+'. Extras go first; the collection copy is the last one out. Sell it?',finish,'Sell the collection copy?','Sell it');
+ } else finish();
+}
+function undoSold(id){
+ const ix=soldLog.findIndex(x=>x.id===id);if(ix<0)return;
+ const e=soldLog[ix];const u=e.undo;
+ if(u){
+  let it=items.find(i=>i.id===u.itemId)||findOwned({productId:e.productId,subType:e.subType||''});
+  if(it){it.c=u.c;it.t=u.t}
+  else if(u.mark){items.push({id:itemSeq++,name:e.name,kind:'single',sub:'',price:u.mark.market||0,c:u.c,t:u.t,catId:u.mark.catId,productId:e.productId,subType:e.subType||'',groupId:u.mark.groupId})}
+  if(u.mark)tradeMarks[e.key]=u.mark;
+ }
+ soldLog.splice(ix,1);
+ saveState();renderAll();renderTrade();
+ toast('Sale undone — counts and mark restored.');
+}
+function renderTradeSold(body){
+ if(!soldLog.length){body.innerHTML='<div class="notice"><b>No sales logged yet</b><p>Mark a printing sold from the Have list and it lands here — extras decrement, and every sale carries an Undo.</p></div>';return}
+ body.innerHTML='<div class="trade-list">'+soldLog.map(e=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(e.name))+(e.number?' <span style="color:var(--muted)">#'+esc(e.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(e.setName||'')+' · sold '+esc(e.date||'')+'</span><span class="tr-own">'+e.qty+' × '+money(e.price)+' = '+money(e.qty*e.price)+'</span></div><button type="button" class="btn small" data-soldundo="'+e.id+'">Undo</button></div>').join('')+'</div>';
+ body.querySelectorAll('[data-soldundo]').forEach(b=>b.onclick=()=>undoSold(+b.dataset.soldundo));
+}
+// ---------- Match a friend ----------
+function renderTradeMatch(body){
+ const myWTS=tradeRowsOf('wts'),myWTB=tradeRowsOf('wtb');
+ const rep=p2MatchReport(myWTS,myWTB,friendLists.wts,friendLists.wtb);
+ const dirHTML=(title,dir,emptyTxt)=>'<div class="match-dir">'+title+'</div>'+(dir.rows.length?('<div class="trade-list">'+dir.rows.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span style="color:var(--muted)">#'+esc(r.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(r.setName||'')+' · qty '+r.qty+'</span></div><span class="tr-own">'+money(r.price)+'</span></div>').join('')+'</div><p class="trade-note"><b>Total: '+money(dir.total)+'</b></p>'):'<p class="trade-note">'+emptyTxt+'</p>');
+ const msgLines=['Hi! mAI collector matched our lists:'];
+ if(rep.theyHaveIWant.rows.length){msgLines.push('','You have that I want:');rep.theyHaveIWant.rows.forEach(r=>msgLines.push('- '+r.name+(r.number?' #'+r.number:'')+' — '+money(r.price)+' × '+r.qty));msgLines.push('Total: '+money(rep.theyHaveIWant.total))}
+ if(rep.iHaveTheyWant.rows.length){msgLines.push('','I have that you want:');rep.iHaveTheyWant.rows.forEach(r=>msgLines.push('- '+r.name+(r.number?' #'+r.number:'')+' — '+money(r.price)+' × '+r.qty));msgLines.push('Total: '+money(rep.iHaveTheyWant.total))}
+ const hasMatch=rep.theyHaveIWant.rows.length>0||rep.iHaveTheyWant.rows.length>0;
+ body.innerHTML='<p class="trade-note" style="margin-top:0">Paste a friend’s exported list (text or CSV from their Export view). Matching happens on this device — no accounts, no sending. You copy the message and send it wherever you two talk.</p>'
+  +'<div class="trade-views" role="group" aria-label="Friend list kind"><button type="button" class="chip'+(tradeImportKind==='wts'?' on':'')+'" data-ikind="wts">Their Have · WTS</button><button type="button" class="chip'+(tradeImportKind==='wtb'?' on':'')+'" data-ikind="wtb">Their Want · WTB</button></div>'
+  +'<div class="field"><label>Their '+(tradeImportKind==='wts'?'Have (WTS)':'Want (WTB)')+' list</label><textarea class="trade-io" id="friendPaste" placeholder="Paste their exported list here…"></textarea></div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="friendImport">Import list</button>'+(friendLists[tradeImportKind].length?'<button type="button" class="btn danger" id="friendClear">Clear their '+(tradeImportKind==='wts'?'Have':'Want')+' list ('+friendLists[tradeImportKind].length+')</button>':'')+'</div>'
+  +'<p class="trade-note">On file: their Have '+friendLists.wts.length+' rows · their Want '+friendLists.wtb.length+' rows · your WTS '+myWTS.length+' · your WTB '+myWTB.length+'.</p>'
+  +dirHTML('They have · you want',rep.theyHaveIWant,'No overlap yet — their Have list against your WTB marks.')
+  +dirHTML('You have · they want',rep.iHaveTheyWant,'No overlap yet — your WTS marks against their Want list.')
+  +(hasMatch?('<div class="field" style="margin-top:14px"><label>Match message — copy and send it your way</label><textarea class="trade-io" id="matchMsg" readonly>'+esc(msgLines.join('\n'))+'</textarea></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="matchCopy">Copy match message</button>'+(PUBLIC_EDITION?'':'<button type="button" class="btn" id="matchPing">Ping my squad</button>')+'</div>'):'');
+ body.querySelectorAll('[data-ikind]').forEach(b=>b.onclick=()=>{tradeImportKind=b.dataset.ikind;renderTrade()});
+ const imp=body.querySelector('#friendImport');if(imp)imp.onclick=()=>{
+  const ta=body.querySelector('#friendPaste');const rows=p2ParseFriendList(ta?ta.value:'');
+  if(!rows.length){toast('Nothing readable in that paste — use a list from the Export view.');return}
+  friendLists[tradeImportKind]=rows;saveState();renderTrade();
+  toast('Imported '+rows.length+' rows from their '+(tradeImportKind==='wts'?'Have':'Want')+' list.');
+ };
+ const clr=body.querySelector('#friendClear');if(clr)clr.onclick=()=>{friendLists[tradeImportKind]=[];saveState();renderTrade();toast('Cleared.')};
+ const mc=body.querySelector('#matchCopy');if(mc)mc.onclick=()=>tradeCopy(msgLines.join('\n'),'Match message copied.');
+ const mp=body.querySelector('#matchPing');if(mp)mp.onclick=()=>pingsPostMatch(msgLines.join(' '));
+}
+// ================= Push 2.0.0 — Rip Session + Random Rip =================
+let ripSetupOpen=false,ripPlan={},ripSession=null;
+function ripShelfItems(){return items.filter(i=>i.kind==='sealed'&&(i.c||0)>0&&!/code card/i.test(i.name||''))}
+function renderRipBox(){
+ const box=document.getElementById('ripBox');if(!box)return;
+ if(ripSession&&ripSession.done){
+  const s=ripSession;
+  box.innerHTML='<div class="hero-card" style="margin-bottom:12px"><h3 style="margin-top:0">Rip session — done</h3>'
+   +'<p class="prot-rule">Packs ripped: <b>'+s.ripped+'</b> · Pulls filed: <b>'+s.filed+'</b> ('+s.newCount+' new · '+s.extraCount+' extras)</p>'
+   +'<p class="prot-rule">Pull value: <b>'+money(s.value)+'</b>'+(s.best?(' · Best pull: <b>'+esc(cleanDisplayName(s.best.name))+'</b> at '+money(s.best.price)):'')+'</p>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="ripAgainBtn">Start another session</button><button type="button" class="btn" id="ripDismissBtn">Dismiss</button></div></div>';
+  const a=box.querySelector('#ripAgainBtn');if(a)a.onclick=()=>{ripSession=null;ripPlan={};ripSetupOpen=true;renderRipBox();renderRipStrip()};
+  const d=box.querySelector('#ripDismissBtn');if(d)d.onclick=()=>{ripSession=null;renderRipBox();renderRipStrip()};
+  return;
+ }
+ if(ripSession){
+  const s=ripSession;const total=s.plan.reduce((n,p)=>n+p.qty,0);const next=s.plan.find(p=>p.left>0);
+  box.innerHTML='<div class="hero-card" style="margin-bottom:12px"><h3 style="margin-top:0">Rip session</h3>'
+   +'<p class="prot-rule">Ripped <b>'+s.ripped+'</b> of '+total+' · Pulls filed: <b>'+s.filed+'</b> ('+s.newCount+' new · '+s.extraCount+' extras) · Value so far: <b>'+money(s.value)+'</b>'+(s.best?(' · Best pull: <b>'+esc(cleanDisplayName(s.best.name))+'</b> at '+money(s.best.price)):'')+'</p>'
+   +(next?'<p class="prot-rule">Next up: <b>'+esc(cleanDisplayName(next.name))+'</b> · '+next.left+' left in the plan</p>':'<p class="prot-rule">That’s every pack in the plan — finish up for the summary.</p>')
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+(next?'<button type="button" class="btn primary" id="ripOneBtn">Rip one — open the scanner</button>':'')+'<button type="button" class="btn" id="ripFinishBtn">Finish session</button></div></div>';
+  const one=box.querySelector('#ripOneBtn');if(one)one.onclick=()=>ripSessionRipOne();
+  const fin=box.querySelector('#ripFinishBtn');if(fin)fin.onclick=()=>ripSessionFinish();
+  return;
+ }
+ if(ripSetupOpen){
+  const shelf=ripShelfItems();
+  if(!shelf.length){box.innerHTML='<div class="notice" style="margin-bottom:12px"><b>Nothing sealed to rip</b><p>Add sealed product to the shelf first — then pick what to rip.</p></div>';return}
+  const total=Object.keys(ripPlan).reduce((n,k)=>n+(ripPlan[k]||0),0);
+  box.innerHTML='<div class="hero-card" style="margin-bottom:12px"><h3 style="margin-top:0">Rip session — pick what to rip</h3><div style="display:grid;gap:6px">'
+   +shelf.map(it=>{const q=ripPlan[it.id]||0;return '<div class="rip-plan-row"><div class="rp-main"><div class="rp-name">'+esc(cleanDisplayName(it.name))+'</div><div class="rp-meta">On the shelf: ×'+(it.c||0)+' · '+money(it.price||0)+' each</div></div><span class="qtyctrl"><button type="button" data-rp="'+it.id+':-1" aria-label="One less">−</button><strong>'+q+'</strong><button type="button" data-rp="'+it.id+':1" aria-label="One more">+</button></span></div>'}).join('')
+   +'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="ripStartBtn"'+(total?'':' disabled')+'>Start session · '+total+' pack'+(total===1?'':'s')+'</button><button type="button" class="btn" id="ripSetupCancel">Cancel</button></div></div>';
+  box.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const parts=b.dataset.rp.split(':');const it=items.find(i=>i.id===+parts[0]);if(!it)return;ripPlan[it.id]=Math.min(it.c||0,Math.max(0,(ripPlan[it.id]||0)+(+parts[1])));renderRipBox()});
+  const st=box.querySelector('#ripStartBtn');if(st)st.onclick=()=>{
+   const plan=[];Object.keys(ripPlan).forEach(k=>{const q=ripPlan[k]||0;if(q>0){const it=items.find(i=>i.id===+k);if(it)plan.push({itemId:it.id,name:it.name,qty:q,left:q})}});
+   if(!plan.length)return;
+   ripSession={plan:plan,ripped:0,filed:0,newCount:0,extraCount:0,value:0,best:null,done:false};
+   ripSetupOpen=false;renderRipBox();renderRipStrip();
+   toast('Rip session started — '+plan.reduce((n,p)=>n+p.qty,0)+' packs in the plan.');
+  };
+  const cc=box.querySelector('#ripSetupCancel');if(cc)cc.onclick=()=>{ripSetupOpen=false;ripPlan={};renderRipBox()};
+  return;
+ }
+ box.innerHTML='';
+}
+function ripSessionRipOne(){
+ const s=ripSession;if(!s||s.done)return;
+ const next=s.plan.find(p=>p.left>0);if(!next)return;
+ const it=items.find(i=>i.id===next.itemId);
+ if(!it){next.left=0;renderRipBox();toast('That one’s gone from the shelf — skipped in the plan.');return}
+ it.c=Math.max(0,(it.c||0)-1);capSealedTrade(it);
+ if(it.c<=0)items=items.filter(i=>i.id!==it.id);
+ next.left--;s.ripped++;
+ saveState();renderAll();renderRipBox();renderRipStrip();
+ navigateTo('scan');
+ setTimeout(()=>toast('Ripped one '+cleanDisplayName(next.name)+' — file what you pull; the session counts it.'),350);
+}
+function ripSessionFinish(){
+ const s=ripSession;if(!s)return;
+ s.done=true;
+ try{const pr=pipMem.profile;pr.ripStats.sessions++;pr.ripStats.filed+=s.filed;pr.ripStats.value=Math.round((pr.ripStats.value+s.value)*100)/100;if(s.best&&(!pr.ripStats.bestPull||s.best.price>pr.ripStats.bestPull.price))pr.ripStats.bestPull={name:s.best.name,price:s.best.price}}catch(e){}
+ saveState();renderRipBox();renderRipStrip();
+}
+function ripNotePull(card){
+ const s=ripSession;if(!s||s.done||!card)return;
+ const owned=card.productId!=null?findOwned({productId:card.productId,subType:card.subType||'',number:card.number||''}):null;
+ const copies=owned?copiesOf(owned):1;
+ const price=(+card.price||0)>0?+card.price:pipPriceFor({productId:card.productId,subType:card.subType||'',price:0});
+ p2RipAddPull(s,{name:card.name||'',price:price},copies);
+ saveState();renderRipStrip();
+ if(currentPanel==='sealed')renderRipBox();
+}
+function renderRipStrip(){
+ const strip=document.getElementById('ripStrip'),txt=document.getElementById('ripStripTxt');if(!strip||!txt)return;
+ const s=ripSession;
+ if(!s||s.done){strip.hidden=true;return}
+ const total=s.plan.reduce((n,p)=>n+p.qty,0);
+ strip.hidden=false;
+ txt.textContent='Rip session: '+s.ripped+' of '+total+' packs ripped · '+s.filed+' pulls filed · '+money(s.value)+(s.best?(' · best pull '+cleanDisplayName(s.best.name)+' '+money(s.best.price)):'');
+}
+// Random Rip: cycle the shelf with a decelerating roll, or pick
+// instantly under prefers-reduced-motion.
+let rrTimer=null,rrPick=null;
+function openRandomRip(){
+ const shelf=ripShelfItems();
+ if(!shelf.length){toast('Nothing sealed on the shelf to pick from.');return}
+ const dlg=document.getElementById('randomRipDialog');if(!dlg)return;
+ const nameEl=document.getElementById('randomRipName'),go=document.getElementById('randomRipGo'),again=document.getElementById('randomRipAgain');
+ rrPick=null;go.disabled=true;again.disabled=true;
+ if(!dlg.open)dlg.showModal();
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const land=()=>{rrPick=shelf[p2RandomIndex(shelf.length,Math.random())];if(nameEl)nameEl.textContent=cleanDisplayName(rrPick.name);go.disabled=false;again.disabled=false};
+ if(reduced){land();return}
+ let delay=60,elapsed=0;const totalMs=1500;
+ const tick=()=>{
+  if(!dlg.open)return;
+  const it=shelf[p2RandomIndex(shelf.length,Math.random())];
+  if(nameEl)nameEl.textContent=cleanDisplayName(it.name);
+  elapsed+=delay;
+  if(elapsed>=totalMs){land();return}
+  delay=Math.min(380,delay*1.28);
+  rrTimer=setTimeout(tick,delay);
+ };
+ tick();
+}
+function closeRandomRip(){if(rrTimer){clearTimeout(rrTimer);rrTimer=null}const dlg=document.getElementById('randomRipDialog');if(dlg&&dlg.open)dlg.close()}
+// ================= Push 2.0.0 — Protection guide + sleeved flag =================
+function renderProtection(){
+ const lad=document.getElementById('protectionLadder');if(!lad)return;
+ const g=gradeSettings();
+ lad.innerHTML='<p class="prot-rule" style="margin-top:10px"><b>Grading ladder (your Settings numbers):</b> all-in cost is raw + '+money(g.fee)+' fee + '+money(g.ship)+' shipping — that’s the break-even. A 10 ≈ ×'+g.r10+' raw · a 9 ≈ ×'+g.r9+' raw (est.). Rungs show at '+money(g.floor)+'+ raw; below that, sleeve and keep it raw.</p>';
+ renderSources();
+ const box=document.getElementById('sleeveNowList');if(!box)return;
+ const rows=[];
+ items.forEach(it=>{
+  if(it.kind==='sealed'||it.productId==null)return;
+  const copies=copiesOf(it);if(copies<=0)return;
+  const pc=productCache[String(it.catId)+':'+String(it.groupId)];
+  const prod=pc&&pc.status==='ready'&&Array.isArray(pc.products)?pc.products.find(x=>String(x.productId)===String(it.productId)&&String(x.subType||'')===String(it.subType||'')):null;
+  const price=prod?(+prod.marketPrice||0):(+it.price||0);
+  const ref=prod||{marketPrice:price,subType:it.subType||'',rarity:''};
+  rows.push({key:printingKeyOf(it.productId,it.subType),name:it.name,number:'',price:price,foil:isFoilPrinting(ref),hit:isHitCard(ref),sleeved:!!it.sleeved,copies:copies,itemId:it.id,subType:it.subType||''});
+ });
+ const list=p2SleeveNow(rows);
+ if(!list.length){box.innerHTML='<p style="color:var(--muted);margin:0">Nothing waiting — every owned hit at $2+ is sleeved, or the binder has no hits yet. Open a card’s close-up and tap “Sleeved ✓” as you go.</p>';return}
+ box.innerHTML='<div class="trade-list">'+list.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+'</span><span class="tr-meta">'+money(r.price)+(r.foil?' · foil':'')+(r.hit&&r.price<2?' · hit':'')+(r.subType?' · '+esc(shortPrinting(r.subType)):'')+'</span></div><button type="button" class="btn small primary" data-sleevenow="'+r.itemId+'">Sleeved ✓</button></div>').join('')+'</div>';
+ box.querySelectorAll('[data-sleevenow]').forEach(b=>b.onclick=()=>{const it=items.find(i=>i.id===+b.dataset.sleevenow);if(it){it.sleeved=true;saveState();renderProtection();toast('Marked sleeved.')}});
+}
+// ================= Push 2.0.0 — Free alert sources =================
+const SOURCE_ROWS_REC=[
+ {name:'Pokemon Restocks and Alerts',url:'https://discord.gg/pkmnalerts',sub:'Free · big free restock server with state channels'},
+ {name:'PokePings',url:'https://discord.gg/pokemonrestocks',sub:'Free tier · Premium exists for instant alerts — a paid tier is a personal subscription'},
+ {name:'PKMNTCGDeals',url:'https://discord.com/servers/pkmntcgdeals-752692218245939223',sub:'Free · deals at or below MSRP and restock chatter'}
+];
+const SOURCE_ROWS_FULL=[
+ {name:'Pokemon Restocks and Alerts',url:'https://discord.gg/pkmnalerts',sub:'Free · big free restock server with state channels'},
+ {name:'PokePings',url:'https://discord.gg/pokemonrestocks',sub:'Free tier · Premium exists for instant alerts — a paid tier is a personal subscription'},
+ {name:'Poke RestockR',url:'https://discord.gg/pokemon-restock-alerts',sub:'Free tier · paid tiers are personal subscriptions'},
+ {name:'CCN',url:'https://discord.gg/ccnusa',sub:'Personal use only — do not forward pings'},
+ {name:'TCG Notify',url:'https://discord.gg/tcgnotify',sub:'Personal use only — do not forward pings'}
+];
+function renderSources(){
+ const rec=document.getElementById('sourcesRec'),full=document.getElementById('sourcesFull');if(!rec||!full)return;
+ const row=r=>'<div class="src-row"><div class="src-main"><span class="src-name">'+esc(r.name)+'</span><span class="src-sub">'+esc(r.sub)+'</span></div><a href="'+esc(r.url)+'" target="_blank" rel="noopener">Join ↗</a></div>';
+ rec.innerHTML=SOURCE_ROWS_REC.map(row).join('');
+ full.innerHTML=SOURCE_ROWS_FULL.map(row).join('');
+}
+// ================= Push 2.0.0 — Squad pings (dormant-safe) =================
+const PUSH_STORE_KEY='mai-collector-push-v1';
+const PING_TOPICS=[['sightings','Sightings — squad shelf reports near you'],['matches','Matches — WTS/WTB matches from your squad'],['test','Test — fenced test pings only']];
+function pushStore(){try{return JSON.parse(localStorage.getItem(PUSH_STORE_KEY)||'{}')}catch(e){return{}}}
+function pushStoreSave(s){try{localStorage.setItem(PUSH_STORE_KEY,JSON.stringify(s))}catch(e){}}
+function pushSupported(){return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)}
+function urlB64ToUint8Array(s){const pad='='.repeat((4-s.length%4)%4);const b=(s+pad).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(b);const out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
+function renderPingsCard(){
+ const card=document.getElementById('pingsCard'),bodyEl=document.getElementById('pingsBody');if(!card||!bodyEl)return;
+ if(PUBLIC_EDITION){card.hidden=true;return}
+ card.hidden=false;
+ if(!pushSupported()){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Push needs the installed app on this device — install mAI collector, open it from your home screen, and these toggles wake up. Nothing is subscribed from a regular browser tab.</p>';return}
+ const store=pushStore();const topics=store.topics||{};
+ bodyEl.innerHTML=PING_TOPICS.map(t=>'<label class="toggle" style="margin-top:8px"><input type="checkbox" data-pingtopic="'+t[0]+'"'+(topics[t[0]]?' checked':'')+'><span><b>'+esc(t[0][0].toUpperCase()+t[0].slice(1))+'</b><small>'+esc(t[1])+'</small></span></label>').join('')
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="pingTestBtn">Send a test ping</button></div>'
+  +'<p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="pingStatus" role="status">'+(store.sub?'Subscribed on this device — toggles update your topics with the ping service.':'Not subscribed yet — turn a topic on and this device subscribes.')+'</p>';
+ bodyEl.querySelectorAll('[data-pingtopic]').forEach(cb=>cb.onchange=()=>pingSetTopic(cb.dataset.pingtopic,cb.checked));
+ const tb=bodyEl.querySelector('#pingTestBtn');if(tb)tb.onclick=()=>pingPublish('test','mAI collector test ping','Test ping — your squad pings are wired.',true);
+}
+function pingSetStatus(txt){const el=document.getElementById('pingStatus');if(el)el.textContent=txt}
+async function pingEnsureSubscription(){
+ const store=pushStore();
+ if(store.sub)return store.sub;
+ const perm=await Notification.requestPermission();
+ if(perm!=='granted'){pingSetStatus('Notifications are off for this app — allow them in your device settings, then flip a topic on again.');return null}
+ let key='';
+ try{const r=await fetch(PINGS_WORKER+'/vapid-public-key');if(r.ok)key=(await r.text()).trim()}catch(e){}
+ if(!key){pingSetStatus('Couldn’t reach the ping service — nothing changed. PiP and everything else still work.');return null}
+ try{
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8Array(key)});
+  const sj=sub.toJSON();
+  store.sub=sj;pushStoreSave(store);
+  return sj;
+ }catch(e){pingSetStatus('This device refused the subscription — nothing changed.');return null}
+}
+async function pingSetTopic(topic,on){
+ const store=pushStore();store.topics=store.topics||{};
+ if(on){
+  const sub=await pingEnsureSubscription();
+  if(!sub){renderPingsCard();return}
+  store.topics[topic]=true;pushStoreSave(store);
+  try{await fetch(PINGS_WORKER+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub,topics:Object.keys(store.topics).filter(k=>store.topics[k])})});pingSetStatus('Subscribed — '+topic+' pings are on for this device.')}catch(e){pingSetStatus('Saved on this device; the ping service didn’t answer, so it will catch up next time a topic changes.')}
+ } else {
+  delete store.topics[topic];pushStoreSave(store);
+  if(store.sub){try{await fetch(PINGS_WORKER+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:store.sub,topics:Object.keys(store.topics).filter(k=>store.topics[k])})})}catch(e){}}
+  pingSetStatus(topic+' pings are off for this device.');
+ }
+ renderPingsCard();
+}
+async function pingPublish(topic,title,bodyText,announce){
+ try{
+  const r=await fetch(PINGS_WORKER+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:topic,title:title,body:bodyText})});
+  if(announce)pingSetStatus(r.ok?'Test ping sent — watch this device.':'The ping service didn’t accept that — nothing was sent.');
+  return r.ok;
+ }catch(e){if(announce)pingSetStatus('Couldn’t reach the ping service — nothing was sent.');return false}
+}
+async function pingsPostMatch(summary){
+ const ok=await pingPublish('matches','New WTS/WTB match',summary,false);
+ toast(ok?'Ping sent to your squad’s matches topic.':'Couldn’t reach the ping service — copy the match message instead.');
+}
+// ---------- Push 2.0.0 wiring ----------
+(function(){
+ document.querySelectorAll('[data-tview]').forEach(b=>b.addEventListener('click',()=>{tradeView=b.dataset.tview;renderTrade()}));
+ const rsb=document.getElementById('ripSessionBtn');if(rsb)rsb.onclick=()=>{ripSetupOpen=true;ripPlan={};renderRipBox();const box=document.getElementById('ripBox');if(box)box.scrollIntoView({behavior:'smooth',block:'start'})};
+ const rrb=document.getElementById('randomRipBtn');if(rrb)rrb.onclick=openRandomRip;
+ const rb=document.getElementById('ripStripBack');if(rb)rb.onclick=()=>navigateTo('sealed');
+ const sc=document.getElementById('soldCancelBtn');if(sc)sc.onclick=()=>{soldKey=null;document.getElementById('soldDialog').close()};
+ const sk=document.getElementById('soldConfirmBtn');if(sk)sk.onclick=doSold;
+ const sq=document.getElementById('soldQty');if(sq)sq.onchange=soldWarnSync;
+ const rg=document.getElementById('randomRipGo');if(rg)rg.onclick=()=>{const it=rrPick;closeRandomRip();if(it)openRipDialog(it.id)};
+ const ra=document.getElementById('randomRipAgain');if(ra)ra.onclick=()=>openRandomRip();
+ const rc=document.getElementById('randomRipCancel');if(rc)rc.onclick=closeRandomRip;
+})();
 function renderVisiblePanel(){
  if(currentPanel==='tracker')renderTracker();
- else if(currentPanel==='sealed')renderSealed();
+ else if(currentPanel==='sealed'){renderSealed();renderRipBox()}
  else if(currentPanel==='slabs'){renderSlabs();renderResearch()}
  else if(currentPanel==='scan')renderScans();
  else if(currentPanel==='home')renderHomeExtras();
+ else if(currentPanel==='trade')renderTrade();
  panelDirty[currentPanel]=false;
- ['tracker','sealed','slabs','scan','home'].forEach(p=>{if(p!==currentPanel)panelDirty[p]=true});
+ ['tracker','sealed','slabs','scan','home','trade'].forEach(p=>{if(p!==currentPanel)panelDirty[p]=true});
 }
 function renderAll(){renderVisiblePanel();updateStats();saveState()}
 loadState();try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
