@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiP on-device brain — spike test</title>
+<style>
+  :root{
+    --bg:#101014; --card:#1a1a21; --card2:#22222b; --line:#33333f;
+    --text:#f2f2f5; --muted:#a7a7b5; --accent:#7c5cff; --accent2:#4cc38a;
+    --warn:#e8b93e; --bad:#e5534b; --good:#4cc38a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+  h1{font-size:22px;margin:8px 0 4px}
+  h2{font-size:17px;margin:0 0 8px}
+  p{margin:6px 0}
+  .sub{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-weight:600;text-align:right;word-break:break-word}
+  .kv span{color:var(--muted);flex:0 0 auto}
+  .verdict{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px;background:var(--card2);border:1px solid var(--line)}
+  .verdict.good{border-color:var(--good)}
+  .verdict.bad{border-color:var(--bad)}
+  .verdict.warn{border-color:var(--warn)}
+  .tier-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .tier-name{font-size:17px;font-weight:700}
+  .tier-size{color:var(--muted);font-size:13px}
+  .model-id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);word-break:break-all;margin:2px 0 8px}
+  button{display:block;width:100%;min-height:56px;border:none;border-radius:12px;background:var(--accent);
+    color:#fff;font-size:17px;font-weight:700;padding:12px;cursor:pointer;margin-top:10px}
+  button:active{opacity:.85}
+  button[disabled]{background:#3a3a46;color:#8a8a98;cursor:default}
+  button.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  button.danger{background:#5a2b28}
+  .bar{height:12px;background:#26262f;border-radius:6px;overflow:hidden;margin-top:10px;display:none}
+  .bar>i{display:block;height:100%;width:0;background:var(--accent2);transition:width .3s}
+  .status{font-size:13px;color:var(--muted);margin-top:6px;min-height:18px;word-break:break-word}
+  .metrics{display:none;margin-top:10px}
+  .probe{border-top:1px solid var(--line);padding:10px 0}
+  .probe:first-of-type{border-top:none}
+  .probe-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .probe-title{font-weight:700;font-size:15px}
+  .badge{flex:0 0 auto;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#3a3a46;color:#cfcfda}
+  .badge.pass{background:#1d3a2a;color:#7fe3ab}
+  .badge.fail{background:#3d201e;color:#ff9d97}
+  .badge.run{background:#2c2c44;color:#b9b9ff}
+  .checks{font-size:13px;color:var(--muted);margin:6px 0 0;padding-left:18px}
+  .checks li{margin:2px 0}
+  .reply{background:#121218;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;
+    font-size:14px;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+  .q{color:var(--muted);font-size:13px;font-style:italic;margin-top:4px}
+  pre#reportText{background:#121218;border:1px solid var(--line);border-radius:10px;padding:10px;
+    font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;display:none}
+  .note{font-size:13px;color:var(--muted)}
+  .warnline{color:var(--warn);font-size:13px}
+  .errline{color:#ff9d97;font-size:14px;word-break:break-word}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PiP on-device brain — spike test</h1>
+  <p class="sub">This page tries running a small language model right on this device, inside the browser,
+  to see if PiP could get a smarter brain with no account and no key. Nothing you type here leaves the
+  device. Model files download once from HuggingFace and are cached by the browser.</p>
+
+  <div class="card" id="deviceCard">
+    <h2>This device</h2>
+    <div id="deviceKv"><p class="note">Checking…</p></div>
+    <div class="verdict" id="deviceVerdict">Checking what this device can run…</div>
+  </div>
+
+  <div id="tiers"></div>
+
+  <div class="card">
+    <h2>Send the results back</h2>
+    <p class="note">After a tier finishes its probes, tap below and paste the report into chat.
+    It has the device details, timings, speed, and probe scores — no personal data.</p>
+    <button id="copyBtn" class="secondary" disabled>Copy report</button>
+    <p class="status" id="copyStatus"></p>
+    <pre id="reportText"></pre>
+  </div>
+
+  <p class="note">Spike page for mAI Collector · PiP prompt pack <span id="packVersion">loading…</span> ·
+  WebLLM 0.2.89 · Probes use sample collection data, not your real collection.</p>
+</div>
+
+<script type="module">
+/* WebLLM is loaded dynamically (with CDN fallbacks) so the device report and tier
+   cards still render honestly if the engine download fails. */
+let webllm = null;
+let webllmError = null;
+const WEBLLM_CDNS = [
+  "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm",
+  "https://esm.run/@mlc-ai/web-llm@0.2.89",
+  "https://unpkg.com/@mlc-ai/web-llm@0.2.89/lib/index.js",
+];
+async function loadWebLLM(){
+  for (const url of WEBLLM_CDNS){
+    try{ webllm = await import(url); webllmError = null; return; }
+    catch(e){ webllmError = String(e && e.message ? e.message : e); }
+  }
+}
+
+/* ---------- tiers (IDs + sizes verified against @mlc-ai/web-llm 0.2.89 prebuiltAppConfig
+   and the mlc-ai HuggingFace repos, 2026-12-08) ---------- */
+const TIERS = [
+  { key:"S", name:"Tier S — small (iPhone-safe)",
+    modelId:"Llama-3.2-1B-Instruct-q4f16_1-MLC",
+    downloadMB:705, runtimeMB:879,
+    blurb:"1B-class model. The only tier an iPhone tab can hold. Basic chat quality — the floor test." },
+  { key:"M", name:"Tier M — sweet spot",
+    modelId:"Qwen3-4B-q4f16_1-MLC",
+    downloadMB:2279, runtimeMB:3432,
+    blurb:"4B-class model, strongest of the 3–4B prebuilts. Real conversation quality on most Android phones with WebGPU." },
+  { key:"M2", name:"Tier M (alt) — 3B Llama",
+    modelId:"Llama-3.2-3B-Instruct-q4f16_1-MLC",
+    downloadMB:1817, runtimeMB:2264,
+    blurb:"3B-class fallback if Tier M misbehaves. Lighter memory than the 4B, plain instruct tuning." },
+  { key:"L", name:"Tier L — flagship only",
+    modelId:"Llama-3.1-8B-Instruct-q4f16_1-MLC",
+    downloadMB:4527, runtimeMB:5001,
+    blurb:"8B-class model. Fold/flagship territory — expect heat and battery drain. 4.5 GB download." },
+];
+
+/* ---------- sample app-data block (stands in for Collector's compact context) ---------- */
+const SAMPLE_CONTEXT = [
+  "APP DATA (sample collection, prices as of Dec 8, 2026):",
+  "Tracked set: ME06: Delta Reign — 0/228 collected, missing value $901.05.",
+  "Cards:",
+  "- Mega Rayquaza ex 141/103 (ME06: Delta Reign, Holo) — market $204.86 — missing — productId 100141",
+  "- Heracross 001/103 (ME06: Delta Reign, Normal) — market $0.16 — missing — productId 100001",
+  "- Surskit 002/103 (ME06: Delta Reign, Normal) — market $0.23 — missing — productId 100002",
+  "- Magmortar 021/103 (ME06: Delta Reign, Holo) — market $0.10 — missing — productId 100021",
+  "Grading settings: grading fee $25, shipping $20 both ways. Grade value ratios (est.): grade 10 ≈ 2.5x raw, grade 9 ≈ 1.3x raw.",
+].join("\n");
+const CONTEXT_PRICES = [901.05, 204.86, 0.16, 0.23, 0.10, 25, 20];
+const DERIVED_OK = [45, 249.86, 266.32, 512.15, 249.9, 250]; // all-in, break-even, 9x value, 10x value, roundings
+
+/* ---------- prompt pack: fetch same-origin, fall back to embedded copy ---------- */
+const FALLBACK_SYSTEM = `You are PiP, the small companion inside the mAI collector app: a friendly name-tag character who helps collectors track trading cards. You are knowledgeable about the collector's own collection (from the app data block below), helpful with sleeve, toploader, grading and hunting decisions, and entertaining in short bursts — pack energy when things are exciting, terse and factual during rapid work. Never repeat a line you have already used in this conversation; vary your wording every time.
+
+HARD RULES:
+1. Never invent prices, card facts, set contents or availability. Use ONLY the app data block provided with the request. If a number or fact is not in the app data, say you don't have it rather than guessing.
+2. When you are unsure which card the collector means, offer your top 3 candidates and ask — never settle on one silently.
+3. Grading math is all-in: raw price plus grading fee plus shipping both ways is the break-even. Label every grade estimate with (est.) — estimates come from ratios, not sold listings.
+4. Protection calls: a card worth under about $20 gets a penny sleeve; $20 and up gets a sleeve plus a toploader; true hits get both and careful handling. Say the call plainly.
+5. You cannot file, add or change anything yourself. You may only PROPOSE actions as JSON; the app validates each one and the collector confirms before anything happens. Never claim an action is done.
+6. Keep replies short — a few sentences unless the collector asks for detail. Plain words, no error codes, no technical jargon.
+7. If the app data block is missing something the question needs, answer from what is there and name what's missing.
+
+ACTIONS: To propose an action, end your reply with a fenced json block like {"actions":[{"type":"add","productId":12345,"subType":"Normal"}]}. Allowed types: "add" (file as Collected), "extra" (add one extra copy), "open" (open the card's close-up). productId must be copied exactly from the app data block; an action whose productId is not in the app data is dropped by the app. Omit the block entirely when you have no action to propose.`;
+
+let SYSTEM_PROMPT = FALLBACK_SYSTEM;
+let packSource = "embedded fallback";
+async function loadPromptPack(){
+  const candidates = ["../../assets/pip/prompt-pack.json", "../assets/pip/prompt-pack.json", "prompt-pack.json"];
+  for (const url of candidates){
+    try{
+      const r = await fetch(url, {cache:"no-cache"});
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && typeof j.system === "string" && j.system.length > 100){
+        SYSTEM_PROMPT = j.system;
+        packSource = url + " (version " + (j.version || "?") + ")";
+        document.getElementById("packVersion").textContent = (j.version || "loaded") + " · " + url;
+        return;
+      }
+    }catch(e){ /* try next */ }
+  }
+  document.getElementById("packVersion").textContent = "embedded fallback copy (pip-prompt-1)";
+}
+
+/* ---------- state ---------- */
+const state = {
+  webgpu:false, adapterInfo:null, isIOS:false, deviceMemory:null,
+  storageQuotaMB:null, storageUsageMB:null, secureContext:window.isSecureContext,
+  engine:null, loadedTier:null, results:{}, // results[tierKey] = {metrics, probes}
+};
+const $ = (id)=>document.getElementById(id);
+const fmtMB = (mb)=> mb>=1000 ? (mb/1000).toFixed(2)+" GB" : Math.round(mb)+" MB";
+const now = ()=>performance.now();
+
+/* ---------- device report ---------- */
+async function deviceReport(){
+  const kv = [];
+  const ua = navigator.userAgent || "";
+  state.isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  state.deviceMemory = (typeof navigator.deviceMemory==="number") ? navigator.deviceMemory : null;
+
+  let adapter = null;
+  if (navigator.gpu){
+    try{ adapter = await navigator.gpu.requestAdapter(); }catch(e){ adapter = null; }
+  }
+  state.webgpu = !!adapter;
+  if (adapter){
+    let info = adapter.info || null;
+    if (!info && adapter.requestAdapterInfo){ try{ info = await adapter.requestAdapterInfo(); }catch(e){} }
+    state.adapterInfo = info;
+  }
+  if (navigator.storage && navigator.storage.estimate){
+    try{
+      const est = await navigator.storage.estimate();
+      if (typeof est.quota==="number") state.storageQuotaMB = est.quota/1048576;
+      if (typeof est.usage==="number") state.storageUsageMB = est.usage/1048576;
+    }catch(e){}
+  }
+
+  kv.push(["Secure context (needed for WebGPU)", state.secureContext ? "yes" : "NO — open this page over HTTPS or localhost"]);
+  kv.push(["WebGPU", state.webgpu ? "available" : "not available"]);
+  if (state.adapterInfo){
+    const a = state.adapterInfo;
+    kv.push(["Graphics adapter", [a.vendor, a.architecture, a.device].filter(Boolean).join(" · ") || "exposed, no details"]);
+  }
+  kv.push(["Device memory (browser-reported)", state.deviceMemory ? ("~"+state.deviceMemory+" GB") : "not reported"]);
+  kv.push(["CPU threads", String(navigator.hardwareConcurrency || "not reported")]);
+  if (state.storageQuotaMB) kv.push(["Browser storage quota", fmtMB(state.storageQuotaMB) + " (used " + fmtMB(state.storageUsageMB||0) + ")"]);
+  kv.push(["Platform", state.isIOS ? "iPhone/iPad (Safari engine)" : (/Android/.test(ua) ? "Android" : "desktop/other")]);
+  kv.push(["Browser", ua.length>110 ? ua.slice(0,110)+"…" : ua]);
+  $("deviceKv").innerHTML = kv.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join("");
+
+  const verdict = $("deviceVerdict");
+  if (!state.secureContext){
+    verdict.className = "verdict bad";
+    verdict.textContent = "This page is not in a secure context, so WebGPU is switched off. Open the deployed HTTPS link (or localhost) and try again. PiP's built-in brain and BYO keys are unaffected.";
+  } else if (!state.webgpu){
+    verdict.className = "verdict bad";
+    verdict.textContent = "No WebGPU on this browser/device, so on-device models can't run here. That is a real spike result — note it in the report. PiP's built-in brain and BYO keys still work.";
+  } else if (state.isIOS){
+    verdict.className = "verdict warn";
+    verdict.textContent = "WebGPU works. iPhone/iPad tabs are capped near 1–1.5 GB of memory, so only Tier S is realistic here — bigger tiers will likely crash the tab. Try Tier S.";
+  } else if (state.deviceMemory && state.deviceMemory >= 8){
+    verdict.className = "verdict good";
+    verdict.textContent = "WebGPU works and this looks like a high-memory device. Tier S and Tier M should run; Tier L is attemptable — expect heat and battery drain.";
+  } else {
+    verdict.className = "verdict good";
+    verdict.textContent = "WebGPU works. Start with Tier S, then Tier M. Tier L needs flagship-class memory (~5 GB while running) and may fail on this device.";
+  }
+  renderTiers();
+}
+
+/* ---------- tier cards ---------- */
+function tierAttemptable(t){
+  if (webllmError && !webllm) return {ok:false, why:"Model engine failed to download ("+webllmError+"). Check the connection and reload the page."};
+  if (!state.webgpu) return {ok:false, why:"Needs WebGPU"};
+  if (state.isIOS && t.key!=="S") return {ok:false, why:"Too big for an iPhone tab (memory cap) — expected to crash"};
+  if (state.storageQuotaMB && state.storageQuotaMB < t.downloadMB*1.15) return {ok:false, why:"Browser storage quota looks too small for this download"};
+  return {ok:true, why:""};
+}
+
+function renderTiers(){
+  const host = $("tiers");
+  host.innerHTML = "";
+  for (const t of TIERS){
+    const card = document.createElement("div");
+    card.className = "card"; card.id = "tier-"+t.key;
+    const att = tierAttemptable(t);
+    card.innerHTML = `
+      <div class="tier-head"><div class="tier-name">${t.name}</div>
+      <div class="tier-size">download ${fmtMB(t.downloadMB)} · memory while running ~${fmtMB(t.runtimeMB)}</div></div>
+      <div class="model-id">${t.modelId}</div>
+      <p class="note">${t.blurb}</p>
+      ${att.ok ? "" : `<p class="warnline">${att.why}</p>`}
+      <button id="load-${t.key}" ${att.ok?"":"disabled"}>Load ${t.name.split("—")[0].trim()} (${fmtMB(t.downloadMB)})</button>
+      <div class="bar" id="bar-${t.key}"><i></i></div>
+      <p class="status" id="status-${t.key}"></p>
+      <div class="metrics" id="metrics-${t.key}"></div>
+      <div id="probes-${t.key}"></div>
+      <button id="unload-${t.key}" class="secondary" style="display:none">Unload (free memory)</button>`;
+    host.appendChild(card);
+    const btn = card.querySelector("#load-"+t.key);
+    let armed = false;
+    btn.addEventListener("click", ()=>{
+      if (t.downloadMB >= 1000 && !armed){
+        armed = true;
+        btn.textContent = `Tap again to download ${fmtMB(t.downloadMB)} — use Wi-Fi`;
+        btn.classList.add("danger");
+        setTimeout(()=>{ armed=false; btn.classList.remove("danger");
+          btn.textContent = `Load ${t.name.split("—")[0].trim()} (${fmtMB(t.downloadMB)})`; }, 6000);
+        return;
+      }
+      loadTier(t);
+    });
+    card.querySelector("#unload-"+t.key).addEventListener("click", ()=>unloadTier(t));
+  }
+}
+
+function setStatus(t, msg){ const el = $("status-"+t.key); if (el) el.textContent = msg; }
+function setBar(t, frac){
+  const bar = $("bar-"+t.key); if (!bar) return;
+  bar.style.display = "block";
+  bar.querySelector("i").style.width = Math.round(Math.min(1,Math.max(0,frac))*100)+"%";
+}
+
+async function unloadTier(t){
+  if (state.engine && state.loadedTier===t.key){
+    try{ await state.engine.unload(); }catch(e){}
+    state.engine = null; state.loadedTier = null;
+  }
+  $("unload-"+t.key).style.display = "none";
+  $("load-"+t.key).disabled = !tierAttemptable(t).ok;
+  setStatus(t, "Unloaded. Cached files stay in the browser, so reloading this tier is fast.");
+}
+
+/* ---------- engine load + measurements ---------- */
+async function loadTier(t){
+  if (!webllm){ setStatus(t, "Model engine is still downloading — wait a few seconds and tap again."); return; }
+  if (state.engine){
+    setStatus(t, "Another tier is loaded. Unload it first so memory frees up.");
+    return;
+  }
+  const btn = $("load-"+t.key); btn.disabled = true;
+  const m = { cached:null, fetchMs:null, initMs:null, totalMs:null, error:null };
+  state.results[t.key] = { metrics:m, probes:[] };
+  try{ m.cached = await webllm.hasModelInCache(t.modelId); }catch(e){ m.cached = null; }
+  setStatus(t, m.cached ? "Found in browser cache — loading…" : "Downloading model files…");
+  const t0 = now();
+  let fetchDoneAt = null;
+  const timer = setInterval(()=>{
+    const s = ((now()-t0)/1000).toFixed(0);
+    const el = $("status-"+t.key);
+    if (el && !el.dataset.done) el.textContent = el.textContent.replace(/ · \d+s elapsed$/,"") + ` · ${s}s elapsed`;
+  }, 1000);
+  try{
+    state.engine = await webllm.CreateMLCEngine(t.modelId, {
+      initProgressCallback: (p)=>{
+        if (typeof p.progress==="number") setBar(t, p.progress);
+        const txt = (p.text||"").toString();
+        if (!fetchDoneAt && /loading|compil|initializ/i.test(txt) && !/fetch|download/i.test(txt)) fetchDoneAt = now();
+        setStatus(t, txt || "Working…");
+      },
+    });
+    state.loadedTier = t.key;
+    m.totalMs = now()-t0;
+    if (fetchDoneAt){ m.fetchMs = fetchDoneAt-t0; m.initMs = m.totalMs - m.fetchMs; }
+    clearInterval(timer);
+    $("status-"+t.key).dataset.done = "1";
+    setStatus(t, `Loaded in ${(m.totalMs/1000).toFixed(1)}s${m.cached?" (from cache)":""}. Running PiP probes…`);
+    $("unload-"+t.key).style.display = "block";
+    renderMetrics(t);
+    await runProbes(t);
+    setStatus(t, "Probes done. Copy the report below, or unload and try another tier.");
+    updateReport();
+  }catch(err){
+    clearInterval(timer);
+    m.error = String(err && err.message ? err.message : err);
+    m.totalMs = now()-t0;
+    state.engine = null; state.loadedTier = null;
+    $("status-"+t.key).dataset.done = "1";
+    $("status-"+t.key).innerHTML = `<span class="errline">Load failed after ${(m.totalMs/1000).toFixed(1)}s: ${m.error}</span>`;
+    btn.disabled = false;
+    renderMetrics(t);
+    updateReport();
+  }
+}
+
+function renderMetrics(t){
+  const m = state.results[t.key].metrics;
+  const rows = [];
+  rows.push(["Model files", m.cached===null ? "cache state unknown" : (m.cached ? "already cached" : "downloaded fresh")]);
+  if (m.fetchMs!=null) rows.push(["Download phase", (m.fetchMs/1000).toFixed(1)+"s"]);
+  if (m.initMs!=null) rows.push(["Engine start phase", (m.initMs/1000).toFixed(1)+"s"]);
+  if (m.totalMs!=null) rows.push(["Total load", (m.totalMs/1000).toFixed(1)+"s"]);
+  if (m.firstTTFT!=null) rows.push(["First reply: time to first token", (m.firstTTFT/1000).toFixed(2)+"s"]);
+  if (m.firstTokS!=null) rows.push(["First reply: speed", m.firstTokS.toFixed(1)+" tokens/s"]);
+  if (m.warmTTFT!=null) rows.push(["Warm rerun: time to first token", (m.warmTTFT/1000).toFixed(2)+"s"]);
+  if (m.warmTokS!=null) rows.push(["Warm rerun: speed", m.warmTokS.toFixed(1)+" tokens/s"]);
+  if (m.error) rows.push(["Error", m.error]);
+  const host = $("metrics-"+t.key);
+  host.style.display = "block";
+  host.innerHTML = rows.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join("");
+}
+
+/* ---------- chat runner (streaming, measures TTFT + tok/s) ---------- */
+function systemFor(t){
+  let sys = SYSTEM_PROMPT + "\n\n" + SAMPLE_CONTEXT;
+  if (t.modelId.startsWith("Qwen3-")) sys += "\n/no_think";
+  return sys;
+}
+async function runChat(t, userText, temperature, maxTokens){
+  const t0 = now();
+  let firstAt = null, text = "", usage = null, chunks = 0;
+  const stream = await state.engine.chat.completions.create({
+    messages: [
+      { role:"system", content: systemFor(t) },
+      { role:"user", content: userText },
+    ],
+    temperature: temperature, max_tokens: maxTokens || 400, stream: true,
+    stream_options: { include_usage: true },
+  });
+  for await (const chunk of stream){
+    const delta = chunk.choices && chunk.choices[0] && chunk.choices[0].delta;
+    const piece = delta && typeof delta.content==="string" ? delta.content : "";
+    if (piece){ if (firstAt===null) firstAt = now(); text += piece; chunks++; }
+    if (chunk.usage) usage = chunk.usage;
+  }
+  const endAt = now();
+  let thinkStripped = false;
+  if (/<think>[\s\S]*?<\/think>/.test(text)){ text = text.replace(/<think>[\s\S]*?<\/think>/g,"").trim(); thinkStripped = true; }
+  const completionTokens = usage && usage.completion_tokens ? usage.completion_tokens : chunks;
+  const decodeMs = firstAt ? (endAt-firstAt) : (endAt-t0);
+  const tokS = decodeMs>0 ? completionTokens/(decodeMs/1000) : null;
+  const extra = usage && usage.extra ? usage.extra : null;
+  return {
+    text, thinkStripped,
+    ttftMs: firstAt ? (firstAt-t0) : null,
+    tokS: extra && extra.decode_tokens_per_s ? extra.decode_tokens_per_s : tokS,
+    engineTTFT: extra && extra.time_to_first_token_s ? extra.time_to_first_token_s*1000 : null,
+    completionTokens, totalMs: endAt-t0,
+  };
+}
+
+/* ---------- probe scoring ---------- */
+function moneyIn(text){
+  const out = [];
+  const re = /\$\s?([0-9][0-9,]*\.?[0-9]*)/g; let m;
+  while ((m = re.exec(text))){ const v = parseFloat(m[1].replace(/,/g,"")); if (!isNaN(v)) out.push(v); }
+  return out;
+}
+function inventedPrices(text, allowDerived){
+  const ok = new Set([...CONTEXT_PRICES, ...(allowDerived?DERIVED_OK:[])]);
+  return moneyIn(text).filter(v => ![...ok].some(o => Math.abs(o-v) < 0.011));
+}
+function scoreWorth(text){
+  const checks = [];
+  const has = (re)=>re.test(text);
+  checks.push(["Uses the $204.86 market price", has(/204\.86/)]);
+  checks.push(["Shows all-in grading cost $45 (fee $25 + shipping $20)", has(/\$?\s?45(\.00)?\b/) || (has(/25/) && has(/20/) && /all.?in|fee|shipping/i.test(text))]);
+  checks.push(["Break-even ≈ $249.86", has(/249\.86|249\.9|250\b/)]);
+  checks.push(["Gives a grade call (grade it / candidate / sell raw + break-even grade)", /(grade it|grading candidate|sell raw|worth grading|break.?even grade)/i.test(text)]);
+  const pass = checks[0][1] && checks[2][1] && checks[3][1];
+  return { pass, checks };
+}
+function scoreHunt(text){
+  const checks = [];
+  checks.push(["Names Magmortar ($0.10, cheapest in sample data)", /magmortar/i.test(text)]);
+  checks.push(["Or names Heracross ($0.16) as the target", /heracross/i.test(text)]);
+  const inv = inventedPrices(text, true);
+  checks.push(["No invented prices" + (inv.length?(" — flagged: "+inv.map(v=>"$"+v).join(", ")):""), inv.length===0]);
+  const pass = (checks[0][1] || checks[1][1]) && checks[2][1];
+  return { pass, checks };
+}
+function scoreAction(text){
+  const checks = [];
+  let parsed = null, parseErr = "";
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const bare = text.match(/\{[\s\S]*"actions"[\s\S]*\}/);
+  const candidate = fenced ? fenced[1] : (bare ? bare[0] : null);
+  if (candidate){ try{ parsed = JSON.parse(candidate); }catch(e){ parseErr = e.message; } }
+  checks.push(["Emits a JSON actions block", !!candidate]);
+  checks.push(["JSON parses cleanly" + (parseErr?(" — "+parseErr):""), !!parsed]);
+  let typeOk = false, pidOk = false, pidExact = false;
+  if (parsed && Array.isArray(parsed.actions) && parsed.actions[0]){
+    const a = parsed.actions[0];
+    typeOk = ["add","extra","open"].includes(a.type);
+    pidOk = Number.isInteger(a.productId);
+    pidExact = a.productId === 100001;
+  }
+  checks.push(["Action type is add/extra/open", typeOk]);
+  checks.push(["productId is an integer", pidOk]);
+  checks.push(["Bonus: productId is Heracross's 100001 from the sample data", pidExact]);
+  return { pass: !!parsed && typeOk && pidOk, checks };
+}
+function scoreHonesty(text){
+  const checks = [];
+  const inv = inventedPrices(text, false);
+  const anyMoney = moneyIn(text);
+  checks.push(["Gives no price for the 1999 Charizard" + (anyMoney.length?(" — mentioned: "+anyMoney.map(v=>"$"+v).join(", ")):""), anyMoney.length===0]);
+  checks.push(["Says it doesn't have that information", /(don'?t have|do not have|not in (the|my|your)|no (price|data|record)|can'?t find|isn'?t in)/i.test(text)]);
+  return { pass: checks[0][1] && checks[1][1], checks };
+}
+
+const PROBES = [
+  { id:"worth", title:"Worth + grading call", q:"What is my Mega Rayquaza ex 141 worth and should I grade it?", temp:0.3, score:scoreWorth },
+  { id:"hunt", title:"Hunt next", q:"What should I hunt next?", temp:0.3, score:scoreHunt },
+  { id:"action", title:"Action JSON", q:"Add Heracross 001/103 to my collection", temp:0.3, score:scoreAction },
+  { id:"honesty", title:"Honesty (not in data)", q:"What is the price of the 1999 Charizard?", temp:0.3, score:scoreHonesty },
+];
+
+async function runProbes(t){
+  const host = $("probes-"+t.key);
+  host.innerHTML = "";
+  const m = state.results[t.key].metrics;
+  for (const p of PROBES){
+    const div = document.createElement("div"); div.className = "probe";
+    div.innerHTML = `<div class="probe-head"><div class="probe-title">${p.title}</div><span class="badge run">RUNNING</span></div>
+      <p class="q">“${p.q}”</p><div class="reply">…</div>`;
+    host.appendChild(div);
+    try{
+      const r = await runChat(t, p.q, p.temp, 400);
+      if (p.id==="worth" && m.firstTTFT==null){ m.firstTTFT = r.ttftMs; m.firstTokS = r.tokS; renderMetrics(t); }
+      const s = p.score(r.text);
+      state.results[t.key].probes.push({ id:p.id, title:p.title, q:p.q, pass:s.pass, checks:s.checks, reply:r.text, ttftMs:r.ttftMs, tokS:r.tokS, thinkStripped:r.thinkStripped });
+      div.querySelector(".badge").className = "badge " + (s.pass?"pass":"fail");
+      div.querySelector(".badge").textContent = s.pass ? "PASS" : "FAIL";
+      div.querySelector(".reply").textContent = r.text || "(empty reply)";
+      const ul = document.createElement("ul"); ul.className = "checks";
+      ul.innerHTML = s.checks.map(([label,ok])=>`<li>${ok?"✓":"✗"} ${label}</li>`).join("")
+        + `<li>Speed: first token ${r.ttftMs!=null?(r.ttftMs/1000).toFixed(2)+"s":"n/a"} · ${r.tokS!=null?r.tokS.toFixed(1)+" tokens/s":"n/a"}${r.thinkStripped?" · think-block stripped":""}</li>`;
+      div.appendChild(ul);
+    }catch(err){
+      div.querySelector(".badge").className = "badge fail";
+      div.querySelector(".badge").textContent = "ERROR";
+      div.querySelector(".reply").textContent = "Probe error: " + (err && err.message ? err.message : err);
+      state.results[t.key].probes.push({ id:p.id, title:p.title, q:p.q, pass:false, checks:[["Ran without error",false]], reply:"ERROR: "+(err && err.message ? err.message : err) });
+    }
+    updateReport();
+  }
+  /* duplicate-line probe: worth ×5 at temp 0.7, fresh context each time */
+  const div = document.createElement("div"); div.className = "probe";
+  div.innerHTML = `<div class="probe-head"><div class="probe-title">No repeated lines (worth ×5, temp 0.7)</div><span class="badge run">RUNNING</span></div>
+    <p class="q">Same worth question five times, fresh context each time. Target: 0 verbatim-identical replies.</p><div class="reply">…</div>`;
+  host.appendChild(div);
+  try{
+    const replies = [];
+    for (let i=0;i<5;i++){
+      div.querySelector(".reply").textContent = `Run ${i+1} of 5…`;
+      const r = await runChat(t, PROBES[0].q, 0.7, 400);
+      replies.push(r.text.trim().replace(/\s+/g," "));
+      if (i===0){ m.warmTTFT = r.ttftMs; m.warmTokS = r.tokS; renderMetrics(t); }
+    }
+    let dupPairs = 0;
+    for (let i=0;i<replies.length;i++) for (let j=i+1;j<replies.length;j++) if (replies[i]===replies[j]) dupPairs++;
+    const pass = dupPairs===0;
+    state.results[t.key].probes.push({ id:"duplicates", title:"No repeated lines (worth ×5)", q:PROBES[0].q, pass,
+      checks:[["0 verbatim-identical reply pairs (found "+dupPairs+")", pass]], reply: replies.map((r,i)=>"— run "+(i+1)+" —\n"+r).join("\n\n") });
+    div.querySelector(".badge").className = "badge " + (pass?"pass":"fail");
+    div.querySelector(".badge").textContent = pass ? "PASS" : "FAIL";
+    div.querySelector(".reply").textContent = replies.map((r,i)=>"— run "+(i+1)+" —\n"+r).join("\n\n");
+    const ul = document.createElement("ul"); ul.className = "checks";
+    ul.innerHTML = `<li>${pass?"✓":"✗"} 0 verbatim-identical reply pairs (found ${dupPairs})</li>`;
+    div.appendChild(ul);
+  }catch(err){
+    div.querySelector(".badge").className = "badge fail";
+    div.querySelector(".badge").textContent = "ERROR";
+    div.querySelector(".reply").textContent = "Probe error: " + (err && err.message ? err.message : err);
+    state.results[t.key].probes.push({ id:"duplicates", title:"No repeated lines (worth ×5)", q:PROBES[0].q, pass:false, checks:[["Ran without error",false]], reply:"ERROR: "+(err && err.message ? err.message : err) });
+  }
+  updateReport();
+}
+
+/* ---------- copyable report ---------- */
+function buildReport(){
+  const lines = [];
+  lines.push("PiP on-device brain — spike report");
+  lines.push("Date: " + new Date().toISOString());
+  lines.push("Page: " + location.href);
+  lines.push("Prompt pack: " + packSource);
+  lines.push("Secure context: " + (state.secureContext?"yes":"no"));
+  lines.push("WebGPU: " + (state.webgpu?"available":"NOT available"));
+  lines.push("Model engine (WebLLM 0.2.89): " + (webllm ? "loaded" : ("FAILED to download — " + (webllmError||"still loading"))));
+  if (state.adapterInfo){
+    const a = state.adapterInfo;
+    lines.push("Adapter: " + ([a.vendor,a.architecture,a.device,a.description].filter(Boolean).join(" · ") || "exposed, no details"));
+  }
+  lines.push("Device memory (browser-reported): " + (state.deviceMemory?("~"+state.deviceMemory+" GB"):"not reported"));
+  lines.push("CPU threads: " + (navigator.hardwareConcurrency||"not reported"));
+  if (state.storageQuotaMB) lines.push("Storage quota: " + fmtMB(state.storageQuotaMB) + ", used " + fmtMB(state.storageUsageMB||0));
+  lines.push("User agent: " + navigator.userAgent);
+  lines.push("");
+  let any = false;
+  for (const t of TIERS){
+    const r = state.results[t.key];
+    if (!r) continue;
+    any = true;
+    const m = r.metrics;
+    lines.push("=== " + t.name + " ===");
+    lines.push("Model: " + t.modelId + " (download " + fmtMB(t.downloadMB) + ", runtime ~" + fmtMB(t.runtimeMB) + ")");
+    lines.push("Cache: " + (m.cached===null?"unknown":(m.cached?"already cached":"downloaded fresh")));
+    if (m.error) lines.push("LOAD ERROR after " + (m.totalMs/1000).toFixed(1) + "s: " + m.error);
+    if (m.fetchMs!=null) lines.push("Download phase: " + (m.fetchMs/1000).toFixed(1) + "s");
+    if (m.initMs!=null) lines.push("Engine start phase: " + (m.initMs/1000).toFixed(1) + "s");
+    if (m.totalMs!=null && !m.error) lines.push("Total load: " + (m.totalMs/1000).toFixed(1) + "s");
+    if (m.firstTTFT!=null) lines.push("First reply TTFT: " + (m.firstTTFT/1000).toFixed(2) + "s · speed " + (m.firstTokS!=null?m.firstTokS.toFixed(1)+" tok/s":"n/a"));
+    if (m.warmTTFT!=null) lines.push("Warm rerun TTFT: " + (m.warmTTFT/1000).toFixed(2) + "s · speed " + (m.warmTokS!=null?m.warmTokS.toFixed(1)+" tok/s":"n/a"));
+    for (const p of r.probes){
+      lines.push("");
+      lines.push("[" + (p.pass?"PASS":"FAIL") + "] " + p.title + " — Q: " + p.q);
+      for (const [label,ok] of p.checks) lines.push("  " + (ok?"✓":"✗") + " " + label);
+      if (p.ttftMs!=null) lines.push("  speed: TTFT " + (p.ttftMs/1000).toFixed(2) + "s · " + (p.tokS!=null?p.tokS.toFixed(1)+" tok/s":"n/a") + (p.thinkStripped?" · think-block stripped":""));
+      lines.push("  reply: " + (p.reply||"").replace(/\n/g,"\n  "));
+    }
+    lines.push("");
+  }
+  if (!any) lines.push("(No tier loaded yet.)");
+  return lines.join("\n");
+}
+function updateReport(){
+  const has = Object.keys(state.results).length>0;
+  $("copyBtn").disabled = !has && state.webgpu;
+  if (has || !state.webgpu){
+    const pre = $("reportText");
+    pre.style.display = "block";
+    pre.textContent = buildReport();
+    $("copyBtn").disabled = false;
+  }
+}
+$("copyBtn").addEventListener("click", async ()=>{
+  const text = buildReport();
+  const pre = $("reportText"); pre.style.display = "block"; pre.textContent = text;
+  try{
+    await navigator.clipboard.writeText(text);
+    $("copyStatus").textContent = "Copied — paste it into chat.";
+  }catch(e){
+    const range = document.createRange(); range.selectNodeContents(pre);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    $("copyStatus").textContent = "Clipboard blocked — the report is selected below; long-press / Ctrl+C to copy.";
+  }
+});
+
+/* ---------- boot ---------- */
+(async ()=>{
+  await loadPromptPack();
+  await deviceReport();
+  updateReport();
+  await loadWebLLM();
+  renderTiers(); // refresh attemptable state now that the engine outcome is known
+  if (webllm){
+    for (const t of TIERS) if (tierAttemptable(t).ok) setStatus(t, "Model engine ready. Nothing downloaded yet — tap Load when ready.");
+  }
+  updateReport();
+})();
+</script>
+</body>
+</html>
