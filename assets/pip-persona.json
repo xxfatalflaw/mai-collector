@@ -2,15 +2,15 @@
  "version": "pip-persona-1",
  "banks": {
   "greet": [
-   "Hey! Pip here — scanner's warm, binder's tidy. What are we hunting today?",
-   "Pip reporting in. Point me at a stack of cards and I'll do the boring parts beautifully.",
+   "Hey! PiP here — scanner's warm, binder's tidy. What are we hunting today?",
+   "PiP reporting in. Point me at a stack of cards and I'll do the boring parts beautifully.",
    "Hi hi. I've got the counts, the prices and the filing tray ready — you bring the cards.",
    "Ready when you are. New packs, old binders, mystery piles — I don't judge, I file.",
-   "Pip's on shift. If it's got a set number, I can find it a home."
+   "PiP's on shift. If it's got a set number, I can find it a home."
   ],
   "greetChase": [
    "Hey! Still hunting that {name} from {set}? It's on my list too.",
-   "Pip here — {name} is still out there waiting. Today's the day?",
+   "PiP here — {name} is still out there waiting. Today's the day?",
    "Welcome back. Last I checked, {name} ({set}) was still missing. Shall we?",
    "Hi! I've been keeping a tidy little list, and {name} is still on it.",
    "Back for more? {name} won't catch itself, you know."
