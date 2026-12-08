@@ -1462,6 +1462,43 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
    guard is !important and also reaches the labels through their
    .pip-thread parent, so no inherited or competing rule can win. */
 #pipBarName,.pip-bubble .pip-who,.pip-thread .pip-who{text-transform:none!important}
+/* ============ Push 1.13.0 (SW v43) — sealed scanner ============
+   The barcode guide is a wide, short frame centred in the camera
+   view; its hint text lives INSIDE the frame with padding on every
+   side (the standing text-fit gate: nothing spills past an outline).
+   The sealed panel below the camera reuses the app's card language:
+   a confirm card with art, a quantity stepper, and wrapping rows —
+   every label min-width:0 so it wraps instead of overflowing. */
+#sealedGuide{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(560px,88%);min-height:158px;border:2px dashed rgba(196,181,253,.9);border-radius:12px;display:grid;place-items:center;padding:14px 16px;color:#ddd6fe;z-index:1;pointer-events:none;background:rgba(0,0,0,.18);text-align:center}
+#sealedGuide[hidden]{display:none!important}
+#sealedGuide .sg-line{position:absolute;left:6%;right:6%;top:50%;height:2px;background:rgba(248,113,113,.75);border-radius:2px}
+#sealedGuide .sg-hint{position:relative;z-index:1;font-size:12px;line-height:1.45;max-width:420px}
+#sealedGuide .sg-hint b{font-size:13px}
+.camera-view.live #sealedGuide .sg-hint{display:none}
+#sealedPanel{margin-top:12px}
+.sealed-confirm{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2)}
+.sealed-confirm img{width:84px;height:84px;object-fit:cover;border-radius:8px;background:var(--card);flex:0 0 auto}
+.sealed-confirm .sc-main{flex:1 1 auto;min-width:0}
+.sealed-confirm .sc-name{font-weight:800;overflow-wrap:anywhere}
+.sealed-confirm .sc-meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.qty-step{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px}
+.qty-step button{width:34px;height:34px;border-radius:999px;border:0;background:var(--card);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer}
+.qty-step input{width:52px;text-align:center;background:transparent;border:0;color:var(--ink);font:inherit;font-weight:800}
+.sealed-fields{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sealed-fields .field{flex:1 1 120px;min-width:0}
+.sealed-picks{display:grid;gap:6px;margin-top:8px}
+.sealed-pick{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:7px 9px;cursor:pointer}
+.sealed-pick img{width:44px;height:44px;object-fit:cover;border-radius:6px;background:var(--card2);flex:0 0 auto}
+.sealed-pick .sp-main{flex:1 1 auto;min-width:0}
+.sealed-pick .sp-name{font-weight:700;font-size:13.5px;overflow-wrap:anywhere}
+.sealed-pick .sp-meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.sealed-recent{margin-top:12px;display:grid;gap:6px}
+.sealed-recent .sr-row{display:flex;gap:8px;align-items:baseline;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card)}
+.sealed-recent .sr-name{flex:1 1 auto;min-width:0;font-weight:700;font-size:13.5px;overflow-wrap:anywhere}
+.sealed-recent .sr-meta{color:var(--muted);font-size:12px;white-space:nowrap}
+.upc-row{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)}
+.upc-row .upc-main{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.upc-row .upc-code{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1502,15 +1539,21 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 
 <!-- SCAN -->
 <section class="panel" id="panel-scan">
-<div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="frame" id="guideFrame"><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with a card and hold it steady — it captures itself when the frame turns green, or tap the view to capture right away.</span></div></div><div id="pageGuide" aria-hidden="true"></div><div id="autoCount" aria-hidden="true" hidden></div>
+<div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="frame" id="guideFrame"><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with a card and hold it steady — it captures itself when the frame turns green, or tap the view to capture right away.</span></div></div><div id="pageGuide" aria-hidden="true"></div><div id="sealedGuide" aria-hidden="true" hidden><div class="sg-line"></div><div class="sg-hint"><b>Sealed scanner</b><br>Line the barcode up inside this frame — it reads itself when it settles. Tap the view for a still shot, or use “Use a photo” for a box-front picture instead.</div></div><div id="autoCount" aria-hidden="true" hidden></div>
 <div class="cam-top"><div class="cam-status" id="scanStatus" role="status">Getting the reader ready…</div><span class="ready-pill" id="scanReady" role="status">Getting ready…</span><button class="cam-clear" id="autoBtn" type="button">Auto capture: On</button><button class="cam-clear" id="clearSessionBtn" type="button">Clear session</button></div>
-<div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="pageModeBtn" type="button">Scan a page</button><button class="cam-btn" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button><button class="cam-btn" id="pipCamBtn" type="button">PiP: Off</button><button class="cam-btn" id="justScanBtn" type="button" hidden>Just scan: Off</button><button class="cam-btn" id="doubleBtn" type="button">✓ Double-Check</button></div>
+<div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="pageModeBtn" type="button">Scan a page</button><button class="cam-btn" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button><button class="cam-btn" id="sealedModeBtn" type="button">Scan sealed</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button><button class="cam-btn" id="pipCamBtn" type="button">PiP: Off</button><button class="cam-btn" id="justScanBtn" type="button" hidden>Just scan: Off</button><button class="cam-btn" id="doubleBtn" type="button">✓ Double-Check</button></div>
 </div>
 <div id="pipBar" hidden><span class="pip-chip" id="pipBarChip" data-mood="idle"></span><div class="pip-bar-main"><div class="pip-bar-line"><b id="pipBarName">PiP</b><span id="pipBarPresence"></span></div><div class="pip-caption" id="pipCaption" role="status">PiP's here — show me a card.</div></div><div class="pip-bar-side"><span class="pip-sess" id="pipSessTotals"></span><button type="button" class="cam-clear" id="pipEndBtn">End session</button></div></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 <canvas id="scanCanvas" style="display:none"></canvas>
 <div class="latest-scan" id="latestScanPanel" aria-live="polite" role="button" tabindex="0" aria-expanded="false" title="Tap to show or hide the scanned list"><div class="ls-grow"><div class="ls-label">Latest scan</div><div class="ls-name">No scan yet</div><div class="ls-meta">Scan a card and its match will show here.</div></div></div>
 <div class="scan-timing" id="scanTiming" role="status">Reader warming up…</div>
+</div>
+<div id="sealedPanel" hidden>
+<div class="section-head" style="margin-top:14px"><div><h2 style="font-size:17px">Sealed scanner</h2><p id="sealedStatus" role="status">Point the camera at a product barcode — ETBs, bundles, tins, blisters, booster boxes. A match lands on a confirm card first; nothing files until you tap File.</p></div><span class="pill" id="sealedSessPill">Session: nothing filed yet</span></div>
+<div id="sealedMain"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="sealedHandBtn">Add by hand</button><button type="button" class="btn" id="sealedEndBtn">End session</button></div>
+<div class="sealed-recent" id="sealedRecent"></div>
 </div>
 <div id="pipDock" hidden>
 <div class="pip-dock-head"><span class="pip-chip sm" id="pipDockChip" data-mood="idle"></span><b>Companion session</b><span class="pip-dock-sub" id="pipDockSub">PiP's work stream + talk — same thread as the PiP tab.</span><button type="button" class="btn small" id="pipChatGo" style="margin-left:auto">PiP chat →</button></div>
@@ -1549,7 +1592,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <section class="panel" id="panel-sealed">
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Collection</span></div>
 <div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip on" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabs</button></div>
-<div class="section-head"><div><h2>Sealed</h2><p>Your sealed products, grouped by game and set. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p></div><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div>
+<div class="section-head"><div><h2>Sealed</h2><p>Your sealed products, grouped by game and set. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p><p style="font-size:13px" id="sealedCovLine">Barcode coverage: checking the sealed catalog…</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="scanSealedBtn">Scan sealed</button><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div></div>
 <div class="toolbar"><label style="font-weight:700">Sort <select id="sealedSort"><option value="setname">Set, then name</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option><option value="added">Recently added</option></select></label><label style="font-weight:700">Filter <select id="sealedFilter"><option value="all">All</option><option value="box">Boxes &amp; cases</option><option value="pack">Packs</option><option value="bundle">Bundles</option><option value="tin">Tins</option><option value="blister">Blisters</option></select></label><label style="font-weight:700">Holding <select id="sealedQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Extras</option></select></label><span class="pill" id="sealedTotal"></span></div>
 <div id="sealedBody" style="margin-top:12px"></div>
 </section>
@@ -1571,6 +1614,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div style="display:grid;gap:14px">
 <div class="hero-card"><h3 style="margin-top:0">Collection defaults</h3><div class="field" style="max-width:340px"><label>Binder grid</label><select id="setGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option></select></div><p style="color:var(--muted);font-size:13px">Collection shows your sets as binder pages — that’s the one view. Sealed and Slabs are simple lists.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="setname">Set, then name</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="setnum">Set, then card number</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Sealed barcodes</h3><p style="color:var(--muted);margin:0">The sealed scanner reads a product's barcode and files it to the Sealed shelf. Known barcodes come from the catalog data the app ships (tcgcsv publishes a barcode for some products, not all) plus the ones you teach it here on this device.</p><h4 style="margin:14px 0 6px">Barcode coverage</h4><div id="upcCoverage" style="font-size:13.5px">Checking the sealed catalog…</div><h4 style="margin:14px 0 6px">Barcodes you taught PiP</h4><div id="upcLearnedList" style="font-size:13.5px"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Taught barcodes are saved with your collection and included in backups. Removing one just forgets the link — the product stays on your shelf.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Scan</h3><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced</summary><label class="toggle" style="margin-top:8px"><input type="checkbox" id="setAutoScan"><span><b>Auto capture</b><small>On by default. The scanner grabs the card by itself once it sits steady and sharp in the guide (brief countdown first). Tap-to-capture always works, auto or not.</small></span></label></details></div>
 <div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collector on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collector</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, scan photos, and saved price history. Your collection marks are never cleared.</p></div>
@@ -1592,7 +1636,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.12.5 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.13.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2721,13 +2765,13 @@ let lastSavedAt=0;           // savedAt of the newest save this tab has seen or 
 let contentStamp=0;          // savedAt of the content currently in memory — its true version stamp
 let lastContentSig='';       // signature of that content, so an unchanged re-render keeps the stamp
 function contentSigOf(d){
- try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[]])}catch(e){return ''}
+ try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[],d.upcMap||{}])}catch(e){return ''}
 }
 function payloadHasContent(d){
  return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
 }
 function currentPayload(scansArr){
- return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),savedAt:Date.now()};
+ return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),upcMap:(typeof upcLocal!=='undefined'?upcLocal:{}),savedAt:Date.now()};
 }
 let lastWrittenSig='';       // signature of the last payload that actually landed in storage
 let lastWriteOk=false;       // that landing succeeded (a failed write must never be "skipped" later)
@@ -3200,6 +3244,7 @@ function applyLoadedData(d){
     groups:Array.isArray(uc.groups)?uc.groups.filter(x=>x&&typeof x==='object'&&x.catId!=null&&x.groupId!=null).map(x=>({catId:x.catId,groupId:x.groupId,name:x.name||'',abbreviation:x.abbreviation||''})):[],removed:Array.isArray(uc.removed)?uc.removed.filter(x=>typeof x==='string'):[]
    };
   }
+  if(d.upcMap&&typeof d.upcMap==='object'&&!Array.isArray(d.upcMap)&&typeof upcLocal!=='undefined'){const clean={};Object.keys(d.upcMap).forEach(k=>{const v=d.upcMap[k];if(!v||typeof v!=='object')return;const code=String(k).replace(/\D/g,'');if(code.length<8)return;clean[code]={pid:v.pid!=null?v.pid:null,name:String(v.name||''),price:Math.max(0,+v.price||0),img:String(v.img||''),catId:v.catId!=null?v.catId:null,groupId:v.groupId!=null?v.groupId:null,groupName:String(v.groupName||''),game:String(v.game||''),sub:String(v.sub||''),thumb:typeof v.thumb==='string'&&v.thumb.indexOf('data:image/')===0?v.thumb:null}});upcLocal=clean}
   if(Array.isArray(d.migPending))migPending=d.migPending.filter(x=>x&&typeof x==='object'&&typeof x.itemId==='number');
   if(Array.isArray(d.customCollections))customCollections=d.customCollections.filter(x=>x&&typeof x==='object'&&x.id&&Array.isArray(x.sets));
   if(typeof d.customSeq==='number'&&d.customSeq>0)customSeq=d.customSeq;
@@ -3383,7 +3428,7 @@ function pushHistory(){
  if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
-function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}}if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed')renderSealed();else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
+function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{renderUpcSettings()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}}if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed')renderSealed();else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
 const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
 function applyState(s){
  nav.game=s.game||null;nav.cat=null;
@@ -3655,7 +3700,8 @@ function itemCard(it){
  const qtyHtml=it.kind==='sealed'
   ?['c','t'].map(k=>`<div class="qtybox"><label>${k==='c'?'Collected':'Extras'}</label><div class="qtyctrl"><button data-q="${it.id}:${k}:-1" aria-label="minus">−</button><strong>${it[k]}</strong><button data-q="${it.id}:${k}:1" aria-label="plus">+</button></div></div>`).join('')
   :`<div class="qtybox"><label>Collected</label><button type="button" class="btn small ${it.c>0?'primary':''}" data-ctoggle="${it.id}" aria-pressed="${it.c>0}" style="width:100%;min-height:30px">${it.c>0?'✓ Collected':'＋ Collected'}</button></div><div class="qtybox"><label>Extras</label><div class="qtyctrl"><button data-q="${it.id}:t:-1" aria-label="minus">−</button><strong>${it.t}</strong><button data-q="${it.id}:t:1" aria-label="plus">+</button></div></div>`;
- return `<article class="carditem"><div class="cardbody"><b>${esc(cleanDisplayName(it.name))}</b><div class="meta"><span>${it.kind==='sealed'?'Sealed · '+(it.sub==='box'?'Box / Case':'Pack'):'Single'}</span><span class="price">${money(it.price)}</span></div><div class="qtyrow">${qtyHtml}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" data-edit-item="${it.id}">Edit</button><button class="btn small danger" data-del-item="${it.id}">Remove</button></div></div></article>`;
+ const sealedMeta=it.kind==='sealed'?`<div class="meta"><span>Position ${money((it.price||0)*(it.c||0))}</span>${it.paid!=null&&it.paid!==''?`<span>Paid ${money(it.paid)}${it.store?' · '+esc(it.store):''}${it.paidDate?' · '+esc(it.paidDate):''}</span>`:''}</div>`:'';
+ return `<article class="carditem"><div class="cardbody"><b>${esc(cleanDisplayName(it.name))}</b><div class="meta"><span>${it.kind==='sealed'?'Sealed · '+esc(SEALED_TYPE_LABEL[it.sub]||'Box'):('Single')}</span><span class="price">${money(it.price)}</span></div>${sealedMeta}<div class="qtyrow">${qtyHtml}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" data-edit-item="${it.id}">Edit</button><button class="btn small danger" data-del-item="${it.id}">Remove</button></div></div></article>`;
 }
 let handSectionOpen=true;
 // One hand-added item in the set view's "Added by hand" section:
@@ -7286,6 +7332,7 @@ function setCountdown(n){
  else{el.hidden=false;el.textContent=String(n)}
 }
 function autoTick(){
+ if(sealedMode){if(autoCounting){autoCounting=false;setCountdown(null)}return} // Push 1.13.0: no card auto capture in sealed mode — the barcode loop does the watching there
  if(pageMode){if(autoCounting){autoCounting=false;setCountdown(null)}return} // Push 1.10.0: no auto capture in page mode — a page is captured on tap
  if(!scanStream||settings.autoScan===false){if(autoCounting){autoCounting=false;setCountdown(null)}return}
  if(currentPanel!=='scan'||scanBusy)return;
@@ -8112,14 +8159,14 @@ function setPageMode(on){
   scanStatus('Single-card mode — fill the guide with one card.');
  }
 }
-document.getElementById('pageModeBtn').onclick=()=>setPageMode(!pageMode);
+document.getElementById('pageModeBtn').onclick=()=>{if(!pageMode&&sealedMode)setSealedMode(false);setPageMode(!pageMode)};
 document.getElementById('pageGridBtn').onclick=()=>{pageCols=pageCols===3?4:3;pageRows=3;document.getElementById('pageGridBtn').textContent='Grid: '+pageCols+' × '+pageRows;sizePageGuide();scanStatus('Page grid: '+pageCols+' × '+pageRows+'. The new layout applies to the next page you capture.')};
 document.getElementById('retakeCancelBtn').onclick=()=>{endPocketRetake();renderPageReview();scanStatus('Retake cancelled — the pocket keeps its earlier photo.')};
 window.addEventListener('resize',()=>{if(pageMode)sizePageGuide()});
 
 // Tap-anywhere capture: no shutter button. Tapping the camera view
 // captures; tapping a control stays that control's tap.
-(function(){const cv=document.getElementById('cameraView');if(!cv)return;cv.addEventListener('click',e=>{if(e.target.closest&&(e.target.closest('button')||e.target.closest('input')))return;if(scanStream)scanNow();else startCamera()})})();
+(function(){const cv=document.getElementById('cameraView');if(!cv)return;cv.addEventListener('click',e=>{if(e.target.closest&&(e.target.closest('button')||e.target.closest('input')))return;if(sealedMode){if(scanStream)sealedTapCapture();else startCamera();return}if(scanStream)scanNow();else startCamera()})})();
 function flashScan(amber){const f=document.getElementById('scanFlash');if(!f)return;f.classList.remove('go','amber');void f.offsetWidth;if(amber)f.classList.add('amber');f.classList.add('go')}
 document.getElementById('manualBtn').onclick=()=>{pushScan('',null);setScanListOpen(true);scanStatus('Blank scan added to the tray. Type the card name on it — it matches against the built-in index and every set you’ve opened, or pick its set on the scan.');const inputs=document.querySelectorAll('[data-sname]');const last=inputs[inputs.length-1];if(last)last.focus()};
 // ================= Push 1.10.1 — PHOTO-UPLOAD SCAN PATH =================
@@ -8164,7 +8211,9 @@ async function handlePhotoFile(file){
   scanStatus('That photo couldn’t be opened — pick a different image, or use “Add by name”.');
   return;
  }
- if(pageMode){
+ if(sealedMode){
+  handleSealedPhoto(canvas);
+ }else if(pageMode){
   if(pageRetakeIdx>=0)capturePocketRetake(canvas);
   else capturePage(canvas);
  }else{
@@ -8173,6 +8222,497 @@ async function handlePhotoFile(file){
 }
 document.getElementById('photoBtn').onclick=()=>{const fi=document.getElementById('photoInput');if(fi)fi.click()};
 document.getElementById('photoInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)handlePhotoFile(f)});
+
+// ================= Push 1.13.0 — SEALED SCANNER =================
+// Scan sealed product (ETBs, bundles, tins, blisters, booster
+// boxes) onto the Sealed shelf, fast. Two ways in:
+//   · UPC mode (primary): the live camera decodes the product
+//     barcode — the browser's own BarcodeDetector where it exists,
+//     otherwise the ZXing reader that ships with the app
+//     (assets/barcode/, precached by the service worker — no CDN).
+//     A code resolves through the shipped UPC seed (barcodes
+//     tcgcsv publishes, assets/sealed/upc-seed.json) and then this
+//     device's learned map (upcLocal, saved with the collection
+//     and included in backups).
+//   · Photo mode: a photo of the box front is read with the same
+//     on-device OCR engine the card scanner uses, and the text is
+//     matched against the sealed catalog (assets/sealed/catalog.json
+//     plus sealed products from any set list already loaded here)
+//     under the scanner's standing gates: a clear winner settles,
+//     anything close shows top-3 picks, never a confident-wrong
+//     filing. Photos never leave the device.
+// A resolved product lands on a confirm card first (art, name,
+// market price, quantity stepper, optional paid price / date /
+// store); filing bumps the shelf quantity with an Undo toast —
+// a duplicate scan is never silent. An unknown barcode is taught
+// once ("pick the product once and I'll remember it") and then
+// resolves instantly forever.
+let sealedMode=false,sealedCatalog=null,sealedSeed=null,sealedByPid={},sealedDataPromise=null;
+let upcLocal={}; // upc digits -> {pid,name,price,img,catId,groupId,groupName,game,sub,thumb}
+let sealedSess=null,sealedRecent=[],sealedPending=null,sealedFlow=null,sealedBusy=false;
+let sealedLastCode='',sealedLastCodeAt=0,sealedCodeGone=true,sealedBcTimer=null,sealedLastMs=null;
+let zxingLoading=null,zxingReader=null,bcDetector=null;
+function sealedStatus(msg){const el=document.getElementById('sealedStatus');if(el)el.textContent=msg||''}
+function sealedProdOf(p){return {pid:p.pid!=null?p.pid:(p.productId!=null?p.productId:null),name:p.name||'',price:+p.price||+p.marketPrice||0,img:p.img||p.imageUrl||'',catId:p.catId!=null?p.catId:null,groupId:p.groupId!=null?p.groupId:null,groupName:p.groupName||p.set||'',game:p.game||'',sub:p.sub||''}}
+function loadSealedData(){
+ if(sealedDataPromise)return sealedDataPromise;
+ sealedDataPromise=(async()=>{
+  try{const r=await fetch('assets/sealed/catalog.json');if(r.ok)sealedCatalog=await r.json()}catch(e){}
+  try{const r=await fetch('assets/sealed/upc-seed.json');if(r.ok){const j=await r.json();sealedSeed=(j&&j.map)||{}}}catch(e){}
+  if(!sealedCatalog||!Array.isArray(sealedCatalog.products))sealedCatalog={products:[]};
+  if(!sealedSeed)sealedSeed={};
+  sealedByPid={};sealedCatalog.products.forEach(p=>{sealedByPid[String(p.pid)]=p});
+  try{renderSealedCovLine()}catch(e){}
+  try{renderUpcSettings()}catch(e){}
+  return true;
+ })();
+ return sealedDataPromise;
+}
+function sealedCatalogAll(){
+ const out=new Map();
+ (sealedCatalog?sealedCatalog.products:[]).forEach(p=>out.set(String(p.pid),sealedProdOf(p)));
+ Object.keys(productCache).forEach(k=>{
+  const pc=productCache[k];if(!pc||pc.status!=='ready'||!pc.products)return;
+  pc.products.forEach(p=>{
+   if(p.number||p.productId==null)return;
+   const key=String(p.productId);if(out.has(key))return;
+   const ci=catInfo(pc.catId);
+   out.set(key,{pid:p.productId,name:p.name,price:+p.marketPrice||0,img:p.imageUrl||'',catId:pc.catId,groupId:pc.groupId,groupName:pc.groupName||'',game:ci?(ci.display||ci.name):'',sub:''});
+  });
+ });
+ return [...out.values()];
+}
+function sealedGameOf(p){if(p.game)return p.game;const ci=p.catId!=null?catInfo(p.catId):null;return ci?(ci.display||ci.name):'Other'}
+function sealedCoverage(){
+ const prods=sealedCatalogAll();
+ const known=new Set();
+ Object.keys(sealedSeed||{}).forEach(c=>{const pid=sealedSeed[c];if(pid!=null)known.add(String(pid))});
+ Object.keys(upcLocal).forEach(c=>{const e=upcLocal[c];if(e&&e.pid!=null)known.add(String(e.pid))});
+ const byGame={},order=[];
+ prods.forEach(p=>{
+  const g=sealedGameOf(p);
+  if(!byGame[g]){byGame[g]={total:0,known:0};order.push(g)}
+  byGame[g].total++;if(known.has(String(p.pid)))byGame[g].known++;
+ });
+ return {byGame:byGame,order:order,total:prods.length,knownTotal:order.reduce((s,g)=>s+byGame[g].known,0),learned:Object.keys(upcLocal).length};
+}
+function renderSealedCovLine(){
+ const el=document.getElementById('sealedCovLine');if(!el)return;
+ if(!sealedCatalog){el.textContent='Barcode coverage: checking the sealed catalog…';return}
+ const cov=sealedCoverage();
+ el.textContent='Barcode coverage: '+cov.knownTotal+' of '+cov.total+' catalogued sealed products have a known barcode'+(cov.learned?' · '+cov.learned+' taught on this device':'')+'. Scan one the scanner doesn’t know and teach it once — it remembers.';
+}
+function renderUpcSettings(){
+ const covEl=document.getElementById('upcCoverage');
+ if(covEl){
+  if(!sealedCatalog){covEl.textContent='Checking the sealed catalog…';loadSealedData()}
+  else{
+   const cov=sealedCoverage();
+   covEl.innerHTML=cov.order.length?cov.order.map(g=>'<div>'+esc(g)+': '+cov.byGame[g].known+' of '+cov.byGame[g].total+' sealed products have a known barcode</div>').join(''):'<div>No sealed catalog loaded yet.</div>';
+  }
+ }
+ const listEl=document.getElementById('upcLearnedList');
+ if(listEl){
+  const codes=Object.keys(upcLocal).sort();
+  listEl.innerHTML=codes.length?codes.map(c=>{const e=upcLocal[c];return '<div class="upc-row"><div class="upc-main"><b>'+esc(cleanDisplayName(e.name)||'Hand-added product')+'</b>'+(e.pid==null?' <span class="badge">By hand</span>':'')+'<div class="upc-code">Barcode '+esc(c)+(e.groupName?' · '+esc(e.groupName):'')+'</div></div><button type="button" class="btn small danger" data-upcdel="'+esc(c)+'">Remove</button></div>'}).join(''):'<span style="color:var(--muted)">None yet — scan a barcode the scanner doesn’t know and pick its product once.</span>';
+  listEl.querySelectorAll('[data-upcdel]').forEach(b=>b.onclick=()=>{delete upcLocal[b.dataset.upcdel];saveState();renderUpcSettings();renderSealedCovLine();toast('Barcode forgotten — the product stays on your shelf.')});
+ }
+}
+// ----- Barcode decoding -----
+function loadZXing(){
+ if(window.ZXing)return Promise.resolve();
+ if(!zxingLoading){
+  zxingLoading=new Promise((res,rej)=>{
+   const sc=document.createElement('script');
+   sc.src='assets/barcode/zxing.min.js';
+   sc.onload=()=>res();
+   sc.onerror=()=>rej(new Error('barcode reader failed to load'));
+   document.head.appendChild(sc);
+  });
+ }
+ return zxingLoading;
+}
+function zxingReaderGet(){
+ if(zxingReader)return zxingReader;
+ const hints=new Map();
+ hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8]);
+ hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+ zxingReader=new ZXing.MultiFormatReader();
+ zxingReader.setHints(hints);
+ return zxingReader;
+}
+function zxingDecodeCanvas(canvas){
+ try{
+  const w=canvas.width,h=canvas.height;if(!w||!h)return null;
+  const data=canvas.getContext('2d').getImageData(0,0,w,h).data;
+  const lums=new Int32Array(w*h);
+  for(let i=0,j=0;i<lums.length;i++,j+=4)lums[i]=(255<<24)|(data[j]<<16)|(data[j+1]<<8)|data[j+2];
+  const bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.RGBLuminanceSource(lums,w,h)));
+  const r=zxingReaderGet().decode(bmp);
+  return r?String(r.getText()||'').replace(/\D/g,''):null;
+ }catch(e){return null}
+}
+async function barcodeFromCanvas(canvas){
+ // The browser's own detector first (fast, hardware-backed where
+ // present); the shipped ZXing reader is the fallback everywhere
+ // else. Either way the photo itself never leaves the device.
+ if(typeof BarcodeDetector!=='undefined'){
+  try{
+   if(!bcDetector)bcDetector=new BarcodeDetector({formats:['upc_a','upc_e','ean_13','ean_8']});
+   const found=await bcDetector.detect(canvas);
+   if(found&&found.length&&found[0].rawValue)return String(found[0].rawValue).replace(/\D/g,'');
+  }catch(e){/* detector present but refused this frame — fall through to ZXing */}
+ }
+ try{await loadZXing();return zxingDecodeCanvas(canvas)}catch(e){return null}
+}
+function upcVariants(code){
+ const d=String(code||'').replace(/\D/g,'');if(!d)return [];
+ const out=[d];
+ if(d.length===13&&d.charAt(0)==='0')out.push(d.slice(1));
+ if(d.length===12)out.push('0'+d);
+ if(d.length===14&&d.charAt(0)==='0')out.push(d.slice(1));
+ return out;
+}
+function sealedResolveUpc(code){
+ for(const v of upcVariants(code)){
+  const e=upcLocal[v];
+  if(e){
+   if(e.pid!=null&&sealedByPid[String(e.pid)])return {prod:sealedProdOf(sealedByPid[String(e.pid)]),learned:true,code:v};
+   return {prod:{pid:e.pid!=null?e.pid:null,name:e.name||'',price:+e.price||0,img:e.img||e.thumb||'',catId:e.catId!=null?e.catId:null,groupId:e.groupId!=null?e.groupId:null,groupName:e.groupName||'',game:e.game||'',sub:e.sub||''},learned:true,code:v};
+  }
+  if(sealedSeed&&sealedSeed[v]!=null){
+   const p=sealedByPid[String(sealedSeed[v])];
+   if(p)return {prod:sealedProdOf(p),learned:false,code:v};
+  }
+ }
+ return null;
+}
+function sealedOwnedOf(prod){
+ if(!prod)return null;
+ if(prod.pid!=null)return items.find(i=>i.kind==='sealed'&&String(i.productId)===String(prod.pid))||null;
+ return items.find(i=>i.kind==='sealed'&&i.productId==null&&normName(i.name)===normName(prod.name))||null;
+}
+// ----- Session -----
+function sealedStartSession(){if(!sealedSess)sealedSess={items:0,units:0,market:0,paid:0};renderSealedSess()}
+function renderSealedSess(){
+ const pill=document.getElementById('sealedSessPill');if(!pill)return;
+ const s=sealedSess;
+ pill.textContent=s&&s.items?('Session: '+s.items+' filed · '+s.units+' unit'+(s.units===1?'':'s')+' · '+money(s.market)+' market'+(s.paid?' · '+money(s.paid)+' paid':'')):'Session: nothing filed yet';
+}
+function renderSealedRecent(){
+ const el=document.getElementById('sealedRecent');if(!el)return;
+ el.innerHTML=sealedRecent.map(r=>'<div class="sr-row"><span class="sr-name">'+esc(cleanDisplayName(r.name))+'</span><span class="sr-meta">×'+r.qty+' · '+money(r.price)+' · shelf ×'+r.shelf+'</span></div>').join('');
+}
+// ----- Confirm card -----
+function sealedToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function showSealedConfirm(prod,opts){
+ opts=opts||{};
+ sealedPending={prod:prod,upc:opts.upc||'',via:opts.via||'',qty:1};
+ sealedFlow=null;
+ const owned=sealedOwnedOf(prod);
+ const main=document.getElementById('sealedMain');if(!main)return;
+ main.innerHTML='<div class="sealed-confirm">'
+  +(prod.img?'<img src="'+esc(prod.img)+'" alt="">':'')
+  +'<div class="sc-main"><div class="sc-name">'+esc(cleanDisplayName(prod.name))+'</div>'
+  +'<div class="sc-meta">'+esc([prod.groupName,prod.game].filter(Boolean).join(' · '))+'</div>'
+  +'<div class="sc-meta">Market '+money(prod.price)+(owned&&owned.c>0?' · On your shelf: ×'+owned.c:' · Not on your shelf yet')+'</div>'
+  +(opts.note?'<div class="sc-meta">'+esc(opts.note)+'</div>':'')
+  +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="font-weight:700;font-size:13px">Qty</span><span class="qty-step"><button type="button" data-sq="-1" aria-label="One less">−</button><input type="number" id="sealedQtyInput" min="1" max="999" value="1" aria-label="Quantity"><button type="button" data-sq="1" aria-label="One more">+</button></span></div>'
+  +'<div class="sealed-fields"><div class="field"><label>Paid $ each (optional)</label><input type="number" id="sealedPaid" min="0" step="0.01" placeholder="What you paid"></div><div class="field"><label>Date bought</label><input type="date" id="sealedPaidDate" value="'+sealedToday()+'"></div><div class="field"><label>Store (optional)</label><input type="text" id="sealedStore" placeholder="Where from"></div></div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="sealedFileBtn">File to Sealed shelf</button><button type="button" class="btn" id="sealedSkipBtn">Not this one</button></div>'
+  +'</div></div>';
+ main.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{const inp=document.getElementById('sealedQtyInput');if(!inp)return;const v=Math.min(999,Math.max(1,(+inp.value||1)+(+b.dataset.sq)));inp.value=v;sealedPending.qty=v});
+ const qi=document.getElementById('sealedQtyInput');if(qi)qi.onchange=()=>{sealedPending.qty=Math.min(999,Math.max(1,+qi.value||1));qi.value=sealedPending.qty};
+ document.getElementById('sealedFileBtn').onclick=sealedFilePending;
+ document.getElementById('sealedSkipBtn').onclick=()=>{sealedPending=null;document.getElementById('sealedMain').innerHTML='';sealedStatus('Skipped — ready for the next barcode. Nothing was filed.')};
+ sealedStatus('Found it'+(opts.upc?' — barcode '+opts.upc:'')+(sealedLastMs!=null?' · read in '+(sealedLastMs/1000).toFixed(1)+'s':'')+'. Set the quantity, tap File, then scan the next one.');
+ try{pipOnSealedResolved(prod,owned)}catch(e){}
+}
+function sealedFilePending(){
+ const p=sealedPending;if(!p)return;
+ const prod=p.prod;
+ const qty=Math.min(999,Math.max(1,p.qty||1));
+ const paidEl=document.getElementById('sealedPaid'),dateEl=document.getElementById('sealedPaidDate'),storeEl=document.getElementById('sealedStore');
+ const paidRaw=paidEl?paidEl.value:'';
+ const paid=paidRaw===''?null:Math.max(0,parseFloat(paidRaw)||0);
+ const snap=snapshotBeforeAction();
+ let it=sealedOwnedOf(prod);
+ const wasQty=it?it.c:0;
+ if(it){
+  it.c+=qty;
+  if(prod.price)it.price=prod.price;
+  if(it.productId==null&&prod.pid!=null){it.productId=prod.pid;it.catId=prod.catId;it.groupId=prod.groupId}
+ }else{
+  it={id:itemSeq++,name:prod.name,kind:'sealed',sub:prod.sub||sealedTypeOf(prod.name),price:prod.price||0,c:qty,t:0,catId:prod.catId!=null?prod.catId:null,productId:prod.pid!=null?prod.pid:null,groupId:prod.groupId!=null?prod.groupId:null};
+  items.push(it);
+ }
+ if(paid!=null){it.paid=paid;it.paidDate=dateEl?dateEl.value:'';it.store=storeEl?storeEl.value.trim():''}
+ capSealedTrade(it);
+ saveState();
+ sealedStartSession();
+ sealedSess.items++;sealedSess.units+=qty;sealedSess.market+=qty*(prod.price||0);if(paid!=null)sealedSess.paid+=qty*paid;
+ renderSealedSess();
+ sealedRecent.unshift({name:prod.name,qty:qty,price:prod.price||0,shelf:it.c});
+ if(sealedRecent.length>12)sealedRecent=sealedRecent.slice(0,12);
+ renderSealedRecent();
+ sealedPending=null;
+ document.getElementById('sealedMain').innerHTML='';
+ try{renderAll()}catch(e){}
+ showActionUndoToast('Filed '+qty+' × '+cleanDisplayName(prod.name)+' — shelf now ×'+it.c+'.',snap,()=>{if(sealedSess){sealedSess.items=Math.max(0,sealedSess.items-1);sealedSess.units=Math.max(0,sealedSess.units-qty);sealedSess.market=Math.max(0,sealedSess.market-qty*(prod.price||0));if(paid!=null)sealedSess.paid=Math.max(0,sealedSess.paid-qty*paid);renderSealedSess()}sealedRecent.shift();renderSealedRecent()});
+ sealedStatus('Filed — shelf now ×'+it.c+' of '+cleanDisplayName(prod.name)+'. Ready for the next barcode.');
+ try{pipOnSealedFiled(prod,qty,wasQty)}catch(e){}
+}
+// ----- Unknown barcode: teach it once -----
+function showSealedUnknown(code,thumb){
+ sealedPending=null;
+ sealedFlow={code:code,thumb:thumb||null};
+ const main=document.getElementById('sealedMain');if(!main)return;
+ main.innerHTML='<div class="sealed-confirm"><div class="sc-main">'
+  +'<div class="sc-name">New barcode — pick the product once and I’ll remember it</div>'
+  +'<div class="sc-meta">Barcode '+esc(code)+' isn’t one the scanner knows yet. Search the sealed catalog for what’s in your hand; the pick is saved on this device, and this barcode goes straight to the confirm card next time.</div>'
+  +'<div class="field" style="margin-top:8px"><label>Search sealed products</label><input type="text" id="sealedLearnSearch" placeholder="e.g. Elite Trainer Box" autocomplete="off"></div>'
+  +'<div class="sealed-picks" id="sealedLearnPicks"></div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="sealedLearnHand">Not in the catalog — add by hand</button><button type="button" class="btn" id="sealedLearnCancel">Cancel</button></div>'
+  +'</div></div>';
+ sealedStatus('New barcode '+code+(sealedLastMs!=null?' · read in '+(sealedLastMs/1000).toFixed(1)+'s':'')+' — one pick teaches it for good.');
+ const inp=document.getElementById('sealedLearnSearch');
+ const draw=()=>{
+  const box=document.getElementById('sealedLearnPicks');if(!box)return;
+  const q=(inp.value||'').trim();
+  if(q.length<2){box.innerHTML='';return}
+  const hits=sealedCatalogAll().map(p=>({p:p,s:matchScore(q,p.name)})).filter(x=>x.s>=0.35).sort((a,b)=>b.s-a.s).slice(0,8);
+  box.innerHTML=hits.length?hits.map((x,i)=>'<button type="button" class="sealed-pick" data-learnpick="'+i+'">'+(x.p.img?'<img src="'+esc(x.p.img)+'" alt="">':'')+'<span class="sp-main"><span class="sp-name">'+esc(cleanDisplayName(x.p.name))+'</span><div class="sp-meta">'+esc([x.p.groupName,sealedGameOf(x.p)].filter(Boolean).join(' · '))+' · '+money(x.p.price)+'</div></span></button>').join(''):'<div class="sc-meta" style="color:var(--muted);font-size:12.5px">No catalog match for that — try the set or product name, or add it by hand below.</div>';
+  box.querySelectorAll('[data-learnpick]').forEach(b=>b.onclick=()=>{
+   const prod=hits[+b.dataset.learnpick].p;
+   upcLocal[code]={pid:prod.pid,name:prod.name,price:prod.price,img:prod.img,catId:prod.catId,groupId:prod.groupId,groupName:prod.groupName,game:sealedGameOf(prod),sub:sealedTypeOf(prod.name),thumb:null};
+   saveState();
+   try{renderUpcSettings()}catch(e){}
+   showSealedConfirm(prod,{upc:code,note:'Remembered — barcode '+code+' now means this product on this device.'});
+  });
+ };
+ inp.addEventListener('input',draw);
+ document.getElementById('sealedLearnHand').onclick=()=>showSealedHandForm(code,thumb);
+ document.getElementById('sealedLearnCancel').onclick=()=>{sealedFlow=null;document.getElementById('sealedMain').innerHTML='';sealedStatus('Okay — that barcode stays unknown for now. Ready for the next one.')};
+ try{pipOnSealedUnknown(code)}catch(e){}
+ if(inp)inp.focus();
+}
+function showSealedHandForm(code,thumb){
+ sealedPending=null;
+ sealedFlow={code:code||'',thumb:thumb||null,hand:true};
+ const main=document.getElementById('sealedMain');if(!main)return;
+ main.innerHTML='<div class="sealed-confirm">'
+  +(thumb?'<img src="'+thumb+'" alt="">':'')
+  +'<div class="sc-main"><div class="sc-name">Add a sealed product by hand</div>'
+  +'<div class="sc-meta">'+(code?'For barcode '+esc(code)+' — it will be remembered against this name. ':'')+'It files to the Sealed shelf as a by-hand product with your price.</div>'
+  +'<div class="sealed-fields"><div class="field" style="flex:2 1 180px"><label>Product name</label><input type="text" id="sealedHandName" placeholder="e.g. Prismatic Evolutions Elite Trainer Box"></div><div class="field"><label>Market price $</label><input type="number" id="sealedHandPrice" min="0" step="0.01" placeholder="0.00"></div></div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="sealedHandGo">Use this product</button><button type="button" class="btn" id="sealedHandCancel">Cancel</button></div>'
+  +'</div></div>';
+ document.getElementById('sealedHandGo').onclick=()=>{
+  const name=(document.getElementById('sealedHandName').value||'').trim();
+  if(!name){toast('Give the product a name first.');return}
+  const price=Math.max(0,parseFloat(document.getElementById('sealedHandPrice').value)||0);
+  const prod={pid:null,name:name,price:price,img:thumb||'',catId:null,groupId:null,groupName:'',game:'',sub:sealedTypeOf(name)};
+  if(code){
+   upcLocal[code]={pid:null,name:name,price:price,img:'',catId:null,groupId:null,groupName:'',game:'',sub:prod.sub,thumb:thumb||null};
+   saveState();
+   try{renderUpcSettings()}catch(e){}
+  }
+  showSealedConfirm(prod,{upc:code||'',note:code?'Remembered — barcode '+code+' now means this product on this device.':''});
+ };
+ document.getElementById('sealedHandCancel').onclick=()=>{sealedFlow=null;document.getElementById('sealedMain').innerHTML='';sealedStatus('Ready for the next barcode.')};
+ const nm=document.getElementById('sealedHandName');if(nm)nm.focus();
+}
+// ----- Reading barcodes / box fronts -----
+// The inner resolver assumes the caller already holds sealedBusy
+// (the tap / photo paths do); the public entry is for the live
+// loop, which doesn't.
+async function sealedResolveAndShow(code,via,thumb,t0){
+ await loadSealedData();
+ if(typeof t0==='number')sealedLastMs=Math.round(performance.now()-t0);
+ const res=sealedResolveUpc(code);
+ if(res)showSealedConfirm(res.prod,{upc:res.code||code,via:via});
+ else showSealedUnknown(String(code).replace(/\D/g,''),thumb||null);
+}
+async function sealedHandleUpc(code,via,thumb,t0){
+ if(sealedBusy)return;
+ sealedBusy=true;
+ try{await sealedResolveAndShow(code,via,thumb,typeof t0==='number'?t0:performance.now())}
+ finally{sealedBusy=false}
+}
+function sealedFrameCanvas(maxW){
+ const full=captureFullCanvas();
+ return downscaleForOcr(full,maxW||960);
+}
+function sealedThumbOf(canvas){
+ try{
+  const tw=300,th=Math.max(1,Math.round(canvas.height*tw/canvas.width));
+  const c=document.createElement('canvas');c.width=tw;c.height=th;
+  c.getContext('2d').drawImage(canvas,0,0,tw,th);
+  return c.toDataURL('image/jpeg',0.7);
+ }catch(e){return null}
+}
+async function sealedTapCapture(){
+ if(sealedBusy||sealedPending||sealedFlow)return;
+ if(!scanStream){scanStatus('Start the camera first — or use “Use a photo” below, or “Add by hand”.');return}
+ sealedBusy=true;
+ scanStatus('Reading that still shot for a barcode…');
+ try{
+  const frame=sealedFrameCanvas(1600);
+  const t0=performance.now();
+  const code=await barcodeFromCanvas(frame);
+  if(code){await sealedResolveAndShow(code,'still',sealedThumbOf(frame),t0);return}
+  sealedLastMs=Math.round(performance.now()-t0);
+  sealedStatus('No barcode in that shot — line the barcode up inside the frame and tap again, or use “Use a photo” and pick a picture of the box front.');
+ }finally{sealedBusy=false}
+}
+async function handleSealedPhoto(canvas){
+ if(sealedBusy)return;
+ sealedBusy=true;
+ const t0=performance.now();
+ try{
+  sealedStatus('Reading your photo on this device — barcode first…');
+  const big=downscaleForOcr(canvas,1600);
+  const code=await barcodeFromCanvas(big);
+  if(code){await sealedResolveAndShow(code,'photo',sealedThumbOf(big),t0);return}
+  sealedStatus('No barcode in that photo — reading the box front instead…');
+  await loadSealedData();
+  let texts=[];
+  try{
+   const plain=await ocrText(ocrPrep(canvas,0,0,canvas.width,canvas.height,1100,false),0).catch(()=> '');
+   if(plain)texts.push(plain);
+   let m=sealedMatchBoxText(texts);
+   if(!m.confident){
+    const inv=await ocrText(ocrPrep(canvas,0,0,canvas.width,canvas.height,1100,true),1).catch(()=> '');
+    if(inv)texts.push(inv);
+    m=sealedMatchBoxText(texts);
+   }
+   sealedLastMs=Math.round(performance.now()-t0);
+   if(m.top&&m.confident){showSealedConfirm(m.top,{via:'photo',note:'Read from the box front in '+(sealedLastMs/1000).toFixed(1)+'s.'});return}
+   if(m.picks.length){showSealedPicks(m.picks,texts);return}
+  }catch(e){}
+  sealedLastMs=Math.round(performance.now()-t0);
+  sealedPending=null;sealedFlow={code:'',thumb:sealedThumbOf(big),hand:false};
+  const main=document.getElementById('sealedMain');
+  if(main)main.innerHTML='<div class="sealed-confirm"><div class="sc-main"><div class="sc-name">Couldn’t read that box</div><div class="sc-meta">No barcode found, and the box-front text didn’t match a catalogued sealed product. Try a sharper, straight-on photo of the front — or add it by hand.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="sealedRetryPhoto">Try another photo</button><button type="button" class="btn" id="sealedNoReadHand">Add by hand</button><button type="button" class="btn" id="sealedNoReadDismiss">Dismiss</button></div></div></div>';
+  const rp=document.getElementById('sealedRetryPhoto');if(rp)rp.onclick=()=>{const fi=document.getElementById('photoInput');if(fi)fi.click()};
+  const hd=document.getElementById('sealedNoReadHand');if(hd)hd.onclick=()=>showSealedHandForm('',sealedThumbOf(big));
+  const dm=document.getElementById('sealedNoReadDismiss');if(dm)dm.onclick=()=>{sealedFlow=null;document.getElementById('sealedMain').innerHTML='';sealedStatus('Ready for the next barcode.')};
+  sealedStatus('Couldn’t read that box — a sharper photo, or add it by hand.');
+  try{pipOnSealedUnread()}catch(e){}
+ }finally{sealedBusy=false}
+}
+function sealedMatchBoxText(texts){
+ const lines=[];
+ (texts||[]).forEach(t=>{String(t||'').split('\n').map(x=>x.trim()).filter(x=>x.length>=3&&/[A-Za-z]/.test(x)).forEach(l=>lines.push(l))});
+ const joined=lines.join(' ').slice(0,200);
+ const scored=sealedCatalogAll().map(p=>{
+  let s=matchScore(joined,p.name);
+  lines.forEach(l=>{const ls=matchScore(l,p.name);if(ls>s)s=ls});
+  return {p:p,s:s};
+ }).filter(x=>x.s>=0.4).sort((a,b)=>b.s-a.s);
+ if(!scored.length)return {top:null,confident:false,picks:[]};
+ const top=scored[0];
+ const rival=scored.find(x=>String(x.p.pid)!==String(top.p.pid));
+ const confident=top.s>=0.62&&(!rival||top.s-rival.s>=0.07);
+ return {top:top.p,confident:confident,picks:scored.slice(0,3).map(x=>x.p)};
+}
+function showSealedPicks(picks,texts){
+ sealedPending=null;sealedFlow={code:'',thumb:null,hand:false};
+ const read=(texts||[]).join(' ').trim().slice(0,140);
+ const main=document.getElementById('sealedMain');if(!main)return;
+ main.innerHTML='<div class="sealed-confirm"><div class="sc-main"><div class="sc-name">Closest matches — tap the right one</div>'
+  +'<div class="sc-meta">The box-front read wasn’t clear enough to settle on its own, so nothing files until you pick. '+(read?'Read: “'+esc(read)+'”':'')+'</div>'
+  +'<div class="sealed-picks">'+picks.map((p,i)=>'<button type="button" class="sealed-pick" data-boxpick="'+i+'">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':'')+'<span class="sp-main"><span class="sp-name">'+esc(cleanDisplayName(p.name))+'</span><div class="sp-meta">'+esc([p.groupName,sealedGameOf(p)].filter(Boolean).join(' · '))+' · '+money(p.price)+'</div></span></button>').join('')+'</div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="sealedPickNone">None of these</button></div>'
+  +'</div></div>';
+ main.querySelectorAll('[data-boxpick]').forEach(b=>b.onclick=()=>showSealedConfirm(picks[+b.dataset.boxpick],{via:'photo'}));
+ document.getElementById('sealedPickNone').onclick=()=>{sealedFlow=null;document.getElementById('sealedMain').innerHTML='';sealedStatus('No pick made — nothing filed. Try another photo, or add it by hand.')};
+ sealedStatus('Closest matches are showing — tap the right product, or none of these.');
+}
+// ----- Live barcode loop -----
+function sealedBcTick(){
+ if(!sealedMode||currentPanel!=='scan'||!scanStream||sealedBusy||sealedPending||sealedFlow)return;
+ if(document.hidden||document.querySelector('dialog[open]'))return;
+ const video=document.getElementById('scanVideo');
+ if(!video||video.readyState<2)return;
+ const frame=sealedFrameCanvas(960);
+ const t0=performance.now();
+ barcodeFromCanvas(frame).then(code=>{
+  if(!sealedMode||sealedBusy||sealedPending||sealedFlow)return;
+  const now=Date.now();
+  if(!code){sealedCodeGone=true;return}
+  const fresh=code!==sealedLastCode||sealedCodeGone||(now-sealedLastCodeAt>4000);
+  if(!fresh)return;
+  sealedLastCode=code;sealedLastCodeAt=now;sealedCodeGone=false;
+  sealedHandleUpc(code,'camera',sealedThumbOf(frame),t0);
+ }).catch(()=>{});
+}
+function sealedBcStart(){sealedBcStop();sealedBcTimer=setInterval(sealedBcTick,350)}
+function sealedBcStop(){if(sealedBcTimer){clearInterval(sealedBcTimer);sealedBcTimer=null}}
+// ----- Mode -----
+function setSealedMode(on){
+ if(on&&pageMode)setPageMode(false);
+ sealedMode=!!on;
+ const btn=document.getElementById('sealedModeBtn');if(btn)btn.textContent=on?'Sealed: On':'Scan sealed';
+ const panel=document.getElementById('sealedPanel');if(panel)panel.hidden=!on;
+ const guide=document.getElementById('sealedGuide');if(guide)guide.hidden=!on;
+ const gf=document.getElementById('guideFrame');if(gf)gf.style.display=on?'none':'';
+ const lsp=document.getElementById('latestScanPanel');if(lsp)lsp.style.display=on?'none':'';
+ const slw=document.getElementById('scanListWrap');if(slw&&on)slw.hidden=true;
+ if(on){
+  setScanListOpen(false);
+  loadSealedData();
+  loadZXing().catch(()=>{});
+  sealedStartSession();
+  sealedBcStart();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)sealedStatus('Camera blocked — this browser can’t open a camera here. Use “Use a photo” to pick a picture of the barcode or the box front, or “Add by hand” below — matching and filing work the same.');
+  else sealedStatus(scanStream?'Barcode watch is on — hold a product barcode inside the frame and it reads itself. Tap the view for a still shot.':'Start the camera, then hold a product barcode inside the frame — it reads itself. No barcode? “Use a photo” reads a box-front picture instead.');
+ }else{
+  sealedBcStop();
+  if(sealedSess&&sealedSess.items)toast('Sealed session: '+sealedSess.items+' filed · '+sealedSess.units+' units · '+money(sealedSess.market)+' market'+(sealedSess.paid?' · '+money(sealedSess.paid)+' paid':'')+'.');
+  sealedSess=null;sealedPending=null;sealedFlow=null;sealedRecent=[];
+  const main=document.getElementById('sealedMain');if(main)main.innerHTML='';
+  const slw2=document.getElementById('scanListWrap');if(slw2)slw2.hidden=!scanListOpen;
+  renderSealedRecent();
+ }
+}
+document.getElementById('sealedModeBtn').onclick=()=>setSealedMode(!sealedMode);
+document.getElementById('sealedHandBtn').onclick=()=>showSealedHandForm('',null);
+document.getElementById('sealedEndBtn').onclick=()=>{
+ if(sealedSess&&sealedSess.items)toast('Sealed session done: '+sealedSess.items+' filed · '+sealedSess.units+' units · '+money(sealedSess.market)+' market'+(sealedSess.paid?' · '+money(sealedSess.paid)+' paid':'')+'.');
+ else toast('Sealed session done — nothing filed this time.');
+ sealedSess=null;sealedRecent=[];renderSealedSess();renderSealedRecent();
+ sealedStatus('Session ended. Scan a barcode any time to start a new one.');
+};
+(function(){const b=document.getElementById('scanSealedBtn');if(b)b.onclick=()=>{showPanel('scan');setSealedMode(true);const cv=document.getElementById('cameraView');if(cv)cv.scrollIntoView({behavior:'smooth',block:'start'})}})();
+// ----- PiP narration for sealed scans (Companion Camera door) -----
+function pipOnSealedResolved(prod,owned){
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true)return;
+ pipStartSession();
+ const head=cleanDisplayName(prod.name)+' · '+money(prod.price)+' market'+(owned&&owned.c>0?' · shelf ×'+owned.c:'');
+ const txt=pipChatty()==='quiet'?('Sealed: '+head+'.'):('That’s the '+cleanDisplayName(prod.name)+' — '+money(prod.price)+' market'+(owned&&owned.c>0?', and you’ve already got ×'+owned.c+' shelved':'')+'. Confirm card’s below — set the qty and I’ll file it.');
+ pipCaption(txt);pipPost('pip',txt,{kind:'sealed'});
+ pipSetMood((+prod.price||0)>=50?'excited':'idle');
+}
+function pipOnSealedFiled(prod,qty,wasQty){
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true)return;
+ pipStartSession();
+ const txt=pipChatty()==='quiet'?('Sealed filed: '+cleanDisplayName(prod.name)+' ×'+qty+'.'):('Shelved! '+cleanDisplayName(prod.name)+' ×'+qty+(wasQty?' — that shelf stack is at ×'+(wasQty+qty):'')+'. '+money(prod.price)+' market each.');
+ pipCaption(txt);pipPost('pip',txt,{kind:'filed'});
+}
+function pipOnSealedUnknown(code){
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true)return;
+ pipStartSession();
+ const txt=pipChatty()==='quiet'?'New barcode — pick its product once.':'A barcode I don’t know yet ('+code+') — pick the product once below and I’ll remember it every time after.';
+ pipCaption(txt);pipPost('pip',txt,{kind:'sealed'});
+ pipSetMood('thinking');
+}
+function pipOnSealedUnread(){
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true)return;
+ const txt=pipChatty()==='quiet'?'Couldn’t read that box.':'Couldn’t read that box front — a sharper, straight-on photo usually does it, or add it by hand below.';
+ pipCaption(txt);pipPost('pip',txt,{kind:'sealed'});
+ pipSetMood('sympathy');
+}
 // Push 1.9.3 (D): Add-by-name matches report into the same timing
 // bar as camera scans ("Last scan: X.Xs · by name"), so the bar is
 // never stale after a typed match.
