@@ -1889,11 +1889,45 @@ dialog .in{scroll-padding-bottom:24px}
    navigation modes, and the Undo dock (.toast-zone) rides
    var(--jb-h) + its old 23px gap, floating above the raised
    bar exactly as before. */
+/* ============ Push 2.3.9 (SW v65) — five jobs, Scan front & centre ============
+   The bar settles at five jobs: Home · Collection · Scan (3rd of
+   5, the true centre) · PiP (immediately right of centre) ·
+   Search. Trade leaves the bar but stays one tap away — a Trade
+   entry in the ☰ More drawer and a Trade card on Home with live
+   WTS / WTB / sold counts (tradeHomeLine). Sealed keeps its
+   existing Collection-tab and drawer-adjacent paths, unchanged.
+   The 2.3.8 raise is untouched — #jobBar's bottom offset stays
+   safe-area-inset-bottom + 32px and jbClearancePx() still
+   publishes --jb-h from the measured bar.
+   At 360px the five columns resolve to ≈59 / 79 / 65 / 59 / 59px
+   (344px inner − 24px of gaps, widest fr share under
+   "Collection"): every label whole with room to spare, every tap
+   target ≥48px wide and ≥48px tall, labels nowrap + visible
+   overflow (the 1.12.1 rule: never an ellipsis on this bar).
+   Scan's raised circle: the button itself becomes a 56×56 accent
+   circle carrying icon + label, end-aligned in the row so it
+   stands proud of the bar's top line, then lifted 6px more by
+   transform (transforms don't change the measured bar height,
+   so --jb-h math is untouched; the circle's total rise stays
+   inside the +30px content margin and the dock's +23px gap the
+   2.3.5/2.3.8 clearance already reserves).
+   Companion OFF: PiP leaves the grid; the remaining four jobs
+   keep the same floors. :root fallback --jb-h follows the bar
+   height with the circle in the row: 68 + 32 = 100px
+   (zero-inset case); JS measurement replaces it on first paint. */
+:root{--jb-h:100px}
+#jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(64px,1.35fr) minmax(56px,1.1fr) minmax(48px,1fr) minmax(48px,1fr);gap:6px;align-items:end}
+body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(64px,1.35fr) minmax(56px,1.1fr) minmax(48px,1fr)}
+.jb-btn.jb-scan{width:56px;height:56px;min-height:56px;justify-self:center;align-self:end;transform:translateY(-6px);background:var(--accent);color:#fff;border:2px solid var(--accent);border-radius:50%;padding:3px 2px;gap:0;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.jb-btn.jb-scan svg{width:20px;height:20px}
+.jb-btn.jb-scan span{font-size:10.5px;line-height:1.15}
+.jb-btn.jb-scan.on{color:#fff}
+.jb-btn.jb-scan.on svg{color:#fff}
 </style>
 </head>
 <body>
 <button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open the More menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
-<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
+<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-goto="trade">Trade</button><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
 <div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
 <div class="brand"><div><b>mAI collector</b><span>Scanner runs on this device</span></div></div>
@@ -1915,6 +1949,7 @@ dialog .in{scroll-padding-bottom:24px}
 <button type="button" id="continueStrip" class="notice continue-card" style="margin-bottom:10px" hidden aria-label="Continue where you left off"></button>
 <div class="hero-card" id="homeYourSets" style="margin-bottom:10px"></div>
 <button type="button" class="hero-card homerow" id="homeShowDayBtn" style="margin-bottom:10px" aria-label="Show day — open the card-show companion mode"><span style="flex:1 1 auto;min-width:0;text-align:left"><b>Show day</b><span style="display:block;color:var(--muted);font-size:12.5px" id="homeShowDaySub">Card-show mode — big type, fast answers, one-handed</span></span><span class="arrow" aria-hidden="true">›</span></button>
+<button type="button" class="hero-card homerow" id="homeTradeBtn" style="margin-bottom:10px" aria-label="Trade — open Trade, your WTS and WTB lists"><span style="flex:1 1 auto;min-width:0;text-align:left"><b>Trade</b><span style="display:block;color:var(--muted);font-size:12.5px" id="homeTradeSub">0 WTS · 0 WTB · $0.00 sold</span></span><span class="arrow" aria-hidden="true">›</span></button>
 <button type="button" class="search-entry" id="homeSearchEntry" aria-label="Open search — do I own it?"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Do I own it? Search every card…</span></button>
 </section>
 
@@ -2069,7 +2104,7 @@ dialog .in{scroll-padding-bottom:24px}
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.8 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.9 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2081,7 +2116,6 @@ dialog .in{scroll-padding-bottom:24px}
 <button type="button" class="jb-btn" data-jb="tracker" aria-label="Collection"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16"/><circle cx="6" cy="8" r=".6" fill="currentColor"/><circle cx="6" cy="12" r=".6" fill="currentColor"/><circle cx="6" cy="16" r=".6" fill="currentColor"/></svg><span>Collection</span></button>
 <button type="button" class="jb-btn jb-scan" data-jb="scan" aria-label="Scan a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg><span>Scan</span></button>
 <button type="button" class="jb-btn jb-pip" id="jbPip" data-jb="pip" aria-label="PiP — Companion Camera"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.2-3.2 3-3.6.2 1.9-.9 3.3-3 3.6Z"/><circle cx="9.4" cy="12.8" r=".4" fill="currentColor"/><circle cx="14.6" cy="12.8" r=".4" fill="currentColor"/><path d="M9.2 16.2c.9.8 1.8 1.1 2.8 1.1s1.9-.3 2.8-1.1"/></svg><span>PiP</span></button>
-<button type="button" class="jb-btn" data-jb="trade" aria-label="Trade — WTS / WTB"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5H17"/><path d="m17 13 3.5 3.5L17 20"/><path d="M20.5 16.5H7"/></svg><span>Trade</span></button>
 <button type="button" class="jb-btn" data-jb="search" aria-label="Search — do I own it?"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
 </div></nav>
 
@@ -12381,6 +12415,7 @@ function renderHomeExtras(){
  renderHunt();
  try{renderMovers()}catch(e){}
  try{sdHomeLine()}catch(e){}
+ try{tradeHomeLine()}catch(e){}
  const cs=document.getElementById('continueStrip');
  if(cs){
   const parts=[];
@@ -15025,6 +15060,20 @@ function sdHomeLine(){
  if(showDay.active){const t=p22LogTotals(showLog);el.textContent='Show day is ON — spent '+money(t.spent)+' · sold '+money(t.sold)+' · tap to jump back in'}
  else el.textContent='Card-show mode — big type, fast answers, one-handed';
 }
+// Push 2.3.9: Trade left the job bar, so Home carries a Trade card
+// (same .homerow pattern as Show day) whose sub-line reads the
+// LIVE trade state — WTS mark count, WTB mark count, and the sold
+// total from soldLog (qty × price per entry, the same maths the
+// Trade → Sold view shows per row). Called from renderHomeExtras
+// alongside sdHomeLine, so the counts are current every time Home
+// renders; the card itself opens Trade via navigateTo('trade'),
+// the same route the old bar button used.
+function tradeHomeLine(){
+ const el=document.getElementById('homeTradeSub');if(!el)return;
+ let wts=0,wtb=0,sold=0;
+ try{wts=tradeRowsOf('wts').length;wtb=tradeRowsOf('wtb').length;sold=soldLog.reduce((s,e)=>s+(+e.qty||0)*(+e.price||0),0)}catch(e){}
+ el.textContent=wts+' WTS · '+wtb+' WTB · '+money(sold)+' sold';
+}
 // Push 2.2.0 (fold-in): Settings → Grading gains "Clear estimate
 // history" — it resets ONLY the Slabratory track-record log
 // (slabReturns) to the 0-return state, riding the slab snapshot
@@ -15049,6 +15098,7 @@ function clearEstHistory(){
 }
 (function(){
  const hb=document.getElementById('homeShowDayBtn');if(hb)hb.onclick=()=>sdEnter();
+ const tb=document.getElementById('homeTradeBtn');if(tb)tb.onclick=()=>navigateTo('trade');
  const cb=document.getElementById('clearEstHistBtn');if(cb)cb.onclick=()=>clearEstHistory();
 })();
 // ================= Push 2.0.0 — Rip Session + Random Rip =================
