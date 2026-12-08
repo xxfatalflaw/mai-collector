@@ -15,7 +15,7 @@
    imported at the bottom of this file (guarded, so a failed import
    can never take the offline shell down with it) and background
    pings surface through onBackgroundMessage. */
-var CACHE = 'mai-collector-shell-v80';
+var CACHE = 'mai-collector-shell-v81';
 var SHELL = [
   './',
   './index.html',
