@@ -1682,6 +1682,17 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 #ripStrip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--accent);border-radius:12px;background:var(--card);padding:8px 11px;margin-bottom:12px}
 #ripStrip[hidden]{display:none!important}
 #ripStrip .rs-txt{flex:1 1 auto;min-width:0;font-size:13px;overflow-wrap:anywhere}
+/* Push 2.6.1 — Sources card anchor offset, recommended-tier badge,
+   greyed (gated-out) tier cards, and the Check-my-phone list. */
+#sourcesCard{scroll-margin-top:52px}
+.badge.rec{background:var(--accent);border-color:var(--accent);color:#fff;margin-left:6px}
+.toggle.tier-off{opacity:.55;cursor:default}
+.diag-list{display:grid;gap:7px;margin-top:10px}
+.diag-row{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4}
+.diag-ic{flex:0 0 auto;width:20px;height:20px;min-height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;border:1px solid var(--line);color:var(--muted)}
+.diag-ic.ok{color:var(--up);border-color:var(--up)}
+.diag-ic.warn{color:var(--amber);border-color:var(--amber)}
+.diag-ic.todo{color:var(--accent2);border-color:var(--accent)}
 .src-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:9px 11px;min-width:0;margin-top:6px}
 .src-row .src-main{flex:1 1 auto;min-width:0;display:grid;gap:1px}
 .src-row .src-name{font-weight:700;overflow-wrap:anywhere}
@@ -2267,7 +2278,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 </head>
 <body>
 <button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open the More menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
-<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-goto="trade">Xchange</button><button type="button" class="pop-item" data-goto="digital" id="menuDigitalBtn">RiP w/ PiP</button><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
+<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-goto="trade">Xchange</button><button type="button" class="pop-item" data-goto="digital" id="menuDigitalBtn">RiP w/ PiP</button><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuSourcesBtn">Sources</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
 <div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
 <div class="brand"><div><b>mAI collXion</b><span>Scanner runs on this device</span></div></div>
@@ -2428,6 +2439,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, scan photos, and saved price history. Your collection marks are never cleared.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
+<div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. Join servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Recommended news</h4><div id="sourcesNews"></div><h4 style="margin:18px 0 2px;font-size:16px">Recommended alert services</h4><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">More services out there</p><div id="sourcesFull"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p><h4 style="margin:18px 0 2px;font-size:16px">Recommended pages to follow</h4><div id="sourcesFollow"></div></div>
 <div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p><h4 style="margin:14px 0 6px">Estimate history</h4><p style="color:var(--muted);font-size:13px;margin:0" id="estHistLine">Checking…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn danger" id="clearEstHistBtn">Clear estimate history</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Clearing resets the Slabratory’s estimate track record to zero returns — from then on it counts only returns recorded after the clear — and offers Undo right after. Your slabs keep their own per-slab “Est. → got” lines, and submissions and sold results stay exactly as they are.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Companion — PiP</h3><label class="toggle"><input type="checkbox" id="setCompanion" checked><span><b>PiP companion</b><small>PiP is this app's own little companion: he works the scanner, files cards (only when you confirm), keeps session totals, and answers collection questions from your data — all on this device. Off = no PiP anywhere and no companion network calls.</small></span></label>
 <label class="toggle" style="margin-top:10px"><input type="checkbox" id="setRipPip" checked><span><b>RiP w/ PiP</b><small>Digital packs with your companion</small></span></label>
@@ -2446,9 +2458,9 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div class="field" style="margin-top:8px" id="bridgeModelField"><label>Model name</label><input type="text" id="setBridgeModel" placeholder="The model the brain should use" autocomplete="off"></div>
 <div class="field" id="bridgeKeyField" style="margin-top:8px;display:none"><label>API key</label><input type="password" id="setBridgeKey" placeholder="Paste your key" autocomplete="off"></div>
 <div class="field" style="margin-top:8px" id="bridgeTokenField"><label>Pairing token</label><input type="password" id="setBridgeToken" placeholder="Paste the token from the mAI app" autocomplete="off"></div>
-<div id="localBrainPanel" hidden style="margin-top:10px"><p style="color:var(--muted);font-size:13px;margin:0">PiP can think with a model that runs entirely on this phone. Nothing leaves the device. It’s a one-time download; PiP’s built-in brain keeps working without it.</p><div id="localTierCards" role="radiogroup" aria-label="On-device model size" style="display:grid;gap:8px;margin-top:10px"></div><p id="localDeviceNote" style="color:var(--muted);font-size:13px;margin:8px 0 0"></p><p id="localCacheLine" style="color:var(--ink);font-size:13px;margin:8px 0 0"></p><div id="localProgressWrap" hidden style="margin-top:10px"><div style="background:var(--card2);border:1px solid var(--line);border-radius:999px;height:14px;overflow:hidden"><div id="localProgressBar" style="height:100%;width:0%;background:var(--accent);transition:width .2s ease"></div></div><p id="localProgressText" style="color:var(--muted);font-size:12.5px;margin:4px 0 0"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="localDownloadBtn">Download model</button><button type="button" class="btn danger" id="localRemoveBtn" hidden>Remove model</button></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Models re-download on a new device — model files are never part of backups or exports.</p></div>
+<div id="localBrainPanel" hidden style="margin-top:10px"><p style="color:var(--muted);font-size:13px;margin:0">PiP can think with a model that runs entirely on this phone. Nothing leaves the device. It’s a one-time download; PiP’s built-in brain keeps working without it.</p><p id="localDetectLine" style="font-size:13px;margin:10px 0 0">Checking this device…</p><div id="localTierCards" role="radiogroup" aria-label="On-device model size" style="display:grid;gap:8px;margin-top:10px"></div><p id="localWhyLine" style="font-size:13.5px;font-weight:600;margin:10px 0 0"></p><p id="localDeviceNote" style="color:var(--muted);font-size:13px;margin:8px 0 0"></p><div id="localGuide" style="color:var(--muted);font-size:12.5px;margin:10px 0 0;display:grid;gap:3px"></div><p id="localCacheLine" style="color:var(--ink);font-size:13px;margin:8px 0 0"></p><div id="localProgressWrap" hidden style="margin-top:10px"><div style="background:var(--card2);border:1px solid var(--line);border-radius:999px;height:14px;overflow:hidden"><div id="localProgressBar" style="height:100%;width:0%;background:var(--accent);transition:width .2s ease"></div></div><p id="localProgressText" style="color:var(--muted);font-size:12.5px;margin:4px 0 0"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="localDownloadBtn">Download model</button><button type="button" class="btn" id="localCancelBtn" hidden>Cancel download</button><button type="button" class="btn" id="localTestBtn" hidden>Test generation</button><button type="button" class="btn danger" id="localRemoveBtn" hidden>Remove model</button></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Models re-download on a new device — model files are never part of backups or exports.</p><div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><button type="button" class="btn" id="localDiagBtn">Check my phone</button><p style="color:var(--muted);font-size:12.5px;margin:6px 0 0">A short check of this phone against the tier picked above — graphics, memory, storage, battery, app updates, and the download network. Run it again any time; tiers unlock as soon as a fix lands.</p><div id="localDiagList"></div></div></div>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="bridgePrivacyNote" hidden>Your collection summaries go to this provider. Photos never leave this device.</p>
-<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Keys and tokens are stored only in this browser, sent only to the endpoint above, and left out of backups and exports. The brain only ever receives compact collection summaries — totals, top sets, recent adds — never photos or your full collection.</p>
+<p id="bridgeKeysNote" style="color:var(--muted);font-size:13px;margin:8px 0 0">Keys and tokens are stored only in this browser, sent only to the endpoint above, and left out of backups and exports. The brain only ever receives compact collection summaries — totals, top sets, recent adds — never photos or your full collection.</p>
 <p class="brain-pack-line" id="promptPackLine">Prompt pack: checking…</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="bridgeQrBtn">Scan pairing QR</button><button type="button" class="btn primary" id="bridgeTestBtn">Test connection</button><span id="bridgeTestLine" role="status" style="font-size:13px;color:var(--muted);align-self:center;min-width:0;overflow-wrap:anywhere"></span></div>
 <div id="bridgeQrView" hidden style="margin-top:10px"><video id="bridgeQrVideo" playsinline muted></video><p style="font-size:13px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere" id="bridgeQrStatus" role="status">Point the camera at the pairing QR code.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn small" id="bridgeQrPhotoBtn">Use a photo</button><button type="button" class="btn small" id="bridgeQrCancel">Cancel</button></div><input type="file" id="bridgeQrFile" accept="image/*" hidden></div>
@@ -2459,9 +2471,8 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
-<div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. Join servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Recommended news</h4><div id="sourcesNews"></div><h4 style="margin:18px 0 2px;font-size:16px">Recommended alert services</h4><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">More services out there</p><div id="sourcesFull"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p><h4 style="margin:18px 0 2px;font-size:16px">Recommended pages to follow</h4><div id="sourcesFollow"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.6.0 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.6.1 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -3445,7 +3456,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,localTier:"M",localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},ripPip:true};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},ripPip:true};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -5496,7 +5507,7 @@ function pushHistory(){
 // entry (name==='slabs' bypasses the dirty check below) — queuing
 // a card from a close-up never marks the panel dirty, so a
 // dirty-only render used to greet you with the stale empty bench.
-function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{dgSyncSettingsUI()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderPingsCard()}catch(e){}try{renderEstHistLine()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}try{dgRenderRipCard()}catch(e){}}if(name==='digital'&&typeof settings!=='undefined'&&settings.ripPip===false)name='home';if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(name==='slabs'||name==='digital'||panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade();else if(name==='showday')renderShowDay();else if(name==='digital')renderDigital()}catch(e){}}try{maybeShowPriceFailNotice()}catch(e){} // Push 2.5.6: landing on Home / a binder with prices still outstanding offers the once-per-session calm notice here (it no-ops on other panels and after it has fired)
+function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{dgSyncSettingsUI()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderSources()}catch(e){}try{renderPingsCard()}catch(e){}try{renderEstHistLine()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}try{dgRenderRipCard()}catch(e){}}if(name==='digital'&&typeof settings!=='undefined'&&settings.ripPip===false)name='home';if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(name==='slabs'||name==='digital'||panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade();else if(name==='showday')renderShowDay();else if(name==='digital')renderDigital()}catch(e){}}try{maybeShowPriceFailNotice()}catch(e){} // Push 2.5.6: landing on Home / a binder with prices still outstanding offers the once-per-session calm notice here (it no-ops on other panels and after it has fired)
 if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
 const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
 function applyState(s){
@@ -5682,6 +5693,10 @@ function closeMenu(){
  // sheet never navigates anywhere.
  const ab=document.getElementById('menuAddBtn');
  if(ab)ab.addEventListener('click',()=>{closeMenu();openAddMenu()});
+ // Push 2.6.1: Sources lives in Settings (right under Prices) —
+ // this drawer entry jumps straight to the card from anywhere.
+ const sb=document.getElementById('menuSourcesBtn');
+ if(sb)sb.addEventListener('click',()=>{closeMenu();navigateTo('settings');setTimeout(()=>{const c=document.getElementById('sourcesCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},120)});
  const ib2=document.getElementById('menuInstallBtn');
  if(ib2)ib2.addEventListener('click',()=>{closeMenu();const t=document.getElementById('installBtn2');if(t)t.click()});
  document.addEventListener('click',e=>{
@@ -14393,6 +14408,13 @@ function bridgeRenderFields(){
  const uf=document.getElementById('bridgeUrlField');if(uf)uf.style.display=prov==='local'?'none':'';
  const mf=document.getElementById('bridgeModelField');if(mf)mf.style.display=prov==='local'?'none':'';
  const qb2=document.getElementById('bridgeQrBtn');if(qb2)qb2.style.display=prov==='local'?'none':'';
+ // Push 2.6.1: under "On this phone" there are no keys, tokens or
+ // endpoints, so the keys note and the (bridge-shaped) Test
+ // connection button hide — the local panel carries its own
+ // Download / Test generation controls. The status line stays:
+ // the local flows report into it.
+ const kn=document.getElementById('bridgeKeysNote');if(kn)kn.style.display=prov==='local'?'none':'';
+ const tb2=document.getElementById('bridgeTestBtn');if(tb2)tb2.style.display=prov==='local'?'none':'';
  const lp=document.getElementById('localBrainPanel');if(lp)lp.hidden=prov!=='local';
  if(prov==='local'){try{localRenderPanel()}catch(e){}}
  const pn=document.getElementById('bridgePrivacyNote');if(pn)pn.hidden=prov==='mypc'||prov==='local';
@@ -14458,15 +14480,128 @@ async function bridgeTest(){
 // capped at 300 for chat replies. Model files download once via
 // WebLLM's cache (Cache API) and work offline after.
 const LOCAL_TIERS={
- S:{id:'Llama-3.2-1B-Instruct-q4f16_1-MLC',label:'Small (Tier S)',size:'~0.7 GB',gb:'0.7',desc:'Fast and light. Works on most phones; answers are simple.'},
- M:{id:'Qwen3-4B-q4f16_1-MLC',label:'Medium (Tier M)',size:'~2.3 GB',gb:'2.3',desc:'The sweet spot for newer phones. Better answers, still quick.'},
- MFP:{id:'Qwen3-4B-q4f32_1-MLC',label:'Medium, compatibility (Tier M fp32)',size:'~3.2 GB',gb:'3.2',desc:'Try this if Medium fails to start on your phone.'}
+ S:{id:'Llama-3.2-1B-Instruct-q4f16_1-MLC',label:'Small (Tier S)',size:'~0.7 GB',gb:'0.7',needGB:0.9,desc:'Fast and light. Works on most phones; answers are simple.'},
+ M:{id:'Qwen3-4B-q4f16_1-MLC',label:'Medium (Tier M)',size:'~2.3 GB',gb:'2.3',needGB:3.4,desc:'The sweet spot for newer phones. Better answers, still quick.'},
+ MFP:{id:'Qwen3-4B-q4f32_1-MLC',label:'Medium, compatibility (Tier M fp32)',size:'~3.2 GB',gb:'3.2',needGB:4.5,desc:'Try this if Medium fails to start on your phone.'}
 };
+// Push 2.6.1 — device detection, tier gating, recommendation, and
+// the "Check my phone" diagnostics. David's rule: don't offer a
+// tier unless the phone's own checks pass for that specific model.
+// A tier is selectable only when WebGPU is present AND any MEASURED
+// reading clears that tier: reported memory >= the tier's runtime
+// need (needGB, from the on-device spike), and free storage >= the
+// download + a small margin. A reading the browser won't give
+// (deviceMemory unreported, storage estimate unavailable) never
+// fails a tier — it is marked "couldn't read" and the tier stays
+// selectable with the honest note. WebGPU absence IS measured, so
+// it gates everything. The recommended tier is the best tier that
+// passes; diagnostics and the recommendation read the same numbers,
+// so they can never disagree.
+const LOCAL_STORAGE_MARGIN=0.5;
+let localDetect=null,localDetectPromise=null,localDiagCtx=null,localCancelReq=false;
+function localFmtGB(x){return (Math.ceil(x*10)/10).toFixed(1)+' GB'}
+function localPlatformInfo(){
+ const ua=String((typeof navigator!=='undefined'&&navigator.userAgent)||'');
+ const ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&(typeof navigator!=='undefined'&&navigator.maxTouchPoints>1));
+ const android=!ios&&/android/i.test(ua);
+ return {ios:ios,android:android};
+}
+async function localDetectDevice(force){
+ if(localDetect&&!force)return localDetect;
+ if(localDetectPromise&&!force)return localDetectPromise;
+ const p=(async()=>{
+  const d={webgpu:localWebGPU(),adapter:'',deviceMemory:(typeof navigator!=='undefined'&&typeof navigator.deviceMemory==='number')?navigator.deviceMemory:null,freeGB:null,platform:localPlatformInfo()};
+  if(d.webgpu&&navigator.gpu&&typeof navigator.gpu.requestAdapter==='function'){
+   try{
+    const ad=await navigator.gpu.requestAdapter();
+    if(ad){
+     let info=null;
+     try{info=ad.info||null}catch(e){}
+     if(!info&&typeof ad.requestAdapterInfo==='function'){try{info=await ad.requestAdapterInfo()}catch(e){}}
+     if(info)d.adapter=String(info.description||info.device||((info.vendor||'')+' '+(info.architecture||''))).trim();
+    }
+   }catch(e){}
+  }
+  try{
+   if(navigator.storage&&typeof navigator.storage.estimate==='function'){
+    const est=await navigator.storage.estimate();
+    if(est&&typeof est.quota==='number')d.freeGB=Math.max(0,(est.quota-(typeof est.usage==='number'?est.usage:0))/1073741824);
+   }
+  }catch(e){}
+  localDetect=d;
+  try{localApplyRecommendation()}catch(e){}
+  return d;
+ })();
+ localDetectPromise=p;
+ try{return await p}finally{if(localDetectPromise===p)localDetectPromise=null}
+}
+function localTierGate(k){
+ // {pass:false} ONLY on a measured shortfall; unknown readings pass.
+ const t=LOCAL_TIERS[k];if(!t)return {pass:false,reason:''};
+ const d=localDetect;if(!d)return {pass:true,reason:''};
+ if(!d.webgpu)return {pass:false,reason:'Needs WebGPU — this browser doesn\u2019t provide it.'};
+ if(d.deviceMemory!=null&&d.deviceMemory<t.needGB)return {pass:false,reason:'Needs more memory than this phone reports (~'+d.deviceMemory+' GB).'};
+ if(d.freeGB!=null){const need=parseFloat(t.gb)+LOCAL_STORAGE_MARGIN;if(d.freeGB<need)return {pass:false,reason:'Needs more free storage — free up '+localFmtGB(need-d.freeGB)+'.'}}
+ return {pass:true,reason:''};
+}
+function localRecommended(){
+ const d=localDetect;if(!d||!d.webgpu)return null;
+ const pass=k=>localTierGate(k).pass;
+ if(d.platform.ios){if(pass('S'))return 'S';if(pass('M'))return 'M';if(pass('MFP'))return 'MFP';return null}
+ if(d.deviceMemory==null){if(pass('S'))return 'S';if(pass('M'))return 'M';if(pass('MFP'))return 'MFP';return null}
+ if(d.deviceMemory>=4){if(pass('M'))return 'M';if(pass('S'))return 'S';if(pass('MFP'))return 'MFP';return null}
+ if(pass('S'))return 'S';if(pass('M'))return 'M';if(pass('MFP'))return 'MFP';return null;
+}
+function localWhyText(rec){
+ const d=localDetect;if(!d)return '';
+ if(!d.webgpu)return 'This browser can\u2019t run on-device models (no WebGPU) — PiP\u2019s built-in brain still works.';
+ if(!rec)return 'This phone can\u2019t run an on-device model right now. The fixes under \u201CCheck my phone\u201D below say exactly what would change that — PiP\u2019s built-in brain still works meanwhile.';
+ const mem=d.deviceMemory;
+ if(d.platform.ios&&rec==='S')return 'On iPhone, Small is the safe first pick — iOS can close a heavy tab, and Medium carries that risk.';
+ if(mem==null&&rec==='S')return 'This browser doesn\u2019t report phone memory, so Small is the safe pick — you can try Medium and switch back anytime.';
+ if(rec==='M'&&mem!=null&&mem>=8)return 'Your phone reports about '+mem+' GB memory and a WebGPU GPU — Medium should run well.';
+ if(rec==='M'&&mem!=null)return 'Your phone reports about '+mem+' GB memory and a WebGPU GPU — Medium should run; closing other heavy apps first helps.';
+ if(rec==='S'){
+  const gm=localTierGate('M');
+  if(!gm.pass&&gm.reason.indexOf('storage')>-1)return 'Diagnostics found tight storage, so Small is the pick — Medium needs more free space than this phone has right now.';
+  if(mem!=null&&mem<4)return 'This phone reports about '+mem+' GB memory — Small is the pick that runs smoothly here.';
+ }
+ return 'This is the best fit the checks found for this phone.';
+}
+function localApplyRecommendation(){
+ const rec=localRecommended();if(!rec)return;
+ const sel=localTierKey();
+ if(sel===rec)return;
+ // Pre-select the recommendation until David picks a tier himself;
+ // a selection the phone can no longer run is never left in place.
+ if(!settings.localTierChosen||!localTierGate(sel).pass){
+  settings.localTier=rec;settings.bridgeTestedOk=false;
+  try{bridgeSlotSave()}catch(e){}
+  saveState();
+ }
+}
+function localDetectSummary(){
+ const d=localDetect;if(!d)return 'Checking this device\u2026';
+ const bits=['WebGPU '+(d.webgpu?'\u2713':'\u2717')];
+ if(d.deviceMemory!=null)bits.push('memory ~'+d.deviceMemory+' GB');
+ if(d.freeGB!=null)bits.push('free storage ~'+(d.freeGB>=10?String(Math.round(d.freeGB)):d.freeGB.toFixed(1))+' GB');
+ if(d.adapter)bits.push('GPU '+d.adapter);
+ return 'Detected: '+bits.join(' \u00B7 ');
+}
+function localGuideLines(){
+ const d=localDetect,g=[];
+ g.push('Keep the app in front while the model downloads and while PiP is answering.');
+ g.push('Plug in for the download \u2014 it only happens once, and it\u2019s sizeable.');
+ if(d&&d.deviceMemory!=null&&d.deviceMemory<8)g.push('Memory is tight on this phone \u2014 closing heavy apps first helps PiP answer smoothly.');
+ else if(d&&d.platform.ios)g.push('If the tab reloads while PiP answers, Small is the fix \u2014 iOS closes heavy tabs.');
+ g.push('If the graphics chip stops mid-answer, PiP retries once on its own; if it keeps happening, drop a tier \u2014 Medium fp32 is the compatibility pick.');
+ return g.slice(0,4);
+}
 const WEBLLM_CDN='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
 let localEngine=null,localEngineTier='',localDeviceLost=null,localBusy=false,localModulePromise=null;
 function localTierKey(){return LOCAL_TIERS[settings.localTier]?settings.localTier:'M'}
 function localTier(){return LOCAL_TIERS[localTierKey()]}
-function localWebGPU(){try{return typeof navigator!=='undefined'&&'gpu' in navigator}catch(e){return false}}
+function localWebGPU(){try{return typeof navigator!=='undefined'&&!!navigator.gpu&&typeof navigator.gpu.requestAdapter==='function'}catch(e){return false}}
 function localModelReady(){return !!settings.localCachedTier&&settings.localCachedTier===localTierKey()}
 function localIsQwen(){return localTier().id.indexOf('Qwen3')===0}
 function localLoadModule(){
@@ -14593,20 +14728,39 @@ async function localDownload(){
  if(localBusy)return;
  const line=document.getElementById('bridgeTestLine');
  if(!localWebGPU()){if(line)line.textContent='This browser can\u2019t run on-device models (no WebGPU). PiP\u2019s built-in brain still works.';return}
- localBusy=true;
+ // David's rule, enforced at the button too: a tier the phone's
+ // checks fail never starts a doomed download.
+ if(localDetect){const gate=localTierGate(localTierKey());if(!gate.pass){if(line)line.textContent=gate.reason+' PiP\u2019s built-in brain still works.';return}}
+ localBusy=true;localCancelReq=false;
  const btn=document.getElementById('localDownloadBtn');if(btn)btn.disabled=true;
+ const cb=document.getElementById('localCancelBtn');if(cb)cb.hidden=false;
  if(line)line.textContent='Downloading '+localTier().label+' — this happens once.';
  try{
   await localUnloadEngine();
-  await localCreateEngine(r=>localProgressRender(r));
+  await localCreateEngine(r=>{if(localCancelReq)throw new Error('local-cancel');localProgressRender(r)});
+  if(localCancelReq)throw new Error('local-cancel');
   settings.localCachedTier=localTierKey();settings.bridgeTestedOk=false;
   try{bridgeSlotSave()}catch(e){}
   saveState();
-  if(line)line.textContent='Downloaded — now tap Test connection to check it on this phone.';
+  if(line)line.textContent='Downloaded — now tap Test generation to check it on this phone.';
  }catch(e){
-  if(line)line.textContent=localClassifyError(e)==='devicelost'?LOCAL_DEVICE_LOST_MSG:'The download didn\u2019t finish — check your connection and try again. PiP still works.';
+  if(localCancelReq||String(e&&e.message)==='local-cancel'){
+   // Cancel is honest about cache state: the partial download is
+   // cleared, so the panel goes back to "Not downloaded yet" and a
+   // later Download starts clean rather than resuming a fragment.
+   try{await localUnloadEngine()}catch(_){}
+   try{
+    const mod=await localLoadModule().catch(()=>null);
+    if(mod){
+     try{if(typeof mod.deleteModelInCache==='function')await mod.deleteModelInCache(localTier().id)}catch(_){}
+     try{if(typeof mod.deleteModelAllInfoInCache==='function')await mod.deleteModelAllInfoInCache(localTier().id)}catch(_){}
+    }
+   }catch(_){}
+   if(line)line.textContent='Download cancelled — the partial download was cleared, so nothing half-finished stays on this phone. PiP\u2019s built-in brain still works.';
+  }
+  else if(line)line.textContent=localClassifyError(e)==='devicelost'?LOCAL_DEVICE_LOST_MSG:'The download didn\u2019t finish — check your connection and try again. PiP still works.';
  }
- localBusy=false;if(btn)btn.disabled=false;
+ localBusy=false;if(btn)btn.disabled=false;if(cb)cb.hidden=true;
  localProgressHide();
  try{localRenderPanel()}catch(err){}
  pipApplySettings();
@@ -14632,24 +14786,96 @@ async function localRemove(){
  pipApplySettings();
  toast('On-phone model removed.');
 }
+function localBuildDiagItems(){
+ // Built from the SAME detection snapshot the tier gating reads,
+ // judged against the SELECTED tier — the two can never disagree.
+ const d=localDetect,ctx=localDiagCtx||{},sel=localTierKey(),t=LOCAL_TIERS[sel],items=[];
+ if(!d)return items;
+ if(!d.webgpu)items.push({st:'warn',t:'WebGPU — this browser can\u2019t run on-device models. PiP\u2019s built-in brain still works; on Android try Chrome, on iPhone try Safari.'});
+ else items.push({st:'ok',t:'WebGPU — available'+(d.adapter?' ('+d.adapter+')':'')+'. The model can run on this phone\u2019s graphics chip.'});
+ if(d.deviceMemory==null)items.push({st:'unknown',t:'Memory — this browser doesn\u2019t report phone memory, so this check can\u2019t be read. Nothing is blocked by that.'});
+ else if(d.deviceMemory>=t.needGB)items.push({st:'ok',t:'Memory — about '+d.deviceMemory+' GB reported, and '+t.label+' needs about '+t.needGB+' GB while it runs.'});
+ else items.push({st:'warn',t:'Memory — this phone reports about '+d.deviceMemory+' GB, and '+t.label+' needs about '+t.needGB+' GB while it runs. Pick a smaller tier above.'});
+ const needDL=parseFloat(t.gb)+LOCAL_STORAGE_MARGIN;
+ if(d.freeGB==null)items.push({st:'unknown',t:'Free storage — this browser doesn\u2019t report it, so this check can\u2019t be read. Nothing is blocked by that.'});
+ else if(d.freeGB>=needDL)items.push({st:'ok',t:'Free storage — about '+(d.freeGB>=10?String(Math.round(d.freeGB)):d.freeGB.toFixed(1))+' GB free, and the '+t.label+' download is '+t.size+'.'});
+ else items.push({st:'warn',t:'Free storage — about '+(d.freeGB>=10?String(Math.round(d.freeGB)):d.freeGB.toFixed(1))+' GB free, but the '+t.label+' download needs about '+needDL.toFixed(1)+' GB with a little spare. Free up '+localFmtGB(needDL-d.freeGB)+', or pick a smaller tier.'});
+ const batt=ctx.batt;
+ if(batt==='absent')items.push({st:'unknown',t:'Battery — this browser doesn\u2019t share battery level, so this check can\u2019t be read. Plugging in for the download is still a good idea.'});
+ else if(batt){
+  const pct=Math.round(batt.level*100);
+  if(batt.charging)items.push({st:'ok',t:'Battery — plugged in at '+pct+'%. Good for the download.'});
+  else if(batt.level>=0.5)items.push({st:'ok',t:'Battery — '+pct+'% and not plugged in. That\u2019s fine; plugging in still makes the one-time download smoother.'});
+  else items.push({st:'warn',t:'Battery — '+pct+'% and not plugged in. Plug in before the download so it isn\u2019t interrupted halfway.'});
+ }
+ if(ctx.sw==='waiting')items.push({st:'warn',t:'App version — an update is downloaded and waiting. Close the app completely, then reopen it to finish updating.'});
+ else if(ctx.sw==='current')items.push({st:'ok',t:'App version — up to date, nothing waiting.'});
+ else if(ctx.sw==='absent')items.push({st:'unknown',t:'App version — couldn\u2019t check for a waiting update in this browser.'});
+ if(ctx.net===true)items.push({st:'ok',t:'Download network — the model download host (Hugging Face) answered.'});
+ else if(ctx.net===false)items.push({st:'warn',t:'Download network — the model download host didn\u2019t answer. A VPN or Tailscale can block model downloads — try pausing it, then run this check again.'});
+ if(d.platform.android)items.push({st:'todo',t:'Keep PiP alive — the app can\u2019t read Android\u2019s battery settings, so check this one yourself: Settings \u2192 Apps \u2192 mAI collXion \u2192 Battery \u2192 Unrestricted. Then Settings \u2192 Battery \u2192 Background usage limits \u2192 Never auto sleeping apps \u2192 add mAI collXion. In Recents, keep the app open (lock it).'});
+ else if(d.platform.ios)items.push({st:'todo',t:'Keep PiP alive — iOS may close a heavy tab, so keep the app in front while PiP answers; if tabs keep reloading, Small is the fix.'});
+ else items.push({st:'todo',t:'Keep PiP alive — keep this tab in front while PiP answers; browsers pause background tabs.'});
+ return items;
+}
+function localRenderDiag(){
+ const box=document.getElementById('localDiagList');if(!box)return;
+ if(!localDiagCtx){box.innerHTML='';return}
+ const ic={ok:'\u2713',warn:'!',unknown:'?',todo:'\u2192'};
+ box.innerHTML='<div class="diag-list">'+localBuildDiagItems().map(it=>'<div class="diag-row"><span class="diag-ic '+it.st+'">'+ic[it.st]+'</span><span>'+esc(it.t)+'</span></div>').join('')+'</div>';
+}
+async function localProbeNet(){
+ try{
+  const ctl=('AbortController' in window)?new AbortController():null;
+  const to=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},6000);
+  // WebLLM pulls model files from Hugging Face — probe that host.
+  await fetch('https://huggingface.co',{method:'HEAD',mode:'no-cors',signal:ctl?ctl.signal:undefined,cache:'no-store'});
+  clearTimeout(to);return true;
+ }catch(e){return false}
+}
+async function localRunDiagnostics(){
+ const btn=document.getElementById('localDiagBtn');if(btn){btn.disabled=true;btn.textContent='Checking\u2026'}
+ await localDetectDevice(true); // fresh storage/memory read — fixes unlock tiers immediately
+ const ctx={batt:'absent',sw:'absent',net:null};
+ try{if(typeof navigator!=='undefined'&&typeof navigator.getBattery==='function'){const b=await navigator.getBattery();ctx.batt={level:b.level,charging:!!b.charging}}}catch(e){}
+ try{
+  if(typeof navigator!=='undefined'&&'serviceWorker' in navigator){
+   const reg=await navigator.serviceWorker.getRegistration();
+   if(reg)ctx.sw=reg.waiting?'waiting':'current';
+  }
+ }catch(e){}
+ ctx.net=await localProbeNet();
+ localDiagCtx=ctx;
+ try{localRenderPanel()}catch(e){}
+ try{localRenderDiag()}catch(e){}
+ if(btn){btn.disabled=false;btn.textContent='Check my phone'}
+}
 function localRenderPanel(){
  const cards=document.getElementById('localTierCards');if(!cards)return;
- const sel=localTierKey();
- cards.innerHTML=Object.keys(LOCAL_TIERS).map(k=>{const t=LOCAL_TIERS[k];return '<label class="toggle"><input type="radio" name="localTier" value="'+k+'"'+(k===sel?' checked':'')+'><span><b>'+esc(t.label)+' — '+esc(t.id)+'</b><small>'+esc(t.size)+' download · '+esc(t.desc)+'</small></span></label>'}).join('');
- cards.querySelectorAll('input[name="localTier"]').forEach(r=>{r.onchange=()=>{if(!r.checked)return;settings.localTier=r.value;settings.bridgeTestedOk=false;try{bridgeSlotSave()}catch(e){}saveState();localUnloadEngine();localRenderPanel();pipApplySettings()}});
+ const sel=localTierKey(),rec=localRecommended();
+ // Detection runs on open; until it lands, tiers render ungated and
+ // the panel re-renders itself with the real numbers.
+ if(!localDetect&&!localDetectPromise)localDetectDevice().then(()=>{try{localRenderPanel()}catch(e){}}).catch(()=>{});
+ const dl=document.getElementById('localDetectLine');if(dl)dl.textContent=localDetectSummary();
+ cards.innerHTML=Object.keys(LOCAL_TIERS).map(k=>{
+  const t=LOCAL_TIERS[k],gate=localTierGate(k);
+  const badge=k===rec?' <span class="badge rec">Recommended for this phone</span>':'';
+  const why=gate.pass?'':'<small style="color:var(--amber)">'+esc(gate.reason)+'</small>';
+  return '<label class="toggle'+(gate.pass?'':' tier-off')+'"><input type="radio" name="localTier" value="'+k+'"'+(k===sel?' checked':'')+(gate.pass?'':' disabled')+'><span><b>'+esc(t.label)+' — '+esc(t.id)+'</b>'+badge+'<small>'+esc(t.size)+' download · '+esc(t.desc)+'</small>'+why+'</span></label>'}).join('');
+ cards.querySelectorAll('input[name="localTier"]').forEach(r=>{r.onchange=()=>{if(!r.checked)return;settings.localTier=r.value;settings.localTierChosen=true;settings.bridgeTestedOk=false;try{bridgeSlotSave()}catch(e){}saveState();localUnloadEngine();localRenderPanel();pipApplySettings()}});
+ const wl=document.getElementById('localWhyLine');
+ if(wl){wl.textContent=localDetect?localWhyText(rec):'';wl.style.display=wl.textContent?'':'none'}
  const note=document.getElementById('localDeviceNote');
  if(note){
   const bits=[];
-  if(!localWebGPU())bits.push('This browser can\u2019t run on-device models (no WebGPU). PiP\u2019s built-in brain still works.');
-  else{
-   const dm=(typeof navigator!=='undefined'&&navigator.deviceMemory)?navigator.deviceMemory:0;
-   if(dm&&dm<4)bits.push('This phone reports limited memory — Small is the safer pick here.');
-   const ua=String((typeof navigator!=='undefined'&&navigator.userAgent)||'');
-   if(/iphone|ipad|ipod/i.test(ua)&&(sel==='M'||sel==='MFP'))bits.push('On iPhone, Medium can close the tab on some models — Small is safer.');
-  }
+  const d=localDetect;
+  if(d&&d.platform.ios&&(sel==='M'||sel==='MFP')&&localTierGate(sel).pass)bits.push('On iPhone, Medium can close the tab on some models — Small is safer.');
+  if(d&&d.deviceMemory==null&&d.webgpu)bits.push('This browser doesn\u2019t report phone memory, so no tier is blocked for memory — if a bigger tier struggles, drop to Small.');
   note.textContent=bits.join(' ');
   note.style.display=bits.length?'':'none';
  }
+ const guide=document.getElementById('localGuide');
+ if(guide)guide.innerHTML=localGuideLines().map(l=>'<span>'+esc(l)+'</span>').join('');
  const cache=document.getElementById('localCacheLine');
  if(cache){
   if(settings.localCachedTier&&LOCAL_TIERS[settings.localCachedTier]){
@@ -14658,7 +14884,15 @@ function localRenderPanel(){
   }else cache.textContent='Not downloaded yet on this device.';
  }
  const rb=document.getElementById('localRemoveBtn');if(rb)rb.hidden=!settings.localCachedTier;
- const db=document.getElementById('localDownloadBtn');if(db){db.disabled=!localWebGPU()||localBusy;db.textContent=localModelReady()?'Download model (already on this device)':'Download model'}
+ const tb=document.getElementById('localTestBtn');if(tb)tb.hidden=!localModelReady();
+ const cb=document.getElementById('localCancelBtn');if(cb)cb.hidden=!localBusy;
+ const db=document.getElementById('localDownloadBtn');
+ if(db){
+  const gate=localTierGate(sel);
+  db.disabled=!localWebGPU()||localBusy||!!(localDetect&&!gate.pass);
+  db.textContent=localModelReady()?'Download model (already on this device)':'Download model';
+ }
+ if(localDiagCtx)localRenderDiag();
 }
 // Pairing QR: decode with the browser's own detector first, then
 // the shipped ZXing reader (a dedicated QR reader — the sealed
@@ -15009,6 +15243,9 @@ function pipRenderStorage(){
  const tb=document.getElementById('bridgeTestBtn');if(tb)tb.onclick=()=>bridgeTest();
  const ldb=document.getElementById('localDownloadBtn');if(ldb)ldb.onclick=()=>localDownload();
  const lrb=document.getElementById('localRemoveBtn');if(lrb)lrb.onclick=()=>localRemove();
+ const lcb=document.getElementById('localCancelBtn');if(lcb)lcb.onclick=()=>{localCancelReq=true;const l=document.getElementById('bridgeTestLine');if(l)l.textContent='Cancelling — clearing the partial download\u2026'};
+ const ltb=document.getElementById('localTestBtn');if(ltb)ltb.onclick=()=>localTestBrain();
+ const ldb2=document.getElementById('localDiagBtn');if(ldb2)ldb2.onclick=()=>localRunDiagnostics();
  const qb=document.getElementById('bridgeQrBtn');if(qb)qb.onclick=()=>bridgeQrStart();
  const qc=document.getElementById('bridgeQrCancel');if(qc)qc.onclick=()=>{bridgeQrStop();const v=document.getElementById('bridgeQrView');if(v)v.hidden=true};
  const qp=document.getElementById('bridgeQrPhotoBtn');if(qp)qp.onclick=()=>{const v=document.getElementById('bridgeQrView');if(v)v.hidden=false;const f=document.getElementById('bridgeQrFile');if(f)f.click()};
