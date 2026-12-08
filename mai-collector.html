@@ -2011,8 +2011,8 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
    The 2.4.4 anchoring is untouched: bottom:0, solid backdrop,
    inset + 12px bottom padding, --jb-h as published by
    jbClearancePx(); the two-line set titles are untouched too. */
-#jobBar .jb-in{grid-template-columns:repeat(7,1fr);gap:2px;align-items:end}
-body.no-companion #jobBar .jb-in{grid-template-columns:repeat(6,1fr)}
+#jobBar .jb-in{grid-template-columns:repeat(5,1fr);gap:2px;align-items:end}
+body.no-companion #jobBar .jb-in{grid-template-columns:repeat(4,1fr)}
 .jb-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5px 0;font-size:11px}
 @media(max-width:560px){.jb-btn{font-size:10px;letter-spacing:0}}
 @media(max-width:420px){.jb-btn.jb-scan{width:50px;height:50px;min-height:50px}}
@@ -2063,11 +2063,44 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 .ys-cat-meta .ys-cat-val b{color:var(--accent2)}
 .ys-cat-ring{flex:0 0 auto;padding-top:1px}
 .ys-cat .ys-tiles{margin-top:8px}
+/* ============ Push 2.4.7 (SW v73) — five-icon bar, Home overview
+   cards, Show day tab cards ============
+   The bar returns to five jobs (Home · collXion · Scan · PiP ·
+   Search) in the even repeat(5,1fr) grid above — Scan is the
+   middle fifth, its raised circle dead-centre; Xchange and
+   Slabratory live in the drawer and as Home overview cards.
+   Home cards are glanceable overviews only: .hsum-row rows carry
+   the live numbers and tap through to the owning screen — no
+   working cards on Home. The Xchange card's head is split: the
+   title/summary area opens the Xchange Set list, the chevron
+   button folds the card. Show day keeps its tab bar on every
+   screen (amendment, 2026-12-08 11:54 EST): the working summary
+   cards (.sd-sumcard) live on their tab screens, and Show day
+   Home is the stat row plus one-line overview rows. */
+.hsec-head-split{padding:0;overflow:hidden}
+.hsec-mainbtn{flex:1 1 auto;min-width:0;display:flex;align-items:center;text-align:left;background:none;border:0;padding:10px 4px 10px 12px;cursor:pointer;color:var(--ink);font:inherit}
+.hsec-mainbtn:hover .hsec-title{color:var(--accent2)}
+.hsec-mainbtn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.hsec-chevbtn{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;background:none;border:0;padding:10px 12px;cursor:pointer;color:var(--accent2);font:inherit}
+.hsec-chevbtn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.hsum-rows{display:grid;gap:8px}
+.hsum-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;color:var(--ink);font:inherit;box-shadow:var(--shadow)}
+.hsum-row:hover{border-color:var(--accent)}
+.hsum-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hsum-main{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+.hsum-name{font-weight:700;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.hsum-sub{color:var(--muted);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.hsum-val{flex:0 0 auto;font-family:Outfit,sans-serif;font-weight:800;font-size:16px;color:var(--accent2);white-space:nowrap}
+.hsum-val:empty{display:none}
+.hsum-row .arrow{flex:0 0 auto;color:var(--accent2);font-size:18px}
+.sd-sumcard{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;margin:0 0 12px;min-width:0}
+.sd-sumcard .sd-sum-label{flex:0 0 auto;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sd-sumcard .sd-sum-main{flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:700;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open the More menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
-<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
+<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-goto="trade">Xchange</button><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
 <div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
 <div class="brand"><div><b>mAI collXion</b><span>Scanner runs on this device</span></div></div>
@@ -2082,13 +2115,14 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 <div id="firstRun" class="hero-card" style="margin-top:14px;margin-bottom:10px" hidden></div>
 <div id="frSpacer" aria-hidden="true"></div>
 <div class="hsec" data-hsec="total" style="margin-top:14px"><button type="button" class="hsec-head" data-hsec-toggle="total" aria-expanded="true"><span class="hsec-main"><span class="hsec-title">Total collection value</span><span class="hsec-sum" id="hsecSum-total"></span></span><span class="hsec-chev" aria-hidden="true">▾</span></button><div class="hsec-body" data-hsec-body="total"><div class="home-total"><div><strong id="homeTotal">$0.00</strong><div class="home-delta" id="homeDelta"></div></div></div></div></div>
-<div class="hsec" data-hsec="slab" hidden><button type="button" class="hsec-head" data-hsec-toggle="slab" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Slab value</span><span class="hsec-sum" id="hsecSum-slab"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="slab" hidden><button type="button" class="hero-card homerow" id="homeSlabLine" hidden aria-label="Slab value — open the Slabratory"><span style="flex:1 1 auto;min-width:0;text-align:left"><b>Slab value</b><span style="display:block;color:var(--muted);font-size:12.5px" id="homeSlabSub"></span></span><span class="val" id="homeSlabVal"></span><span class="arrow" aria-hidden="true">›</span></button></div></div>
+<div class="hsec" data-hsec="slab" hidden><button type="button" class="hsec-head" data-hsec-toggle="slab" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Slabratory</span><span class="hsec-sum" id="hsecSum-slab"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="slab" hidden><div class="hsum-rows"><button type="button" class="hsum-row" data-slabgo aria-label="Trophy shelf — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Trophy shelf</span><span class="hsum-sub" id="homeSlabShelfSub"></span></span><span class="hsum-val" id="homeSlabVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-slabgo aria-label="Candidates in queue — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Candidates in queue</span><span class="hsum-sub" id="homeSlabQueueSub"></span></span><span class="hsum-val" id="homeSlabQueueVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-slabgo aria-label="Last grade added — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Last grade added</span><span class="hsum-sub" id="homeSlabLastSub"></span></span><span class="hsum-val" id="homeSlabLastVal"></span><span class="arrow" aria-hidden="true">›</span></button></div></div></div>
 <div class="hsec" data-hsec="hunt" hidden><button type="button" class="hsec-head" data-hsec-toggle="hunt" aria-expanded="true"><span class="hsec-main"><span class="hsec-title">Hunt next</span><span class="hsec-sum" id="hsecSum-hunt"></span></span><span class="hsec-chev" aria-hidden="true">▾</span></button><div class="hsec-body" data-hsec-body="hunt"><button type="button" class="hero-card" id="huntHero" hidden aria-label="Hunt next — open this card"></button><button type="button" class="btn small" id="huntShopBtn" hidden>Shop missing</button></div></div>
 <div class="hsec" data-hsec="movers"><button type="button" class="hsec-head" data-hsec-toggle="movers" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Movers (7 days)</span><span class="hsec-sum" id="hsecSum-movers"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="movers" hidden><div class="hero-card" id="homeMovers"></div></div></div>
 <div class="hsec" data-hsec="cont" hidden><button type="button" class="hsec-head" data-hsec-toggle="cont" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Continue</span><span class="hsec-sum" id="hsecSum-cont"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="cont" hidden><button type="button" id="continueStrip" class="notice continue-card" hidden aria-label="Continue where you left off"></button></div></div>
 <div class="hsec" data-hsec="sets"><button type="button" class="hsec-head" data-hsec-toggle="sets" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Your sets</span><span class="hsec-sum" id="hsecSum-sets"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="sets" hidden><div class="hero-card" id="homeYourSets"></div></div></div>
 <div class="hsec" data-hsec="showday"><button type="button" class="hsec-head" data-hsec-toggle="showday" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Show day</span><span class="hsec-sum" id="hsecSum-showday"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="showday" hidden><button type="button" class="hero-card homerow" id="homeShowDayBtn" aria-label="Show day — open the card-show companion mode"><span style="flex:1 1 auto;min-width:0;text-align:left"><b>Show day</b><span style="display:block;color:var(--muted);font-size:12.5px" id="homeShowDaySub">Card-show mode — big type, fast answers, one-handed</span></span><span class="arrow" aria-hidden="true">›</span></button></div></div>
-<div class="hsec" data-hsec="trade"><button type="button" class="hsec-head" data-hsec-toggle="trade" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Xchange</span><span class="hsec-sum" id="hsecSum-trade"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="trade" hidden><button type="button" class="hero-card homerow" id="homeTradeBtn" aria-label="Xchange — open Xchange, your WTS and WTB lists"><span style="flex:1 1 auto;min-width:0;text-align:left"><b>Xchange</b><span style="display:block;color:var(--muted);font-size:12.5px" id="homeTradeSub">0 WTS · 0 WTB · $0.00 sold</span></span><span class="arrow" aria-hidden="true">›</span></button></div></div>
+<div class="hsec" data-hsec="trade"><div class="hsec-head hsec-head-split"><button type="button" class="hsec-mainbtn" id="homeTradeHead" aria-label="Xchange — open the Set list"><span class="hsec-main"><span class="hsec-title">Xchange</span><span class="hsec-sum" id="hsecSum-trade"></span></span></button><button type="button" class="hsec-chevbtn" data-hsec-toggle="trade" aria-expanded="false" aria-label="Fold or unfold the Xchange card"><span class="hsec-chev" aria-hidden="true">▸</span></button></div><div class="hsec-body" data-hsec-body="trade" hidden><div class="hsum-rows"><button type="button" class="hsum-row" data-xgo="want" aria-label="Want list — open the Xchange Want view"><span class="hsum-main"><span class="hsum-name">Want list</span><span class="hsum-sub" id="homeXWantSub"></span></span><span class="hsum-val" id="homeXWantVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xgo="have" aria-label="Sell list — open the Xchange Have view"><span class="hsum-main"><span class="hsum-name">Sell list</span><span class="hsum-sub" id="homeXSellSub"></span></span><span class="hsum-val" id="homeXSellVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xgo="sold" aria-label="Sold today — open the Xchange Sold view"><span class="hsum-main"><span class="hsum-name">Sold today</span><span class="hsum-sub" id="homeXSoldSub"></span></span><span class="hsum-val" id="homeXSoldVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xgo="log" aria-label="Show log — open the Show day log"><span class="hsum-main"><span class="hsum-name">Show log</span><span class="hsum-sub" id="homeXLogSub"></span></span><span class="hsum-val" id="homeXLogVal"></span><span class="arrow" aria-hidden="true">›</span></button></div></div></div>
+<div class="hsec" data-hsec="news"><button type="button" class="hsec-head" data-hsec-toggle="news" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Card news &amp; releases</span><span class="hsec-sum" id="hsecSum-news"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="news" hidden><div class="hero-card" id="homeNewsBody"></div></div></div>
 <button type="button" class="search-entry" id="homeSearchEntry" aria-label="Open search — do I own it?"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Do I own it? Search every card…</span></button>
 </section>
 
@@ -2242,8 +2276,8 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collXion doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
-<div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.4.5 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.4.7 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2253,10 +2287,8 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 <nav id="jobBar" aria-label="Main jobs"><div class="jb-in">
 <button type="button" class="jb-btn" data-jb="home" aria-label="Home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/></svg><span>Home</span></button>
 <button type="button" class="jb-btn" data-jb="tracker" aria-label="collXion"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16"/><circle cx="6" cy="8" r=".6" fill="currentColor"/><circle cx="6" cy="12" r=".6" fill="currentColor"/><circle cx="6" cy="16" r=".6" fill="currentColor"/></svg><span>collXion</span></button>
-<button type="button" class="jb-btn" data-jb="slabs" aria-label="Slabs — open the Slabratory"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="18" rx="2"/><path d="M5.5 8h13"/><path d="M9 16.5h6"/></svg><span>Slabs</span></button>
 <button type="button" class="jb-btn jb-scan" data-jb="scan" aria-label="Scan a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg><span>Scan</span></button>
 <button type="button" class="jb-btn jb-pip" id="jbPip" data-jb="pip" aria-label="PiP — Companion Camera"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.2-3.2 3-3.6.2 1.9-.9 3.3-3 3.6Z"/><circle cx="9.4" cy="12.8" r=".4" fill="currentColor"/><circle cx="14.6" cy="12.8" r=".4" fill="currentColor"/><path d="M9.2 16.2c.9.8 1.8 1.1 2.8 1.1s1.9-.3 2.8-1.1"/></svg><span>PiP</span></button>
-<button type="button" class="jb-btn" data-jb="trade" aria-label="Xchange — your WTS and WTB lists"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h12.5"/><path d="M13.8 4l3.5 3.5-3.5 3.5"/><path d="M20 16.5H7.5"/><path d="M10.2 13l-3.5 3.5 3.5 3.5"/></svg><span>Xchange</span></button>
 <button type="button" class="jb-btn" data-jb="search" aria-label="Search — do I own it?"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
 </div></nav>
 
@@ -3693,7 +3725,7 @@ function p2ResolvePrice(card,lists){
 // summary line is built from these states only — never from what
 // the user asked for — so it can never claim a topic is on when
 // the worker didn't say so.
-const P2_PING_TOPICS=[['sightings','Sightings'],['matches','Matches'],['test','Test']];
+const P2_PING_TOPICS=[['sightings','Sightings'],['matches','Matches'],['test','Test'],['news','Card news']];
 function p2PingApplyResult(states,resp,mode){
  const out={};P2_PING_TOPICS.forEach(t=>{out[t[0]]=(states&&states[t[0]])||'off'});
  if(!resp||typeof resp!=='object')return out;
@@ -5083,7 +5115,7 @@ function applyLoadedData(d){
   // Push 2.2.0: Show-day state rides the same save + backup — the
   // mode flag (the mode persists until exited, across reloads)
   // and the show log, sanitized to the known entry shape.
-  if(d.showDay&&typeof d.showDay==='object'&&typeof showDay!=='undefined')showDay={active:!!d.showDay.active};
+  if(d.showDay&&typeof d.showDay==='object'&&typeof showDay!=='undefined')showDay={active:!!d.showDay.active,lastCheck:(d.showDay.lastCheck&&typeof d.showDay.lastCheck==='object'&&d.showDay.lastCheck.name)?{name:String(d.showDay.lastCheck.name||''),number:String(d.showDay.lastCheck.number||''),verdict:String(d.showDay.lastCheck.verdict||''),price:Math.max(0,+d.showDay.lastCheck.price||0),at:+d.showDay.lastCheck.at||0}:null};
   if(Array.isArray(d.showLog)&&typeof showLog!=='undefined')showLog=d.showLog.filter(x=>x&&typeof x==='object'&&typeof x.id==='number'&&(x.kind==='buy'||x.kind==='sell'||x.kind==='pass')).map(x=>({id:x.id,kind:x.kind,name:String(x.name||''),number:String(x.number||''),setName:String(x.setName||''),productId:x.productId!=null?x.productId:null,subType:String(x.subType||''),price:Math.max(0,+x.price||0),market:Math.max(0,+x.market||0),at:+x.at||0,date:String(x.date||''),undo:(x.undo&&typeof x.undo==='object')?x.undo:null})).slice(-2000); // Push 2.2.1: the show log is append-only — the load cap keeps the NEWEST entries, so a reload can never drop today's records off the front of the log
   if(Array.isArray(d.migPending))migPending=d.migPending.filter(x=>x&&typeof x==='object'&&typeof x.itemId==='number');
   if(Array.isArray(d.customCollections))customCollections=d.customCollections.filter(x=>x&&typeof x==='object'&&x.id&&Array.isArray(x.sets));
@@ -5380,7 +5412,7 @@ function syncJobBar(){
  // fit) clears the bar under both gesture and 3-button nav.
  if(!hide){const jh=jbClearancePx(bar);if(jh>0)document.documentElement.style.setProperty('--jb-h',jh+'px');}
  let pipOn=false;try{pipOn=!!pipCamMode}catch(e){}
- const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed')?'tracker':currentPanel==='slabs'?'slabs':currentPanel==='trade'?'trade':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
+ const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed')?'tracker':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
  bar.querySelectorAll('[data-jb]').forEach(b=>{
   const on=b.dataset.jb===active;
   b.classList.toggle('on',on);
@@ -8537,6 +8569,26 @@ function totals(){
  slabs.forEach(s=>{v+=slabValueOf(s).value*s.c;t+=s.t}); // Push 1.15.0: a slab counts at its set value, else its ratio estimate (est.)
  return{v,o,t};
 }
+// Push 2.4.7: the most recent grade that landed — the returns log
+// is the record (it survives the trophy being sold), newest `at`
+// wins; with no returns on file, the newest trophy on the shelf
+// stands in. Name/company resolve from the shelf, then the sold
+// log, so a sold slab still names itself.
+function homeLastGrade(){
+ try{
+  let best=null;
+  (typeof slabReturns!=='undefined'?slabReturns:[]).forEach(r=>{if(r&&(!best||(+r.at||0)>=(+best.at||0)))best=r});
+  if(best){
+   const s=slabs.find(x=>String(x.id)===String(best.slabId));
+   if(s)return {name:cleanDisplayName(s.name||''),company:s.company||'',grade:String(best.grade||s.grade||'')};
+   const se=(typeof slabSoldLog!=='undefined'?slabSoldLog:[]).find(e=>e&&(e.slab&&String(e.slab.id)===String(best.slabId)||String(e.id)===String(best.slabId)));
+   if(se)return {name:cleanDisplayName(se.name||''),company:se.company||'',grade:String(best.grade||se.grade||'')};
+   return {name:'',company:'',grade:String(best.grade||'')};
+  }
+  if(slabs.length){const s=slabs[slabs.length-1];return {name:cleanDisplayName(s.name||''),company:s.company||'',grade:String(s.grade||'')}}
+ }catch(e){}
+ return null;
+}
 function tabValues(){
  const t=totals();
  let trade=0;items.forEach(p=>trade+=p.t*p.price);slabs.forEach(s=>trade+=slabValueOf(s).value*s.t);
@@ -8580,17 +8632,25 @@ function updateStats(){
  if(v.slabCount)slabParts.push(`${v.slabCount} slab${v.slabCount===1?'':'s'} owned`);
  if(v.researchCount)slabParts.push(`${v.researchCount} slab price${v.researchCount===1?'':'s'} on file`);
  set('homeSlabsSub',slabParts.length?slabParts.join(' · '):"No slabs yet");
- // Push 1.15.0: the Home Slab value line — shown only when the
- // trophy shelf holds something; slabs never count toward set
- // completion, but their value gets its own line here.
- const hsl=document.getElementById('homeSlabLine');
- if(hsl){
-  const has=v.slabCount>0;
-  hsl.hidden=!has;
+ // Push 2.4.7: the Home Slabratory overview card — shown when the
+ // trophy shelf holds something OR the bench queue does; the card
+ // header carries slab count + total slab value (the same
+ // tabValues slab sum the trophy shelf totals), and its rows are
+ // glanceable overviews that tap through to the Slabratory.
+ const ssec=document.querySelector('[data-hsec="slab"]');
+ if(ssec){
+  const qn=(typeof slabCandidates!=='undefined'&&Array.isArray(slabCandidates))?slabCandidates.length:0;
+  const has=v.slabCount>0||qn>0;
+  ssec.hidden=!has;
   if(has){
+   set('hsecSum-slab',v.slabCount+' slab'+(v.slabCount===1?'':'s')+' · '+money(v.slab));
    set('homeSlabVal',money(v.slab));
-   set('homeSlabSub',v.slabCount+' slab'+(v.slabCount===1?'':'s')+' on the trophy shelf · Slabratory');
-   hsl.onclick=()=>navigateTo('slabs');
+   set('homeSlabShelfSub',v.slabCount+' slab'+(v.slabCount===1?'':'s')+' on the trophy shelf');
+   set('homeSlabQueueVal',qn?String(qn):'');
+   set('homeSlabQueueSub',qn?('Waiting on the bench for a verdict'):'The bench is empty');
+   const lg=homeLastGrade();
+   set('homeSlabLastSub',lg?((lg.name||'Slab')+(lg.company?(' · '+lg.company):'')):'No slabs yet');
+   set('homeSlabLastVal',lg?lg.grade:'');
   }
  }
  try{syncHomeSections()}catch(e){} // Push 2.4.5: total / slab section summaries follow the stats
@@ -12582,7 +12642,7 @@ function renderHunt(){
 // those renderers already maintain, and re-applies the open
 // states. It runs at the end of renderHomeExtras() and
 // updateStats(), the two funnels every Home update passes through.
-const HSEC_DEFAULTS={total:true,hunt:true,slab:false,movers:false,cont:false,sets:false,showday:false,trade:false};
+const HSEC_DEFAULTS={total:true,hunt:true,slab:false,movers:false,cont:false,sets:false,showday:false,trade:false,news:false};
 function hsecIsOpen(key){
  const m=(typeof settings!=='undefined'&&settings&&settings.hsecOpen&&typeof settings.hsecOpen==='object'&&!Array.isArray(settings.hsecOpen))?settings.hsecOpen:{};
  return m[key]===undefined?!!HSEC_DEFAULTS[key]:!!m[key];
@@ -12604,14 +12664,10 @@ function toggleHsec(key){
 function syncHomeSections(){
  const t=document.getElementById('homeTotal'),d=document.getElementById('homeDelta'),st=document.getElementById('hsecSum-total');
  if(st&&t)st.textContent=t.textContent+(d&&d.textContent?' · '+d.textContent:'');
- const hsl=document.getElementById('homeSlabLine'),ssh=document.querySelector('[data-hsec="slab"]'),ss=document.getElementById('hsecSum-slab');
- if(ssh&&hsl)ssh.hidden=hsl.hidden;
- if(ss&&hsl&&!hsl.hidden){const v=document.getElementById('homeSlabVal'),sb=document.getElementById('homeSlabSub');ss.textContent=((v?v.textContent:'')+' · '+(sb?sb.textContent.replace(/ · Slabratory$/,''):'')).replace(/^ · /,'')}
  const cs=document.getElementById('continueStrip'),csh=document.querySelector('[data-hsec="cont"]'),csum=document.getElementById('hsecSum-cont');
  if(csh&&cs)csh.hidden=cs.hidden;
  if(csum&&cs&&!cs.hidden){const sub=cs.querySelector('.continue-sub');csum.textContent=sub?sub.textContent:''}
  const sd=document.getElementById('homeShowDaySub'),sds=document.getElementById('hsecSum-showday');if(sds&&sd)sds.textContent=sd.textContent;
- const tr=document.getElementById('homeTradeSub'),trs=document.getElementById('hsecSum-trade');if(trs&&tr)trs.textContent=tr.textContent;
  applyHsecStates();
 }
 // Your sets by category: one card per category David tracks — the
@@ -12686,6 +12742,8 @@ function renderHomeExtras(){
  try{renderMovers()}catch(e){}
  try{sdHomeLine()}catch(e){}
  try{tradeHomeLine()}catch(e){}
+ try{renderHomeTradeCard()}catch(e){}
+ try{renderNewsCard()}catch(e){}
  const cs=document.getElementById('continueStrip');
  if(cs){
   const parts=[];
@@ -14974,7 +15032,7 @@ function renderTradeMatch(body){
 // and every action lands in the persistent show log with an
 // Undo payload that reverses it exactly. The mode flag rides
 // the payload, so the mode survives a reload until exited.
-let showDay={active:false};
+let showDay={active:false,lastCheck:null};
 let showLog=[]; // {id,kind:'buy'|'sell'|'pass',name,number,setName,productId,subType,price,market,at,date,undo}
 let sdView='home'; // home | check | want | sell | log
 let sdQuery='',sdCard=null,sdDone=null,sdSellKey=null,sdAskVal='',sdPaidVal='',sdMaxVal='';
@@ -14986,6 +15044,24 @@ function sdAsOfNote(){
  return s+' — not live vendor quotes.';
 }
 function sdEnter(){showDay.active=true;sdView='home';saveState();navigateTo('showday')}
+// Push 2.4.7: the last card checked this show-day session — name,
+// the sticker verdict once a sticker price is entered, and the
+// price it was checked at. It rides the showDay payload, so it
+// survives a reload exactly like the rest of show-day state, and
+// it feeds the Check tab's card and Show day Home's overview row.
+function sdSetLastCheck(patch){
+ const prev=showDay.lastCheck||{};
+ showDay.lastCheck=Object.assign({},prev,patch,{at:Date.now()});
+ saveState();
+}
+function sdLastCheckLine(){
+ const lc=showDay.lastCheck;
+ if(!lc||!lc.name)return 'No checks yet today';
+ return 'Last checked: '+cleanDisplayName(lc.name)+(lc.number?' #'+lc.number:'')+(lc.verdict?(' — '+lc.verdict):'')+' · '+money(lc.price||0);
+}
+function sdLastCheckCardHTML(){
+ return '<div class="sd-sumcard"><span class="sd-sum-label">Check a card</span><span class="sd-sum-main" id="sdLastCheckMain">'+esc(sdLastCheckLine())+'</span></div>';
+}
 function sdExit(){showDay.active=false;saveState();goHome()}
 function sdFindProductEntry(productId,subType){
  if(productId==null)return null;
@@ -15050,6 +15126,7 @@ function sdSearchCards(q){
 }
 function sdOpenCard(cand){
  sdCard=cand;sdDone=null;sdAskVal='';sdPaidVal='';
+ try{sdSetLastCheck({name:cand.name||'',number:cand.number||'',verdict:'',price:sdLiveMarket(cand)})}catch(e){}
  const mark=cand.productId!=null?tradeMarks[printingKeyOf(cand.productId,cand.subType||'')]:null;
  sdMaxVal=(mark&&mark.side==='wtb'&&mark.ask>0)?String(mark.ask):'';
  sdView='check';
@@ -15080,15 +15157,26 @@ function renderShowDay(){
  wireShowDay(body);
 }
 function sdViewHomeHTML(){
- const wants=tradeRowsOf('wtb').length,sells=tradeRowsOf('wts').length;
+ // Push 2.4.7 (amendment): Show day Home is a quick overview only
+ // — the Spent/Sold/Net stat row plus one-line summary rows that
+ // tap into the matching tab. The working cards live on their
+ // tabs (Check / Wants / Sells / Log), never duplicated here.
+ const wrows=sdWantRowsLive();
+ let top=null;wrows.forEach(r=>{if(r.got)return;if(!top||(+r.market||0)>(+top.market||0))top=r});
+ const wantSub=wrows.length?(wrows.length+' wanted · '+money(p22WantTotal(wrows))+' to finish'+(top?(' · Top want: '+esc(cleanDisplayName(top.name))+' '+money(top.market)):'')):'Nothing on your want list yet';
+ const srows=tradeRowsOf('wts'),st=p22SoldToday(soldLog,sdTodayStr());
+ const sellSub=srows.length?(srows.length+' marked for sale · '+money(p24AskTotal(srows))+' total ask · sold today '+money(st.total)):('Nothing marked for sale · sold today '+money(st.total));
+ const lt=p22LogTotals(showLog);
+ const logSub=showLog.length?(showLog.length+' entries · spent '+money(lt.spent)+' · sold '+money(lt.sold)+' · net '+(lt.net<0?'−':'+')+money(Math.abs(lt.net))):'Nothing logged yet today';
  return sdTotalsHTML()
-  +'<button type="button" class="sd-bigbtn" data-sdgo="check"><span class="sd-bb-main"><span class="sd-bb-name">Check a card</span><span class="sd-bb-sub">Price, owned or not, and the verdict — before you pay</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>'
-  +'<button type="button" class="sd-bigbtn" data-sdgo="want"><span class="sd-bb-main"><span class="sd-bb-name">My want list</span><span class="sd-bb-sub">'+wants+' wanted · '+money(p22WantTotal(sdWantRowsLive()))+' to finish</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>'
-  +'<button type="button" class="sd-bigbtn" data-sdgo="sell"><span class="sd-bb-main"><span class="sd-bb-name">My sell list</span><span class="sd-bb-sub">'+sells+' marked for sale · sold today '+money(p22SoldToday(soldLog,sdTodayStr()).total)+'</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>'
-  +'<button type="button" class="sd-bigbtn" data-sdgo="log"><span class="sd-bb-main"><span class="sd-bb-name">Show log</span><span class="sd-bb-sub">'+showLog.length+' logged · buys, sells and passes with the day’s totals</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>';
+  +'<button type="button" class="sd-bigbtn" data-sdgo="check"><span class="sd-bb-main"><span class="sd-bb-name">Check a card</span><span class="sd-bb-sub">'+esc(sdLastCheckLine())+'</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>'
+  +'<button type="button" class="sd-bigbtn" data-sdgo="want"><span class="sd-bb-main"><span class="sd-bb-name">My want list</span><span class="sd-bb-sub">'+wantSub+'</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>'
+  +'<button type="button" class="sd-bigbtn" data-sdgo="sell"><span class="sd-bb-main"><span class="sd-bb-name">My sell list</span><span class="sd-bb-sub">'+sellSub+'</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>'
+  +'<button type="button" class="sd-bigbtn" data-sdgo="log"><span class="sd-bb-main"><span class="sd-bb-name">Show log</span><span class="sd-bb-sub">'+logSub+'</span></span><span class="sd-bb-arrow" aria-hidden="true">›</span></button>';
 }
 function sdViewCheckHTML(){
- let h='<div class="sd-searchrow"><input type="text" id="sdSearch" placeholder="Card name or number…" aria-label="Search a card by name or number" value="'+esc(sdQuery)+'" autocomplete="off"><button type="button" class="btn primary sd-scanbtn" id="sdScanBtn">Scan</button></div>'
+ let h=sdLastCheckCardHTML()
+  +'<div class="sd-searchrow"><input type="text" id="sdSearch" placeholder="Card name or number…" aria-label="Search a card by name or number" value="'+esc(sdQuery)+'" autocomplete="off"><button type="button" class="btn primary sd-scanbtn" id="sdScanBtn">Scan</button></div>'
   +'<div id="sdResults">'+sdResultsHTML()+'</div>';
  if(sdCard)h+=sdCardHTML();
  else h+='<p class="sd-note">Search the card index, your sets, and your collection — or scan it. Tap a result for the big answer card.</p>';
@@ -15140,6 +15228,9 @@ function sdSyncVerdict(){
  const mark=sdCard.productId!=null?tradeMarks[printingKeyOf(sdCard.productId,sdCard.subType||'')]:null;
  if(mark&&mark.side==='wtb'&&mark.ask>0&&!isNaN(ask)&&ask>mark.ask)txt+=(txt?' · ':'')+'Over your '+money(mark.ask)+' max';
  v.textContent=txt;v.className=cls;
+ // Push 2.4.7: a real verdict (sticker vs market) is what makes
+ // this the session's last check — name, verdict, sticker price.
+ try{if(r.band!=='none'){const lc=showDay.lastCheck;const askN=isNaN(ask)?0:ask;if(!lc||lc.name!==sdCard.name||lc.verdict!==r.text||+lc.price!==askN){sdSetLastCheck({name:sdCard.name||'',number:sdCard.number||'',verdict:r.text,price:askN});const m=document.getElementById('sdLastCheckMain');if(m)m.textContent=sdLastCheckLine()}}}catch(e){}
 }
 function sdDoBought(){
  const card=sdCard;if(!card)return;
@@ -15231,9 +15322,13 @@ function sdWantRowsLive(){
 }
 function sdViewWantHTML(){
  const rows=sdWantRowsLive();
- if(!rows.length)return '<div class="notice"><b>Nothing on your want list yet</b><p>Check a card and tap “Add to wants”, or mark WTB in the Xchange tab — both write the same list.</p></div>';
+ // Push 2.4.7: the Wants tab holds the want-list summary card —
+ // count, $ to finish, and the top want by price.
+ let top=null;rows.forEach(r=>{if(r.got)return;if(!top||(+r.market||0)>(+top.market||0))top=r});
+ const card='<div class="sd-sumcard"><span class="sd-sum-label">My want list</span><span class="sd-sum-main">'+rows.length+' wanted · '+money(p22WantTotal(rows))+' to finish'+(top?(' · Top want: '+esc(cleanDisplayName(top.name))+' '+money(top.market)):'')+'</span></div>';
+ if(!rows.length)return card+'<div class="notice"><b>Nothing on your want list yet</b><p>Check a card and tap “Add to wants”, or mark WTB in the Xchange tab — both write the same list.</p></div>';
  const groups=p22GroupWants(rows);
- let h='<p style="font-size:19px;font-weight:800;margin:0 0 6px">Total to finish wants: '+money(p22WantTotal(rows))+'</p><p class="sd-note" style="margin:0 0 6px">Cheapest set to finish first. Tap a card to check it.</p>';
+ let h=card+'<p style="font-size:19px;font-weight:800;margin:0 0 6px">Total to finish wants: '+money(p22WantTotal(rows))+'</p><p class="sd-note" style="margin:0 0 6px">Cheapest set to finish first. Tap a card to check it.</p>';
  groups.forEach((g,gi)=>{
   let prog='';
   if(g.catId!=null&&g.groupId!=null){const pr=setProgress(g.catId,g.groupId);if(pr&&pr.total!=null)prog=' · '+pr.owned+'/'+pr.total+' collected'}
@@ -15245,7 +15340,10 @@ function sdViewWantHTML(){
 function sdViewSellHTML(){
  const rows=tradeRowsOf('wts');
  const st=p22SoldToday(soldLog,sdTodayStr());
- let h='<p style="font-size:19px;font-weight:800;margin:0 0 10px">Sold today: '+money(st.total)+' ('+st.count+')</p>';
+ // Push 2.4.7: the Sells tab holds the sell-list summary card —
+ // count, total ask, sold today.
+ let h='<div class="sd-sumcard"><span class="sd-sum-label">My sell list</span><span class="sd-sum-main">'+rows.length+' marked for sale · '+money(p24AskTotal(rows))+' total ask · sold today '+money(st.total)+'</span></div>'
+  +'<p style="font-size:19px;font-weight:800;margin:0 0 10px">Sold today: '+money(st.total)+' ('+st.count+')</p>';
  if(!rows.length)return h+'<div class="notice"><b>Nothing marked for sale yet</b><p>Mark printings WTS in the Xchange tab and they show up here with their ask prices.</p></div>';
  h+='<div class="sd-list">'+rows.map(r=>{
   const key=r.key;
@@ -15283,7 +15381,9 @@ function sdDoSell(){
 }
 function sdViewLogHTML(){
  const t=p22LogTotals(showLog);
- let h=sdTotalsHTML();
+ // Push 2.4.7: the Log tab holds the show-log summary card —
+ // entries today on top of the spent / sold / net stat row.
+ let h='<div class="sd-sumcard"><span class="sd-sum-label">Show log</span><span class="sd-sum-main">'+showLog.length+' entr'+(showLog.length===1?'y':'ies')+' today</span></div>'+sdTotalsHTML();
  if(!showLog.length)return h+'<div class="notice"><b>Nothing logged yet</b><p>Buys, sells, and passes from Check a card and your sell list land here as they happen — with the day’s totals and a recap you can copy.</p></div>';
  const rows=showLog.slice().sort((a,b)=>b.at-a.at);
  h+='<div class="sd-list">'+rows.map(e=>{
@@ -15339,11 +15439,82 @@ function sdHomeLine(){
 // alongside sdHomeLine, so the counts are current every time Home
 // renders; the card itself opens Trade via navigateTo('trade'),
 // the same route the old bar button used.
+// Push 2.4.7: Xchange is a Home OVERVIEW card — the header summary
+// keeps the live counts (WTS marks, WTB marks, sold total from
+// soldLog at qty × price, the same maths the Sold view shows per
+// row), and the expanded body is four glanceable rows that tap
+// through to the owning views. No working card lives on Home.
 function tradeHomeLine(){
- const el=document.getElementById('homeTradeSub');if(!el)return;
+ const el=document.getElementById('hsecSum-trade');if(!el)return;
  let wts=0,wtb=0,sold=0;
  try{wts=tradeRowsOf('wts').length;wtb=tradeRowsOf('wtb').length;sold=soldLog.reduce((s,e)=>s+(+e.qty||0)*(+e.price||0),0)}catch(e){}
  el.textContent=wts+' WTS · '+wtb+' WTB · '+money(sold)+' sold';
+}
+// The sell list's total ask: each row's ask when one is set, else
+// its market (the Export view's own rule — "Ask defaults to
+// market"), times qty. One helper so the Home card and the Show
+// day Sells card can never disagree.
+function p24AskTotal(rows){
+ let t=0;(rows||[]).forEach(r=>{if(!r)return;const a=(+r.ask>0)?+r.ask:(+r.market||0);t+=a*Math.max(0,+r.qty||0)});
+ return Math.round(t*100)/100;
+}
+function openXchangeView(view){tradeView=view;panelDirty.trade=true;navigateTo('trade')}
+function openShowLog(){sdView='log';panelDirty.showday=true;if(!showDay.active){showDay.active=true;saveState()}navigateTo('showday')}
+function renderHomeTradeCard(){
+ const set=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt};
+ try{
+  const wants=sdWantRowsLive();
+  const wFin=p22WantTotal(wants);
+  set('homeXWantSub',wants.length?(wants.length+' wanted · '+money(wFin)+' to finish'):'Nothing on your want list yet');
+  set('homeXWantVal',wants.length?money(wFin):'');
+  const sells=tradeRowsOf('wts');
+  const sAsk=p24AskTotal(sells);
+  set('homeXSellSub',sells.length?(sells.length+' marked for sale · '+money(sAsk)+' total ask'):'Nothing marked for sale yet');
+  set('homeXSellVal',sells.length?money(sAsk):'');
+  const st=p22SoldToday(soldLog,sdTodayStr());
+  set('homeXSoldSub',st.count?('Sold today · '+st.count+' sale'+(st.count===1?'':'s')):'Nothing sold yet today');
+  set('homeXSoldVal',money(st.total));
+  const lt=p22LogTotals(showLog);
+  set('homeXLogSub',showLog.length?(showLog.length+' show-log entr'+(showLog.length===1?'y':'ies')+' · spent '+money(lt.spent)+' · sold '+money(lt.sold)):'No show-log entries yet');
+  set('homeXLogVal',(lt.net<0?'−':'+')+money(Math.abs(lt.net)));
+ }catch(e){}
+}
+// Push 2.4.7: "Card news & releases" — a NEWS card, never an
+// alert feed. Every item is free public news, identical for every
+// user, read from the public pages at build time: PokéBeach,
+// Serebii, and Pokémon.com. Nothing here comes from any
+// membership, private server, or alert service — no restock
+// timing, no stock intel, nothing forwarded or paraphrased from
+// one. The curated list is date-stamped and ages honestly; the
+// front-page links keep the card useful between rebuilds.
+const NEWS_AS_OF='Dec 8, 2026';
+const NEWS_ITEMS=[
+ {src:'Pokémon.com',date:'Dec 8, 2026',title:'Watch the New Teaser Trailer for Pokémon: Wild Card',sum:'A peek at the upcoming feature-length animated film set in our world.',url:'https://www.pokemon.com/us/news/watch-the-new-teaser-trailer-for-pokemon-wild-card'},
+ {src:'PokéBeach',date:'Dec 2, 2026',title:'“Heroic Charge Tins” Revealed for February Featuring Pikachu ex, Eevee ex, and Mega Rayquaza ex!',sum:'The spring 2027 tins release February 12th at $26.99 each, with Flowing Fists, Delta Reign and Pitch Black packs inside.',url:'https://www.pokebeach.com/2026/12/heroic-charge-tins-revealed-for-february-featuring-pikachu-ex-eevee-ex-and-mega-rayquaza-ex'},
+ {src:'Pokémon.com',date:'Dec 1, 2026',title:'Check Out Every Pokémon TCG Product Release for December 2026',sum:'The month’s TCG releases, including something new from the 30th Celebration expansion and Mega Greninja ex.',url:'https://www.pokemon.com/us/news/check-out-every-pokemon-tcg-product-release-for-december-2026'},
+ {src:'PokéBeach',date:'Nov 19, 2026',title:'“Flowing Fists” TCG Set Officially Revealed for February, Full Product Lineup Revealed!',sum:'Flowing Fists starring Mega Lucario Z ex is the seventh English Mega Evolution set, releasing February 6th, with prereleases January 23rd–31st.',url:'https://www.pokebeach.com/2026/11/flowing-fists-tcg-set-officially-revealed-for-february-full-product-lineup-revealed'}
+];
+const NEWS_RELEASES=[
+ {date:'Jan 23–31, 2027',label:'Flowing Fists prerelease events',src:'PokéBeach'},
+ {date:'Feb 6, 2027',label:'Mega Evolution—Flowing Fists expansion',src:'Pokémon.com'},
+ {date:'Feb 12, 2027',label:'Heroic Charge Tins',src:'PokéBeach'}
+];
+const NEWS_FRONTS=[
+ {name:'PokéBeach',url:'https://www.pokebeach.com/'},
+ {name:'Serebii news',url:'https://www.serebii.net/index2.shtml'},
+ {name:'Pokémon.com news',url:'https://www.pokemon.com/us/pokemon-news'}
+];
+function renderNewsCard(){
+ const box=document.getElementById('homeNewsBody');if(!box)return;
+ const sum=document.getElementById('hsecSum-news');
+ if(sum&&NEWS_ITEMS.length)sum.textContent=NEWS_ITEMS[0].title+' · Next release: Flowing Fists — Feb 6, 2027';
+ const item=r=>'<div class="src-row"><div class="src-main"><span class="src-name">'+esc(r.title)+'</span><span class="src-sub">'+esc(r.sum)+'</span><span class="src-sub">'+esc(r.src)+' · '+esc(r.date)+'</span></div><a href="'+esc(r.url)+'" target="_blank" rel="noopener">Read ↗</a></div>';
+ const rel=r=>'<div class="src-row"><div class="src-main"><span class="src-name">'+esc(r.label)+'</span><span class="src-sub">'+esc(r.src)+' · Publicly announced</span></div><span class="hsum-val">'+esc(r.date)+'</span></div>';
+ const front=r=>'<div class="src-row"><div class="src-main"><span class="src-name">'+esc(r.name)+'</span><span class="src-sub">Public news front page</span></div><a href="'+esc(r.url)+'" target="_blank" rel="noopener">Latest headlines ↗</a></div>';
+ box.innerHTML='<p style="color:var(--muted);margin:0">Public card news and announced release dates — the same free pages everyone can read. Headlines as of '+esc(NEWS_AS_OF)+'.</p>'
+  +NEWS_ITEMS.map(item).join('')
+  +'<h4 style="margin:14px 0 2px">Release calendar</h4>'+NEWS_RELEASES.map(rel).join('')
+  +'<h4 style="margin:14px 0 2px">Latest headlines</h4>'+NEWS_FRONTS.map(front).join('');
 }
 // Push 2.2.0 (fold-in): Settings → Grading gains "Clear estimate
 // history" — it resets ONLY the Slabratory track-record log
@@ -15369,7 +15540,12 @@ function clearEstHistory(){
 }
 (function(){
  const hb=document.getElementById('homeShowDayBtn');if(hb)hb.onclick=()=>sdEnter();
- const tb=document.getElementById('homeTradeBtn');if(tb)tb.onclick=()=>navigateTo('trade');
+ // Push 2.4.7: the Xchange card head opens the Set list; its rows
+ // open the matching Xchange views (the Show log row opens Show
+ // day on its Log tab); the Slabratory card rows open Slabratory.
+ const th=document.getElementById('homeTradeHead');if(th)th.onclick=()=>openXchangeView('setlist');
+ document.querySelectorAll('[data-xgo]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.xgo;if(v==='log')openShowLog();else openXchangeView(v)}));
+ document.querySelectorAll('[data-slabgo]').forEach(b=>b.addEventListener('click',()=>navigateTo('slabs')));
  const cb=document.getElementById('clearEstHistBtn');if(cb)cb.onclick=()=>clearEstHistory();
 })();
 // ================= Push 2.0.0 — Rip Session + Random Rip =================
@@ -15523,7 +15699,11 @@ function renderSources(){
 // ================= Push 2.0.1 — Squad pings, wired for real (FCM) =================
 // The mai-pings Worker is FCM-based: this device holds an FCM
 // registration token and the worker subscribes that token to
-// topics (sightings / matches / test). The Firebase compat SDK
+// topics (sightings / matches / test, plus Card news — Push
+// 2.4.7: an opt-in digest of public headlines, default off; the
+// digest sender lands with the worker update, so until the
+// worker confirms it the topic honestly reads pending). The
+// Firebase compat SDK
 // loads LAZILY — only when the user first turns notifications on —
 // so a device that never enables pings never pays for it, and the
 // public edition never renders the card or loads anything. The
@@ -15533,14 +15713,14 @@ function renderSources(){
 // answers (see p2PingApplyResult): a topic the worker drops shows
 // as "activates after the sender update", never as on.
 const PUSH_STORE_KEY='mai-collector-push-v1';
-const PING_TOPICS=[['sightings','Sightings — squad shelf reports near you'],['matches','Matches — WTS/WTB matches from your squad'],['test','Test — fenced test pings only']];
+const PING_TOPICS=[['sightings','Sightings — squad shelf reports near you'],['matches','Matches — WTS/WTB matches from your squad'],['test','Test — fenced test pings only'],['news','A few public headlines a day — set reveals, release announcements, market reporting. Never restock alerts. Stock and drop-timing stories are never pushed.','Card news']];
 const FCM_CONFIG={apiKey:'AIzaSyBWePP76QLpQnQJ-1HdWxsqDwHKWVFwDkY',authDomain:'mai-collector.firebaseapp.com',projectId:'mai-collector',storageBucket:'mai-collector.firebasestorage.app',messagingSenderId:'192419768162',appId:'1:192419768162:web:7857386bad3a7ee611ee3b'};
 const FCM_VAPID_KEY='BCOUEKbOEAaYlUp_kKeUZNBoxQPalz9GJW92b6S8t_S0S-AblTHQtFTMYkXcN8D2m6bo0Onjnf8vPW0t2j7apeQ';
 const FCM_SDK_URLS=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'];
 function pushStore(){try{return JSON.parse(localStorage.getItem(PUSH_STORE_KEY)||'{}')}catch(e){return{}}}
 function pushStoreSave(s){try{localStorage.setItem(PUSH_STORE_KEY,JSON.stringify(s))}catch(e){}}
 function pingStatesOf(store){const st=(store&&store.states)||{};const out={};P2_PING_TOPICS.forEach(t=>{out[t[0]]=st[t[0]]||'off'});return out}
-function pingWantOf(store){const w=(store&&store.want)||{};return {sightings:w.sightings!==false,matches:w.matches!==false,test:!!w.test}}
+function pingWantOf(store){const w=(store&&store.want)||{};return {sightings:w.sightings!==false,matches:w.matches!==false,test:!!w.test,news:!!w.news}}
 let fcmSdkPromise=null,fcmMsg=null;
 function fcmLoadSdk(){
  if(window.firebase&&window.firebase.messaging)return Promise.resolve(window.firebase);
@@ -15597,7 +15777,7 @@ function renderPingsCard(){
  if(face==='denied'){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Notifications are blocked in your browser settings. Allow notifications for this site there, then come back here and turn a topic on.</p>';return}
  const on=face==='on';
  const states=pingStatesOf(store),want=pingWantOf(store);
- bodyEl.innerHTML=PING_TOPICS.map(t=>'<label class="toggle" style="margin-top:8px"><input type="checkbox" data-pingtopic="'+t[0]+'"'+((on?states[t[0]]==='on':want[t[0]])?' checked':'')+'><span><b>'+esc(t[0][0].toUpperCase()+t[0].slice(1))+'</b><small>'+esc(t[1])+'</small></span></label>').join('')
+ bodyEl.innerHTML=PING_TOPICS.map(t=>'<label class="toggle" style="margin-top:8px"><input type="checkbox" data-pingtopic="'+t[0]+'"'+((on?states[t[0]]==='on':want[t[0]])?' checked':'')+'><span><b>'+esc(t[2]||(t[0][0].toUpperCase()+t[0].slice(1)))+'</b><small>'+esc(t[1])+'</small></span></label>').join('')
   +(on
    ?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="pingTestBtn">Send a test ping</button><button type="button" class="btn danger" id="pingOffBtn">Turn off all notifications</button></div>'
    :'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pingEnableBtn">Turn on notifications</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Pick your topics above first — turning notifications on subscribes this device to the ones you picked.</p>')
