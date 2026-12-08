@@ -1788,6 +1788,27 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 .sd-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sd-btnrow .btn{min-height:52px;font-size:16.5px;font-weight:800;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:380px){.sd-nav{grid-template-columns:repeat(3,1fr)}.sd-c-market{font-size:26px}}
+/* ============ Push 2.3.0 (SW v56) — storefront exports ============
+   Listing text + sale sheet image out of the Trade → Export view.
+   Same text-fit discipline: the listing block is a pre-wrap text
+   box that wraps anywhere (a long set name or condition note can
+   never push it past 360px), the per-item control row wraps with
+   shrinkable fields (the condition field takes the slack, the ask
+   keeps its slot), and the sheet dialog's previews are capped at
+   the dialog width exactly like the binder share preview. */
+.listing-block{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;display:grid;gap:8px;min-width:0}
+.listing-text{margin:0;font:inherit;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.listing-ctrls{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;min-width:0}
+.listing-ctrls .field{flex:0 1 92px;min-width:64px}
+.listing-ctrls .field.lc-cond{flex:1 1 150px;min-width:110px}
+.listing-ctrls input{width:100%;min-width:0}
+.listing-ctrls label{font-size:11px;color:var(--muted);font-weight:700;display:block}
+.listing-ctrls .btn{flex:0 0 auto}
+.tr-controls .field.tr-cond{flex:1 1 150px;min-width:110px}
+#saleSheetList img{max-width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
+.sale-sheet-item{display:grid;gap:8px;margin-top:12px;min-width:0}
+.sale-sheet-item .ss-cap{font-weight:700;font-size:13.5px;overflow-wrap:anywhere}
+.sale-sheet-item .btn{justify-self:start}
 </style>
 </head>
 <body>
@@ -1968,7 +1989,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.2.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2014,6 +2035,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <dialog id="matchDialog"><div class="in"><h3 style="margin-top:0" id="matchTitle">Match to catalog</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="matchNote"></p><div class="mig-list" id="matchBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="matchClose">Cancel</button></div></div></dialog>
 <dialog id="shopDialog"><div class="in"><h3 style="margin-top:0" id="shopTitle">Shop missing</h3><div id="shopBody"></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" onclick="document.getElementById('shopDialog').close()">Done</button></div></div></dialog>
 <dialog id="shareDialog"><div class="in"><h3 style="margin-top:0">Share page image</h3><div id="sharePreview"><p style="color:var(--muted);margin:0">Building your page image…</p></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="shareStatus" role="status"></p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" id="shareGoBtn">Share / Download PNG</button><button type="button" class="btn" onclick="document.getElementById('shareDialog').close()">Close</button></div></div></dialog>
+<dialog id="saleSheetDialog"><div class="in"><h3 style="margin-top:0">Sale sheet</h3><div id="saleSheetList"><p style="color:var(--muted);margin:0">Building your sale sheet…</p></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="saleSheetStatus" role="status"></p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" onclick="document.getElementById('saleSheetDialog').close()">Close</button></div></div></dialog>
 <dialog id="printDialog"><div class="in"><h3 style="margin-top:0">Print placeholders</h3><p style="color:var(--muted);font-size:13.5px;margin:0" id="printSetName">Binder placeholders at true card size (2.5″ × 3.5″), 9 per sheet, with cut guides.</p><p style="font-size:13.5px;margin:8px 0 0"><b>Print at Actual size / 100%</b> in your printer or PDF settings — “Fit to page” shrinks the placeholders below true card size and they won’t match your binder pockets.</p><div class="print-opts"><fieldset><legend>Cards</legend><label><input type="radio" name="printScope" value="missing" checked> Missing only</label><label><input type="radio" name="printScope" value="whole"> Whole set</label><label><input type="radio" name="printScope" value="hits"> Hits only</label></fieldset><fieldset><legend>Paper</legend><label><input type="radio" name="printPaper" value="letter" checked> Letter</label><label><input type="radio" name="printPaper" value="a4"> A4</label></fieldset><fieldset><legend>Order</legend><label><input type="radio" name="printOrder" value="stack" checked> Stack-cut</label><label><input type="radio" name="printOrder" value="simple"> Simple</label></fieldset></div><p class="print-info" id="printSheetInfo" role="status"></p><p class="print-cut" id="printCutHint"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="printGoBtn">Download PDF</button><button type="button" class="btn" id="printCancelBtn">Cancel</button></div></div></dialog>
 <dialog id="moveSetDialog"><div class="in"><h3 style="margin-top:0">Move to my set</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="moveSetNote">Pick one of your own sets — the card becomes part of that set, with its marks, extras, and price kept. Or create a new game + set below.</p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Your sets</label><select id="moveSetSel"></select></div><div class="field"><label>…or new game name</label><input type="text" id="moveSetGame" placeholder="e.g. My Little Pony"></div><div class="field"><label>…and its first set name</label><input type="text" id="moveSetName" placeholder="e.g. Enterplay"></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="moveSetGo">Move it</button><button class="btn" id="moveSetCancel">Cancel</button></div></div></dialog>
 <dialog id="customCardDialog"><div class="in"><h3 style="margin-top:0" id="customCardTitle">Add a card</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="ccName" placeholder="Card name"></div><div class="two"><div class="field"><label>Collector number</label><input type="text" id="ccNumber" placeholder="e.g. 12 or P-03"></div><div class="field"><label>Rarity (optional)</label><input type="text" id="ccRarity" placeholder="e.g. Rare"></div></div><div class="field"><label>Price ($) — yours to set</label><input type="number" id="ccPrice" min="0" step="0.01" value="0"></div></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="ccSave">Save card</button><button class="btn danger" id="ccDelete" style="display:none">Remove card</button><button class="btn" id="ccCancel">Cancel</button></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px"><h4 style="margin:0 0 6px">Bulk add — paste a checklist</h4><p style="color:var(--muted);font-size:13px;margin:0 0 8px">One card per line: <b style="color:var(--ink)">Name | Number | Price</b> — the number and price are optional.</p><textarea id="ccBulk" rows="6" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="Twilight Sparkle | 1 | 2.50&#10;Pinkie Pie | 2 | 1.25&#10;Rainbow Dash | 3"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="ccBulkAdd">Add these cards</button></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0" id="ccBulkNote"></p></div></div></dialog>
@@ -3521,6 +3543,60 @@ function p22RecapText(entries,dateLabel){
  });
  return lines.join('\n');
 }
+// ---------- Storefront exports (Push 2.3.0) ----------
+// Listing text: one ready-to-post block per WTS item — a title
+// line (name, full collector number, set, short condition), a
+// body (set, number, printing, the full condition note, the
+// market reference, the ask) and the fixed shipping footer.
+// The condition note lives on the mark (cond) and defaults to
+// "Near Mint (pack fresh)"; the title carries its short form —
+// the note up to its parenthetical ("Near Mint"). Nothing here
+// posts anywhere: the app hands the user text to copy and an
+// image to share, and the user posts them.
+const P23_COND_DEFAULT='Near Mint (pack fresh)';
+const P23_LISTING_FOOTER='Ships in toploader + team bag. Bundle discounts — ask.';
+function p23CondOf(row){const c=String((row&&row.cond)||'').trim();return c||P23_COND_DEFAULT}
+function p23CondShort(cond){
+ const c=p23CondOf({cond:cond});
+ const i=c.indexOf(' (');
+ const s=(i>0?c.slice(0,i):c).trim();
+ return s||P23_COND_DEFAULT;
+}
+function p23ListingTitle(row){
+ const r=row||{};
+ const head=String(r.name||'')+(r.number?' '+String(r.number):'');
+ const set=String(r.setName||'');
+ return head+(set?' — '+set:'')+' — '+p23CondShort(r.cond);
+}
+function p23ListingBlock(row){
+ const r=row||{};
+ const lines=[p23ListingTitle(r),''];
+ if(r.setName)lines.push('Set: '+String(r.setName));
+ if(r.number)lines.push('Number: '+String(r.number));
+ const printing=String(r.printing||r.subType||'').trim();
+ if(printing)lines.push('Printing: '+printing);
+ lines.push('Condition: '+p23CondOf(r));
+ lines.push('Market reference: $'+(Math.max(0,+r.market||0)).toFixed(2));
+ const qty=Math.max(1,Math.floor(+r.qty||1));
+ lines.push('Asking: $'+(Math.max(0,+r.ask||0)).toFixed(2)+(qty>1?(' · qty '+qty):''));
+ lines.push('',P23_LISTING_FOOTER);
+ return lines.join('\n');
+}
+function p23ListingText(rows){return (rows||[]).map(r=>p23ListingBlock(r)).join('\n\n')}
+// Sale sheets paginate at a fixed 12 items (4 across × 3 down);
+// the canvas builder renders exactly one page per call, and the
+// sheet header date is the day the sheet was built.
+const P23_SHEET_PER=12;
+function p23SheetPages(rows){
+ const list=(rows||[]).slice();const out=[];
+ for(let i=0;i<list.length;i+=P23_SHEET_PER)out.push(list.slice(i,i+P23_SHEET_PER));
+ return out;
+}
+function p23SheetDateLabel(d){
+ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const x=(d instanceof Date&&!isNaN(d.getTime()))?d:new Date();
+ return M[x.getMonth()]+' '+x.getDate()+', '+x.getFullYear();
+}
 // ==== END PURE CORE ====
 // ---------- Value movers (Home card) ----------
 function ownedMoverInputs(){
@@ -4646,7 +4722,7 @@ function applyLoadedData(d){
   if(d.upcMap&&typeof d.upcMap==='object'&&!Array.isArray(d.upcMap)&&typeof upcLocal!=='undefined'){const clean={};Object.keys(d.upcMap).forEach(k=>{const v=d.upcMap[k];if(!v||typeof v!=='object')return;const code=String(k).replace(/\D/g,'');if(code.length<8)return;clean[code]={pid:v.pid!=null?v.pid:null,name:String(v.name||''),price:Math.max(0,+v.price||0),img:String(v.img||''),catId:v.catId!=null?v.catId:null,groupId:v.groupId!=null?v.groupId:null,groupName:String(v.groupName||''),game:String(v.game||''),sub:String(v.sub||''),thumb:typeof v.thumb==='string'&&v.thumb.indexOf('data:image/')===0?v.thumb:null}});upcLocal=clean}
   // Push 2.0.0: Trade state rides the same save + backup —
   // marks sanitized to the known shape, sold log by id.
-  if(d.tradeMarks&&typeof d.tradeMarks==='object'&&!Array.isArray(d.tradeMarks)&&typeof tradeMarks!=='undefined'){const clean={};Object.keys(d.tradeMarks).forEach(k=>{const m=d.tradeMarks[k];if(!m||typeof m!=='object'||(m.side!=='wts'&&m.side!=='wtb'))return;clean[k]={side:m.side,qty:Math.max(0,+m.qty||0),ask:Math.max(0,+m.ask||0),anyPrinting:!!m.anyPrinting,name:String(m.name||''),number:String(m.number||''),setName:String(m.setName||''),catId:m.catId!=null?m.catId:null,groupId:m.groupId!=null?m.groupId:null,productId:m.productId!=null?m.productId:null,subType:String(m.subType||''),market:Math.max(0,+m.market||0),updatedAt:+m.updatedAt||0}});tradeMarks=clean}
+  if(d.tradeMarks&&typeof d.tradeMarks==='object'&&!Array.isArray(d.tradeMarks)&&typeof tradeMarks!=='undefined'){const clean={};Object.keys(d.tradeMarks).forEach(k=>{const m=d.tradeMarks[k];if(!m||typeof m!=='object'||(m.side!=='wts'&&m.side!=='wtb'))return;clean[k]={side:m.side,qty:Math.max(0,+m.qty||0),ask:Math.max(0,+m.ask||0),cond:String(m.cond||''),anyPrinting:!!m.anyPrinting,name:String(m.name||''),number:String(m.number||''),setName:String(m.setName||''),catId:m.catId!=null?m.catId:null,groupId:m.groupId!=null?m.groupId:null,productId:m.productId!=null?m.productId:null,subType:String(m.subType||''),market:Math.max(0,+m.market||0),updatedAt:+m.updatedAt||0}});tradeMarks=clean}
   if(Array.isArray(d.soldLog)&&typeof soldLog!=='undefined')soldLog=d.soldLog.filter(x=>x&&typeof x==='object'&&typeof x.id==='number'&&typeof x.name==='string').map(x=>({id:x.id,key:String(x.key||''),name:x.name,number:String(x.number||''),setName:String(x.setName||''),qty:Math.max(0,+x.qty||0),price:Math.max(0,+x.price||0),date:String(x.date||''),at:+x.at||0,undo:(x.undo&&typeof x.undo==='object')?x.undo:null}));
   if(d.friendLists&&typeof d.friendLists==='object'&&typeof friendLists!=='undefined'){const fl={wts:[],wtb:[]};['wts','wtb'].forEach(k=>{if(Array.isArray(d.friendLists[k]))fl[k]=d.friendLists[k].filter(r=>r&&typeof r==='object'&&typeof r.name==='string').slice(0,500)});friendLists=fl}
   // Push 2.2.0: Show-day state rides the same save + backup — the
@@ -13886,11 +13962,11 @@ if(!o&&e.productId!=null){const subs=(e.subTypes&&e.subTypes.length)?e.subTypes:
 // renders — no dead toggles, no worker calls.
 const PUBLIC_EDITION=false;
 const PINGS_WORKER='https://mai-pings.xxfatalflaw.workers.dev';
-let tradeMarks={};            // p2Key(productId,subType) -> {side,qty,ask,anyPrinting,name,number,setName,catId,groupId,productId,subType,market,updatedAt}
+let tradeMarks={};            // p2Key(productId,subType) -> {side,qty,ask,cond,anyPrinting,name,number,setName,catId,groupId,productId,subType,market,updatedAt} — cond is the Push 2.3.0 listing condition note ('' = the default)
 let soldLog=[];               // {id,key,productId,subType,name,number,setName,qty,price,date,at,undo}
 let friendLists={wts:[],wtb:[]};
-let tradeView='setlist',tradeSetKey='',tradeExportKind='wts',tradeImportKind='wts';
-function tradeRowsOf(side){return Object.keys(tradeMarks).filter(k=>tradeMarks[k].side===side).map(k=>{const m=tradeMarks[k];return {key:k,name:m.name,number:m.number,setName:m.setName,qty:m.qty,ask:m.ask,market:m.market,productId:m.productId,subType:m.subType,anyPrinting:m.anyPrinting,catId:m.catId,groupId:m.groupId}}).sort((a,b)=>String(a.name).localeCompare(String(b.name))||String(a.number).localeCompare(String(b.number),undefined,{numeric:true}))}
+let tradeView='setlist',tradeSetKey='',tradeExportKind='wts',tradeImportKind='wts',tradeExportMode='list';
+function tradeRowsOf(side){return Object.keys(tradeMarks).filter(k=>tradeMarks[k].side===side).map(k=>{const m=tradeMarks[k];return {key:k,name:m.name,number:m.number,setName:m.setName,qty:m.qty,ask:m.ask,cond:m.cond||'',market:m.market,productId:m.productId,subType:m.subType,anyPrinting:m.anyPrinting,catId:m.catId,groupId:m.groupId}}).sort((a,b)=>String(a.name).localeCompare(String(b.name))||String(a.number).localeCompare(String(b.number),undefined,{numeric:true}))}
 function tradeSetInfo(){
  const sets=trackedSetList();
  if(!tradeSetKey&&sets.length)tradeSetKey=String(sets[0].catId)+':'+String(sets[0].groupId);
@@ -13909,7 +13985,7 @@ function tradeLoadSet(catId,groupId,name){
 function tradeSetMark(p,info,patch){
  const k=productKey(p);
  if(patch===null){delete tradeMarks[k];return}
- const cur=tradeMarks[k]||{side:patch.side||'wts',qty:0,ask:0,anyPrinting:false};
+ const cur=tradeMarks[k]||{side:patch.side||'wts',qty:0,ask:0,cond:'',anyPrinting:false};
  Object.assign(cur,patch);
  cur.name=p.name||cur.name||'';cur.number=p.number||'';cur.setName=info?info.name:'';cur.catId=info?info.catId:null;cur.groupId=info?info.groupId:null;cur.productId=p.productId;cur.subType=p.subType||'';cur.market=+p.marketPrice||0;cur.updatedAt=Date.now();
  if(!(cur.qty>0))cur.qty=1;
@@ -13943,7 +14019,7 @@ function renderTradeSetList(body){
   let ctrls='';
   if(m&&m.side==='wts'){
    const overColl=m.qty>extras;
-   ctrls='<div class="tr-controls"><span class="field"><label>Qty</label><input type="number" min="1" step="1" value="'+m.qty+'" data-mqty="'+esc(productKey(p))+'"></span><span class="field"><label>Ask $</label><input type="number" min="0" step="0.01" value="'+m.ask+'" data-mask="'+esc(productKey(p))+'"></span></div>'
+   ctrls='<div class="tr-controls"><span class="field"><label>Qty</label><input type="number" min="1" step="1" value="'+m.qty+'" data-mqty="'+esc(productKey(p))+'"></span><span class="field"><label>Ask $</label><input type="number" min="0" step="0.01" value="'+m.ask+'" data-mask="'+esc(productKey(p))+'"></span><span class="field tr-cond"><label>Condition</label><input type="text" value="'+esc(m.cond||'')+'" placeholder="Near Mint (pack fresh)" data-mcond="'+esc(productKey(p))+'"></span></div>'
     +(overColl?'<div class="tr-warn">This is your collection copy'+(pr.total?(' — selling it drops '+esc(info.name)+' to '+(Math.max(0,pr.owned-1))+'/'+pr.total+'.'):'')+'</div>':'');
   } else if(m&&m.side==='wtb'){
    ctrls='<div class="tr-controls"><span class="field"><label>Want qty</label><input type="number" min="1" step="1" value="'+m.qty+'" data-mqty="'+esc(productKey(p))+'"></span><span class="field"><label>Max $ (optional)</label><input type="number" min="0" step="0.01" value="'+(m.ask>0?m.ask:'')+'" placeholder="Any" data-mask="'+esc(productKey(p))+'"></span><button type="button" class="mark-chip'+(m.anyPrinting?' on-wtb':'')+'" data-many="'+esc(productKey(p))+'" aria-pressed="'+(m.anyPrinting?'true':'false')+'">Any printing</button></div>';
@@ -13970,6 +14046,7 @@ function wireTradeSetList(body,info,products){
  });
  body.querySelectorAll('[data-mqty]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mqty];if(m){m.qty=Math.max(1,Math.floor(+inp.value||1));m.updatedAt=Date.now();saveState();renderTrade()}});
  body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState();renderTrade()}});
+ body.querySelectorAll('[data-mcond]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mcond];if(m){m.cond=inp.value.trim();m.updatedAt=Date.now();saveState()}});
  body.querySelectorAll('[data-many]').forEach(b=>b.onclick=()=>{const m=tradeMarks[b.dataset.many];if(m){m.anyPrinting=!m.anyPrinting;m.updatedAt=Date.now();saveState();renderTrade()}});
  body.querySelectorAll('[data-bulk]').forEach(b=>b.onclick=()=>{
   const mode=b.dataset.bulk;let n=0;
@@ -13987,24 +14064,158 @@ function renderTradeMarks(body,side){
  const rows=tradeRowsOf(side);
  if(!rows.length){body.innerHTML='<div class="notice"><b>'+(side==='wts'?'Nothing marked WTS yet':'Nothing marked WTB yet')+'</b><p>'+(side==='wts'?'Open the Set list, pick a set, and tap WTS on the printings you’d sell.':'Open the Set list, pick a set, and tap WTB on the printings you’re hunting.')+'</p></div>';return}
  body.innerHTML='<div class="trade-list">'+rows.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span style="color:var(--muted)">#'+esc(r.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(r.setName||'')+(r.subType?' · '+esc(shortPrinting(r.subType)):'')+' · market '+money(r.market)+(r.anyPrinting?' · any printing':'')+'</span><div class="tr-controls"><span class="field"><label>Qty</label><input type="number" min="1" step="1" value="'+r.qty+'" data-mqty="'+esc(r.key)+'"></span><span class="field"><label>'+(side==='wts'?'Ask $':'Max $')+'</label><input type="number" min="0" step="0.01" value="'+(r.ask>0?r.ask:'')+'" '+(side==='wtb'?'placeholder="Any" ':'')+'data-mask="'+esc(r.key)+'"></span>'
-  +(side==='wts'?'<button type="button" class="btn small primary" data-sold="'+esc(r.key)+'">Mark sold</button>':'<button type="button" class="mark-chip'+(r.anyPrinting?' on-wtb':'')+'" data-many="'+esc(r.key)+'" aria-pressed="'+(r.anyPrinting?'true':'false')+'">Any printing</button>')
+  +(side==='wts'?'<span class="field tr-cond"><label>Condition</label><input type="text" value="'+esc(r.cond||'')+'" placeholder="Near Mint (pack fresh)" data-mcond="'+esc(r.key)+'"></span><button type="button" class="btn small primary" data-sold="'+esc(r.key)+'">Mark sold</button>':'<button type="button" class="mark-chip'+(r.anyPrinting?' on-wtb':'')+'" data-many="'+esc(r.key)+'" aria-pressed="'+(r.anyPrinting?'true':'false')+'">Any printing</button>')
   +'<button type="button" class="btn small danger" data-unmark="'+esc(r.key)+'">Remove</button></div></div></div>').join('')+'</div>';
  body.querySelectorAll('[data-mqty]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mqty];if(m){m.qty=Math.max(1,Math.floor(+inp.value||1));m.updatedAt=Date.now();saveState();renderTrade()}});
  body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState()}});
+ body.querySelectorAll('[data-mcond]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mcond];if(m){m.cond=inp.value.trim();m.updatedAt=Date.now();saveState()}});
  body.querySelectorAll('[data-many]').forEach(b=>b.onclick=()=>{const m=tradeMarks[b.dataset.many];if(m){m.anyPrinting=!m.anyPrinting;saveState();renderTrade()}});
  body.querySelectorAll('[data-unmark]').forEach(b=>b.onclick=()=>{delete tradeMarks[b.dataset.unmark];saveState();renderTrade();toast('Mark removed.')});
  body.querySelectorAll('[data-sold]').forEach(b=>b.onclick=()=>openSoldDialog(b.dataset.sold));
 }
 function renderTradeExport(body){
+ // Push 2.3.0: three export modes — the plain List (unchanged),
+ // Listing text (one ready-to-post block per WTS item), and the
+ // Sale sheet image. Listing + sheet read the WTS marks live, so
+ // a sale logged anywhere (Trade Mark sold, Show-day) drops the
+ // item out of both the moment its mark is gone.
+ const modeChips='<div class="trade-views" role="group" aria-label="Export mode"><button type="button" class="chip'+(tradeExportMode==='list'?' on':'')+'" data-emode="list">List</button><button type="button" class="chip'+(tradeExportMode==='listing'?' on':'')+'" data-emode="listing">Listing text</button><button type="button" class="chip'+(tradeExportMode==='sheet'?' on':'')+'" data-emode="sheet">Sale sheet image</button></div>';
+ const wireModes=()=>body.querySelectorAll('[data-emode]').forEach(b=>b.onclick=()=>{tradeExportMode=b.dataset.emode;renderTrade()});
+ if(tradeExportMode==='listing'){renderTradeListing(body,modeChips);wireModes();return}
+ if(tradeExportMode==='sheet'){renderTradeSheet(body,modeChips);wireModes();return}
  const rows=tradeRowsOf(tradeExportKind);
  const txt=p2ExportText(rows,tradeExportKind);
- body.innerHTML='<div class="trade-views" role="group" aria-label="Export list"><button type="button" class="chip'+(tradeExportKind==='wts'?' on':'')+'" data-ekind="wts">Have · WTS</button><button type="button" class="chip'+(tradeExportKind==='wtb'?' on':'')+'" data-ekind="wtb">Want · WTB</button></div>'
+ body.innerHTML=modeChips+'<div class="trade-views" role="group" aria-label="Export list"><button type="button" class="chip'+(tradeExportKind==='wts'?' on':'')+'" data-ekind="wts">Have · WTS</button><button type="button" class="chip'+(tradeExportKind==='wtb'?' on':'')+'" data-ekind="wtb">Want · WTB</button></div>'
   +(rows.length?('<div class="trade-list" style="margin-bottom:10px">'+rows.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span style="color:var(--muted)">#'+esc(r.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(r.setName||'')+' · qty '+r.qty+' · market '+money(r.market)+'</span></div><span class="field" style="flex:0 1 92px;min-width:64px"><label style="font-size:11px;color:var(--muted);font-weight:700;display:block">'+(tradeExportKind==='wts'?'Ask $':'Max $')+'</label><input type="number" min="0" step="0.01" value="'+(r.ask>0?r.ask:'')+'" data-mask="'+esc(r.key)+'" style="width:100%;min-width:0"></span></div>').join('')+'</div>'):'<div class="notice"><b>Nothing to export yet</b><p>Mark printings '+(tradeExportKind==='wts'?'WTS':'WTB')+' in the Set list first.</p></div>')
   +'<div class="field"><label>Copyable list</label><textarea class="trade-io" id="exportText" readonly>'+esc(txt)+'</textarea></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="exportCopy">Copy list</button><button type="button" class="btn" id="exportCsv">Download CSV</button></div><p class="trade-note">Ask defaults to market — edit any line above and the list updates. Send the list wherever you talk; a friend pastes it into their Match view.</p>';
+ wireModes();
  body.querySelectorAll('[data-ekind]').forEach(b=>b.onclick=()=>{tradeExportKind=b.dataset.ekind;renderTrade()});
  body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState();renderTrade()}});
  const cp=body.querySelector('#exportCopy');if(cp)cp.onclick=()=>tradeCopy(p2ExportText(tradeRowsOf(tradeExportKind),tradeExportKind),'List copied — paste it wherever you talk.');
  const cv=body.querySelector('#exportCsv');if(cv)cv.onclick=()=>{download('mai-collector-'+tradeExportKind+'.csv',p2ExportCSV(tradeRowsOf(tradeExportKind)),'text/csv');toast('CSV downloaded.')};
+}
+// The display row a listing block / sheet cell is built from:
+// the mark's stored name carries its " - 141/103" suffix, so the
+// clean name and the short printing label are resolved here, once.
+function tradeListingRow(r){return {key:r.key,name:cleanDisplayName(r.name),number:r.number||'',setName:r.setName||'',subType:r.subType||'',printing:shortPrinting(r.subType||'Normal'),qty:r.qty,ask:r.ask,market:r.market,cond:r.cond||'',productId:r.productId}}
+function renderTradeListing(body,modeChips){
+ const rows=tradeRowsOf('wts');
+ if(!rows.length){body.innerHTML=modeChips+'<div class="notice"><b>Nothing to list yet</b><p>Mark printings WTS in the Set list and each one becomes a ready-to-post listing here — title, details, and the shipping line included. You copy a listing and post it wherever you sell; nothing is posted for you.</p></div>';return}
+ const blocks=rows.map(r=>{const lr=tradeListingRow(r);return '<div class="listing-block"><pre class="listing-text">'+esc(p23ListingBlock(lr))+'</pre><div class="listing-ctrls"><span class="field"><label>Ask $</label><input type="number" min="0" step="0.01" value="'+(r.ask>0?r.ask:'')+'" data-mask="'+esc(r.key)+'"></span><span class="field lc-cond"><label>Condition note</label><input type="text" value="'+esc(r.cond||'')+'" placeholder="'+esc(P23_COND_DEFAULT)+'" data-mcond="'+esc(r.key)+'"></span><button type="button" class="btn small primary" data-lcopy="'+esc(r.key)+'">Copy listing</button></div></div>'}).join('');
+ body.innerHTML=modeChips+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn primary" id="listingCopyAll">Copy all listings</button></div><div class="trade-list">'+blocks+'</div><p class="trade-note">One ready block per WTS item — title, set, number, printing, condition, market reference and your ask, with the shipping line at the bottom. Copy one or copy all, then post it wherever you sell. The condition note defaults to “'+esc(P23_COND_DEFAULT)+'” — edit it per item here, in the Set list, or in the Have list, and it sticks.</p>';
+ body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState();renderTrade()}});
+ body.querySelectorAll('[data-mcond]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mcond];if(m){m.cond=inp.value.trim();m.updatedAt=Date.now();saveState();renderTrade()}});
+ body.querySelectorAll('[data-lcopy]').forEach(b=>b.onclick=()=>{const r=tradeRowsOf('wts').find(x=>x.key===b.dataset.lcopy);if(r)tradeCopy(p23ListingBlock(tradeListingRow(r)),'Listing copied — paste it into your post.')});
+ const ca=body.querySelector('#listingCopyAll');if(ca)ca.onclick=()=>tradeCopy(p23ListingText(tradeRowsOf('wts').map(tradeListingRow)),'All listings copied — one block per item.');
+}
+function renderTradeSheet(body,modeChips){
+ const rows=tradeRowsOf('wts');
+ const pages=p23SheetPages(rows);
+ if(!rows.length){body.innerHTML=modeChips+'<div class="notice"><b>Nothing for a sale sheet yet</b><p>Mark printings WTS in the Set list and they land on a shareable sale-sheet image — card art, name, and your ask price big, twelve to a sheet.</p></div>';return}
+ body.innerHTML=modeChips
+  +'<div class="trade-list" style="margin-bottom:10px">'+rows.map(r=>'<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span style="color:var(--muted)">#'+esc(r.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(r.setName||'')+' · qty '+r.qty+' · market '+money(r.market)+'</span></div><span class="field" style="flex:0 1 92px;min-width:64px"><label style="font-size:11px;color:var(--muted);font-weight:700;display:block">Ask $</label><input type="number" min="0" step="0.01" value="'+(r.ask>0?r.ask:'')+'" data-mask="'+esc(r.key)+'" style="width:100%;min-width:0"></span></div>').join('')+'</div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn primary" id="sheetBuild">Build sale sheet</button><span class="trade-note" style="margin:0">'+rows.length+' item'+(rows.length===1?'':'s')+' · '+pages.length+' sheet'+(pages.length===1?'':'s')+' of up to 12</span></div>'
+  +'<p class="trade-note">The sheet shows your ask prices big; the market price rides small on any item whose ask differs. Share it or save the PNG, then post it wherever you sell — nothing is posted for you.</p>';
+ body.querySelectorAll('[data-mask]').forEach(inp=>inp.onchange=()=>{const m=tradeMarks[inp.dataset.mask];if(m){m.ask=Math.max(0,+inp.value||0);m.updatedAt=Date.now();saveState()}});
+ const sb=body.querySelector('#sheetBuild');if(sb)sb.onclick=()=>openSaleSheet();
+}
+// ---------- Sale sheet image (Push 2.3.0) ----------
+// One canvas per sheet of 12: header "For sale — mAI collector"
+// + the build date, then a 4 × 3 grid — art, name + number, the
+// ask big, qty, and the market price small when the ask differs.
+// Share / download mirrors the binder page share exactly.
+let saleSheetCanvases=[];
+async function buildSaleSheetCanvas(pageRows,pageIdx,pageCount){
+ const W=1080,PAD=36,COLS=4,GAP=16,HEAD=96,CELLH=296;
+ const rowsN=Math.max(1,Math.ceil(pageRows.length/COLS));
+ const H=HEAD+rowsN*CELLH+(rowsN-1)*GAP+PAD;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const cx=cv.getContext('2d');
+ const cs=getComputedStyle(document.documentElement);const v=n=>cs.getPropertyValue(n).trim();
+ const colBg=v('--bg')||'#0d0817',colCard=v('--card')||'#1b1233',colCard2=v('--card2')||'#241842',colInk=v('--ink')||'#f5f2ff',colMuted=v('--muted')||'#b8aede',colAccent=v('--accent2')||'#c4b5fd',colLine=v('--line')||'#34265f';
+ cx.fillStyle=colBg;cx.fillRect(0,0,W,H);
+ cx.textBaseline='middle';
+ cx.fillStyle=colInk;
+ cx.fillText(shareFitFont(cx,'For sale — mAI collector',W-2*PAD-300,'800',34,'Outfit, sans-serif'),PAD,42);
+ cx.font='700 20px "IBM Plex Sans", sans-serif';cx.fillStyle=colMuted;cx.textAlign='right';
+ cx.fillText(p23SheetDateLabel(new Date())+(pageCount>1?(' · Sheet '+(pageIdx+1)+' of '+pageCount):''),W-PAD,42);
+ cx.textAlign='left';
+ const cellW=(W-2*PAD-(COLS-1)*GAP)/COLS;
+ const imgs={};
+ await Promise.all(pageRows.map(async r=>{const src=slabArtFor({productId:r.productId,subType:r.subType||''});imgs[r.key]=src?await shareLoadImg(src):null}));
+ pageRows.forEach((r,i)=>{
+  const col=i%COLS,rowIx=Math.floor(i/COLS);
+  const x=PAD+col*(cellW+GAP),y=HEAD+rowIx*(CELLH+GAP);
+  cx.fillStyle=colCard;shareRoundRect(cx,x,y,cellW,CELLH,12);cx.fill();
+  cx.strokeStyle=colLine;cx.lineWidth=2;shareRoundRect(cx,x,y,cellW,CELLH,12);cx.stroke();
+  const artH=168,artW=Math.round(artH*63/88),ax=x+(cellW-artW)/2,ay=y+12;
+  const img=imgs[r.key];
+  if(img)shareDrawCoverImg(cx,img,ax,ay,artW,artH);
+  else{cx.fillStyle=colCard2;shareRoundRect(cx,ax,ay,artW,artH,8);cx.fill();cx.fillStyle=colMuted;cx.textAlign='center';cx.fillText(shareFitFont(cx,String(r.number||'—'),artW-12,'800',30,'Outfit, sans-serif'),x+cellW/2,ay+artH/2);cx.textAlign='left'}
+  let ty=ay+artH+17;
+  cx.fillStyle=colInk;cx.textAlign='center';
+  cx.fillText(shareFitFont(cx,cleanDisplayName(r.name||''),cellW-20,'700',17,'"IBM Plex Sans", sans-serif'),x+cellW/2,ty);ty+=21;
+  cx.fillStyle=colMuted;
+  const sub=((r.number?('#'+r.number):'')+((r.number&&r.subType)?' · ':'')+(r.subType?shortPrinting(r.subType):'')).trim();
+  cx.fillText(shareFitFont(cx,sub,cellW-20,'600',14,'"IBM Plex Sans", sans-serif'),x+cellW/2,ty);ty+=31;
+  const ask=Math.max(0,+r.ask||0),mkt=Math.max(0,+r.market||0);
+  cx.fillStyle=colAccent;
+  cx.fillText(shareFitFont(cx,'$'+ask.toFixed(2),cellW-20,'800',32,'Outfit, sans-serif'),x+cellW/2,ty);ty+=25;
+  cx.fillStyle=colMuted;cx.font='600 13px "IBM Plex Sans", sans-serif';
+  const bits=[];
+  const qty=Math.max(1,Math.floor(+r.qty||1));
+  if(qty>1)bits.push('qty '+qty);
+  if(mkt>0&&Math.round(mkt*100)!==Math.round(ask*100))bits.push('market $'+mkt.toFixed(2));
+  if(bits.length)cx.fillText(bits.join(' · '),x+cellW/2,ty);
+  cx.textAlign='left';
+ });
+ return cv;
+}
+async function openSaleSheet(){
+ const rows=tradeRowsOf('wts');
+ const d=document.getElementById('saleSheetDialog');const list=document.getElementById('saleSheetList');const st=document.getElementById('saleSheetStatus');
+ if(!rows.length){toast('Nothing marked WTS yet — there’s nothing to put on a sheet.');return}
+ if(list)list.innerHTML='<p style="color:var(--muted);margin:0">Building your sale sheet…</p>';
+ if(st)st.textContent='';
+ if(d&&!d.open)d.showModal();
+ saleSheetCanvases=[];
+ const pages=p23SheetPages(rows);
+ for(let i=0;i<pages.length;i++){
+  let cv=null;try{cv=await buildSaleSheetCanvas(pages[i],i,pages.length)}catch(e){cv=null}
+  saleSheetCanvases.push(cv);
+ }
+ if(list){
+  list.innerHTML='';
+  saleSheetCanvases.forEach((cv,i)=>{
+   const item=document.createElement('div');item.className='sale-sheet-item';
+   const cap=document.createElement('div');cap.className='ss-cap';cap.textContent=pages.length>1?('Sheet '+(i+1)+' of '+pages.length):'Your sale sheet';item.appendChild(cap);
+   if(cv){
+    const img=document.createElement('img');img.alt='Sale sheet '+(i+1)+' — your WTS items with their ask prices';
+    cv.toBlob(b=>{if(b)img.src=URL.createObjectURL(b)},'image/png');item.appendChild(img);
+    const btn=document.createElement('button');btn.type='button';btn.className='btn primary';btn.textContent='Share / Download sheet '+(i+1);btn.onclick=()=>saleSheetShare(i);item.appendChild(btn);
+   }else{
+    const p=document.createElement('p');p.style.cssText='color:var(--muted);margin:0';p.textContent='Couldn’t build this sheet — close this and try again.';item.appendChild(p);
+   }
+   list.appendChild(item);
+  });
+ }
+ if(st)st.textContent='Sheet ready — share it, or save the PNG.';
+}
+function saleSheetShare(ix){
+ const cv=saleSheetCanvases[ix];const st=document.getElementById('saleSheetStatus');
+ const say=t=>{if(st)st.textContent=t};
+ if(!cv){say('That sheet isn’t ready — close this and build it again.');return}
+ const fname=saleSheetCanvases.length>1?('sale-sheet-'+(ix+1)+'.png'):'sale-sheet.png';
+ cv.toBlob(async b=>{
+  if(!b){say('Couldn’t make the PNG — try again.');return}
+  const file=new File([b],fname,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'For sale — mAI collector'});say('Shared.');return}
+   catch(e){if(e&&e.name==='AbortError'){say('Share cancelled — the PNG is still here to download.');return}}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}},4000);
+  say('PNG downloaded.');
+ },'image/png');
 }
 function tradeCopy(text,okMsg){
  const done=()=>toast(okMsg||'Copied.');
