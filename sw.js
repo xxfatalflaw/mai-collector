@@ -10,11 +10,12 @@
    worker can pull fresh prices while the app is closed (see the
    bottom of this file) and stashes them in IndexedDB for the page
    to adopt — it cannot write the page's own storage. Price refresh
-   never shows notifications. (Push 1 ships no push-notification
-   feature: the Firebase/pings worker code was removed with the
-   Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
-   one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v50';
+   never shows notifications. Squad pings (Push 2.0.1) ride Firebase
+   Cloud Messaging: the Firebase compat messaging pieces are
+   imported at the bottom of this file (guarded, so a failed import
+   can never take the offline shell down with it) and background
+   pings surface through onBackgroundMessage. */
+var CACHE = 'mai-collector-shell-v51';
 var SHELL = [
   './',
   './index.html',
@@ -361,34 +362,53 @@ self.addEventListener('message', function (event) {
   }
 });
 
-/* Push 2.0.0 (SW v50) — squad pings display. The page subscribes
-   through the mai-pings Worker (topics: sightings / matches /
-   test — squad-generated content only). The worker sends a JSON
-   payload {title, body, topic}; anything else is shown as a
-   plain mAI collector note. Tapping a ping opens the app. */
-self.addEventListener('push', function (event) {
-  var data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (e) {
-    try { data = { body: event.data ? event.data.text() : '' }; } catch (e2) { data = {}; }
-  }
-  var title = data.title || 'mAI collector';
-  var opts = {
-    body: data.body || '',
-    icon: './assets/icon-192.png',
-    badge: './assets/icon-192.png',
-    tag: 'mai-ping-' + (data.topic || 'note'),
-    data: { topic: data.topic || '' }
-  };
-  event.waitUntil(self.registration.showNotification(title, opts));
-});
+/* Push 2.0.1 (SW v51) — squad pings via Firebase Cloud Messaging.
+   The mai-pings Worker sends FCM messages to this device's token
+   (topics: sightings / matches / test — squad-generated content
+   only). The page passes THIS worker's registration to getToken,
+   so the Firebase messaging handler must live here, not in a
+   separate firebase-messaging-sw.js. The import is guarded: if
+   the CDN is unreachable when this worker evaluates, the offline
+   shell below/above is untouched and only background pings wait
+   for a later worker update. Foreground pings are the page's job
+   (onMessage → toast + PiP note). */
+try {
+  importScripts(
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'
+  );
+  firebase.initializeApp({
+    apiKey: 'AIzaSyBWePP76QLpQnQJ-1HdWxsqDwHKWVFwDkY',
+    authDomain: 'mai-collector.firebaseapp.com',
+    projectId: 'mai-collector',
+    storageBucket: 'mai-collector.firebasestorage.app',
+    messagingSenderId: '192419768162',
+    appId: '1:192419768162:web:7857386bad3a7ee611ee3b'
+  });
+  var fcmSwMessaging = firebase.messaging();
+  fcmSwMessaging.onBackgroundMessage(function (payload) {
+    var n = (payload && payload.notification) || {};
+    var d = (payload && payload.data) || {};
+    var title = n.title || d.title || 'mAI collector';
+    var opts = {
+      body: n.body || d.body || '',
+      icon: d.icon || './assets/icon-192.png',
+      badge: './assets/icon-192.png',
+      tag: 'mai-ping-' + (d.topic || 'note'),
+      data: { topic: d.topic || '', url: d.link || d.url || '' }
+    };
+    return self.registration.showNotification(title, opts);
+  });
+} catch (e) { /* Firebase unreachable in this worker pass — shell unaffected */ }
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || './';
   event.waitUntil(
     self.clients.matchAll({ includeUncontrolled: true, type: 'window' }).then(function (cls) {
       for (var i = 0; i < cls.length; i++) {
         if ('focus' in cls[i]) return cls[i].focus();
       }
-      if (self.clients.openWindow) return self.clients.openWindow('./');
+      if (self.clients.openWindow) return self.clients.openWindow(target);
     })
   );
 });
