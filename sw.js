@@ -14,7 +14,7 @@
    feature: the Firebase/pings worker code was removed with the
    Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
    one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v45';
+var CACHE = 'mai-collector-shell-v46';
 var SHELL = [
   './',
   './index.html',
@@ -51,7 +51,11 @@ var SHELL = [
   // barcode scanning works offline with no CDN round-trip.
   './assets/barcode/zxing.min.js',
   './assets/sealed/catalog.json',
-  './assets/sealed/upc-seed.json'
+  './assets/sealed/upc-seed.json',
+  // Push 1.14.0: PiP's prompt pack ships with the app — the
+  // versioned system prompt for bring-your-own brains, available
+  // offline like everything else in the shell.
+  './assets/pip/prompt-pack.json'
 ];
 
 self.addEventListener('install', function (event) {
