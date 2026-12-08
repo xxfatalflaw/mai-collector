@@ -2115,8 +2115,12 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 .dg-pocket .dg-art img{width:100%;height:100%;object-fit:cover;display:block}
 .dg-pocket.missing .dg-art img{opacity:.45}
 .dg-pocket .dg-num{font-weight:800;font-size:15px;color:var(--muted)}
-.dg-pocket .dg-line{display:flex;justify-content:space-between;gap:6px;font-size:12px;min-width:0}
-.dg-pocket .dg-line .dg-pnum{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* Push 2.5.2: the strip is two spans — number flexes (and ellipsizes
+   if it ever must), price is flex-fixed and right-aligned, so the
+   price always fits fully inside the tile at phone width. */
+.dg-pocket .dg-line{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11.5px;min-width:0}
+.dg-pocket .dg-line .dg-pnum{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+.dg-pocket .dg-line .dg-pprice{font-weight:800;white-space:nowrap;flex:0 0 auto}
 .dg-tag{position:absolute;top:4px;left:4px;background:rgba(10,6,24,.82);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.05em;padding:2px 5px;border-radius:5px;text-transform:uppercase}
 .dg-tag.real{background:#7c2d12}
 .dg-extra{position:absolute;top:4px;right:4px;background:var(--accent);color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px}
@@ -2136,7 +2140,17 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 #menuDigitalBtn[hidden]{display:none!important}
 body.dg-off [data-collsec="digital"]{display:none!important}
 .dg-face.front{transform:rotateY(180deg);background:var(--card);border:2px solid var(--line);padding:5px;gap:3px}
-.dg-flip.hit .dg-face.front{border-color:var(--amber);box-shadow:0 0 14px rgba(251,191,36,.45)}
+/* Push 2.5.2: rare-tier+ revealed tiles get unmistakable hit emphasis.
+   Rare/Double Rare: bright gold 3px border + gold glow. Ultra: violet
+   border + stronger violet glow. Top tier: animated rainbow glow.
+   Face-down tiles never carry these classes (gated on revealed). */
+.dg-flip.hit .dg-face.front{border:3px solid #fbbf24;box-shadow:0 0 14px 2px rgba(251,191,36,.7),inset 0 0 0 1px rgba(251,191,36,.35)}
+.dg-flip.hit-ultra .dg-face.front{border-color:#a78bfa;box-shadow:0 0 17px 3px rgba(167,139,250,.75),inset 0 0 0 1px rgba(167,139,250,.4)}
+.dg-flip.hit-top .dg-face.front{border-color:#f59e0b;box-shadow:0 0 19px 4px rgba(251,191,36,.85);animation:dg-topglow 2.2s ease-in-out infinite}
+@keyframes dg-topglow{0%,100%{box-shadow:0 0 19px 4px rgba(251,191,36,.85)}33%{box-shadow:0 0 19px 4px rgba(244,114,182,.85)}66%{box-shadow:0 0 19px 4px rgba(96,165,250,.9)}}
+.dg-hitbadge{position:absolute;top:4px;right:4px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#231303;font-size:9.5px;font-weight:900;letter-spacing:.06em;padding:2px 6px;border-radius:5px;text-transform:uppercase;box-shadow:0 1px 6px rgba(0,0,0,.5);z-index:2}
+.dg-hitbadge.ultra{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.dg-hitbadge.top{background:linear-gradient(90deg,#f59e0b,#ec4899,#3b82f6);color:#fff}
 .dg-face.front .dg-art{flex:1 1 auto;min-height:0;background:var(--card2);border-radius:6px;overflow:hidden;display:grid;place-items:center;position:relative}
 .dg-face.front .dg-art img{width:100%;height:100%;object-fit:cover;display:block}
 .dg-face.front .dg-cname{font-size:11.5px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
@@ -2160,7 +2174,7 @@ body.dg-off [data-collsec="digital"]{display:none!important}
 .dg-trade-pick .dg-tp-n{flex:0 0 auto;font-weight:800;color:var(--accent2);white-space:nowrap}
 .dg-logrow{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
 .dg-logrow small{color:var(--muted);display:block}
-@media (prefers-reduced-motion: reduce){.dg-flip-in{transition:none}}
+@media (prefers-reduced-motion: reduce){.dg-flip-in{transition:none}.dg-flip.hit-top .dg-face.front{animation:none;box-shadow:0 0 19px 4px rgba(167,139,250,.8)}}
 </style>
 </head>
 <body>
@@ -2358,7 +2372,7 @@ body.dg-off [data-collsec="digital"]{display:none!important}
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. The linked ones below are simply the ones David actually uses. Join free servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Ones I use</h4><p style="color:var(--muted);margin:6px 0 0;font-size:13px;font-weight:700">Start here — the three free ones</p><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">Also in my rotation</p><div id="sourcesFull"></div><h4 style="margin:18px 0 2px;font-size:16px">Others out there</h4><div id="sourcesOthers"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.1 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.2 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -16476,14 +16490,21 @@ function dgLeaveStage(){
 }
 // ---------- RiP w/ PiP — rendering ----------
 function dgFlipHTML(card,revealed,clickable,sideLabel){
- const isHit=DG_TIER_RANK[card.tier]>=4;
+ // Push 2.5.2: hit emphasis starts at Rare tier (rank 2), not just
+ // Ultra — revealed rares/doubles get the gold treatment, ultras the
+ // violet, top tier the animated rainbow, each with a badge. All of it
+ // is gated on `revealed` so face-down tiles never outshine a hit.
+ const dgRank=DG_TIER_RANK[card.tier]||0;
+ const isHit=revealed&&dgRank>=2;
+ const hitCls=isHit?(' hit'+(dgRank>=5?' hit-top':dgRank===4?' hit-ultra':'')):'';
+ const hitBadge=isHit?'<span class="dg-hitbadge'+(dgRank>=5?' top':dgRank===4?' ultra':'')+'">'+(dgRank>=5?'Top hit':dgRank===4?'Ultra hit':'Hit')+'</span>':'';
  // Push 2.5.1: reveal art loads eagerly (the grid IS the current
  // view — lazy loading inside the flipped, backface-hidden face is
  // what left tiles blank), and the meta line carries no "ref"
  // suffix (the section states reference-only once).
- const front='<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Digital</span>'+(card.reverse?'<span class="dg-tag" style="top:auto;bottom:4px;left:4px">Reverse</span>':'')+'</div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">'+esc(card.number||'')+' · '+esc(card.rarity||DG_TIER_LABEL[card.tier])+' · '+money(card.price)+(card.wasNew!==undefined?(' · '+(card.wasNew?'<span class="dg-new">NEW</span>':'<span class="dg-dupe">DUPE</span>')):'')+'</div></div>';
+ const front='<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Digital</span>'+hitBadge+(card.reverse?'<span class="dg-tag" style="top:auto;bottom:4px;left:4px">Reverse</span>':'')+'</div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">'+esc(card.number||'')+' · '+esc(card.rarity||DG_TIER_LABEL[card.tier])+' · '+money(card.price)+(card.wasNew!==undefined?(' · '+(card.wasNew?'<span class="dg-new">NEW</span>':'<span class="dg-dupe">DUPE</span>')):'')+'</div></div>';
  const back='<div class="dg-face back"><span class="dg-back-orb" aria-hidden="true"></span><span class="dg-back-lab">Digital pack<br>'+esc(sideLabel||'')+'</span></div>';
- return '<button type="button" class="dg-flip'+(revealed?' up':'')+(isHit&&revealed?' hit':'')+'" '+(clickable?'':'disabled')+' aria-label="'+(revealed?esc(cleanDisplayName(card.name)):'Face-down digital card — tap to reveal')+'"><span class="dg-flip-in">'+back+front+'</span></button>';
+ return '<button type="button" class="dg-flip'+(revealed?' up':'')+hitCls+'" '+(clickable?'':'disabled')+' aria-label="'+(revealed?esc(cleanDisplayName(card.name)):'Face-down digital card — tap to reveal')+'"><span class="dg-flip-in">'+back+front+'</span></button>';
 }
 function dgStageHTML(){
  const st=dgStage;if(!st)return '';
@@ -16576,17 +16597,19 @@ function dgPacksHTML(){
 }
 function dgPocketHTML(p,rec,total){
  const has=!!(rec&&rec.n>0);const price=+p.marketPrice||0;
- // Push 2.5.1: ONE strip string — "001/103 · $0.16" (number/set
- // size · price). The old two-span strip's "ref" suffix clipped
- // against the tile edge at phone widths; the reference-only note
- // now lives once in the binder section instead of per tile.
+ // Push 2.5.2: the strip is TWO spans — number left ("001/103"),
+ // price right ("$0.16") — in a space-between flex row. The 2.5.1
+ // single-string strip still clipped the price off the tile edge at
+ // phone widths; the price span is flex-fixed so it always fits
+ // fully. Badges (+N, From real pack) stay as art overlays, never
+ // in the strip, so they can't push the price out.
  return '<div class="dg-pocket '+(has?'owned':'missing')+'"><div class="dg-art">'
   +(p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="dg-num">'+esc(p.number||'—')+'</span>')
   +'<span class="dg-tag">Digital</span>'
   +(has&&rec.real>0?'<span class="dg-tag real" style="top:auto;bottom:4px">From real pack</span>':'')
   +(has&&rec.n>1?'<span class="dg-extra">+'+(rec.n-1)+'</span>':'')
   +(!has?'<span class="dg-miss">Missing</span>':'')
-  +'</div><div class="dg-line"><span class="dg-pnum">'+esc(p.number||'')+'/'+(total||0)+' · '+money(price)+'</span></div></div>';
+  +'</div><div class="dg-line"><span class="dg-pnum">'+esc(p.number||'')+'/'+(total||0)+'</span><span class="dg-pprice">'+money(price)+'</span></div></div>';
 }
 function dgBinderHTML(side){
  const comp=dgCompName();const name=side==='david'?'David':comp;
