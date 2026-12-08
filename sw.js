@@ -14,7 +14,7 @@
    feature: the Firebase/pings worker code was removed with the
    Push 1 repair; the dormant 'mai-pings-db' inbox, if a device has
    one from an earlier build, is simply left untouched.) */
-var CACHE = 'mai-collector-shell-v49';
+var CACHE = 'mai-collector-shell-v50';
 var SHELL = [
   './',
   './index.html',
@@ -359,4 +359,36 @@ self.addEventListener('message', function (event) {
   if (d.type === 'mai-price-targets') {
     event.waitUntil(Promise.all([swIdbSet('targets', d.targets || []), swIdbSet('pricesAt', d.pricesAt || 0)]));
   }
+});
+
+/* Push 2.0.0 (SW v50) — squad pings display. The page subscribes
+   through the mai-pings Worker (topics: sightings / matches /
+   test — squad-generated content only). The worker sends a JSON
+   payload {title, body, topic}; anything else is shown as a
+   plain mAI collector note. Tapping a ping opens the app. */
+self.addEventListener('push', function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {
+    try { data = { body: event.data ? event.data.text() : '' }; } catch (e2) { data = {}; }
+  }
+  var title = data.title || 'mAI collector';
+  var opts = {
+    body: data.body || '',
+    icon: './assets/icon-192.png',
+    badge: './assets/icon-192.png',
+    tag: 'mai-ping-' + (data.topic || 'note'),
+    data: { topic: data.topic || '' }
+  };
+  event.waitUntil(self.registration.showNotification(title, opts));
+});
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ includeUncontrolled: true, type: 'window' }).then(function (cls) {
+      for (var i = 0; i < cls.length; i++) {
+        if ('focus' in cls[i]) return cls[i].focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
+    })
+  );
 });
