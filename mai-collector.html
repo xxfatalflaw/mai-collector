@@ -2115,7 +2115,7 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 <div id="firstRun" class="hero-card" style="margin-top:14px;margin-bottom:10px" hidden></div>
 <div id="frSpacer" aria-hidden="true"></div>
 <div class="hsec" data-hsec="total" style="margin-top:14px"><button type="button" class="hsec-head" data-hsec-toggle="total" aria-expanded="true"><span class="hsec-main"><span class="hsec-title">Total collection value</span><span class="hsec-sum" id="hsecSum-total"></span></span><span class="hsec-chev" aria-hidden="true">▾</span></button><div class="hsec-body" data-hsec-body="total"><div class="home-total"><div><strong id="homeTotal">$0.00</strong><div class="home-delta" id="homeDelta"></div></div></div></div></div>
-<div class="hsec" data-hsec="slab" hidden><button type="button" class="hsec-head" data-hsec-toggle="slab" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Slabratory</span><span class="hsec-sum" id="hsecSum-slab"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="slab" hidden><div class="hsum-rows"><button type="button" class="hsum-row" data-slabgo aria-label="Trophy shelf — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Trophy shelf</span><span class="hsum-sub" id="homeSlabShelfSub"></span></span><span class="hsum-val" id="homeSlabVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-slabgo aria-label="Candidates in queue — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Candidates in queue</span><span class="hsum-sub" id="homeSlabQueueSub"></span></span><span class="hsum-val" id="homeSlabQueueVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-slabgo aria-label="Last grade added — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Last grade added</span><span class="hsum-sub" id="homeSlabLastSub"></span></span><span class="hsum-val" id="homeSlabLastVal"></span><span class="arrow" aria-hidden="true">›</span></button></div></div></div>
+<div class="hsec" data-hsec="slab"><button type="button" class="hsec-head" data-hsec-toggle="slab" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Slabratory</span><span class="hsec-sum" id="hsecSum-slab"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="slab" hidden><div class="hsum-rows"><button type="button" class="hsum-row" data-slabgo aria-label="Trophy shelf — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Trophy shelf</span><span class="hsum-sub" id="homeSlabShelfSub"></span></span><span class="hsum-val" id="homeSlabVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-slabgo aria-label="Candidates in queue — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Candidates in queue</span><span class="hsum-sub" id="homeSlabQueueSub"></span></span><span class="hsum-val" id="homeSlabQueueVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-slabgo aria-label="Last grade added — open the Slabratory"><span class="hsum-main"><span class="hsum-name">Last grade added</span><span class="hsum-sub" id="homeSlabLastSub"></span></span><span class="hsum-val" id="homeSlabLastVal"></span><span class="arrow" aria-hidden="true">›</span></button></div></div></div>
 <div class="hsec" data-hsec="hunt" hidden><button type="button" class="hsec-head" data-hsec-toggle="hunt" aria-expanded="true"><span class="hsec-main"><span class="hsec-title">Hunt next</span><span class="hsec-sum" id="hsecSum-hunt"></span></span><span class="hsec-chev" aria-hidden="true">▾</span></button><div class="hsec-body" data-hsec-body="hunt"><button type="button" class="hero-card" id="huntHero" hidden aria-label="Hunt next — open this card"></button><button type="button" class="btn small" id="huntShopBtn" hidden>Shop missing</button></div></div>
 <div class="hsec" data-hsec="movers"><button type="button" class="hsec-head" data-hsec-toggle="movers" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Movers (7 days)</span><span class="hsec-sum" id="hsecSum-movers"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="movers" hidden><div class="hero-card" id="homeMovers"></div></div></div>
 <div class="hsec" data-hsec="cont" hidden><button type="button" class="hsec-head" data-hsec-toggle="cont" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Continue</span><span class="hsec-sum" id="hsecSum-cont"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="cont" hidden><button type="button" id="continueStrip" class="notice continue-card" hidden aria-label="Continue where you left off"></button></div></div>
@@ -2277,7 +2277,7 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collXion doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.4.7 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.4.8 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -8632,26 +8632,29 @@ function updateStats(){
  if(v.slabCount)slabParts.push(`${v.slabCount} slab${v.slabCount===1?'':'s'} owned`);
  if(v.researchCount)slabParts.push(`${v.researchCount} slab price${v.researchCount===1?'':'s'} on file`);
  set('homeSlabsSub',slabParts.length?slabParts.join(' · '):"No slabs yet");
- // Push 2.4.7: the Home Slabratory overview card — shown when the
- // trophy shelf holds something OR the bench queue does; the card
- // header carries slab count + total slab value (the same
- // tabValues slab sum the trophy shelf totals), and its rows are
- // glanceable overviews that tap through to the Slabratory.
+ // Push 2.4.8: the Home Slabratory overview card ALWAYS renders —
+ // including the zero state. Push 2.4.7 hid it unless the trophy
+ // shelf or the bench queue held something (ssec.hidden=!has), so
+ // with no slabs on file the card never appeared on Home at all.
+ // The header summary always carries slab count + total slab
+ // value (the same tabValues slab sum the trophy shelf totals —
+ // "0 slabs · $0.00" when empty), and the rows always populate:
+ // trophy shelf count/value, candidates in queue, and the last
+ // verdict/grade added ("No slabs yet" when none). The rows tap
+ // through to the Slabratory; folding follows the same persisted
+ // hsecOpen state as every other Home overview.
  const ssec=document.querySelector('[data-hsec="slab"]');
  if(ssec){
   const qn=(typeof slabCandidates!=='undefined'&&Array.isArray(slabCandidates))?slabCandidates.length:0;
-  const has=v.slabCount>0||qn>0;
-  ssec.hidden=!has;
-  if(has){
-   set('hsecSum-slab',v.slabCount+' slab'+(v.slabCount===1?'':'s')+' · '+money(v.slab));
-   set('homeSlabVal',money(v.slab));
-   set('homeSlabShelfSub',v.slabCount+' slab'+(v.slabCount===1?'':'s')+' on the trophy shelf');
-   set('homeSlabQueueVal',qn?String(qn):'');
-   set('homeSlabQueueSub',qn?('Waiting on the bench for a verdict'):'The bench is empty');
-   const lg=homeLastGrade();
-   set('homeSlabLastSub',lg?((lg.name||'Slab')+(lg.company?(' · '+lg.company):'')):'No slabs yet');
-   set('homeSlabLastVal',lg?lg.grade:'');
-  }
+  ssec.hidden=false;
+  set('hsecSum-slab',v.slabCount+' slab'+(v.slabCount===1?'':'s')+' · '+money(v.slab));
+  set('homeSlabVal',money(v.slab));
+  set('homeSlabShelfSub',v.slabCount+' slab'+(v.slabCount===1?'':'s')+' on the trophy shelf');
+  set('homeSlabQueueVal',String(qn));
+  set('homeSlabQueueSub',qn?('Waiting on the bench for a verdict'):'The bench is empty');
+  const lg=homeLastGrade();
+  set('homeSlabLastSub',lg?((lg.name||'Slab')+(lg.company?(' · '+lg.company):'')):'No slabs yet');
+  set('homeSlabLastVal',lg?lg.grade:'');
  }
  try{syncHomeSections()}catch(e){} // Push 2.4.5: total / slab section summaries follow the stats
 }
@@ -15680,14 +15683,14 @@ function renderProtection(){
 // ================= Push 2.0.0 — Free alert sources =================
 const SOURCE_ROWS_REC=[
  {name:'Pokemon Restocks and Alerts',url:'https://discord.gg/pkmnalerts',sub:'Free · big free restock server with state channels'},
- {name:'PokePings',url:'https://discord.gg/pokemonrestocks',sub:'Free tier · Premium exists for instant alerts — a paid tier is a personal subscription'},
+ {name:'Poke RestockR',url:'https://discord.gg/pokemon-restock-alerts',sub:'Free tier · paid tiers are personal subscriptions'},
  {name:'PKMNTCGDeals',url:'https://discord.com/servers/pkmntcgdeals-752692218245939223',sub:'Free · deals at or below MSRP and restock chatter'}
 ];
 const SOURCE_ROWS_FULL=[
  {name:'Pokemon Restocks and Alerts',url:'https://discord.gg/pkmnalerts',sub:'Free · big free restock server with state channels'},
  {name:'PokePings',url:'https://discord.gg/pokemonrestocks',sub:'Free tier · Premium exists for instant alerts — a paid tier is a personal subscription'},
  {name:'Poke RestockR',url:'https://discord.gg/pokemon-restock-alerts',sub:'Free tier · paid tiers are personal subscriptions'},
- {name:'CCN',url:'https://discord.gg/ccnusa',sub:'Personal use only — do not forward pings'},
+ {name:'CCN',url:'https://discord.gg/ccnusa',sub:'Paid service · personal use only — do not forward pings'},
  {name:'TCG Notify',url:'https://discord.gg/tcgnotify',sub:'Personal use only — do not forward pings'}
 ];
 function renderSources(){
