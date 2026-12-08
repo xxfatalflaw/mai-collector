@@ -1452,12 +1452,16 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
    never covered again. This block sits last and wins over the
    Push 1.9.0 top-right placement at every specificity it used. */
 .pocket-extra,.binder-wrap[data-cols="3"] .pocket-extra,.binder-wrap[data-cols="4"] .pocket-extra{top:auto;bottom:24px;left:6px;right:auto}
-/* ============ Push 1.12.4 (SW v41) — PiP spelling guard ============
+/* ============ Push 1.12.5 (SW v42) — PiP spelling guard ============
    The companion's name is PiP (capital P, lowercase i, capital P).
    No label that carries it may be case-transformed: the PiP bar
-   header and the conversation-stream author labels render the
-   name exactly as written — never "PIP". */
-#pipBarName,.pip-bubble .pip-who{text-transform:none}
+   header (#pipBarName) and the conversation-stream author labels
+   (.pip-who inside .pip-bubble, rendered into both stream
+   containers — #pipThread and the camera dock's #pipThreadCam)
+   render the name exactly as written — never "PIP". 1.12.5: the
+   guard is !important and also reaches the labels through their
+   .pip-thread parent, so no inherited or competing rule can win. */
+#pipBarName,.pip-bubble .pip-who,.pip-thread .pip-who{text-transform:none!important}
 </style>
 </head>
 <body>
@@ -1588,7 +1592,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.12.4 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.12.5 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2144,8 +2148,13 @@ function bulkAddAll(){
  singles.forEach(p=>{const o=findOwned(p);value+=(1+(o?o.t||0:0))*(p.marketPrice||0)});
  confirmAction('Mark every printing in '+(nav.group.name||'this set')+' collected? Extras stay exactly as they are. This covers the whole set — '+singles.length+' printings — whatever the filters currently show. Set value becomes '+money(value)+'.',()=>{
   const snap=snapshotBeforeAction();
+  // Push 1.12.5: Add all is a filing path too — measure the
+  // before-count so a bulk-mark completion fires the same
+  // before/after transition line as any other filing.
+  const beforePr=settings.companionOn!==false?setProgress(nav.cat.id,nav.group.groupId):null;
   singles.forEach(p=>{const it=ensureItemFor(p);it.c=1});
   saveState();renderAll();
+  if(beforePr){try{pipCompletionCheck(nav.cat.id,nav.group.groupId,beforePr.missing)}catch(e){}}
   showActionUndoToast('Marked '+singles.length+' printings collected in '+(nav.group.name||'this set')+'.',snap);
  },'Add all printings?','Add all');
 }
@@ -2363,10 +2372,24 @@ function setProgress(catId,groupId){
   value+=n*((priceOf&&priceOf[k]!=null)?priceOf[k]:(it.price||0));
  });
  const owned=ownedKeys.size;
+ const missing=total==null?null:Math.max(0,total-owned);
+ // Push 1.12.5: observing a set short of complete re-arms its
+ // once-per-completion celebration (pipCompletionCheck). The hook
+ // lives HERE — the one progress routine every render and every
+ // filing path funnels through — so Remove all, a close-up
+ // un-mark, or any binder/Home render clears the flag, not just
+ // the next filing. (Before 1.12.5 the flag cleared only inside
+ // pipAfterFile, when a filing happened to observe the set short;
+ // an un-mark between completions therefore silenced the
+ // re-completion line for good.)
+ if(missing>0&&typeof pipMem!=='undefined'&&pipMem&&pipMem.profile&&pipMem.profile.celebrated){
+  const pre=String(catId)+':'+String(groupId)+':',cel=pipMem.profile.celebrated;
+  Object.keys(cel).forEach(k=>{if(k.indexOf(pre)===0)delete cel[k]});
+ }
  // Push 1.12.0 (inspection fix): percent is FLOORED and capped at
  // 99 until the set is actually complete — 227/228 is 99%, never
  // a rounded-up 100%.
- return {owned:owned,total:total,missing:total==null?null:Math.max(0,total-owned),pct:total?(owned>=total?100:Math.min(99,Math.floor(owned/total*100))):0,value:value,fromIndex:fromIndex,loaded:!!(pc&&pc.status==='ready')};
+ return {owned:owned,total:total,missing:missing,pct:total?(owned>=total?100:Math.min(99,Math.floor(owned/total*100))):0,value:value,fromIndex:fromIndex,loaded:!!(pc&&pc.status==='ready')};
 }
 // The banner progress cluster: ring + "x/y · pct% · $value", with
 // the index dot when the count came from the shard. Renders
@@ -10038,6 +10061,42 @@ function pipSetDisplayCode(s){
  if(m)return m[1];
  return s.abbr||'';
 }
+// ---------- Set completion: a before/after transition ----------
+// Push 1.12.5 root-cause fix. A completion is a TRANSITION: before
+// the filing the set was short (missing > 0), after it the set is
+// whole (missing === 0). The celebrated map only records "already
+// fired for this completion" — setProgress re-arms it the moment
+// ANY path observes the set short again (a filing, the binder
+// render after Remove all, a close-up un-mark), so a re-completion
+// always fires and an extra filed into an already-complete set
+// never does. Every filing path lands here: companion confirm,
+// camera confirm, tray and page batch (via pipAfterFile), Mark
+// taps (via pipAfterFile), and Add all (directly, passing its
+// measured before-count).
+function pipCompletionCheck(catId,groupId,beforeMissing){
+ const pr=setProgress(catId,groupId);
+ if(!pr||!pr.total)return;
+ if(!pipMem.profile.celebrated)pipMem.profile.celebrated={};
+ const ck=String(catId)+':'+String(groupId)+':'+pr.total;
+ if(pr.missing>0){delete pipMem.profile.celebrated[ck];return}
+ const wasShort=(typeof beforeMissing==='number')?beforeMissing>0:!pipMem.profile.celebrated[ck];
+ if(!wasShort||pipMem.profile.celebrated[ck])return;
+ pipMem.profile.celebrated[ck]=Date.now();
+ const s=trackedSetList().find(x=>String(x.catId)===String(catId)&&String(x.groupId)===String(groupId));
+ if(pipChatty()==='quiet'){
+  // Quiet still reports completion — once, and terse:
+  // "Set complete: ME06 228/228." The code is the binder/Home
+  // display code (pipSetDisplayCode).
+  const code=s?pipSetDisplayCode(s):'';
+  const line='Set complete: '+(code?code+' ':'')+pr.owned+'/'+pr.total+'.';
+  pipPost('pip',line,{kind:'flag'});
+  if(pipCamMode&&settings.justScan!==true)pipCaption(line);
+ } else {
+  pipSetMood('celebrating');
+  pipPost('pip',pipSay('complete',{set:s?s.name:'That set',total:pr.total}),{kind:'flag'});
+ }
+ pipRemember('Completed the set '+(s?s.name:'')+' ('+pr.total+' cards).',['complete','set'],3,false);
+}
 function pipAfterFile(card){
  // Post-filing layer for EVERY filing path (camera confirm, chat
  // review cards, tray, page batch): the jokes layer, the
@@ -10049,33 +10108,9 @@ function pipAfterFile(card){
   // shows it (pipRenderMemView) and pipNarrateMatch calls it back
   // when the next copy shows up.
   pipWriteJokeIfReady(card);
-  const pr=setProgress(card.catId,card.groupId);
-  if(pr&&pr.total){
-   if(!pipMem.profile.celebrated)pipMem.profile.celebrated={};
-   const ck=String(card.catId)+':'+String(card.groupId)+':'+pr.total;
-   // Push 1.12.3: the once-only flag re-arms when the set drops
-   // back to incomplete, so each incomplete→complete transition
-   // fires exactly once — in Quiet that is the terse line below,
-   // never just the filing line on its own.
-   if(pr.missing>0&&pipMem.profile.celebrated[ck])delete pipMem.profile.celebrated[ck];
-   if(pr.missing===0&&!pipMem.profile.celebrated[ck]){
-    pipMem.profile.celebrated[ck]=Date.now();
-    const s=trackedSetList().find(x=>String(x.catId)===String(card.catId)&&String(x.groupId)===String(card.groupId));
-    if(quiet){
-     // Push 1.12.1: Quiet still reports completion — once, and
-     // terse: "Set complete: ME06 228/228." Push 1.12.4: the code
-     // is the binder/Home display code (pipSetDisplayCode).
-     const code=s?pipSetDisplayCode(s):'';
-     const line='Set complete: '+(code?code+' ':'')+pr.owned+'/'+pr.total+'.';
-     pipPost('pip',line,{kind:'flag'});
-     if(pipCamMode&&settings.justScan!==true)pipCaption(line);
-    } else {
-     pipSetMood('celebrating');
-     pipPost('pip',pipSay('complete',{set:s?s.name:'That set',total:pr.total}),{kind:'flag'});
-    }
-    pipRemember('Completed the set '+(s?s.name:'')+' ('+pr.total+' cards).',['complete','set'],3,false);
-   }
-  }
+  // Push 1.12.5: the completion transition (Quiet's terse line
+  // included) is computed by the shared pipCompletionCheck above.
+  pipCompletionCheck(card.catId,card.groupId);
   const hitWorthy=(+card.price||0)>=10||isHitCard({marketPrice:card.price,rarity:card.rarity||'',subType:card.subType||''});
   if(hitWorthy)pipRemember('Filed '+cleanDisplayName(card.name)+' ('+money(card.price)+')'+(card.setName?' from '+card.setName:'')+'.',['filed','card'],(+card.price||0)>=50?3:2,false);
   // Big-hit filing narration (Push 1.12.0): filing a hit or a
