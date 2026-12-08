@@ -2116,8 +2116,7 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 .dg-pocket.missing .dg-art img{opacity:.45}
 .dg-pocket .dg-num{font-weight:800;font-size:15px;color:var(--muted)}
 .dg-pocket .dg-line{display:flex;justify-content:space-between;gap:6px;font-size:12px;min-width:0}
-.dg-pocket .dg-line .dg-pnum{font-weight:700;white-space:nowrap}
-.dg-pocket .dg-line .dg-pprice{color:var(--muted);white-space:nowrap}
+.dg-pocket .dg-line .dg-pnum{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dg-tag{position:absolute;top:4px;left:4px;background:rgba(10,6,24,.82);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.05em;padding:2px 5px;border-radius:5px;text-transform:uppercase}
 .dg-tag.real{background:#7c2d12}
 .dg-extra{position:absolute;top:4px;right:4px;background:var(--accent);color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px}
@@ -2125,12 +2124,17 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 .dg-stage{display:grid;gap:10px}
 .dg-revgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media (min-width:640px){.dg-revgrid{grid-template-columns:repeat(5,1fr)}}
-.dg-flip{perspective:700px;background:none;border:none;padding:0;cursor:pointer;min-width:0}
+.dg-flip{display:block;width:100%;perspective:700px;background:none;border:none;padding:0;cursor:pointer;min-width:0}
 .dg-flip:disabled{cursor:default}
-.dg-flip-in{position:relative;width:100%;aspect-ratio:63/88;transform-style:preserve-3d;transition:transform .45s ease}
+.dg-flip-in{display:block;position:relative;width:100%;aspect-ratio:63/88;transform-style:preserve-3d;transition:transform .45s ease}
 .dg-flip.up .dg-flip-in{transform:rotateY(180deg)}
 .dg-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.dg-face.back{align-items:center;justify-content:center;background:linear-gradient(150deg,var(--card2),var(--card));border:2px dashed var(--line);color:var(--muted);font-weight:800;font-size:13px;text-align:center;padding:8px}
+.dg-face.back{align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 38%,#4c1d95 0%,#2e1065 55%,#1e1040 100%);border:2px solid #7c5cd6;color:#e9e4ff;font-weight:800;font-size:13px;text-align:center;padding:10px}
+.dg-back-orb{width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#f4f1ff 0 44%,#312e81 44% 56%,#f4f1ff 56% 100%);border:3px solid #fbbf24;position:relative;flex:0 0 auto;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.dg-back-orb::after{content:"";position:absolute;top:50%;left:50%;width:15px;height:15px;border-radius:50%;background:#1e1040;border:3px solid #fbbf24;transform:translate(-50%,-50%)}
+.dg-back-lab{line-height:1.35;letter-spacing:.02em}
+#menuDigitalBtn[hidden]{display:none!important}
+body.dg-off [data-collsec="digital"]{display:none!important}
 .dg-face.front{transform:rotateY(180deg);background:var(--card);border:2px solid var(--line);padding:5px;gap:3px}
 .dg-flip.hit .dg-face.front{border-color:var(--amber);box-shadow:0 0 14px rgba(251,191,36,.45)}
 .dg-face.front .dg-art{flex:1 1 auto;min-height:0;background:var(--card2);border-radius:6px;overflow:hidden;display:grid;place-items:center;position:relative}
@@ -2324,7 +2328,10 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 <div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p><h4 style="margin:14px 0 6px">Estimate history</h4><p style="color:var(--muted);font-size:13px;margin:0" id="estHistLine">Checking…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn danger" id="clearEstHistBtn">Clear estimate history</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Clearing resets the Slabratory’s estimate track record to zero returns — from then on it counts only returns recorded after the clear — and offers Undo right after. Your slabs keep their own per-slab “Est. → got” lines, and submissions and sold results stay exactly as they are.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Companion — PiP</h3><label class="toggle"><input type="checkbox" id="setCompanion" checked><span><b>PiP companion</b><small>PiP is this app's own little companion: he works the scanner, files cards (only when you confirm), keeps session totals, and answers collection questions from your data — all on this device. Off = no PiP anywhere and no companion network calls.</small></span></label>
-<label class="toggle" style="margin-top:10px"><input type="checkbox" id="setRipPip" checked><span><b>RiP w/ PiP</b> — digital packs<small>Digital-only packs and binders for you and your companion. Real packs you rip credit your digital binder with the same pulls and trigger a matched digital pack for your companion; each side also gets one “Today’s pack” a day in the section. The companion in RiP w/ PiP follows your companion setting above — PiP by default, or Mai when Mai is your tested companion presence. Off hides the whole section (drawer, Home card, everywhere) and keeps all digital data safe for when you turn it back on.</small></span></label>
+<label class="toggle" style="margin-top:10px"><input type="checkbox" id="setRipPip" checked><span><b>RiP w/ PiP</b><small>Digital packs with your companion</small></span></label>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Digital-only packs and binders for you and your companion. Real packs you rip credit your digital binder with the same pulls and trigger a matched digital pack for your companion; each side also gets one “Today’s pack” a day in the section. The companion in RiP w/ PiP follows your companion setting above — PiP by default, or Mai when Mai is your tested companion presence. Off hides the whole section (drawer, Home card, everywhere) and keeps all digital data safe for when you turn it back on.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small danger" id="dgResetBtn">Reset digital binders</button></div>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Resetting clears the digital copies, Today’s pack state, banked matched packs, and the pack, trade and shared-opening logs for both sides — digital only. Your real collection is never touched, and Undo is offered right after.</p>
 <div class="two" style="margin-top:12px"><div class="field"><label>Who's in the companion?</label><select id="setCompanionPresence"><option value="pip">PiP — just PiP</option></select></div><div class="field"><label>PiP's chattiness</label><select id="setPipChat"><option value="quiet">Quiet — facts only</option><option value="helpful">Helpful — flags &amp; light reactions</option><option value="entertainer">Entertainer — full pack energy</option></select></div></div>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="pipPresenceNote">PiP is the companion — he runs the scanner, the filing and the counts, all on this device.</p>
 <label class="toggle" style="margin-top:10px"><input type="checkbox" id="setPipSpeak"><span><b>Spoken replies</b><small>PiP reads his replies aloud (device voice). Off by default.</small></span></label>
@@ -2351,7 +2358,7 @@ body.first-run [data-hsec="total"],body.first-run [data-hsec="hunt"],body.first-
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. The linked ones below are simply the ones David actually uses. Join free servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Ones I use</h4><p style="color:var(--muted);margin:6px 0 0;font-size:13px;font-weight:700">Start here — the three free ones</p><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">Also in my rotation</p><div id="sourcesFull"></div><h4 style="margin:18px 0 2px;font-size:16px">Others out there</h4><div id="sourcesOthers"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.0 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.1 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -15988,7 +15995,25 @@ function renderVisiblePanel(){
 // movers, or any real-money surface — digital state lives only in
 // digitalState (saved under the payload's own `digital` field) and
 // prices shown here are reference only.
-function dgDefaultState(){return {v:1,profiles:{david:{copies:{}},comp:{copies:{}}},banked:[],packLog:[],tradeLog:[],sharedLog:[],today:{date:'',david:false,comp:false},milestones:[],proposal:null,seedCounter:0,seq:1}}
+function dgDefaultState(){return {v:1,profiles:{david:{copies:{}},comp:{copies:{}}},banked:[],packLog:[],tradeLog:[],sharedLog:[],adds:[],today:{date:'',david:false,comp:false},milestones:[],proposal:null,seedCounter:0,seq:1}}
+// Push 2.5.1: the completion race counts cards ADDED, from one log
+// written at the moment of the add — pack reveals and real-pack
+// credits land in dgFileCard, trade gains land in dgExecuteTrade.
+// Before 2.5.1 the race read only the pack/trade logs, so real-pack
+// conversions never counted.
+function dgRecordAdd(side,n){
+ if(!(n>0))return;
+ const now=Date.now();
+ if(!Array.isArray(digitalState.adds))digitalState.adds=[];
+ digitalState.adds.push({id:digitalState.seq++,at:now,side:side,n:Math.floor(n)});
+ const cutoff=now-40*24*3600*1000;
+ digitalState.adds=digitalState.adds.filter(a=>a.at>=cutoff).slice(-800);
+}
+function dgAddedSince(side,days){
+ const since=Date.now()-days*24*3600*1000;let n=0;
+ (digitalState.adds||[]).forEach(a=>{if(a.side===side&&a.at>=since)n+=+a.n||0});
+ return n;
+}
 let digitalState=dgDefaultState();
 function dgCleanCopies(src){
  const out={};if(!src||typeof src!=='object')return out;
@@ -16008,6 +16033,12 @@ function dgSanitizeState(d){
  if(Array.isArray(d.tradeLog))s.tradeLog=d.tradeLog.filter(x=>x&&typeof x==='object').slice(-200);
  if(Array.isArray(d.sharedLog))s.sharedLog=d.sharedLog.filter(x=>x&&typeof x==='object').slice(-100);
  if(d.today&&typeof d.today==='object')s.today={date:String(d.today.date||''),david:!!d.today.david,comp:!!d.today.comp};
+ if(Array.isArray(d.adds))s.adds=d.adds.filter(a=>a&&typeof a==='object'&&(a.side==='david'||a.side==='comp')&&+a.n>0&&+a.at>0).map(a=>({id:+a.id||0,at:+a.at,side:a.side,n:Math.floor(+a.n)})).slice(-800);
+ else{ // pre-2.5.1 saves: rebuild the adds log from the pack + trade logs so the race keeps its history
+  s.packLog.forEach(e=>{if(+e.at>0)s.adds.push({id:0,at:+e.at,side:e.side==='comp'?'comp':'david',n:(e.cards||[]).length})});
+  s.tradeLog.forEach(e=>{if(+e.at>0){const g=(e.got||[]).length,v=(e.gave||[]).length;if(g)s.adds.push({id:0,at:+e.at,side:'david',n:g});if(v)s.adds.push({id:0,at:+e.at,side:'comp',n:v})}});
+  s.adds=s.adds.slice(-800);
+ }
  if(Array.isArray(d.milestones))s.milestones=d.milestones.filter(x=>x&&typeof x==='object'&&x.key).slice(-30);
  if(d.proposal&&typeof d.proposal==='object'&&d.proposal.give&&d.proposal.get)s.proposal={give:String(d.proposal.give),get:String(d.proposal.get),at:+d.proposal.at||0};
  if(typeof d.seedCounter==='number')s.seedCounter=Math.max(0,Math.floor(d.seedCounter));
@@ -16026,6 +16057,7 @@ function dgMergeState(d){
  inc.sharedLog.forEach(x=>{if(x.id!=null&&!digitalState.sharedLog.some(y=>y.id===x.id))digitalState.sharedLog.push(x)});
  if(inc.today.date===digitalState.today.date){digitalState.today.david=digitalState.today.david||inc.today.david;digitalState.today.comp=digitalState.today.comp||inc.today.comp}
  else if(inc.today.date>digitalState.today.date)digitalState.today=inc.today;
+ {if(!Array.isArray(digitalState.adds))digitalState.adds=[];const seenA=new Set(digitalState.adds.map(a=>a.id+'|'+a.at+'|'+a.side+'|'+a.n));inc.adds.forEach(a=>{const k=a.id+'|'+a.at+'|'+a.side+'|'+a.n;if(!seenA.has(k)){digitalState.adds.push(a);seenA.add(k)}});digitalState.adds.sort((x,y)=>x.at-y.at);digitalState.adds=digitalState.adds.slice(-800)}
  inc.milestones.forEach(m=>{if(!digitalState.milestones.some(x=>x.key===m.key))digitalState.milestones.push(m)});
  digitalState.seedCounter=Math.max(digitalState.seedCounter,inc.seedCounter);
  digitalState.seq=Math.max(digitalState.seq,inc.seq);
@@ -16103,6 +16135,7 @@ function dgFileCard(side,ctx,card,prov){
  const cur=prof.copies[key];const wasNew=!(cur&&cur.n>0);
  if(cur){cur.n++;if(prov==='real')cur.real=Math.min(cur.n,(cur.real||0)+1);if(card.price)cur.price=card.price;if(card.img)cur.img=card.img;cur.at=Date.now()}
  else prof.copies[key]={n:1,real:prov==='real'?1:0,catId:ctx.catId,groupId:ctx.groupId,setName:ctx.setName||'',pid:card.pid,sub:card.sub||'',name:card.name||'',number:card.number||'',rarity:card.rarity||'',price:card.price||0,img:card.img||'',at:Date.now()};
+ dgRecordAdd(side,1); // Push 2.5.1: every filed card counts in the race — sim pulls and real-pack credits alike
  return wasNew;
 }
 function dgProfileStats(side){
@@ -16195,6 +16228,7 @@ function dgExecuteTrade(giveKeys,getKeys,via){
  (getKeys||[]).forEach(k=>{const c=comp.copies[k];if(!c||c.n<2)return;gotNames.push(c.name||'');c.n--;if((c.real||0)>c.n)c.real=c.n;if(c.n<=0)delete comp.copies[k];
   const ex=dav.copies[k];if(ex){ex.n++;ex.at=Date.now()}else dav.copies[k]={n:1,real:0,catId:c.catId,groupId:c.groupId,setName:c.setName,pid:c.pid,sub:c.sub,name:c.name,number:c.number,rarity:c.rarity,price:c.price,img:c.img,at:Date.now()}});
  digitalState.tradeLog.push({id:digitalState.seq++,at:Date.now(),date:dgTodayStr(),via:via||'propose',gave:gaveNames,got:gotNames});
+ dgRecordAdd('comp',gaveNames.length);dgRecordAdd('david',gotNames.length); // Push 2.5.1: trade gains count in the race too
  digitalState.proposal=null;
  saveState();
  return {gave:gaveNames,got:gotNames};
@@ -16237,20 +16271,20 @@ function dgMilestoneCheck(setKey){
 }
 // ---------- RiP w/ PiP — lines ----------
 const DG_PIP_LINES={
- hit:['WHOA — {name}! That’s a pull, David!','{name}!! Look at that shine — huge pull!','No way — {name}! PiP is doing a little dance over here.'],
- new:['New one! {name} goes straight into your digital binder.','{name} — you didn’t have that one. Filed!','Fresh cardboard (digitally) — {name} is new for you!'],
- dupe:['{name} again — a dupe. Trade bait for later.','Another {name}. Dupes are trade gold around here.','{name} — dupe! The trade page just grew.']
+ hit:['WHOA — {name}! That’s a pull, David!','{name}!! Look at that shine — huge pull!','No way — {name}! PiP is doing a little dance over here.','THAT is the one — {name}! Sleeve it (digitally)!','{name}?! Okay, this pack is showing off now.'],
+ new:['New one! {name} goes straight into your digital binder.','{name} — you didn’t have that one. Filed!','Fresh cardboard (digitally) — {name} is new for you!','A gap filled: {name} is new in your binder.','{name} — first copy! Into the binder it goes.'],
+ dupe:['{name} again — a dupe. Trade bait for later.','Another {name}. Dupes are trade gold around here.','{name} — dupe! The trade page just grew.','Second verse, same as the first: {name}, a dupe.','{name} once more — that one’s headed for the trade pile.']
 };
 const DG_COMP_LINES={
  mai:{
-  hit:['Oh — {name}! Look at that. Mine, all mine.','{name}!! Okay, that’s a gorgeous pull.','Well now. {name} — my binder is showing off today.'],
-  new:['{name} — I needed that one!','New for me: {name}. Into the binder it goes.','{name}! One more gap in my binder filled.'],
-  dupe:['{name} again — a dupe. Trade bait, David.','Another {name} for me — it goes on my trade page.','Dupe {name}. You might be getting offered this one.']
+  hit:['Oh — {name}! Look at that. Mine, all mine.','{name}!! Okay, that’s a gorgeous pull.','Well now. {name} — my binder is showing off today.','{name}. Some packs just love me, David.','Would you look at that — {name}, for my binder.'],
+  new:['{name} — I needed that one!','New for me: {name}. Into the binder it goes.','{name}! One more gap in my binder filled.','{name} — finally, a gap I can cross off.','Mine at last: {name}. Filed with the good ones.'],
+  dupe:['{name} again — a dupe. Trade bait, David.','Another {name} for me — it goes on my trade page.','Dupe {name}. You might be getting offered this one.','{name} twice over — the spare is trade material.','A second {name}. My trade page grows, love.']
  },
  pip:{
-  hit:['YESSS — {name}! For MY binder!','{name}!! PiP PULLED A BANGER!','LOOK. {name}. Just look at it!'],
-  new:['{name} — new for me! Filed in MY binder!','I needed {name}! Yes!','{name}! That’s a gap filled!'],
-  dupe:['{name} again — dupe! Trade bait!','Another {name}. Onto my trade page it goes.','Dupe {name}! Somebody’s getting offered this.']
+  hit:['YESSS — {name}! For MY binder!','{name}!! PiP PULLED A BANGER!','LOOK. {name}. Just look at it!','{name}!!! PiP is TOO good at this!','A HIT! {name} is MINE!'],
+  new:['{name} — new for me! Filed in MY binder!','I needed {name}! Yes!','{name}! That’s a gap filled!','{name} — PiP did NOT have that one!','First {name} for PiP! Binder time!'],
+  dupe:['{name} again — dupe! Trade bait!','Another {name}. Onto my trade page it goes.','Dupe {name}! Somebody’s getting offered this.','{name} x2! Trade pile!','Another {name} for the trade page — PiP provides!']
  }
 };
 let dgUsedLines=new Set();
@@ -16270,6 +16304,7 @@ function dgLineFor(side,card,wasNew){
 let dgView='packs';
 let dgStage=null; // {mode:'solo'|'together'|'matched', side, catId, groupId, setName, seed(s), dCards, cCards, dRev:Set, cRev:Set, turn, bankedId, notes, lastLine, done, summary}
 let dgPicker=null; // {for:'david'|'comp'|'together'|'matched', bankedId}
+let dgAskTogether=false; // Push 2.5.1: David tapped solo-open while the companion's Today's pack is also waiting — ask first
 let dgBinderSel={david:null,comp:null};
 let dgBinderPage={david:0,comp:0};
 let dgTradeSel={give:new Set(),get:new Set(),gift:false};
@@ -16302,7 +16337,7 @@ function dgSideSets(side){
  return m;
 }
 // ---------- Opening flow ----------
-function dgStartPicker(forWhat,bankedId){dgPicker={for:forWhat,bankedId:bankedId||null};dgStage=null;dgView='packs';renderDigital();const el=document.getElementById('dgPickerBox');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function dgStartPicker(forWhat,bankedId){dgAskTogether=false;dgPicker={for:forWhat,bankedId:bankedId||null};dgStage=null;dgView='packs';renderDigital();const el=document.getElementById('dgPickerBox');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function dgCancelPicker(){dgPicker=null;renderDigital()}
 function dgProductsReady(catId,groupId){
  const pc=productCache[dgSetKeyOf(catId,groupId)];
@@ -16360,17 +16395,13 @@ async function dgCompSoloRun(setOpt){
  const seed=dgNextSeed();const drawn=dgDrawPack(products,seed);
  if(!drawn.cards.length){toast('That set has no numbered cards to draw from.');return}
  dgUseToday('comp');
- const ctx={catId:setOpt.catId,groupId:setOpt.groupId,setName:setOpt.name};
- let newCount=0;const lines=[];
- drawn.cards.forEach(c=>{const wasNew=dgFileCard('comp',ctx,c,'sim');if(wasNew)newCount++;c.wasNew=wasNew});
- const best=dgBestOf(drawn.cards);
  dgUsedLines=new Set();
- lines.push(dgLineFor('comp',best,!!(best&&best.wasNew)));
- digitalState.packLog.push({id:digitalState.seq++,at:Date.now(),date:dgTodayStr(),side:'comp',mode:'today',setKey:dgSetKeyOf(setOpt.catId,setOpt.groupId),setName:setOpt.name,seed:seed,cards:drawn.cards.map(c=>({key:c.key,name:c.name,number:c.number,tier:c.tier,price:c.price,wasNew:!!c.wasNew})),newCount:newCount,best:best?{name:best.name,price:best.price,tier:best.tier}:null});
- saveState();
- dgStage={mode:'done',title:dgCompName()+' opened today’s pack — '+setOpt.name,lines:lines,cards:drawn.cards,side:'comp',best:best,newCount:newCount,setName:setOpt.name};
- dgPicker=null;dgView='packs';
- dgMilestoneCheck(dgSetKeyOf(setOpt.catId,setOpt.groupId));dgMaybeCompProposal();saveState();renderDigital();
+ // Push 2.5.1: the companion's solo open is a real staged reveal —
+ // card by card on the 700ms auto-reveal timer (see renderDigital),
+ // each flip filing + speaking its own line, ending in the same
+ // summary as any solo open. Reveal all skips ahead.
+ dgStage={mode:'solo',side:'comp',catId:setOpt.catId,groupId:setOpt.groupId,setName:setOpt.name,seed:seed,cards:drawn.cards,rev:new Set(),notes:drawn.notes,lastLine:'',done:false,bankedId:null};
+ dgPicker=null;saveState();dgView='packs';renderDigital();
 }
 function dgRevealIdx(i){
  const st=dgStage;if(!st||st.done)return;
@@ -16446,8 +16477,12 @@ function dgLeaveStage(){
 // ---------- RiP w/ PiP — rendering ----------
 function dgFlipHTML(card,revealed,clickable,sideLabel){
  const isHit=DG_TIER_RANK[card.tier]>=4;
- const front='<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Digital</span>'+(card.reverse?'<span class="dg-tag" style="top:auto;bottom:4px;left:4px">Reverse</span>':'')+'</div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">'+esc(card.number||'')+' · '+esc(card.rarity||DG_TIER_LABEL[card.tier])+' · '+money(card.price)+' ref'+(card.wasNew!==undefined?(' · '+(card.wasNew?'<span class="dg-new">NEW</span>':'<span class="dg-dupe">DUPE</span>')):'')+'</div></div>';
- const back='<div class="dg-face back"><span>Digital pack<br>'+esc(sideLabel||'')+'</span></div>';
+ // Push 2.5.1: reveal art loads eagerly (the grid IS the current
+ // view — lazy loading inside the flipped, backface-hidden face is
+ // what left tiles blank), and the meta line carries no "ref"
+ // suffix (the section states reference-only once).
+ const front='<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Digital</span>'+(card.reverse?'<span class="dg-tag" style="top:auto;bottom:4px;left:4px">Reverse</span>':'')+'</div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">'+esc(card.number||'')+' · '+esc(card.rarity||DG_TIER_LABEL[card.tier])+' · '+money(card.price)+(card.wasNew!==undefined?(' · '+(card.wasNew?'<span class="dg-new">NEW</span>':'<span class="dg-dupe">DUPE</span>')):'')+'</div></div>';
+ const back='<div class="dg-face back"><span class="dg-back-orb" aria-hidden="true"></span><span class="dg-back-lab">Digital pack<br>'+esc(sideLabel||'')+'</span></div>';
  return '<button type="button" class="dg-flip'+(revealed?' up':'')+(isHit&&revealed?' hit':'')+'" '+(clickable?'':'disabled')+' aria-label="'+(revealed?esc(cleanDisplayName(card.name)):'Face-down digital card — tap to reveal')+'"><span class="dg-flip-in">'+back+front+'</span></button>';
 }
 function dgStageHTML(){
@@ -16465,7 +16500,10 @@ function dgStageHTML(){
  else h+=(st.side==='comp'?comp+'’s':'Your')+' today’s pack — '+esc(st.setName);
  h+='</h3>';
  if(st.mode==='matched')h+='<p class="dg-note" style="margin:0 0 8px">From your real rip — this pack’s cards were fixed the moment the rip happened. Leave any time: what’s revealed is filed, the rest stays banked. No re-roll.</p>';
- if(st.lastLine)h+='<div class="dg-line-box" role="status">'+esc(st.lastLine)+'</div>';
+ // Push 2.5.1: the reaction line area is ALWAYS on stage — before
+ // the first flip it carries the opener, and every reveal replaces
+ // it with that reveal's line, so no reveal ever lands silently.
+ h+='<div class="dg-line-box" role="status">'+(st.lastLine?esc(st.lastLine):(st.mode==='together'?'Alternating reveals — best pull takes the session.':(st.side==='comp'?comp+' is opening — first card coming up…':'Tap a face-down card — '+comp+' is watching.')))+'</div>';
  const grid=(cards,rev,side,clickTurn)=>{
   return '<div class="dg-revgrid">'+cards.map((c,i)=>{
    const revealed=rev.has(i);
@@ -16478,7 +16516,7 @@ function dgStageHTML(){
   h+='<h4 class="dg-side-h">'+comp+'’s pack '+(st.turn==='comp'&&!st.done?'· <span style="color:var(--amber)">'+comp+' is revealing…</span>':'')+'</h4>'+grid(st.cCards,st.cRev,'comp',false);
  } else {
   const side=st.side||'david';
-  h+='<p class="dg-note" style="margin:0 0 8px">Tap a face-down card to reveal it — pulls file into '+(side==='david'?'your':comp+'’s')+' digital binder the moment they flip.</p>'+grid(st.cards,st.rev,side,true);
+  h+='<p class="dg-note" style="margin:0 0 8px">'+(side==='comp'?(comp+' reveals one card at a time — each pull files into '+(dgIsMai()?'her':'his')+' digital binder the moment it flips. Tap Reveal all to skip ahead.'):'Tap a face-down card to reveal it — pulls file into your digital binder the moment they flip.')+'</p>'+grid(st.cards,st.rev,side,true);
  }
  if(st.notes&&st.notes.length)h+='<p class="dg-note" style="margin:8px 0 0">'+st.notes.map(n=>esc(n)).join('<br>')+'</p>';
  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">';
@@ -16491,7 +16529,6 @@ function dgStageHTML(){
   if(st.summary&&st.summary.kind==='solo')h+='<button type="button" class="btn" data-dg-act="goto-binder">See the binder</button>';
  }
  h+='</div>';
- if(st.done&&st.summary)h+='<p class="dg-note" style="margin:8px 0 0">'+esc(st.lastLine)+'</p>';
  return h+'</div>';
 }
 function dgPickerHTML(){
@@ -16506,6 +16543,9 @@ function dgPickerHTML(){
 function dgPacksHTML(){
  const comp=dgCompName();let h='';
  if(dgStage){h+=dgStageHTML()}
+ else if(dgAskTogether){
+  h+='<div class="hero-card"><h3 style="margin-top:0">Open together?</h3><p class="dg-note" style="margin:0">'+comp+'’s today’s pack is ready too. Open together rips both packs of the same set side by side — alternating reveals, a session score by best pull, and the session saved to your shared openings.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" data-dg-act="ask-together">Open together</button><button type="button" class="btn" data-dg-act="ask-solo">Just mine</button><button type="button" class="btn" data-dg-act="ask-cancel">Cancel</button></div></div>';
+ }
  else if(dgPicker){h+=dgPickerHTML()}
  else{
   const prop=digitalState.proposal;
@@ -16534,15 +16574,19 @@ function dgPacksHTML(){
   +'<p class="dg-note" style="margin:10px 0 0">Simulated pack rates — close to published odds, not exact. Pack structure: 4 commons, 3 uncommons, a reverse slot, a rare slot, and a common-or-energy slot. Every pack’s seed is written to this log; a pack opens once and never re-rolls.</p></div>';
  return h;
 }
-function dgPocketHTML(p,rec){
+function dgPocketHTML(p,rec,total){
  const has=!!(rec&&rec.n>0);const price=+p.marketPrice||0;
+ // Push 2.5.1: ONE strip string — "001/103 · $0.16" (number/set
+ // size · price). The old two-span strip's "ref" suffix clipped
+ // against the tile edge at phone widths; the reference-only note
+ // now lives once in the binder section instead of per tile.
  return '<div class="dg-pocket '+(has?'owned':'missing')+'"><div class="dg-art">'
   +(p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="dg-num">'+esc(p.number||'—')+'</span>')
   +'<span class="dg-tag">Digital</span>'
   +(has&&rec.real>0?'<span class="dg-tag real" style="top:auto;bottom:4px">From real pack</span>':'')
   +(has&&rec.n>1?'<span class="dg-extra">+'+(rec.n-1)+'</span>':'')
   +(!has?'<span class="dg-miss">Missing</span>':'')
-  +'</div><div class="dg-line"><span class="dg-pnum">'+esc(p.number||'')+'</span><span class="dg-pprice">'+money(price)+' ref</span></div></div>';
+  +'</div><div class="dg-line"><span class="dg-pnum">'+esc(p.number||'')+'/'+(total||0)+' · '+money(price)+'</span></div></div>';
 }
 function dgBinderHTML(side){
  const comp=dgCompName();const name=side==='david'?'David':comp;
@@ -16552,8 +16596,8 @@ function dgBinderHTML(side){
  if(!sel||!setList.some(o=>o.setKey===sel))sel=setList.length?setList[0].setKey:null;
  dgBinderSel[side]=sel;
  let h='<div class="hero-card"><h3 style="margin-top:0">'+name+'’s digital binder</h3>'
-  +'<p class="dg-note" style="margin:0">Digital copies only, marked Digital. Prices are reference only and never touch the real collection.</p>';
- if(side==='comp')h='<div class="hero-card"><h3 style="margin-top:0">'+name+'’s digital binder</h3><p class="dg-note" style="margin:0">Your companion’s binder — it grows only through openings and trades, never silently. Digital copies only; prices are reference only.</p>';
+  +'<p class="dg-note" style="margin:0">Digital copies only, marked Digital — they never touch the real collection. Digital prices are reference only.</p>';
+ if(side==='comp')h='<div class="hero-card"><h3 style="margin-top:0">'+name+'’s digital binder</h3><p class="dg-note" style="margin:0">Your companion’s binder — it grows only through openings and trades, never silently. Digital copies only. Digital prices are reference only.</p>';
  if(!setList.length){h+='<p class="dg-note" style="margin:10px 0 0">No sets yet — add a set to collXion, then open a pack.</p></div>';return h}
  h+='<div class="dg-tabs" role="group" aria-label="Digital binder sets">'+setList.map(o=>'<button type="button" class="chip'+(o.setKey===sel?' on':'')+'" data-dg-bset="'+esc(o.setKey)+'">'+esc(o.name)+'</button>').join('')+'</div>';
  const opt=setList.find(o=>o.setKey===sel);
@@ -16569,10 +16613,24 @@ function dgBinderHTML(side){
  const slice=prods.slice(page*perPage,page*perPage+perPage);
  while(slice.length<perPage)slice.push(null);
  h+='<p style="margin:10px 0 8px"><b>'+esc(opt.name)+'</b> · '+owned+'/'+prods.length+' digital printings · page '+(page+1)+' of '+pages+'</p>'
-  +'<div class="dg-grid">'+slice.map(p=>p?dgPocketHTML(p,copies[productKey(p)]):'<div class="dg-pocket" style="border-style:dotted;opacity:.35"><div class="dg-art"></div><div class="dg-line"><span class="dg-pnum">&nbsp;</span></div></div>').join('')+'</div>'
+  +'<div class="dg-grid">'+slice.map(p=>p?dgPocketHTML(p,copies[productKey(p)],prods.length):'<div class="dg-pocket" style="border-style:dotted;opacity:.35"><div class="dg-art"></div><div class="dg-line"><span class="dg-pnum">&nbsp;</span></div></div>').join('')+'</div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" data-dg-act="bpage-prev" '+(page<=0?'disabled':'')+'>← Prev page</button><button type="button" class="btn small" data-dg-act="bpage-next" '+(page>=pages-1?'disabled':'')+'>Next page →</button></div>'
   +'</div>';
  return h;
+}
+// Push 2.5.1: the companion's gap list — the top printings they
+// are missing across the sets they collect, priciest first, so a
+// decline line ("I need the X") has visible context on the page.
+function dgCompHuntList(){
+ const mine=dgSideSets('comp');const comp=digitalState.profiles.comp.copies;const out=[];
+ dgSetOptions().forEach(o=>{
+  if(mine[o.setKey]===undefined)return;
+  const pc=dgEnsureSet(o.catId,o.groupId,o.name);
+  if(!pc||pc.status!=='ready'||!Array.isArray(pc.products))return;
+  pc.products.filter(isNumberedPrinting).forEach(p=>{const c=comp[productKey(p)];if(!(c&&c.n>0))out.push({name:p.name||'',number:p.number||'',setName:o.name,price:+p.marketPrice||0})});
+ });
+ out.sort((a,b)=>(b.price-a.price)||String(a.setName).localeCompare(String(b.setName))||String(a.number).localeCompare(String(b.number),undefined,{numeric:true}));
+ return out.slice(0,5);
 }
 function dgTradeHTML(){
  const comp=dgCompName();let h='';
@@ -16581,6 +16639,8 @@ function dgTradeHTML(){
   const giveC=digitalState.profiles.david.copies[prop.give],getC=digitalState.profiles.comp.copies[prop.get];
   if(giveC&&getC)h+='<div class="hero-card"><h3 style="margin-top:0">'+comp+' proposes a trade</h3><p style="margin:0 0 6px">'+esc(dgTradeLine('propose',{}))+'</p><p class="dg-note" style="margin:0">You give a dupe of <b style="color:var(--ink)">'+esc(cleanDisplayName(giveC.name))+'</b> · you get a dupe of <b style="color:var(--ink)">'+esc(cleanDisplayName(getC.name))+'</b>.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" data-dg-act="proposal-accept">Accept trade</button><button type="button" class="btn" data-dg-act="proposal-decline">Decline</button></div></div>';
  }
+ const hunt=dgCompHuntList();
+ if(hunt.length)h+='<div class="hero-card"><h3 style="margin-top:0">'+comp+' is hunting:</h3><p class="dg-note" style="margin:0 0 8px">The gaps at the top of '+(dgIsMai()?'her':'his')+' list — offer one of these as a dupe and a trade lands. Priciest gaps first.</p><div style="display:grid;gap:6px">'+hunt.map(c=>'<div class="dg-logrow"><b>'+esc(cleanDisplayName(c.name))+'</b> · '+esc(c.number)+' · '+esc(c.setName)+'<small>Reference '+money(c.price)+' · missing from '+comp+'’s binder</small></div>').join('')+'</div></div>';
  const myDupes=dgDupes('david'),herDupes=dgDupes('comp');
  const pickRow=(d,selSet,attr)=>'<button type="button" class="dg-trade-pick'+(selSet.has(d.key)?' sel':'')+'" data-dg-'+attr+'="'+esc(d.key)+'" aria-pressed="'+(selSet.has(d.key)?'true':'false')+'"><span class="dg-tp-main"><span class="dg-tp-name">'+esc(cleanDisplayName(d.rec.name))+'</span><span class="dg-tp-sub">'+esc(d.rec.number||'')+' · '+esc(d.rec.setName||'')+' · Digital dupe'+(d.rec.real>0?' · from real pack':'')+'</span></span><span class="dg-tp-n">×'+d.extra+' spare</span></button>';
  h+='<div class="hero-card"><h3 style="margin-top:0">Trade dupes with '+comp+'</h3>'
@@ -16626,12 +16686,10 @@ function dgTogetherHTML(){
   chase.sort((a,b)=>a.price-b.price);
   if(chase.length)h+='<h4 class="dg-side-h">Shared chase list — neither of you has these</h4><div style="display:grid;gap:6px">'+chase.slice(0,10).map(c=>'<div class="dg-logrow"><b>'+esc(cleanDisplayName(c.name))+'</b> · '+esc(c.number)+' · '+esc(c.setName)+'<small>Reference '+money(c.price)+' · Digital chase</small></div>').join('')+'</div>';
  }
- // completion race from the logs
- const now=Date.now();
- const added=(side,days)=>{let n=0;const since=now-days*24*3600*1000;
-  digitalState.packLog.forEach(e=>{if(e.side===side&&e.at>=since)n+=(e.cards||[]).length});
-  digitalState.tradeLog.forEach(e=>{if(e.at>=since)n+=(side==='david'?(e.got||[]).length:(e.gave||[]).length)});
-  return n};
+ // completion race — Push 2.5.1: counts ALL digital cards added
+ // (simulator pulls + real-pack conversions + trades gained) from
+ // the adds log written at filing time, not just the pack log.
+ const added=(side,days)=>dgAddedSince(side,days);
  const bar=(label,dv,cv)=>{
   const max=Math.max(1,dv,cv);
   return '<div class="dg-bar-row"><div class="dg-bar-lab"><span>'+label+' — David</span><b>'+dv+' cards</b></div><div class="dg-bar"><i style="width:'+Math.round(dv/max*100)+'%"></i></div></div>'
@@ -16651,7 +16709,7 @@ function renderDigital(){
  if(sub)sub.textContent='Digital packs and digital binders for you and '+comp+', side by side. Digital cards are their own thing — they never count toward your real collection, its value, Xchange, or Slabratory. Prices on digital cards are reference only.';
  const views=[['packs','Packs'],['david','David’s binder'],['comp',comp+'’s binder'],['trade','Trade'],['together','Together']];
  tabs.innerHTML=views.map(v=>'<button type="button" class="chip'+(dgView===v[0]?' on':'')+'" role="tab" aria-selected="'+(dgView===v[0]?'true':'false')+'" data-dg-view="'+v[0]+'">'+esc(v[1])+'</button>').join('');
- tabs.querySelectorAll('[data-dg-view]').forEach(b=>b.onclick=()=>{dgView=b.dataset.dgView;if(dgView!=='packs'){dgStage=null;dgPicker=null}renderDigital()});
+ tabs.querySelectorAll('[data-dg-view]').forEach(b=>b.onclick=()=>{dgView=b.dataset.dgView;if(dgView!=='packs'){dgStage=null;dgPicker=null;dgAskTogether=false}renderDigital()});
  const mile=document.getElementById('dgMile');
  if(mile){const ms=digitalState.milestones;const last=ms[ms.length-1];mile.textContent=last?last.text:''}
  const body=document.getElementById('dgBody');if(!body)return;
@@ -16662,6 +16720,15 @@ function renderDigital(){
  if(dgStage&&dgStage.mode==='together'&&!dgStage.done&&dgStage.turn==='comp'){
   const st=dgStage;
   st.timer=setTimeout(()=>{if(dgStage===st&&!st.done&&st.turn==='comp')dgRevealTogetherIdx('comp',null)},1100);
+ }
+ // Push 2.5.1: the companion's own openings (solo Today’s pack and
+ // matched packs) reveal card by card, ~700ms apart — never all at
+ // once. Reveal all is the skip. Each flip files + speaks via
+ // dgRevealIdx, and the run ends in dgFinishStage's summary.
+ if(dgStage&&!dgStage.done&&(dgStage.mode==='matched'||(dgStage.mode==='solo'&&dgStage.side==='comp'))){
+  const st=dgStage;
+  if(st.timer)clearTimeout(st.timer);
+  st.timer=setTimeout(()=>{if(dgStage!==st||st.done)return;let i=0;while(i<st.cards.length&&st.rev.has(i))i++;if(i<st.cards.length)dgRevealIdx(i)},700);
  }
 }
 function dgWireBody(body){
@@ -16684,7 +16751,13 @@ function dgWireBody(body){
  body.querySelectorAll('[data-dg-act]').forEach(b=>b.onclick=()=>dgAction(b.dataset.dgAct,b));
 }
 function dgAction(act,btn){
- if(act==='open-david')dgStartPicker('david');
+ if(act==='open-david'){ // Push 2.5.1: both Today's packs waiting → offer Open together before the solo picker
+  if(!dgTodayUsed('david')&&!dgTodayUsed('comp')){dgAskTogether=true;dgPicker=null;renderDigital()}
+  else dgStartPicker('david');
+ }
+ else if(act==='ask-together'){dgAskTogether=false;dgStartPicker('together')}
+ else if(act==='ask-solo'){dgAskTogether=false;dgStartPicker('david')}
+ else if(act==='ask-cancel'){dgAskTogether=false;renderDigital()}
  else if(act==='open-comp')dgCompSoloToday();
  else if(act==='open-together')dgStartPicker('together');
  else if(act==='open-matched'){const id=+btn.dataset.id;const b=digitalState.banked.find(x=>x.id===id);if(!b)return;if(b.anySet)dgStartPicker('matched',id);else dgOpenMatched(id,null)}
@@ -16740,6 +16813,12 @@ function dgHomeLine(){
  const on=dgOn();
  const sec=document.getElementById('hsecDigital');if(sec)sec.hidden=!on;
  const mb=document.getElementById('menuDigitalBtn');if(mb)mb.hidden=!on;
+ // Push 2.5.1: .pop-item{display:flex} outranks the hidden
+ // attribute, so the drawer entry survived the OFF toggle as a
+ // dead entry — the #menuDigitalBtn[hidden] CSS rule plus this
+ // body class (which hides every collXion-tab digital chip,
+ // including ones rendered later) close every entry point.
+ try{document.body.classList.toggle('dg-off',!on)}catch(e){}
  dgRenderPipNote();
  if(!on)return;
  const comp=dgCompName();
@@ -16790,11 +16869,22 @@ function dgApplyVisibility(){
  const hb=document.getElementById('homeDigitalBtn');if(hb)hb.onclick=()=>navigateTo('digital');
  const rp=document.getElementById('setRipPip');
  if(rp){rp.checked=dgOn();rp.onchange=e=>{settings.ripPip=e.target.checked;saveState();dgApplyVisibility();toast(settings.ripPip?'RiP w/ PiP is on — your digital binders are right where you left them.':'RiP w/ PiP is off — the section is hidden; all digital data is kept.')}}
+ // Push 2.5.1: digital-only reset — clears both digital binders,
+ // Today's pack state, banked packs and the pack/trade/shared
+ // logs. The real collection is never in digitalState, so it
+ // cannot be touched; Undo restores a full digital snapshot.
+ const rb=document.getElementById('dgResetBtn');
+ if(rb)rb.onclick=()=>confirmAction('Reset the digital binders? Every digital copy for both sides clears, along with Today’s pack state, banked matched packs, and the pack, trade and shared-opening logs. Your real collection is untouched.',()=>{
+  const snap=JSON.parse(JSON.stringify(digitalState));
+  digitalState=dgDefaultState();dgStage=null;dgPicker=null;dgAskTogether=false;dgTradeSel={give:new Set(),get:new Set(),gift:false};dgTradeMsg='';
+  saveState();dgApplyVisibility();if(typeof currentPanel!=='undefined'&&currentPanel==='digital')renderDigital();
+  showActionUndoToast('Digital binders reset — your real collection is untouched.',items,()=>{digitalState=snap;saveState();dgApplyVisibility();if(typeof currentPanel!=='undefined'&&currentPanel==='digital')renderDigital()});
+ },'Reset digital binders?','Reset');
  try{dgApplyVisibility()}catch(e){}
 })();
 // Harness seam (Push 2.5.0 verification): the pure digital core,
 // exposed for the build harness only — no UI depends on it.
-try{window.__digital={state:()=>digitalState,drawPack:dgDrawPack,buckets:dgBuckets,tierOf:dgTierOf,evalTrade:dgEvalTrade,onRealRip:dgOnRealRip,creditRealPull:dgCreditRealPull,todayUsed:dgTodayUsed,useToday:dgUseToday,executeTrade:dgExecuteTrade,fileCard:dgFileCard,sanitize:dgSanitizeState}}catch(e){}
+try{window.__digital={state:()=>digitalState,drawPack:dgDrawPack,buckets:dgBuckets,tierOf:dgTierOf,evalTrade:dgEvalTrade,onRealRip:dgOnRealRip,creditRealPull:dgCreditRealPull,todayUsed:dgTodayUsed,useToday:dgUseToday,executeTrade:dgExecuteTrade,fileCard:dgFileCard,sanitize:dgSanitizeState,addedSince:dgAddedSince,huntList:dgCompHuntList,resetDigital:()=>{digitalState=dgDefaultState();saveState()}}}catch(e){}
 function renderAll(){renderVisiblePanel();updateStats();saveState()}
 loadState();try{migrateGeminiModelDefault()}catch(e){}try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
 primeAllCustomSets(); // custom sets are local data — their product lists exist from the first paint, so Home search and totals see them with no set opened
