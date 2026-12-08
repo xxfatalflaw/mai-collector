@@ -1527,11 +1527,78 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 .upc-row{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)}
 .upc-row .upc-main{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .upc-row .upc-code{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+/* ============ Push 1.15.0 (SW v47) — Slabratory + Sealed stock shelf ============
+   Bench rows, submission rows, trophy tiles, shelf tiles and the
+   sealed catalog grid all obey the text-fit gate: every text span
+   wraps (overflow-wrap:anywhere), every flex child can shrink
+   (min-width:0), and nothing is wider than its container at 360px
+   or at wide widths. */
+.bench-list{display:grid;gap:8px}
+.bench-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px}
+.bench-art{width:50px;height:68px;object-fit:cover;border-radius:6px;background:var(--card2);flex:0 0 auto}
+.bench-art-ph{width:50px;height:68px;border-radius:6px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-family:Outfit;font-weight:800;font-size:17px;color:var(--accent2);flex:0 0 auto;text-align:center;padding:2px}
+.bench-main{flex:1 1 auto;min-width:0}
+.bench-name{font-weight:800;overflow-wrap:anywhere}
+.bench-meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere;margin-top:1px}
+.bench-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.verdict-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;border:1px solid var(--line);background:var(--card2);color:var(--ink);white-space:nowrap}
+.verdict-chip.v-grade{background:var(--accent);border-color:var(--accent);color:#fff}
+.verdict-chip.v-cand{color:var(--amber);border-color:var(--amber)}
+.cond-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.cond-chip{border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;min-height:28px}
+.cond-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cond-state{font-size:12px;color:var(--muted);margin-top:4px}
+.sub-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px}
+.status-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;background:var(--card2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.status-chip.grading{background:var(--accent);border-color:var(--accent);color:#fff}
+.trophy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+@media(max-width:380px){.trophy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.trophy-tile{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.trophy-art{width:100%;height:150px;object-fit:cover;background:var(--card2);display:block}
+.trophy-art-ph{width:100%;height:150px;background:var(--card2);display:grid;place-items:center;font-family:Outfit;font-weight:800;font-size:30px;color:var(--accent2);text-align:center;padding:8px}
+.trophy-body{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-width:0}
+.trophy-grade{font-family:Outfit;font-weight:800;font-size:27px;line-height:1;color:var(--accent2)}
+.trophy-grade small{font-size:12px;color:var(--muted);font-family:"IBM Plex Sans",sans-serif;font-weight:700}
+.trophy-name{font-weight:800;overflow-wrap:anywhere}
+.trophy-meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.trophy-val{font-family:Outfit;font-weight:800;font-size:16px}
+.trophy-result{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.shelf-tile{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px;position:relative}
+.shelf-art{width:58px;height:58px;object-fit:cover;border-radius:8px;background:var(--card2);flex:0 0 auto}
+.shelf-art-ph{width:58px;height:58px;border-radius:8px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-family:Outfit;font-weight:800;font-size:16px;color:var(--accent2);flex:0 0 auto;text-align:center;padding:2px}
+.shelf-main{flex:1 1 auto;min-width:0}
+.shelf-name{font-weight:800;overflow-wrap:anywhere}
+.shelf-meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere;margin-top:1px}
+.shelf-meta .gain{color:var(--up);font-weight:700}
+.shelf-meta .loss{color:var(--danger);font-weight:700}
+.shelf-total-pin{position:sticky;top:46px;z-index:6;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:9px 12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.shelf-total-pin b{font-family:Outfit;font-size:16px}
+.shelf-group-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin:16px 0 6px}
+.shelf-group-head .sg-name{font-weight:800;font-family:Outfit;font-size:15px;min-width:0;overflow-wrap:anywhere}
+.shelf-group-head .sg-sub{color:var(--muted);font-size:12.5px;font-weight:700;white-space:nowrap}
+.tile-menu-wrap{position:relative;flex:0 0 auto}
+.tile-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:190px}
+.tile-menu[hidden]{display:none}
+.pop-item[disabled]{opacity:.55;cursor:default}
+.pop-item[disabled]:hover{background:none}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+@media(max-width:380px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.catalog-tile{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;text-align:left;padding:0;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;min-width:0}
+.catalog-tile:hover{border-color:var(--accent)}
+.catalog-tile img{width:100%;height:104px;object-fit:cover;background:var(--card2);display:block}
+.catalog-tile .ct-ph{width:100%;height:104px;background:var(--card2);display:grid;place-items:center;font-family:Outfit;font-weight:800;font-size:22px;color:var(--accent2)}
+.catalog-tile .ct-body{padding:8px;display:grid;gap:2px}
+.catalog-tile .ct-name{font-weight:700;font-size:13px;overflow-wrap:anywhere;line-height:1.3}
+.catalog-tile .ct-meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.catalog-tile .ct-price{font-weight:800;color:var(--accent2);font-size:13.5px}
+.game-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#homeSlabLine{display:flex;align-items:center;gap:10px}
+#homeSlabLine[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open the More menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
-<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
+<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
 <div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
 <div class="brand"><div><b>mAI collector</b><span>Scanner runs on this device</span></div></div>
@@ -1546,6 +1613,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div id="firstRun" class="hero-card" style="margin-top:14px;margin-bottom:10px" hidden></div>
 <div id="frSpacer" aria-hidden="true"></div>
 <div class="home-total" style="margin-top:14px"><div><small>Total collection value</small><strong id="homeTotal">$0.00</strong><div class="home-delta" id="homeDelta"></div></div></div>
+<button type="button" class="hero-card homerow" id="homeSlabLine" style="margin-bottom:10px" hidden aria-label="Slab value — open the Slabratory"><span style="flex:1 1 auto;min-width:0;text-align:left"><b>Slab value</b><span style="display:block;color:var(--muted);font-size:12.5px" id="homeSlabSub"></span></span><span class="val" id="homeSlabVal"></span><span class="arrow" aria-hidden="true">›</span></button>
 <button type="button" class="hero-card" id="huntHero" style="margin-bottom:10px" hidden aria-label="Hunt next — open this card"></button>
 <button type="button" id="continueStrip" class="notice continue-card" style="margin-bottom:10px" hidden aria-label="Continue where you left off"></button>
 <div class="hero-card" id="homeYourSets" style="margin-bottom:10px"></div>
@@ -1619,20 +1687,21 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <!-- SEALED -->
 <section class="panel" id="panel-sealed">
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Collection</span></div>
-<div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip on" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabs</button></div>
-<div class="section-head"><div><h2>Sealed</h2><p>Your sealed products, grouped by game and set. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p><p style="font-size:13px" id="sealedCovLine">Barcode coverage: checking the sealed catalog…</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="scanSealedBtn">Scan sealed</button><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div></div>
-<div class="toolbar"><label style="font-weight:700">Sort <select id="sealedSort"><option value="setname">Set, then name</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option><option value="added">Recently added</option></select></label><label style="font-weight:700">Filter <select id="sealedFilter"><option value="all">All</option><option value="box">Boxes &amp; cases</option><option value="pack">Packs</option><option value="bundle">Bundles</option><option value="tin">Tins</option><option value="blister">Blisters</option></select></label><label style="font-weight:700">Holding <select id="sealedQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Extras</option></select></label><span class="pill" id="sealedTotal"></span></div>
+<div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip on" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button></div>
+<div class="section-head"><div><h2>Sealed</h2><p>Your sealed stock shelf, grouped by game and set with position values. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p><p style="font-size:13px" id="sealedCovLine">Barcode coverage: checking the sealed catalog…</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="scanSealedBtn">Scan sealed</button><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div></div>
+<div class="toolbar"><label style="font-weight:700">Sort <select id="sealedSort"><option value="setname">Set, then name</option><option value="value">Position value high → low</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option><option value="added">Recently added</option></select></label><label style="font-weight:700">Filter <select id="sealedFilter"><option value="all">All</option><option value="box">Boxes &amp; cases</option><option value="pack">Packs</option><option value="bundle">Bundles</option><option value="tin">Tins</option><option value="blister">Blisters</option></select></label><label style="font-weight:700">Holding <select id="sealedQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Extras</option></select></label><span class="pill" id="sealedTotal"></span></div>
 <div id="sealedBody" style="margin-top:12px"></div>
 </section>
 
 <!-- SLABS -->
 <section class="panel" id="panel-slabs">
 <div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Collection</span></div>
-<div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip on" data-collsec="slabs">Slabs</button></div>
-<div class="section-head"><div><h2>Slabs</h2><p>Your graded cards live here, not inside set binders. Set each slab’s price when you add it — verify a cert from its row.</p></div><button class="btn primary" id="addSlabBtn">+ Add a slab</button></div>
-<div class="toolbar"><label style="font-weight:700">Sort <select id="slabSort"><option value="setnum">Set, then card number</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></label><label style="font-weight:700">Filter <select id="slabFilter"><option value="all">All companies</option><option>PSA</option><option>CGC</option><option>BGS</option><option>SGC</option><option>TAG</option></select></label><label style="font-weight:700">Holding <select id="slabQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Extras</option></select></label><span class="pill" id="slabTotal"></span></div>
+<div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip on" data-collsec="slabs">Slabratory</button></div>
+<div class="section-head"><div><h2>Slabratory</h2><p>Grade candidates wait on the bench, submissions track their trip to the grading company, and finished slabs live on the trophy shelf. Slabs are trophies — they never count toward set completion.</p></div><button class="btn primary" id="addSlabBtn">+ Add a slab</button></div>
 <div id="slabQueueBox"></div>
-<div class="list" id="slabList" style="margin-top:12px"></div>
+<div id="slabSubsBox"></div>
+<div class="section-head" style="margin-top:20px"><div><h2 style="font-size:17px">Trophy shelf</h2><p>Your graded cards. Values are estimates from your grading ratios unless you set a slab’s value yourself.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="pill" id="slabTotal"></span><label style="font-weight:700;font-size:13px">Sort <select id="slabSort"><option value="gradevalue">Grade, then value</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></label></div></div>
+<div id="slabList" style="margin-top:6px"></div>
 </section>
 
 <!-- SETTINGS -->
@@ -1641,7 +1710,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="section-head"><div><h2>Settings</h2><p>Mass settings for every section. Changes apply right away.</p></div></div>
 <div style="display:grid;gap:14px">
 <div class="hero-card"><h3 style="margin-top:0">Collection defaults</h3><div class="field" style="max-width:340px"><label>Binder grid</label><select id="setGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option></select></div><p style="color:var(--muted);font-size:13px">Collection shows your sets as binder pages — that’s the one view. Sealed and Slabs are simple lists.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="setname">Set, then name</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="setnum">Set, then card number</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="setname">Set, then name</option><option value="value">Position value high → low</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="gradevalue">Grade, then value</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Sealed barcodes</h3><p style="color:var(--muted);margin:0">The sealed scanner reads a product's barcode and files it to the Sealed shelf. Known barcodes come from the catalog data the app ships (tcgcsv publishes a barcode for some products, not all) plus the ones you teach it here on this device.</p><h4 style="margin:14px 0 6px">Barcode coverage</h4><div id="upcCoverage" style="font-size:13.5px">Checking the sealed catalog…</div><h4 style="margin:14px 0 6px">Barcodes you taught PiP</h4><div id="upcLearnedList" style="font-size:13.5px"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Taught barcodes are saved with your collection and included in backups. Removing one just forgets the link — the product stays on your shelf.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Scan</h3><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced</summary><label class="toggle" style="margin-top:8px"><input type="checkbox" id="setAutoScan"><span><b>Auto capture</b><small>On by default. The scanner grabs the card by itself once it sits steady and sharp in the guide (brief countdown first). Tap-to-capture always works, auto or not.</small></span></label></details></div>
 <div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collector on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collector</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
@@ -1673,7 +1742,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.14.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.15.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1694,7 +1763,15 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 
 <dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
 
-<dialog id="slabDialog"><div class="in"><h3 style="margin-top:0" id="slabDialogTitle">Add a slab</h3><div style="display:grid;gap:10px"><div class="field"><label>Card name</label><input type="text" id="slabCard" placeholder="Type the card name"></div><div class="two"><div class="field"><label>Company</label><input type="text" id="slabCompany" value="PSA"></div><div class="field"><label>Grade</label><input type="text" id="slabGrade" value="10"></div></div><div class="field"><label>Cert # (optional)</label><input type="text" id="slabCert" placeholder="e.g. 81234567"></div><div class="field"><label>Price ($) — check recent eBay sold listings</label><input type="number" id="slabPrice" min="0" step="0.01" placeholder="0.00"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="slabCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="slabTrade" value="0" min="0"></div></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveSlabBtn">Save slab</button><button class="btn danger" id="deleteSlabBtn" style="display:none">Remove slab</button><button class="btn" onclick="document.getElementById('slabDialog').close()">Cancel</button></div></div></dialog>
+<dialog id="slabDialog"><div class="in"><h3 style="margin-top:0" id="slabDialogTitle">Add a slab</h3><div style="display:grid;gap:10px"><div class="field"><label>Find it in the card index (optional — links the art and raw price)</label><input type="text" id="slabSearch" placeholder="Search card name…" autocomplete="off"><div id="slabPicks" style="display:grid;gap:6px;margin-top:6px"></div><p style="color:var(--muted);font-size:12px;margin:4px 0 0" id="slabLinkNote" hidden></p></div><div class="field"><label>Card name</label><input type="text" id="slabCard" placeholder="Type the card name"></div><div class="two"><div class="field"><label>Company</label><input type="text" id="slabCompany" value="PSA" list="slabCompanies"><datalist id="slabCompanies"><option value="PSA"></option><option value="CGC"></option><option value="BGS"></option><option value="SGC"></option><option value="TAG"></option><option value="Other"></option></datalist></div><div class="field"><label>Grade</label><input type="text" id="slabGrade" value="10"></div></div><div class="field"><label>Cert # (optional)</label><input type="text" id="slabCert" placeholder="e.g. 81234567"></div><div class="field"><label>Value ($) — yours to set; blank uses the grading-ratio estimate (est.)</label><input type="number" id="slabPrice" min="0" step="0.01" placeholder="0.00"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="slabCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="slabTrade" value="0" min="0"></div></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveSlabBtn">Save slab</button><button class="btn danger" id="deleteSlabBtn" style="display:none">Remove slab</button><button class="btn" onclick="document.getElementById('slabDialog').close()">Cancel</button></div></div></dialog>
+
+<dialog id="sendDialog"><div class="in"><h3 style="margin-top:0">Send for grading</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="sendName"></p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Grading company</label><select id="sendCompany"><option>PSA</option><option>CGC</option><option>BGS</option><option>Other</option></select></div><div class="two"><div class="field"><label>Grading fee ($)</label><input type="number" id="sendFee" min="0" step="0.01"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="sendShip" min="0" step="0.01"></div></div><div class="two"><div class="field"><label>Date sent</label><input type="date" id="sendDate"></div><div class="field"><label>Expected grade (est.)</label><select id="sendEstGrade"></select></div></div><p style="color:var(--muted);font-size:13px;margin:0" id="sendCostLine" role="status"></p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="sendGoBtn">Send it</button><button class="btn" onclick="document.getElementById('sendDialog').close()">Cancel</button></div></div></dialog>
+
+<dialog id="returnDialog"><div class="in"><h3 style="margin-top:0">Slab returned</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="retName"></p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Actual grade</label><select id="retGrade"></select></div><div class="field"><label>Cert # (optional)</label><input type="text" id="retCert" placeholder="e.g. 81234567"></div><p style="color:var(--muted);font-size:13px;margin:0" id="retLine" role="status"></p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="retGoBtn">Put it on the trophy shelf</button><button class="btn" onclick="document.getElementById('returnDialog').close()">Not yet</button></div></div></dialog>
+
+<dialog id="sealedBrowseDialog"><div class="in"><h3 style="margin-top:0">Add sealed — catalog</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The sealed catalog the app ships with. Tap a product to add one to your shelf — you can Undo right after. Something unlisted? Add it by hand instead.</p><input type="text" id="sbSearch" placeholder="Search sealed products…" aria-label="Search the sealed catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div class="game-chips" id="sbGames" role="group" aria-label="Filter by game"></div><div class="sealed-count" id="sbCount" role="status" style="margin-top:10px"></div><div class="catalog-grid" id="sbGrid" style="max-height:52vh;overflow:auto;padding-right:2px"></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="sbHandBtn">Add by hand instead</button><button class="btn primary" onclick="document.getElementById('sealedBrowseDialog').close()">Done</button></div></div></dialog>
+
+<dialog id="ripDialog"><div class="in"><h3 style="margin-top:0">Rip one?</h3><p style="color:var(--muted);margin:0" id="ripMsg"></p><div style="display:grid;gap:8px;margin-top:14px"><button class="btn primary" id="ripScanBtn">Rip it — open the scanner</button><button class="btn" id="ripOnlyBtn">Just rip it</button><button class="btn" id="ripCancelBtn">Cancel</button></div></div></dialog>
 
 <dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Install mAI collector</h3><div style="display:grid;gap:14px;font-size:14px"><div><b>Computer (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Click the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Save and share</b> → <b style="color:var(--ink)">Install page as app…</b>, then <b style="color:var(--ink)">Install</b>. (An install icon may also appear at the right end of the address bar.)</p></div><div><b>Android (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Tap the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Install app</b> (or “Add to Home screen”), then <b style="color:var(--ink)">Install</b>.</p></div><div><b>iPhone (Safari)</b><p style="color:var(--muted);margin:4px 0 0">Tap the Share button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>.</p></div><p style="color:var(--muted);margin:0">Once it’s installed, open mAI collector from your home screen and add your cards THERE. On iPhone, the Home Screen app keeps its own storage, separate from Safari — cards added in Safari will not appear in the installed app. Use Settings → Download backup in Safari first if you already added cards there, then Restore backup inside the installed app.</p></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="document.getElementById('installDialog').close()">Done</button></div></div></dialog>
 
@@ -2545,7 +2622,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -2569,6 +2646,7 @@ function setBinderFilter(v){
 // marks are never evicted for it.
 let priceHist={};
 let slabCandidates=[]; // the Slabratory queue: close-up verdicts send cards here; P4 builds the Slabratory section on this list
+let slabSubs=[]; // Push 1.15.0: grading submissions — {id,key,name,number,setName,productId,subType,catId,groupId,img,raw,company,fee,ship,cost,sentDate,status,dates,estGrade,estValue,addedAt}
 let detailStepMode='all'; // the close-up's ONE stepper row: 'all' walks the view in order, 'missing' walks missing printings only
 function histDayStr(ts){const d=new Date(ts||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function recordPriceHist(products){
@@ -2653,7 +2731,7 @@ function money0(n){return '$'+(Math.round((+n||0)*100)/100).toLocaleString(undef
 function inSlabQueue(p){return !!p&&p.productId!=null&&slabCandidates.some(c=>c.key===productKey(p)&&c.productId!=null&&String(c.productId)===String(p.productId)&&String(c.subType||'')===String(p.subType||''))} // Push 1.11.0: membership must agree on key AND the entry's own productId/subType — a stale or mismatched entry can no longer flip the close-up button to "Remove" for a card that was never queued
 function addToSlabQueue(p){
  if(!p||inSlabQueue(p))return false;
- slabCandidates.push({key:productKey(p),productId:p.productId,subType:p.subType||'',name:p.name||'',number:p.number||'',setName:(nav.group&&nav.group.name)||'',catId:nav.cat?nav.cat.id:null,groupId:nav.group?nav.group.groupId:null,price:+p.marketPrice||0,addedAt:Date.now()});
+ slabCandidates.push({key:productKey(p),productId:p.productId,subType:p.subType||'',name:p.name||'',number:p.number||'',setName:(nav.group&&nav.group.name)||'',catId:nav.cat?nav.cat.id:null,groupId:nav.group?nav.group.groupId:null,price:+p.marketPrice||0,img:p.imageUrl||'',cond:{centering:false,edges:false,surface:false,corners:false},addedAt:Date.now()});
  saveState();return true;
 }
 // Push 1.9.3: the queue is manageable — entries can be removed
@@ -2681,21 +2759,255 @@ function slabQueueLivePrice(c){
  const it=items.find(x=>x.productId!=null&&printingKeyOf(x.productId,x.subType)===c.key);
  return it?(+it.price||0):null;
 }
+// ================= Push 1.15.0 — SLABRATORY =================
+// Bench (candidates) → Submissions (Sent → In grading → Returned)
+// → Trophy shelf (the slabs array). All Slabratory mutations that
+// remove something ride ONE snapshot Undo: the toast restores the
+// exact prior bench / submissions / slabs / research state.
+// Trophy values: a slab's own set value wins (stored in research,
+// like always); otherwise the value is the grading-ratio estimate
+// at its grade from its raw price, and is labelled (est.).
+function slabStateSnap(){try{return JSON.stringify({q:slabCandidates,s:slabSubs,t:slabs,r:research})}catch(e){return null}}
+function slabRestoreSnap(snap){
+ if(!snap)return;
+ try{const d=JSON.parse(snap);if(Array.isArray(d.q))slabCandidates=d.q;if(Array.isArray(d.s))slabSubs=d.s;if(Array.isArray(d.t))slabs=d.t;if(d.r&&typeof d.r==='object')research=d.r}catch(e){}
+ saveState();renderAll();
+}
+let slabUndoTimer=null;
+function slabUndoToast(msg,snap){
+ const el=document.getElementById('toast');if(!el)return;
+ el.innerHTML=esc(msg)+' <button type="button" id="slabUndoBtn" style="margin-left:8px;min-height:28px;padding:2px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">Undo</button>';
+ el.classList.add('show');
+ const b=document.getElementById('slabUndoBtn');if(b)b.onclick=()=>{slabRestoreSnap(snap);toast('Restored.')};
+ if(slabUndoTimer)clearTimeout(slabUndoTimer);slabUndoTimer=setTimeout(()=>el.classList.remove('show'),7000);
+}
+function gradeNumOf(g){
+ if(typeof g==='number')return g;
+ const m=String(g==null?'':g).match(/(\d+(?:\.\d+)?)/);
+ return m?parseFloat(m[1]):0;
+}
+// The ratio ladder extended to any grade: at/above 10 the 10
+// ratio; 9→10 interpolates; below 9 it scales down from the 9
+// ratio. Estimates only — the Settings ratios, never sold comps.
+function gradeRatioAt(grade){
+ const g=gradeSettings();const n=gradeNumOf(grade);
+ if(!(n>0))return 0;
+ if(n>=10)return g.r10;
+ if(n>=9)return g.r9+(g.r10-g.r9)*(n-9);
+ return g.r9*(n/9);
+}
+function estValueAtGrade(raw,grade){const r=+raw||0;if(!(r>0))return 0;return Math.round(r*gradeRatioAt(grade)*100)/100}
+function slabValueOf(s){
+ const rp=(research[s.key]||{}).price||0;
+ if(rp>0)return {value:rp,est:false};
+ if(s.value>0)return {value:+s.value,est:false};
+ const ev=estValueAtGrade(s.raw,gradeNumOf(s.grade));
+ if(ev>0)return {value:ev,est:true};
+ return {value:0,est:true};
+}
+function certVerifyUrl(company,cert){
+ if(!cert)return '';
+ const co=String(company||'').trim().toUpperCase(),c=encodeURIComponent(String(cert).trim());
+ if(co==='PSA')return 'https://www.psacard.com/cert/'+c;
+ if(co==='CGC')return 'https://www.cgccards.com/certlookup/'+c;
+ if(co==='BGS'||co==='BECKETT')return 'https://www.beckett.com/grading/card-lookup/'+c;
+ return '';
+}
+function slabArtFor(o){
+ if(o&&o.img)return o.img;
+ if(o&&o.productId!=null){
+  const keys=Object.keys(productCache);
+  for(let i=0;i<keys.length;i++){const pc=productCache[keys[i]];if(!pc||!pc.products)continue;const p=pc.products.find(x=>String(x.productId)===String(o.productId)&&String(x.subType||'')===String(o.subType||''));if(p&&p.imageUrl)return p.imageUrl}
+ }
+ return '';
+}
+function artOrPh(src,name,cls,phCls){
+ if(src)return '<img class="'+cls+'" src="'+esc(src)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
+ const ini=(cleanDisplayName(name||'')||'?').split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase()||'?';
+ return '<span class="'+phCls+'" aria-hidden="true">'+esc(ini)+'</span>';
+}
+function daysSinceStr(iso){
+ if(!iso)return 0;
+ const t=Date.parse(iso);if(isNaN(t))return 0;
+ return Math.max(0,Math.floor((Date.now()-t)/86400000));
+}
+function dateInputStr(d){const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+const COND_KEYS=['centering','edges','surface','corners'];
+const COND_LABEL={centering:'Centering',edges:'Edges',surface:'Surface',corners:'Corners'};
+function condOf(c){
+ const base={centering:false,edges:false,surface:false,corners:false};
+ if(c&&c.cond&&typeof c.cond==='object')COND_KEYS.forEach(k=>{base[k]=!!c.cond[k]});
+ return base;
+}
+// Bench margin: the upside if the card gems — est. 10 value minus
+// the break-even (raw + all-in grading cost). Best margin first;
+// unpriced cards sink to the bottom.
+function benchMargin(price){
+ if(!(price>0))return -Infinity;
+ const v=gradeVerdict(price);
+ return v.est10-v.be;
+}
 function renderSlabQueue(){
  const box=document.getElementById('slabQueueBox');if(!box)return;
- if(!slabCandidates.length){box.innerHTML='';return}
  let dirty=false;
- const rows=slabCandidates.map(c=>{
+ const enriched=slabCandidates.map(c=>{
   const live=slabQueueLivePrice(c);
   const price=live!=null?live:(+c.price||0);
   if(live!=null&&Math.abs(live-(+c.price||0))>0.005){c.price=live;dirty=true}
-  const v=price>0?gradeVerdict(price):null;
-  return `<div class="item"><div class="grow"><b>${esc(cleanDisplayName(c.name||''))}${c.number?' #'+esc(c.number):''}</b><small style="display:block">${esc(c.setName||'')} · Queued ${new Date(c.addedAt||Date.now()).toLocaleDateString()}</small><small style="display:block">Raw now <b>${money(price)}</b>${v?' · '+esc(v.verdict)+' · break-even grade '+(v.beGrade||'—')+' (est.)':''}</small></div><button type="button" class="btn small danger" data-qremove="${esc(c.key)}" aria-label="Remove ${esc(cleanDisplayName(c.name||''))} from the Slabratory queue">Remove</button></div>`;
- }).join('');
- box.innerHTML=`<h3 style="margin:16px 0 4px">Slabratory queue</h3><p class="hint" style="margin:0 0 8px">Cards sent here from a card’s close-up. Prices refresh from the current market every time you open this tab.</p><div class="list">${rows}</div>`;
- box.querySelectorAll('[data-qremove]').forEach(b=>b.onclick=()=>{if(removeFromSlabQueue(b.dataset.qremove)){renderSlabs();toast('Removed from the Slabratory queue.')}});
+  if(!c.img){const art=slabArtFor(c);if(art){c.img=art;dirty=true}}
+  return {c:c,price:price,margin:benchMargin(price)};
+ });
+ enriched.sort((a,b)=>b.margin-a.margin);
+ let html='<h3 style="margin:16px 0 4px">Candidates bench</h3>';
+ if(!enriched.length){
+  html+='<div class="notice"><b>The bench is empty</b><p>Cards land here from a card’s close-up: open any card worth grading, read its verdict in the grading ladder (Sell raw / Grading candidate / Grade it), then tap <b>Send to Slabratory</b>. Best break-even margin sits on top.</p></div>';
+ } else {
+  html+='<p class="hint" style="margin:0 0 8px">Queued from close-up verdicts, best break-even margin first. Raw prices refresh from the current market every time you open this tab. Tap the condition chips as you check each copy.</p><div class="bench-list">'
+   +enriched.map(({c,price})=>{
+    const v=price>0?gradeVerdict(price):null;
+    const cond=condOf(c);const condN=COND_KEYS.filter(k=>cond[k]).length;
+    const chipCls=v?(v.verdict==='Grade it'?'verdict-chip v-grade':v.verdict==='Grading candidate'?'verdict-chip v-cand':'verdict-chip'):'verdict-chip';
+    return '<div class="bench-row">'+artOrPh(c.img,c.name,'bench-art','bench-art-ph')
+     +'<div class="bench-main"><div class="bench-name">'+esc(cleanDisplayName(c.name||''))+(c.number?' #'+esc(c.number):'')+'</div>'
+     +'<div class="bench-meta">'+esc(c.setName||'')+' · Queued '+new Date(c.addedAt||Date.now()).toLocaleDateString()+'</div>'
+     +'<div class="bench-meta">Raw <b style="color:var(--ink)">'+money(price)+'</b>'+(v?' · <span class="'+chipCls+'">'+esc(v.verdict)+'</span>':' · No market price yet')
+     +(v?' · Break-even <b style="color:var(--ink)">'+money0(v.be)+'</b> · break-even grade '+(v.beGrade||'—')+' (est.) · a 10 ≈ '+money(v.est10)+' (est.)':'')+'</div>'
+     +'<div class="cond-chips" role="group" aria-label="Condition checklist for '+esc(cleanDisplayName(c.name||''))+'">'+COND_KEYS.map(k=>'<button type="button" class="cond-chip'+(cond[k]?' on':'')+'" data-cond="'+esc(c.key)+':'+k+'" aria-pressed="'+cond[k]+'">'+COND_LABEL[k]+'</button>').join('')+'</div>'
+     +'<div class="cond-state">Condition '+condN+'/4 checked</div>'
+     +'<div class="bench-actions"><button type="button" class="btn small primary" data-send="'+esc(c.key)+'">Send for grading</button><button type="button" class="btn small danger" data-qremove="'+esc(c.key)+'" aria-label="Remove '+esc(cleanDisplayName(c.name||''))+' from the bench">Remove</button></div>'
+     +'</div></div>';
+   }).join('')+'</div>';
+ }
+ box.innerHTML=html;
+ box.querySelectorAll('[data-cond]').forEach(b=>b.onclick=()=>{
+  const parts=b.dataset.cond.split(':');const key=parts.slice(0,-1).join(':'),ck=parts[parts.length-1];
+  const c=slabCandidates.find(x=>x.key===key);if(!c)return;
+  c.cond=condOf(c);c.cond[ck]=!c.cond[ck];saveState();renderSlabQueue();
+ });
+ box.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>openSendDialog(b.dataset.send));
+ box.querySelectorAll('[data-qremove]').forEach(b=>b.onclick=()=>{
+  const snap=slabStateSnap();
+  if(removeFromSlabQueue(b.dataset.qremove)){renderSlabs();slabUndoToast('Removed from the bench.',snap)}
+ });
  if(dirty)saveState();
 }
+// ---------- Send for grading ----------
+let sendingKey=null;
+function gradeOptionsHTML(company,sel){
+ const co=String(company||'').toUpperCase();
+ let steps=[];
+ for(let g=10;g>=1;g-=0.5){if(co==='PSA'&&g===9.5)continue;steps.push(g)} // PSA has no 9.5; CGC / BGS / Other take half steps
+ return steps.map(g=>'<option value="'+g+'"'+(Math.abs(g-(+sel||10))<0.001?' selected':'')+'>'+(Number.isInteger(g)?String(g):g.toFixed(1))+'</option>').join('');
+}
+function openSendDialog(key){
+ const c=slabCandidates.find(x=>x.key===key);if(!c)return;
+ sendingKey=key;
+ const price=slabQueueLivePrice(c);const raw=price!=null?price:(+c.price||0);
+ const v=raw>0?gradeVerdict(raw):null;
+ const g=gradeSettings();
+ document.getElementById('sendName').textContent=cleanDisplayName(c.name||'')+(c.number?' #'+c.number:'')+(c.setName?' · '+c.setName:'')+' · Raw '+money(raw);
+ const co=document.getElementById('sendCompany');co.value='PSA';
+ document.getElementById('sendFee').value=g.fee;
+ document.getElementById('sendShip').value=g.ship;
+ document.getElementById('sendDate').value=dateInputStr();
+ const eg=document.getElementById('sendEstGrade');eg.innerHTML=gradeOptionsHTML('PSA',v&&v.beGrade?v.beGrade:10);
+ const upd=()=>{
+  const fee=Math.max(0,parseFloat(document.getElementById('sendFee').value)||0),ship=Math.max(0,parseFloat(document.getElementById('sendShip').value)||0);
+  const estG=parseFloat(eg.value)||10;
+  const line=document.getElementById('sendCostLine');
+  if(line)line.textContent='All-in cost '+money0(fee+ship)+' · break-even '+(raw>0?money0(raw+fee+ship):'—')+' · expected value at a '+estG+' ≈ '+(raw>0?money(estValueAtGrade(raw,estG)):'—')+' (est.)';
+ };
+ co.onchange=()=>{eg.innerHTML=gradeOptionsHTML(co.value,parseFloat(eg.value)||10);upd()};
+ eg.onchange=upd;
+ document.getElementById('sendFee').oninput=upd;document.getElementById('sendShip').oninput=upd;
+ upd();
+ document.getElementById('sendDialog').showModal();
+}
+document.getElementById('sendGoBtn').onclick=()=>{
+ const c=slabCandidates.find(x=>x.key===sendingKey);if(!c)return;
+ const price=slabQueueLivePrice(c);const raw=price!=null?price:(+c.price||0);
+ const fee=Math.max(0,parseFloat(document.getElementById('sendFee').value)||0),ship=Math.max(0,parseFloat(document.getElementById('sendShip').value)||0);
+ const sent=document.getElementById('sendDate').value||dateInputStr();
+ const estG=parseFloat(document.getElementById('sendEstGrade').value)||10;
+ slabSubs.push({id:itemSeq++,key:c.key,name:c.name||'',number:c.number||'',setName:c.setName||'',productId:c.productId!=null?c.productId:null,subType:c.subType||'',catId:c.catId!=null?c.catId:null,groupId:c.groupId!=null?c.groupId:null,img:c.img||slabArtFor(c),raw:raw,company:document.getElementById('sendCompany').value,fee:fee,ship:ship,cost:fee+ship,sentDate:sent,status:'sent',dates:{sent:sent,grading:'',returned:''},estGrade:estG,estValue:estValueAtGrade(raw,estG),addedAt:Date.now()});
+ slabCandidates=slabCandidates.filter(x=>x.key!==sendingKey);
+ sendingKey=null;
+ document.getElementById('sendDialog').close();
+ saveState();renderAll();
+ toast('Sent for grading — it’s on the Submissions tracker now.');
+};
+// ---------- Submissions tracker ----------
+function renderSlabSubs(){
+ const box=document.getElementById('slabSubsBox');if(!box)return;
+ let html='<h3 style="margin:20px 0 4px">Submissions</h3>';
+ if(!slabSubs.length){
+  html+='<div class="notice"><b>Nothing out for grading</b><p>Send a bench candidate and it shows up here: Sent → In grading → Returned, with the days counted and the cost on file. When it comes back, enter the grade it earned and it moves to the trophy shelf.</p></div>';
+  box.innerHTML=html;return;
+ }
+ const rows=slabSubs.slice().sort((a,b)=>(a.addedAt||0)-(b.addedAt||0)).map(s=>{
+  const days=s.status==='returned'?Math.max(0,Math.round((Date.parse(s.dates.returned||s.sentDate)-Date.parse(s.sentDate))/86400000)||0):daysSinceStr(s.dates.grading||s.sentDate);
+  const statusLabel=s.status==='sent'?'Sent':s.status==='grading'?'In grading':'Returned';
+  const next=s.status==='sent'?'<button type="button" class="btn small primary" data-advance="'+s.id+'">Advance: In grading</button>':s.status==='grading'?'<button type="button" class="btn small primary" data-advance="'+s.id+'">Advance: Returned</button>':'';
+  const dateBits=['Sent '+ (s.sentDate||'—')];if(s.dates.grading)dateBits.push('In grading '+s.dates.grading);if(s.dates.returned)dateBits.push('Returned '+s.dates.returned);
+  return '<div class="sub-row">'+artOrPh(s.img,s.name,'bench-art','bench-art-ph')
+   +'<div class="bench-main"><div class="bench-name">'+esc(cleanDisplayName(s.name||''))+(s.number?' #'+esc(s.number):'')+'</div>'
+   +'<div class="bench-meta">'+esc(s.setName||'')+' · '+esc(s.company)+' · '+esc(dateBits.join(' · '))+'</div>'
+   +'<div class="bench-meta"><span class="status-chip'+(s.status==='grading'?' grading':'')+'">'+statusLabel+'</span> · '+days+' day'+(days===1?'':'s')+(s.status==='returned'?' at the graders':' in grading')+' · Cost paid '+money0(s.cost)+' (fee '+money0(s.fee)+' + shipping '+money0(s.ship)+')</div>'
+   +'<div class="bench-meta">Expected at a '+esc(String(s.estGrade))+' ≈ <b style="color:var(--ink)">'+money(s.estValue)+'</b> (est.) · Raw was '+money(s.raw)+'</div>'
+   +(next?'<div class="bench-actions">'+next+'<button type="button" class="btn small danger" data-subremove="'+s.id+'">Remove</button></div>':'<div class="bench-actions"><button type="button" class="btn small danger" data-subremove="'+s.id+'">Remove</button></div>')
+   +'</div></div>';
+ }).join('');
+ html+='<div class="bench-list">'+rows+'</div>';
+ box.innerHTML=html;
+ box.querySelectorAll('[data-advance]').forEach(b=>b.onclick=()=>advanceSub(+b.dataset.advance));
+ box.querySelectorAll('[data-subremove]').forEach(b=>b.onclick=()=>{
+  const s=slabSubs.find(x=>x.id===+b.dataset.subremove);if(!s)return;
+  const snap=slabStateSnap();
+  slabSubs=slabSubs.filter(x=>x.id!==s.id);saveState();renderAll();
+  slabUndoToast('Removed the submission for '+cleanDisplayName(s.name||'this card')+'.',snap);
+ });
+}
+function advanceSub(id){
+ const s=slabSubs.find(x=>x.id===id);if(!s)return;
+ const today=dateInputStr();
+ if(s.status==='sent'){s.status='grading';s.dates.grading=today;saveState();renderAll();toast('In grading — the clock keeps counting from the day it was sent.')}
+ else if(s.status==='grading'){openReturnDialog(id)}
+}
+// ---------- Return: enter the grade it earned ----------
+let returningId=null;
+function openReturnDialog(id){
+ const s=slabSubs.find(x=>x.id===id);if(!s)return;
+ returningId=id;
+ document.getElementById('retName').textContent=cleanDisplayName(s.name||'')+(s.number?' #'+s.number:'')+' · '+s.company+' · expected a '+s.estGrade+' ≈ '+money(s.estValue)+' (est.)';
+ const rg=document.getElementById('retGrade');rg.innerHTML=gradeOptionsHTML(s.company,s.estGrade);
+ document.getElementById('retCert').value='';
+ const upd=()=>{
+  const g=parseFloat(rg.value)||10;
+  const now=estValueAtGrade(s.raw,g);
+  const line=document.getElementById('retLine');
+  if(line)line.textContent='Est. '+s.estGrade+' → got '+g+' · est. '+money(s.estValue)+' → now '+money(now)+' (est.)';
+ };
+ rg.onchange=upd;upd();
+ document.getElementById('returnDialog').showModal();
+}
+document.getElementById('retGoBtn').onclick=()=>{
+ const s=slabSubs.find(x=>x.id===returningId);if(!s)return;
+ const g=parseFloat(document.getElementById('retGrade').value)||10;
+ const cert=document.getElementById('retCert').value.trim();
+ const today=dateInputStr();
+ s.status='returned';s.dates.returned=today;
+ const nowVal=estValueAtGrade(s.raw,g);
+ const gradeStr=Number.isInteger(g)?String(g):g.toFixed(1);
+ const key=researchKey(s.name||'',s.company,gradeStr);
+ if(!research[key])research[key]={label:(s.name||'')+' · '+s.company+' '+gradeStr,price:0,date:new Date().toLocaleDateString(),notes:'',url:ebayUrl((s.name||'')+' '+s.company+' '+gradeStr)};
+ research[key].price=nowVal;research[key].date=new Date().toLocaleDateString();
+ slabs.push({id:itemSeq++,name:s.name||'',key:key,company:s.company,grade:gradeStr,cert:cert,c:1,t:0,productId:s.productId!=null?s.productId:null,subType:s.subType||'',img:s.img||'',raw:s.raw||0,estGrade:s.estGrade,estValue:s.estValue||0,value:nowVal});
+ slabSubs=slabSubs.filter(x=>x.id!==s.id);
+ returningId=null;
+ document.getElementById('returnDialog').close();
+ saveState();renderAll();
+ toast('On the trophy shelf: '+cleanDisplayName(s.name||'')+' — '+s.company+' '+gradeStr+'.');
+};
 // The protection hint grows into a LADDER: sleeve / toploader rung
 // first (the old hint), then — only for OWNED copies at or above
 // the Settings raw floor — the grading verdict with its math, the
@@ -2722,6 +3034,7 @@ function ladderHTML(p,owned){
    +'<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">Condition decides \u2014 check before you send:</p>'
    +'<div class="cond-chips"><span class="cond-chip">Centering</span><span class="cond-chip">Edges</span><span class="cond-chip">Surface</span><span class="cond-chip">Corners</span></div>'
    +(queued?'<button type="button" class="btn small danger" data-dunslab>Remove from Slabratory queue</button>':'<button type="button" class="btn small primary" data-dslab>Send to Slabratory</button>')
+   +'<button type="button" class="btn small" data-dopen-slab style="margin-left:6px">Open Slabratory</button>'
    +'</div>';
  }
  return h+'</div>';
@@ -2807,13 +3120,13 @@ let lastSavedAt=0;           // savedAt of the newest save this tab has seen or 
 let contentStamp=0;          // savedAt of the content currently in memory — its true version stamp
 let lastContentSig='';       // signature of that content, so an unchanged re-render keeps the stamp
 function contentSigOf(d){
- try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[],d.upcMap||{}])}catch(e){return ''}
+ try{return JSON.stringify([d.items||[],d.slabs||[],d.research||{},d.scans||[],d.settings||{},d.itemSeq||0,d.markedNeeds||{},d.visitedGroups||{},d.userCatalog||{},d.migPending||[],d.customCollections||[],d.customSeq||1,d.priceHist||{},d.slabQ||[],d.slabSubs||[],d.upcMap||{}])}catch(e){return ''}
 }
 function payloadHasContent(d){
- return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
+ return !!d&&typeof d==='object'&&((Array.isArray(d.items)&&d.items.length>0)||(Array.isArray(d.slabs)&&d.slabs.length>0)||(Array.isArray(d.slabSubs)&&d.slabSubs.length>0)||(Array.isArray(d.slabQ)&&d.slabQ.length>0)||(Array.isArray(d.scans)&&d.scans.length>0)||(d.research&&typeof d.research==='object'&&Object.keys(d.research).length>0)||(d.userCatalog&&typeof d.userCatalog==='object'&&(((d.userCatalog.games||[]).length>0)||((d.userCatalog.cats||[]).length>0)||((d.userCatalog.groups||[]).length>0))));
 }
 function currentPayload(scansArr){
- return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),upcMap:(typeof upcLocal!=='undefined'?upcLocal:{}),savedAt:Date.now()};
+ return {items:items,slabs:slabs,research:research,scans:scansArr||scans,settings:settings,itemSeq:itemSeq, snaps:(typeof valueSnaps!=='undefined'?valueSnaps:[]),markedNeeds:(typeof markedNeeds!=='undefined'?markedNeeds:{}),visitedGroups:visitedGroups,userCatalog:userCatalog,migPending:(typeof migPending!=='undefined'?migPending:[]),customCollections:(typeof customCollections!=='undefined'?customCollections:[]),customSeq:(typeof customSeq!=='undefined'?customSeq:1),priceHist:(typeof priceHist!=='undefined'?priceHist:{}),slabQ:(typeof slabCandidates!=='undefined'?slabCandidates:[]),slabSubs:(typeof slabSubs!=='undefined'?slabSubs:[]),pipMem:(typeof pipMem!=='undefined'?pipMem:null),upcMap:(typeof upcLocal!=='undefined'?upcLocal:{}),savedAt:Date.now()};
 }
 let lastWrittenSig='';       // signature of the last payload that actually landed in storage
 let lastWriteOk=false;       // that landing succeeded (a failed write must never be "skipped" later)
@@ -3264,8 +3577,9 @@ function applyLoadedData(d){
   // choice now (the section selects write settings on change) —
   // the old migration that silently reset it to the default on
   // every load is gone; only unknown values fall back.
-  if(['setname','high','low','name','added'].indexOf(settings.sealedSort)===-1)settings.sealedSort='setname';
-  if(['setnum','high','low','name'].indexOf(settings.slabSort)===-1)settings.slabSort='setnum';
+  if(['setname','value','high','low','name','added'].indexOf(settings.sealedSort)===-1)settings.sealedSort='setname';
+  if(settings.slabSort==='setnum')settings.slabSort='gradevalue'; // Push 1.15.0: the trophy shelf's default sort is grade, then value
+  if(['gradevalue','high','low','name'].indexOf(settings.slabSort)===-1)settings.slabSort='gradevalue';
   if(typeof settings.gradeRatio9==='number')settings.gradeRatio9=Math.round(settings.gradeRatio9*100)/100; // Push 1.9.3: heal float dust (1.2999999523162842 → 1.3)
   if(typeof settings.gradeRatio10==='number')settings.gradeRatio10=Math.round(settings.gradeRatio10*100)/100;
   if(['setorder','az','oldest'].indexOf(settings.addSetSort)===-1)settings.addSetSort='setorder'; // Push 1.8.1: Add-sheet set order
@@ -3277,6 +3591,7 @@ function applyLoadedData(d){
   if(Array.isArray(d.snaps)&&typeof valueSnaps!=='undefined')valueSnaps=d.snaps.filter(x=>x&&typeof x.at==='number');
   if(d.priceHist&&typeof d.priceHist==='object'&&!Array.isArray(d.priceHist)&&typeof priceHist!=='undefined'){priceHist={};Object.keys(d.priceHist).forEach(k=>{const a=d.priceHist[k];if(Array.isArray(a))priceHist[k]=a.filter(x=>x&&typeof x.p==='number'&&typeof x.d==='string').slice(-90)});try{prunePriceHist()}catch(e){}}
   if(Array.isArray(d.slabQ)&&typeof slabCandidates!=='undefined')slabCandidates=d.slabQ.filter(x=>x&&typeof x==='object'&&typeof x.key==='string'&&x.productId!=null&&x.key===printingKeyOf(x.productId,x.subType)); // Push 1.11.0: drop queue entries whose stored key disagrees with their own productId/subType — a stale entry must never make the close-up claim a card is queued when it isn't
+  if(Array.isArray(d.slabSubs)&&typeof slabSubs!=='undefined')slabSubs=d.slabSubs.filter(x=>x&&typeof x==='object'&&typeof x.name==='string'&&['sent','grading','returned'].indexOf(x.status)>-1).map(x=>({id:typeof x.id==='number'?x.id:itemSeq++,key:String(x.key||''),name:x.name,number:String(x.number||''),setName:String(x.setName||''),productId:x.productId!=null?x.productId:null,subType:String(x.subType||''),catId:x.catId!=null?x.catId:null,groupId:x.groupId!=null?x.groupId:null,img:String(x.img||''),raw:Math.max(0,+x.raw||0),company:String(x.company||'PSA'),fee:Math.max(0,+x.fee||0),ship:Math.max(0,+x.ship||0),cost:Math.max(0,+x.cost||0),sentDate:String(x.sentDate||''),status:x.status,dates:(x.dates&&typeof x.dates==='object')?{sent:String(x.dates.sent||''),grading:String(x.dates.grading||''),returned:String(x.dates.returned||'')}:{sent:String(x.sentDate||''),grading:'',returned:''},estGrade:x.estGrade!=null?x.estGrade:10,estValue:Math.max(0,+x.estValue||0),addedAt:+x.addedAt||Date.now()})); // Push 1.15.0: submissions survive reload + backup, sanitized to the known shape
   if(d.pipMem&&typeof d.pipMem==='object'&&typeof pipMem!=='undefined'){try{pipMem=Object.assign(pipMemDefault(),d.pipMem);pipMem.profile=Object.assign(pipMemDefault().profile,d.pipMem.profile||{});if(!Array.isArray(pipMem.episodic))pipMem.episodic=[];if(!Array.isArray(pipMem.sessionLog))pipMem.sessionLog=[];pipMem.sessionLog.forEach(function(s){if(s&&typeof s.presences==='string')s.presences=s.presences.replace(/\bPip\b/g,'PiP')})}catch(e){}}
   if(d.userCatalog&&typeof d.userCatalog==='object'&&!Array.isArray(d.userCatalog)){
    const uc=d.userCatalog;
@@ -5202,6 +5517,7 @@ function renderCardDetail(){
  body.querySelectorAll('[data-dmode]').forEach(b=>b.onclick=()=>{detailStepMode=b.dataset.dmode==='missing'?'missing':'all';renderCardDetail()});
  const dsb=body.querySelector('[data-dslab]');if(dsb)dsb.onclick=()=>{if(addToSlabQueue(p))toast('In the Slabratory queue');renderCardDetail()};
  const dub=body.querySelector('[data-dunslab]');if(dub)dub.onclick=()=>{if(removeFromSlabQueue(productKey(p))){toast('Removed from the Slabratory queue.');renderCardDetail()}};
+ const dos=body.querySelector('[data-dopen-slab]');if(dos)dos.onclick=()=>{const d=document.getElementById('cardDialog');if(d&&d.open)d.close();navigateTo('slabs')};
  const stage=body.querySelector('#detailStage');
  if(stage&&multi){
   // Set swipe: Pointer Events, like the binder page-turn, so a touch
@@ -5687,7 +6003,7 @@ function wireCollTabs(root){
 }
 document.querySelectorAll('#panel-sealed [data-collsec], #panel-slabs [data-collsec]').forEach(b=>b.addEventListener('click',()=>{const sec=b.dataset.collsec;if(sec==='sealed')showTab('sealed');else if(sec==='slabs')showTab('slabs');else showTab('tracker')}));
 function renderTrackerTree(body){
- let html=`${migBannerHTML()}${manualBannerHTML()}<div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip on">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabs</button></div><div class="section-head"><div><h2>Game</h2><p>Your games, categories, and sets — tap one to open it. Build the list with + Add; it saves in this browser only.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" data-addlink>+ Add</button><button class="btn" data-scanlink>📷 Scan a card</button></div></div>`;
+ let html=`${migBannerHTML()}${manualBannerHTML()}<div class="colltabs" role="tablist" aria-label="Collection sections"><button type="button" class="chip on">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button></div><div class="section-head"><div><h2>Game</h2><p>Your games, categories, and sets — tap one to open it. Build the list with + Add; it saves in this browser only.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" data-addlink>+ Add</button><button class="btn" data-scanlink>📷 Scan a card</button></div></div>`;
  if(!GAMES.length){
   // First-run empty state: nobody gets default games any more, so the
   // Collection explains itself and puts the + Add button front and centre.
@@ -6672,19 +6988,19 @@ document.getElementById('deleteItemBtn').onclick=()=>{
 function totals(){
  let v=0,o=0,t=0;
  items.forEach(p=>{const n=copiesOf(p);v+=n*p.price;o+=n;t+=p.t});
- slabs.forEach(s=>{v+=((research[s.key]||{}).price||0)*s.c;t+=s.t});
+ slabs.forEach(s=>{v+=slabValueOf(s).value*s.c;t+=s.t}); // Push 1.15.0: a slab counts at its set value, else its ratio estimate (est.)
  return{v,o,t};
 }
 function tabValues(){
  const t=totals();
- let trade=0;items.forEach(p=>trade+=p.t*p.price);slabs.forEach(s=>trade+=((research[s.key]||{}).price||0)*s.t);
+ let trade=0;items.forEach(p=>trade+=p.t*p.price);slabs.forEach(s=>trade+=slabValueOf(s).value*s.t);
  const singleItems=items.filter(i=>i.kind!=='sealed');
  const tracker=singleItems.reduce((s,p)=>s+copiesOf(p)*p.price,0);
  const trackerCount=singleItems.reduce((s,p)=>s+copiesOf(p),0);
  const sealedItems=items.filter(i=>i.kind==='sealed'&&!/code card/i.test(i.name||'')); // Push 1.9.3: hidden code cards excluded from Home totals too — the same rule as the shelf list and shelf total
  const sealed=sealedItems.reduce((s,p)=>s+p.c*p.price,0);
  const sealedCount=sealedItems.reduce((s,p)=>s+p.c,0);
- const slab=slabs.reduce((s,x)=>s+((research[x.key]||{}).price||0)*x.c,0);
+ const slab=slabs.reduce((s,x)=>s+slabValueOf(x).value*x.c,0); // Push 1.15.0: same value rule as the trophy shelf, so Home's Slab value line always agrees with it
  const slabCount=slabs.reduce((s,x)=>s+x.c,0);
  const scanVal=scans.reduce((s,x)=>s+(x.match?(x.match.price||0)*(x.fc+x.ft):0),0);
  const resKeys=Object.keys(research);
@@ -6710,6 +7026,19 @@ function updateStats(){
  if(v.slabCount)slabParts.push(`${v.slabCount} slab${v.slabCount===1?'':'s'} owned`);
  if(v.researchCount)slabParts.push(`${v.researchCount} slab price${v.researchCount===1?'':'s'} on file`);
  set('homeSlabsSub',slabParts.length?slabParts.join(' · '):"No slabs yet");
+ // Push 1.15.0: the Home Slab value line — shown only when the
+ // trophy shelf holds something; slabs never count toward set
+ // completion, but their value gets its own line here.
+ const hsl=document.getElementById('homeSlabLine');
+ if(hsl){
+  const has=v.slabCount>0;
+  hsl.hidden=!has;
+  if(has){
+   set('homeSlabVal',money(v.slab));
+   set('homeSlabSub',v.slabCount+' slab'+(v.slabCount===1?'':'s')+' on the trophy shelf · Slabratory');
+   hsl.onclick=()=>navigateTo('slabs');
+  }
+ }
 }
 
 // ---------- Trade ----------
@@ -6751,6 +7080,45 @@ function itemSetName(it){
  const ci=catInfo(it.catId);
  return ci?(ci.display||ci.name):'';
 }
+// ---------- Sealed stock shelf (Push 1.15.0) ----------
+// Shelf tiles carry the position story: art (catalog art when the
+// item is linked, a lettered placeholder otherwise), market each,
+// position (qty × market), what was paid when it's on file, and
+// the position gain/loss against paid. Groups carry subtotals and
+// the shelf total rides pinned at the top of the list. The ⋯ menu
+// carries the Push 2 readiness hooks: Rip one is real (it
+// decrements and offers the scanner); Mark for sale is an honest
+// disabled placeholder — nothing is faked.
+function sealedArtFor(it){
+ if(it.img)return it.img;
+ if(it.productId!=null){
+  const cp=(typeof sealedByPid!=='undefined')?sealedByPid[String(it.productId)]:null;
+  if(cp&&(cp.img||cp.imageUrl))return cp.img||cp.imageUrl;
+  const keys=Object.keys(productCache);
+  for(let i=0;i<keys.length;i++){const pc=productCache[keys[i]];if(!pc||!pc.products)continue;const p=pc.products.find(x=>String(x.productId)===String(it.productId));if(p&&p.imageUrl)return p.imageUrl}
+ }
+ return '';
+}
+function sealedTileHTML(it){
+ const pos=(it.price||0)*(it.c||0);
+ const hasPaid=it.paid!=null&&it.paid!==''&&!isNaN(+it.paid);
+ let gainHtml='';
+ if(hasPaid){
+  const gain=pos-(+it.paid)*(it.c||0);
+  gainHtml=' · <span class="'+(gain>=0?'gain':'loss')+'">'+(gain>=0?'+':'−')+money(Math.abs(gain))+' vs paid</span>';
+ }
+ const qtyHtml=['c','t'].map(k=>'<div class="qtybox"><label>'+(k==='c'?'Collected':'Extras')+'</label><div class="qtyctrl"><button data-q="'+it.id+':'+k+':-1" aria-label="minus">−</button><strong>'+it[k]+'</strong><button data-q="'+it.id+':'+k+':1" aria-label="plus">+</button></div></div>').join('');
+ return '<article class="shelf-tile">'+artOrPh(sealedArtFor(it),it.name,'shelf-art','shelf-art-ph')
+  +'<div class="shelf-main"><div class="shelf-name">'+esc(cleanDisplayName(it.name))+'</div>'
+  +'<div class="shelf-meta">Sealed · '+esc(SEALED_TYPE_LABEL[it.sub]||SEALED_TYPE_LABEL[sealedTypeOf(it.name)]||'Box')+' · '+money(it.price||0)+' each</div>'
+  +'<div class="shelf-meta">Position <b style="color:var(--ink)">'+money(pos)+'</b>'+(hasPaid?' · Paid '+money(+it.paid)+' each'+(it.store?' · '+esc(it.store):'')+(it.paidDate?' · '+esc(it.paidDate):'')+gainHtml:'')+'</div>'
+  +'<div class="qtyrow">'+qtyHtml+'</div>'
+  +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn small" data-edit-item="'+it.id+'">Edit</button><button class="btn small danger" data-del-item="'+it.id+'">Remove</button></div>'
+  +'</div>'
+  +'<span class="tile-menu-wrap"><button type="button" class="btn small" data-smenu="'+it.id+'" aria-haspopup="menu" aria-label="More actions for '+esc(cleanDisplayName(it.name))+'">⋯</button>'
+  +'<span class="tile-menu pop-menu" id="smenu-'+it.id+'" role="menu" hidden><button type="button" class="pop-item" data-rip="'+it.id+'">Rip one</button><button type="button" class="pop-item" disabled aria-disabled="true">Mark for sale — Coming in Push 2</button></span></span>'
+  +'</article>';
+}
 function renderSealed(){
  const sortEl=document.getElementById('sealedSort');if(!sortEl)return;
  // Push 1.9.3: the section sort IS settings.sealedSort (persisted)
@@ -6760,28 +7128,114 @@ function renderSealed(){
  let list=items.filter(i=>i.kind==='sealed'&&i.c>0&&!/code card/i.test(i.name||''));
  list=list.filter(p=>f==='all'||sealedTypeOf(p.name)===f||p.sub===f);
  list=list.filter(p=>qf==='all'||(qf==='collected'?p.c>0:p.t>0));
- list.sort((a,b)=>sort==='high'?b.price-a.price:sort==='low'?a.price-b.price:sort==='name'?a.name.localeCompare(b.name):sort==='setname'?(itemSetName(a).localeCompare(itemSetName(b),undefined,{numeric:true,sensitivity:'base'})||a.name.localeCompare(b.name)):b.id-a.id);
+ list.sort((a,b)=>sort==='value'?(b.price*b.c)-(a.price*a.c):sort==='high'?b.price-a.price:sort==='low'?a.price-b.price:sort==='name'?a.name.localeCompare(b.name):sort==='setname'?(itemSetName(a).localeCompare(itemSetName(b),undefined,{numeric:true,sensitivity:'base'})||a.name.localeCompare(b.name)):b.id-a.id);
  const body=document.getElementById('sealedBody');
- if(!list.length){body.innerHTML=`<div class="notice"><b>No sealed items yet</b><p>Tap “+ Add sealed” above to add a box, pack, bundle, or tin directly — no need to open the binder first. Sealed you mark inside a set shows up here too, grouped by game and set.</p></div>`}
- else if(sort==='high'||sort==='low'){
-  // Push 1.9.3: a VALUE sort is global — one flat list in price
-  // order across every game and set, not price order only inside
-  // alphabetical groups.
-  body.innerHTML=`<div class="list">${list.map(itemCard).join('')}</div>`;
+ // Push 1.9.3: the shelf total counts exactly what the shelf
+ // shows — hidden code cards are excluded here just as they are
+ // from the list (and from Home's totals).
+ const allShelf=items.filter(i=>i.kind==='sealed'&&!/code card/i.test(i.name||''));
+ const tot=allShelf.reduce((s,p)=>s+p.c*p.price,0);
+ const units=allShelf.reduce((s,p)=>s+(p.c||0),0);
+ const pinHtml='<div class="shelf-total-pin"><span>Shelf total</span><b>'+money(tot)+'</b><span style="color:var(--muted);font-size:12.5px">'+units+' unit'+(units===1?'':'s')+' on the shelf</span></div>';
+ if(!list.length){body.innerHTML=pinHtml+'<div class="notice"><b>No sealed items yet</b><p>Tap “+ Add sealed” above to browse the sealed catalog and add a box, pack, bundle, or tin in one tap — or add an unlisted product by hand. Sealed you mark inside a set shows up here too, grouped by game and set.</p></div>'}
+ else if(sort==='high'||sort==='low'||sort==='value'){
+  // A price / position-value sort is global — one flat list in
+  // value order across every game and set, not value order only
+  // inside alphabetical groups.
+  body.innerHTML=pinHtml+'<div class="list">'+list.map(sealedTileHTML).join('')+'</div>';
  }
  else{
   const groups=[];const byKey={};
   list.forEach(it=>{const ci=it.catId!=null?catInfo(it.catId):null;const gname=ci?(ci.display||ci.name):'Other';const sname=itemSetName(it)||'No set';const k=gname+'||'+sname;if(!byKey[k]){byKey[k]={g:gname,s:sname,rows:[]};groups.push(byKey[k])}byKey[k].rows.push(it)});
   groups.sort((a,b)=>a.g.localeCompare(b.g)||a.s.localeCompare(b.s));
-  body.innerHTML=groups.map(gr=>`<div class="special-head" style="margin-top:14px">${esc(gr.g)} — ${esc(gr.s)}</div><div class="list">${gr.rows.map(itemCard).join('')}</div>`).join('');
+  body.innerHTML=pinHtml+groups.map(gr=>{
+   const sub=gr.rows.reduce((s,p)=>s+p.c*p.price,0);
+   return '<div class="shelf-group-head"><span class="sg-name">'+esc(gr.g)+' — '+esc(gr.s)+'</span><span class="sg-sub">Subtotal '+money(sub)+'</span></div><div class="list">'+gr.rows.map(sealedTileHTML).join('')+'</div>';
+  }).join('');
  }
- const asb=document.getElementById('addSealedBtn');if(asb&&!asb._wired){asb._wired=true;asb.onclick=()=>{openItemDialog(null);const k=document.getElementById('itemKind');if(k)k.value='sealed'}}
+ const asb=document.getElementById('addSealedBtn');if(asb&&!asb._wired){asb._wired=true;asb.onclick=()=>openSealedBrowse()}
  wireItemControls(body);
- // Push 1.9.3: the shelf total counts exactly what the shelf
- // shows — hidden code cards are excluded here just as they are
- // from the list (and from Home's totals).
- const tot=items.filter(i=>i.kind==='sealed'&&!/code card/i.test(i.name||'')).reduce((s,p)=>s+p.c*p.price,0);document.getElementById('sealedTotal').textContent="Owned value: "+money(tot);
+ body.querySelectorAll('[data-smenu]').forEach(b=>b.onclick=e=>{
+  e.stopPropagation();
+  const m=document.getElementById('smenu-'+b.dataset.smenu);if(!m)return;
+  const opening=m.hidden;
+  body.querySelectorAll('.tile-menu').forEach(x=>{x.hidden=true});
+  m.hidden=!opening;
+ });
+ body.querySelectorAll('[data-rip]').forEach(b=>b.onclick=()=>{const m=document.getElementById('smenu-'+b.dataset.rip);if(m)m.hidden=true;openRipDialog(+b.dataset.rip)});
+ document.getElementById('sealedTotal').textContent="Owned value: "+money(tot);
 }
+// ---------- Rip one (Push 2 readiness hook, live decrement) ----------
+let ripItemId=null;
+function openRipDialog(id){
+ const it=items.find(i=>i.id===id);if(!it)return;
+ ripItemId=id;
+ const msg=document.getElementById('ripMsg');
+ if(msg)msg.textContent='Rip one '+cleanDisplayName(it.name)+'? The shelf drops to ×'+Math.max(0,(it.c||0)-1)+((it.c||0)<=1?' and the shelf entry goes away':'')+'. Open the scanner to file what you pull — or just rip it and file later.';
+ document.getElementById('ripDialog').showModal();
+}
+function doRip(openScanner){
+ const it=items.find(i=>i.id===ripItemId);ripItemId=null;
+ document.getElementById('ripDialog').close();
+ if(!it)return;
+ const snap=snapshotBeforeAction();
+ it.c=Math.max(0,(it.c||0)-1);capSealedTrade(it);
+ if(it.c<=0)items=items.filter(i=>i.id!==it.id);
+ saveState();renderAll();
+ showActionUndoToast('Ripped one '+cleanDisplayName(it.name)+' — shelf '+(it.c>0?'now ×'+it.c:'entry removed')+'.',snap);
+ if(openScanner){navigateTo('scan');setTimeout(()=>toast('Scanner’s open — file what you pull from the rip.'),350)}
+}
+document.getElementById('ripScanBtn').onclick=()=>doRip(true);
+document.getElementById('ripOnlyBtn').onclick=()=>doRip(false);
+document.getElementById('ripCancelBtn').onclick=()=>{ripItemId=null;document.getElementById('ripDialog').close()};
+document.addEventListener('click',e=>{if(!e.target.closest('.tile-menu-wrap'))document.querySelectorAll('.tile-menu').forEach(m=>{m.hidden=true})});
+// ---------- Sealed catalog browse (Push 1.15.0) ----------
+// "+ Add sealed" opens the shipped sealed catalog as a browse:
+// search + game chips + art tiles at market price. One tap adds
+// one unit to the shelf (bumping a duplicate) with an Undo toast.
+let sbGame='all',sbHits=[];
+function openSealedBrowse(){
+ sbGame='all';
+ const inp=document.getElementById('sbSearch');if(inp)inp.value='';
+ document.getElementById('sealedBrowseDialog').showModal();
+ loadSealedData().then(()=>renderSealedBrowse());
+ renderSealedBrowse();
+}
+function renderSealedBrowse(){
+ const grid=document.getElementById('sbGrid');if(!grid)return;
+ const chipsEl=document.getElementById('sbGames');
+ const all=sealedCatalogAll();
+ const games=[];const seenG=new Set();
+ all.forEach(p=>{const g=sealedGameOf(p);if(!seenG.has(g)){seenG.add(g);games.push(g)}});
+ games.sort();
+ if(chipsEl)chipsEl.innerHTML='<button type="button" class="chip'+(sbGame==='all'?' on':'')+'" data-sbgame="all">All games</button>'+games.map(g=>'<button type="button" class="chip'+(sbGame===g?' on':'')+'" data-sbgame="'+esc(g)+'">'+esc(g)+'</button>').join('');
+ if(chipsEl)chipsEl.querySelectorAll('[data-sbgame]').forEach(b=>b.onclick=()=>{sbGame=b.dataset.sbgame;renderSealedBrowse()});
+ const inp=document.getElementById('sbSearch');
+ const q=(inp?inp.value:'').trim();
+ let hits=sbGame==='all'?all.slice():all.filter(p=>sealedGameOf(p)===sbGame);
+ if(q)hits=sealedSearchCatalog(q).filter(p=>sbGame==='all'||sealedGameOf(p)===sbGame);
+ hits.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ sbHits=hits;
+ const count=document.getElementById('sbCount');
+ const shown=hits.slice(0,120);
+ if(count)count.textContent=all.length?(hits.length+(hits.length===1?' product':' products')+(hits.length>shown.length?' — showing the first '+shown.length+'; add a word or pick a game to narrow it down':'')):'Loading the sealed catalog…';
+ grid.innerHTML=shown.length?shown.map((p,i)=>{
+  const owned=sealedOwnedOf(p);
+  return '<button type="button" class="catalog-tile" data-sbadd="'+i+'" aria-label="Add '+esc(cleanDisplayName(p.name))+' to the shelf">'+(p.img?'<img src="'+esc(p.img)+'" alt="" loading="lazy">':'<span class="ct-ph" aria-hidden="true">'+esc((cleanDisplayName(p.name)||'?').split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase())+'</span>')+'<span class="ct-body"><span class="ct-name">'+esc(cleanDisplayName(p.name))+'</span><span class="ct-meta">'+esc([p.groupName,sealedGameOf(p)].filter(Boolean).join(' · '))+'</span><span class="ct-price">'+money(p.price)+'</span>'+(owned&&owned.c>0?'<span class="ct-meta">On your shelf: ×'+owned.c+'</span>':'')+'</span></button>';
+ }).join(''):'<div style="color:var(--muted);font-size:13px">'+(all.length?'No catalog match — try another word, or add it by hand instead.':'Loading the sealed catalog…')+'</div>';
+ grid.querySelectorAll('[data-sbadd]').forEach(b=>b.onclick=()=>sbAddOne(+b.dataset.sbadd));
+}
+function sbAddOne(i){
+ const p=sbHits[i];if(!p)return;
+ const snap=snapshotBeforeAction();
+ let it=sealedOwnedOf(p);
+ if(it){it.c+=1;if(p.price)it.price=p.price;if(it.productId==null&&p.pid!=null){it.productId=p.pid;it.catId=p.catId;it.groupId=p.groupId}}
+ else{it={id:itemSeq++,name:p.name,kind:'sealed',sub:p.sub||sealedTypeOf(p.name),price:p.price||0,c:1,t:0,catId:p.catId!=null?p.catId:null,productId:p.pid!=null?p.pid:null,groupId:p.groupId!=null?p.groupId:null};items.push(it)}
+ capSealedTrade(it);saveState();renderAll();renderSealedBrowse();
+ showActionUndoToast('Added '+cleanDisplayName(p.name)+' — shelf now ×'+it.c+'.',snap);
+}
+(function(){const si=document.getElementById('sbSearch');if(si)si.addEventListener('input',()=>renderSealedBrowse())})();
+document.getElementById('sbHandBtn').onclick=()=>{document.getElementById('sealedBrowseDialog').close();openItemDialog(null);const k=document.getElementById('itemKind');if(k)k.value='sealed'};
 // ---------- Slabs ----------
 // A slab's set + card number, read from the card number printed in
 // its name (slabs carry no separate set field — the name is what
@@ -6799,25 +7253,100 @@ function slabSetNum(s){
  if(slash>-1)return {set:'',num:parseInt(n.slice(0,slash),10)};
  return {set:'',num:null};
 }
+function trophyTileHTML(s){
+ const v=slabValueOf(s);
+ const verify=certVerifyUrl(s.company,s.cert);
+ const result=(s.estGrade!=null&&s.estValue!=null)?'<div class="trophy-result">Est. '+esc(String(s.estGrade))+' → got '+esc(String(s.grade))+' · est. '+money(s.estValue)+' → now '+money(v.value)+' (est.)</div>':'';
+ return '<article class="trophy-tile">'+artOrPh(s.img||slabArtFor(s),s.name,'trophy-art','trophy-art-ph')
+  +'<div class="trophy-body"><div class="trophy-grade">'+esc(String(s.grade))+' <small>'+esc(s.company||'')+'</small></div>'
+  +'<div class="trophy-name">'+esc(cleanDisplayName(s.name||''))+'</div>'
+  +'<div class="trophy-meta">'+(s.cert?'Cert '+esc(s.cert)+(verify?' · <a href="'+esc(verify)+'" target="_blank" rel="noopener">Verify ↗</a>':''):'No cert on file')+(s.c>1?' · ×'+s.c:'')+(s.t?' · '+s.t+' extra'+(s.t===1?'':'s'):'')+'</div>'
+  +'<div class="trophy-val">'+(v.value>0?money(v.value)+(v.est?' <small style="color:var(--muted);font-size:12px">(est.)</small>':''):'No value yet')+'</div>'
+  +result
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px"><button type="button" class="btn small" data-tedit="'+s.id+'">Edit</button><button type="button" class="btn small danger" data-tremove="'+s.id+'">Remove</button></div>'
+  +'</div></article>';
+}
 function renderSlabs(){
  renderSlabQueue();
+ renderSlabSubs();
  const sortEl2=document.getElementById('slabSort');if(sortEl2&&settings.slabSort&&sortEl2.value!==settings.slabSort)sortEl2.value=settings.slabSort; // Push 1.9.3: persisted sort is the source of truth
- const sort=document.getElementById('slabSort').value,f=document.getElementById('slabFilter').value,qf=document.getElementById('slabQty').value;
- let list=slabs.filter(s=>f==='all'||s.company.toUpperCase()===f.toUpperCase());
- list=list.filter(s=>qf==='all'||(qf==='collected'?s.c>0:s.t>0));
- // Default sort ("setnum", the Settings default): by set, then
- // card number, then name.
- list.sort((a,b)=>{const pa=(research[a.key]||{}).price||0,pb=(research[b.key]||{}).price||0;if(sort==='high')return pb-pa;if(sort==='low')return pa-pb;if(sort==='setnum'){const ka=slabSetNum(a),kb=slabSetNum(b);const sc=ka.set.localeCompare(kb.set,undefined,{numeric:true,sensitivity:'base'});if(sc)return sc;if(ka.num!=null&&kb.num!=null&&ka.num!==kb.num)return ka.num-kb.num;if(ka.num!=null&&kb.num==null)return -1;if(ka.num==null&&kb.num!=null)return 1}return a.name.localeCompare(b.name)});
- const el=document.getElementById('slabList');
- el.innerHTML=list.length?list.map(s=>slabRow(s)).join(''):`<div class="notice"><b>No slabs yet</b><p>Tap “Add a slab”, type the card name, company, grade, cert, and its price (check recent eBay sold listings). That price follows the slab everywhere.</p></div>`;
- wireItemControls(el);
- const tot=slabs.reduce((s,x)=>s+(((research[x.key]||{}).price)||0)*x.c,0);document.getElementById('slabTotal').textContent="Slab value: "+money(tot);
+ const sort=sortEl2?sortEl2.value:'gradevalue';
+ const list=slabs.slice();
+ // Trophy sort (Push 1.15.0): grade first (highest grade on top),
+ // then value — the shelf reads like a trophy case, best on top.
+ list.sort((a,b)=>{
+  const va=slabValueOf(a).value*Math.max(1,a.c||0),vb=slabValueOf(b).value*Math.max(1,b.c||0);
+  if(sort==='high')return vb-va;
+  if(sort==='low')return va-vb;
+  if(sort==='name')return String(a.name).localeCompare(String(b.name));
+  const ga=gradeNumOf(a.grade),gb=gradeNumOf(b.grade);
+  if(gb!==ga)return gb-ga;
+  if(vb!==va)return vb-va;
+  return String(a.name).localeCompare(String(b.name));
+ });
+ const el=document.getElementById('slabList');if(!el)return;
+ el.innerHTML=list.length?'<div class="trophy-grid">'+list.map(trophyTileHTML).join('')+'</div>':'<div class="notice"><b>No trophies yet</b><p>When a submission comes back graded it lands here — or tap “+ Add a slab” to put one on the shelf by hand: name, company, grade, cert, and its value.</p></div>';
+ el.querySelectorAll('[data-tedit]').forEach(b=>b.onclick=()=>openSlabDialog(+b.dataset.tedit));
+ el.querySelectorAll('[data-tremove]').forEach(b=>b.onclick=()=>{
+  const s=slabs.find(x=>x.id===+b.dataset.tremove);if(!s)return;
+  const snap=slabStateSnap();
+  slabs=slabs.filter(x=>x.id!==s.id);saveState();renderAll();
+  slabUndoToast('Removed '+cleanDisplayName(s.name||'the slab')+' from the trophy shelf.',snap);
+ });
+ const tot=slabs.reduce((sum,x)=>sum+slabValueOf(x).value*(x.c||0),0);
+ const totEl=document.getElementById('slabTotal');if(totEl)totEl.textContent='Slab value: '+money(tot);
 }
 // ---------- Slab dialog (add + edit + remove) ----------
+// Push 1.15.0: the dialog can link a slab to a card-index printing
+// (art + raw price ride along for the ratio estimates). The link is
+// optional — a free-text name with no link is a perfectly good slab.
 let editingSlabId=null;
+let slabLink=null; // {productId,subType,img,raw,name,number,setName}
+function slabSearchIndex(q){
+ const qt=String(q||'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+ if(!qt.length)return [];
+ const out=[];const seen=new Set();
+ const consider=(name,number,productId,subType,price,img,setName)=>{
+  if(productId==null||!name)return;
+  const k=printingKeyOf(productId,subType);if(seen.has(k))return;
+  const hay=(name+' '+(number||'')).toLowerCase();
+  if(!qt.every(t=>hay.indexOf(t)>-1))return;
+  seen.add(k);out.push({name:name,number:number||'',productId:productId,subType:subType||'',price:+price||0,img:img||'',setName:setName||''});
+ };
+ (typeof indexEntries!=='undefined'?indexEntries:[]).forEach(e=>{
+  if(!e||e.productId==null)return;
+  const subs=(e.subTypes&&e.subTypes.length)?e.subTypes:[''];
+  subs.forEach(st=>consider(e.name,e.number,e.productId,st,0,'',e.groupName||''));
+ });
+ Object.keys(productCache).forEach(k=>{
+  const pc=productCache[k];if(!pc||!pc.products)return;
+  pc.products.forEach(p=>{if(p.number)consider(p.name,p.number,p.productId,p.subType,p.marketPrice,p.imageUrl,pc.groupName)});
+ });
+ return out.slice(0,8);
+}
+function renderSlabPicks(){
+ const box=document.getElementById('slabPicks');if(!box)return;
+ const inp=document.getElementById('slabSearch');
+ const q=inp?inp.value.trim():'';
+ if(q.length<2){box.innerHTML='';return}
+ const hits=slabSearchIndex(q);
+ box.innerHTML=hits.length?hits.map((h,i)=>'<button type="button" class="sealed-pick" data-slabpick="'+i+'">'+(h.img?'<img src="'+esc(h.img)+'" alt="">':'')+'<span class="sp-main"><span class="sp-name">'+esc(cleanDisplayName(h.name))+(h.number?' #'+esc(h.number):'')+'</span><div class="sp-meta">'+esc(h.setName||'Card index')+(h.price?' · Raw '+money(h.price):'')+'</div></span></button>').join(''):'<div style="color:var(--muted);font-size:12.5px">No index match — the free-text name below still works.</div>';
+ box.querySelectorAll('[data-slabpick]').forEach(b=>b.onclick=()=>{
+  const h=hits[+b.dataset.slabpick];if(!h)return;
+  slabLink={productId:h.productId,subType:h.subType,img:h.img,raw:h.price,name:h.name,number:h.number,setName:h.setName};
+  document.getElementById('slabCard').value=cleanDisplayName(h.name);
+  const note=document.getElementById('slabLinkNote');
+  if(note){note.hidden=false;note.textContent='Linked: '+(h.setName||'card index')+(h.number?' · #'+h.number:'')+(h.price?' · raw '+money(h.price):' · raw price fills in when its set loads')+' — art and raw price ride along.'}
+  box.innerHTML='';
+ });
+}
 function openSlabDialog(id){
  editingSlabId=id;
  const s=id!=null?slabs.find(x=>x.id===id):null;
+ slabLink=(s&&(s.productId!=null))?{productId:s.productId,subType:s.subType||'',img:s.img||'',raw:s.raw||0,name:s.name,number:'',setName:''}:null;
+ const ssEl=document.getElementById('slabSearch');if(ssEl)ssEl.value='';
+ const spBox=document.getElementById('slabPicks');if(spBox)spBox.innerHTML='';
+ const lnEl=document.getElementById('slabLinkNote');if(lnEl){lnEl.hidden=!slabLink;if(slabLink)lnEl.textContent='Linked to the card index — art and raw price ride along.'}
  document.getElementById('slabDialogTitle').textContent=s?'Edit slab':'Add a slab';
  document.getElementById('slabCard').value=s?s.name:'';
  document.getElementById('slabCompany').value=s?s.company:'PSA';
@@ -6833,7 +7362,7 @@ function openSlabDialog(id){
   }
  }
  document.getElementById('slabCert').value=s?(s.cert||''):'';
- const spEl=document.getElementById('slabPrice');if(spEl)spEl.value=s?(((research[s.key]||{}).price)||0):0;
+ const spEl=document.getElementById('slabPrice');if(spEl)spEl.value=s?(slabValueOf(s).value||0):0;
  document.getElementById('slabCollected').value=s?s.c:1;
  document.getElementById('slabTrade').value=s?s.t:0;
  document.getElementById('saveSlabBtn').textContent=s?'Save changes':'Add slab';
@@ -6841,24 +7370,31 @@ function openSlabDialog(id){
  document.getElementById('slabDialog').showModal();
 }
 document.getElementById('addSlabBtn').onclick=()=>openSlabDialog(null);
+(function(){const si=document.getElementById('slabSearch');if(si){let t=null;si.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(renderSlabPicks,160)});si.addEventListener('focus',()=>{try{loadIndexShards()}catch(e){}})}})();
 document.getElementById('saveSlabBtn').onclick=()=>{
  const name=document.getElementById('slabCard').value.trim();if(!name){document.getElementById('slabCard').focus();return}
  const co=document.getElementById('slabCompany').value.trim()||"PSA";const gr=document.getElementById('slabGrade').value.trim()||"10";
  const key=researchKey(name,co,gr);
  if(!research[key])research[key]={label:`${name} · ${co} ${gr}`,price:0,date:new Date().toLocaleDateString(),notes:"",url:ebayUrl(`${name} ${co} ${gr}`)};
- const spv=document.getElementById('slabPrice');if(spv){const pv=Math.max(0,parseFloat(spv.value)||0);research[key].price=pv;research[key].date=new Date().toLocaleDateString()}
- const vals={name,key,company:co,grade:gr,cert:document.getElementById('slabCert').value.trim(),c:Math.max(0,+document.getElementById('slabCollected').value||0),t:Math.max(0,+document.getElementById('slabTrade').value||0)};
- if(editingSlabId!=null){const s=slabs.find(x=>x.id===editingSlabId);if(s)Object.assign(s,vals)}
+ const spv=document.getElementById('slabPrice');const pv=spv?Math.max(0,parseFloat(spv.value)||0):0;
+ research[key].price=pv;research[key].date=new Date().toLocaleDateString();
+ // Push 1.15.0: a value the user typed IS the slab's value (it
+ // lives in research like always); with no typed value the slab
+ // falls back to the ratio estimate from its linked raw price.
+ const vals={name,key,company:co,grade:gr,cert:document.getElementById('slabCert').value.trim(),c:Math.max(0,+document.getElementById('slabCollected').value||0),t:Math.max(0,+document.getElementById('slabTrade').value||0),value:pv,productId:slabLink?slabLink.productId:null,subType:slabLink?(slabLink.subType||''):undefined,img:slabLink?(slabLink.img||''):undefined,raw:slabLink?(+slabLink.raw||0):undefined};
+ if(!slabLink){delete vals.productId;delete vals.subType;delete vals.img;delete vals.raw}
+ if(editingSlabId!=null){const s=slabs.find(x=>x.id===editingSlabId);if(s){if(!slabLink&&s.productId!=null){vals.productId=s.productId;vals.subType=s.subType||'';vals.img=s.img||'';vals.raw=s.raw||0}Object.assign(s,vals)}}
  else slabs.push(Object.assign({id:itemSeq++},vals));
+ slabLink=null;
  document.getElementById('slabDialog').close();renderAll();
 };
 document.getElementById('deleteSlabBtn').onclick=()=>{
  if(editingSlabId==null)return;
  const s=slabs.find(x=>x.id===editingSlabId);
- confirmAction(`Remove the slab “${s?s.name:'this slab'}” from your collection? This can’t be undone.`,()=>{
-  slabs=slabs.filter(x=>x.id!==editingSlabId);
-  document.getElementById('slabDialog').close();renderAll();
- });
+ const snap=slabStateSnap(); // Push 1.15.0: trophy removals always carry an Undo
+ slabs=slabs.filter(x=>x.id!==editingSlabId);
+ document.getElementById('slabDialog').close();renderAll();
+ slabUndoToast('Removed '+(s?cleanDisplayName(s.name):'the slab')+' from the trophy shelf.',snap);
 };
 
 // ---------- Slab Research ----------
@@ -9257,6 +9793,11 @@ function mergeBackupData(d){
  (d.items||[]).forEach(bi=>{const k=keyOf(bi);const cur=have[k];if(!cur){items.push(bi);have[k]=bi}else{cur.c=Math.max(cur.c||0,bi.c||0);if(cur.kind==='sealed'){cur.t=Math.max(cur.t||0,Math.min(bi.t||0,cur.c))}else cur.t=Math.max(cur.t||0,bi.t||0);if(!(cur.price>0)&&bi.price>0)cur.price=bi.price}});
  const sHave={};slabs.forEach(sl=>{sHave[sl.key+'|'+(sl.cert||'')]=sl});
  (d.slabs||[]).forEach(bs=>{const k=bs.key+'|'+(bs.cert||'');const cur=sHave[k];if(!cur)slabs.push(bs);else{cur.c=Math.max(cur.c||0,bs.c||0);cur.t=Math.max(cur.t||0,bs.t||0)}});
+ // Push 1.15.0: Slabratory state merges too — bench entries union
+ // by printing key, submissions union by id (a submission already
+ // here keeps its local status).
+ if(Array.isArray(d.slabQ))d.slabQ.forEach(bq=>{if(bq&&typeof bq.key==='string'&&!slabCandidates.some(c=>c.key===bq.key))slabCandidates.push(bq)});
+ if(Array.isArray(d.slabSubs))d.slabSubs.forEach(bs=>{if(bs&&typeof bs.id==='number'&&!slabSubs.some(s=>s.id===bs.id))slabSubs.push(bs)});
  if(d.research)Object.keys(d.research).forEach(k=>{if(!research[k])research[k]=d.research[k]});
  if(d.userCatalog){const uc=d.userCatalog;(uc.games||[]).forEach(g=>{if(userCatalog.games.indexOf(g)===-1)userCatalog.games.push(g)});(uc.cats||[]).forEach(c=>{if(!userCatalog.cats.some(x=>String(x.id)===String(c.id)))userCatalog.cats.push(c)});(uc.groups||[]).forEach(g=>{if(!isGroupAdded(g.catId,g.groupId))userCatalog.groups.push(g)})}
  // Custom collections merge by id: games and sets union in, cards
@@ -9295,7 +9836,7 @@ document.getElementById('setGradeFloor').onchange=e=>{settings.gradeFloor=Math.m
 document.getElementById('sealedSort').onchange=e=>{settings.sealedSort=e.target.value;const ss=document.getElementById('setSealedSort');if(ss)ss.value=e.target.value;renderSealed();saveState()};
 document.getElementById('sealedFilter').onchange=()=>{renderSealed();saveState()};document.getElementById('sealedQty').onchange=()=>{renderSealed();saveState()};
 document.getElementById('slabSort').onchange=e=>{settings.slabSort=e.target.value;const ss=document.getElementById('setSlabSort');if(ss)ss.value=e.target.value;renderSlabs();saveState()};
-document.getElementById('slabFilter').onchange=()=>{renderSlabs();saveState()};document.getElementById('slabQty').onchange=()=>{renderSlabs();saveState()};
+(function(){const sf=document.getElementById('slabFilter');if(sf)sf.onchange=()=>{renderSlabs();saveState()};const sq=document.getElementById('slabQty');if(sq)sq.onchange=()=>{renderSlabs();saveState()}})(); // Push 1.15.0: the trophy shelf dropped the filter/holding selects — guard the legacy wiring
 (function(){const a=document.getElementById('resSort');if(a)a.onchange=()=>{renderResearch()};const b=document.getElementById('resFilter');if(b)b.onchange=()=>{renderResearch()}})();
 
 // ---------- Price pull status ----------
