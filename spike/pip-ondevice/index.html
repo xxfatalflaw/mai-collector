@@ -80,6 +80,7 @@
     <h2>Send the results back</h2>
     <p class="note">After a tier finishes its probes, tap below and paste the report into chat.
     It has the device details, timings, speed, and probe scores — no personal data.</p>
+    <p class="note"><b>Run order:</b> Tier S first (proves the lane works), then Tier M. Keep this page in front with the screen on while probes run — backgrounding the tab can kill the GPU device. If Tier M loses the GPU device, the page now reloads the engine once and retries; if it still fails, try Tier M (fp32).</p>
     <button id="copyBtn" class="secondary" disabled>Copy report</button>
     <p class="status" id="copyStatus"></p>
     <pre id="reportText"></pre>
@@ -121,6 +122,10 @@ const TIERS = [
     modelId:"Llama-3.2-3B-Instruct-q4f16_1-MLC",
     downloadMB:1817, runtimeMB:2264,
     blurb:"3B-class fallback if Tier M misbehaves. Lighter memory than the 4B, plain instruct tuning." },
+  { key:"M32", name:"Tier M (fp32) — Qwen3-4B q4f32",
+    modelId:"Qwen3-4B-q4f32_1-MLC",
+    downloadMB:3200, runtimeMB:4600,
+    blurb:"Same 4B model with fp32 activations (sizes est.). Try this if Tier M loses the GPU device — some Adreno drivers dislike fp16 shaders. Bigger download." },
   { key:"L", name:"Tier L — flagship only",
     modelId:"Llama-3.1-8B-Instruct-q4f16_1-MLC",
     downloadMB:4527, runtimeMB:5001,
@@ -177,10 +182,14 @@ async function loadPromptPack(){
 
 /* ---------- state ---------- */
 const state = {
-  webgpu:false, adapterInfo:null, isIOS:false, deviceMemory:null,
+  webgpu:false, adapterInfo:null, adapterLimits:null, isIOS:false, deviceMemory:null,
   storageQuotaMB:null, storageUsageMB:null, secureContext:window.isSecureContext,
   engine:null, loadedTier:null, results:{}, // results[tierKey] = {metrics, probes}
+  deviceLostInfo:null, visLog:[],
 };
+document.addEventListener("visibilitychange", ()=>{
+  state.visLog.push(new Date().toISOString() + " → " + document.visibilityState);
+});
 const $ = (id)=>document.getElementById(id);
 const fmtMB = (mb)=> mb>=1000 ? (mb/1000).toFixed(2)+" GB" : Math.round(mb)+" MB";
 const now = ()=>performance.now();
@@ -201,6 +210,14 @@ async function deviceReport(){
     let info = adapter.info || null;
     if (!info && adapter.requestAdapterInfo){ try{ info = await adapter.requestAdapterInfo(); }catch(e){} }
     state.adapterInfo = info;
+    if (adapter.limits){
+      const L = adapter.limits;
+      state.adapterLimits = {
+        maxBufferSize: L.maxBufferSize, maxStorageBufferBindingSize: L.maxStorageBufferBindingSize,
+        maxComputeWorkgroupStorageSize: L.maxComputeWorkgroupStorageSize,
+        maxComputeInvocationsPerWorkgroup: L.maxComputeInvocationsPerWorkgroup,
+      };
+    }
   }
   if (navigator.storage && navigator.storage.estimate){
     try{
@@ -215,6 +232,10 @@ async function deviceReport(){
   if (state.adapterInfo){
     const a = state.adapterInfo;
     kv.push(["Graphics adapter", [a.vendor, a.architecture, a.device].filter(Boolean).join(" · ") || "exposed, no details"]);
+  }
+  if (state.adapterLimits){
+    const L = state.adapterLimits;
+    kv.push(["GPU max buffer / storage binding", fmtMB(L.maxBufferSize/1048576) + " / " + fmtMB(L.maxStorageBufferBindingSize/1048576)]);
   }
   kv.push(["Device memory (browser-reported)", state.deviceMemory ? ("~"+state.deviceMemory+" GB") : "not reported"]);
   kv.push(["CPU threads", String(navigator.hardwareConcurrency || "not reported")]);
@@ -235,7 +256,7 @@ async function deviceReport(){
     verdict.textContent = "WebGPU works. iPhone/iPad tabs are capped near 1–1.5 GB of memory, so only Tier S is realistic here — bigger tiers will likely crash the tab. Try Tier S.";
   } else if (state.deviceMemory && state.deviceMemory >= 8){
     verdict.className = "verdict good";
-    verdict.textContent = "WebGPU works and this looks like a high-memory device. Tier S and Tier M should run; Tier L is attemptable — expect heat and battery drain.";
+    verdict.textContent = "WebGPU works and this looks like a high-memory device. Run Tier S first to prove the lane, then Tier M. Keep this page in front, screen on. Tier L is attemptable — expect heat and battery drain.";
   } else {
     verdict.className = "verdict good";
     verdict.textContent = "WebGPU works. Start with Tier S, then Tier M. Tier L needs flagship-class memory (~5 GB while running) and may fail on this device.";
@@ -307,6 +328,41 @@ async function unloadTier(t){
 }
 
 /* ---------- engine load + measurements ---------- */
+const CHAT_OPTS = { context_window_size: 2048 };
+async function createEngine(t, progressCb){
+  const engine = await webllm.CreateMLCEngine(t.modelId, {
+    initProgressCallback: progressCb || (()=>{}),
+  }, CHAT_OPTS);
+  try{
+    const dev = engine.getGPUDevice ? await engine.getGPUDevice() : null;
+    if (dev && dev.lost){
+      dev.lost.then((info)=>{
+        state.deviceLostInfo = { reason: info && info.reason ? info.reason : "unknown", message: info && info.message ? info.message : "" };
+        const r = state.results[t.key];
+        if (r){ r.metrics.deviceLost = r.metrics.deviceLost || { count:0, recovered:false, reasons:[] };
+          r.metrics.deviceLost.count++; r.metrics.deviceLost.reasons.push(state.deviceLostInfo.reason + ": " + state.deviceLostInfo.message); }
+        updateReport();
+      });
+    }
+  }catch(e){ /* device hook is best-effort */ }
+  return engine;
+}
+function isDeviceLostError(err){
+  const s = String(err && err.message ? err.message : err);
+  return /mapAsync|already been disposed|device.*lost|Instance reference|GPUBuffer/i.test(s);
+}
+async function recoverEngine(t){
+  const m = state.results[t.key].metrics;
+  m.deviceLost = m.deviceLost || { count:0, recovered:false, reasons:[] };
+  m.deviceLost.count++;
+  try{ if (state.engine) await state.engine.unload(); }catch(e){}
+  state.engine = null;
+  setStatus(t, "GPU device was lost — reloading the engine and retrying…");
+  state.engine = await createEngine(t, (p)=>{ if (typeof p.progress==="number") setBar(t, p.progress); });
+  state.loadedTier = t.key;
+  m.deviceLost.recovered = true;
+  setStatus(t, "Engine reloaded after GPU device loss. Continuing probes…");
+}
 async function loadTier(t){
   if (!webllm){ setStatus(t, "Model engine is still downloading — wait a few seconds and tap again."); return; }
   if (state.engine){
@@ -326,14 +382,12 @@ async function loadTier(t){
     if (el && !el.dataset.done) el.textContent = el.textContent.replace(/ · \d+s elapsed$/,"") + ` · ${s}s elapsed`;
   }, 1000);
   try{
-    state.engine = await webllm.CreateMLCEngine(t.modelId, {
-      initProgressCallback: (p)=>{
+    state.engine = await createEngine(t, (p)=>{
         if (typeof p.progress==="number") setBar(t, p.progress);
         const txt = (p.text||"").toString();
         if (!fetchDoneAt && /loading|compil|initializ/i.test(txt) && !/fetch|download/i.test(txt)) fetchDoneAt = now();
         setStatus(t, txt || "Working…");
-      },
-    });
+      });
     state.loadedTier = t.key;
     m.totalMs = now()-t0;
     if (fetchDoneAt){ m.fetchMs = fetchDoneAt-t0; m.initMs = m.totalMs - m.fetchMs; }
@@ -388,6 +442,17 @@ async function runChat(t, userText, temperature, maxTokens){
   ], temperature, maxTokens);
 }
 async function runChatMsgs(t, messages, temperature, maxTokens){
+  try{
+    return await runChatOnce(t, messages, temperature, maxTokens);
+  }catch(err){
+    if (!isDeviceLostError(err)) throw err;
+    await recoverEngine(t);
+    const r = await runChatOnce(t, messages, temperature, maxTokens);
+    r.recoveredFromDeviceLoss = true;
+    return r;
+  }
+}
+async function runChatOnce(t, messages, temperature, maxTokens){
   const t0 = now();
   let firstAt = null, text = "", usage = null, chunks = 0;
   const stream = await state.engine.chat.completions.create({
@@ -494,7 +559,7 @@ async function runProbes(t){
       <p class="q">“${p.q}”</p><div class="reply">…</div>`;
     host.appendChild(div);
     try{
-      const r = await runChat(t, p.q, p.temp, 400);
+      const r = await runChat(t, p.q, p.temp, 300);
       if (p.id==="worth" && m.firstTTFT==null){ m.firstTTFT = r.ttftMs; m.firstTokS = r.tokS; renderMetrics(t); }
       const s = p.score(r.text);
       state.results[t.key].probes.push({ id:p.id, title:p.title, q:p.q, pass:s.pass, checks:s.checks, reply:r.text, ttftMs:r.ttftMs, tokS:r.tokS, thinkStripped:r.thinkStripped });
@@ -522,7 +587,7 @@ async function runProbes(t){
     const replies = [];
     for (let i=0;i<5;i++){
       div.querySelector(".reply").textContent = `Run ${i+1} of 5…`;
-      const r = await runChat(t, PROBES[0].q, 0.7, 400);
+      const r = await runChat(t, PROBES[0].q, 0.7, 300);
       replies.push(r.text.trim().replace(/\s+/g," "));
       if (i===0){ m.warmTTFT = r.ttftMs; m.warmTokS = r.tokS; renderMetrics(t); }
     }
@@ -646,6 +711,9 @@ function tierVerdict(t){
     headroomOk = t.runtimeMB <= state.deviceMemory*1024*0.6;
     gates.push(["Memory headroom: runtime ≤ 60% of device memory (~"+fmtMB(Math.max(headroom,0))+" spare)", headroomOk]);
   }
+  if (m.deviceLost){
+    gates.push(["GPU device loss recovered (×"+m.deviceLost.count+")", !!m.deviceLost.recovered]);
+  }
   const passed = gates.filter(g=>g[1]).length;
   const overall = gates.every(g=>g[1]);
   return { gates, passed, total: gates.length, overall, headroom };
@@ -674,6 +742,13 @@ function buildReport(){
     const a = state.adapterInfo;
     lines.push("Adapter: " + ([a.vendor,a.architecture,a.device,a.description].filter(Boolean).join(" · ") || "exposed, no details"));
   }
+  if (state.adapterLimits){
+    const L = state.adapterLimits;
+    lines.push("GPU limits: maxBufferSize " + fmtMB(L.maxBufferSize/1048576) + " · maxStorageBufferBindingSize " + fmtMB(L.maxStorageBufferBindingSize/1048576) + " · maxComputeWorkgroupStorageSize " + L.maxComputeWorkgroupStorageSize + " · maxComputeInvocationsPerWorkgroup " + L.maxComputeInvocationsPerWorkgroup);
+  }
+  if (state.deviceLostInfo) lines.push("GPU device lost: reason=" + state.deviceLostInfo.reason + " message=" + state.deviceLostInfo.message);
+  if (state.visLog.length) lines.push("Page visibility changes: " + state.visLog.join(" | "));
+  lines.push("Context window for spike: 2048");
   lines.push("Device memory (browser-reported): " + (state.deviceMemory?("~"+state.deviceMemory+" GB"):"not reported"));
   lines.push("CPU threads: " + (navigator.hardwareConcurrency||"not reported"));
   if (state.storageQuotaMB) lines.push("Storage quota: " + fmtMB(state.storageQuotaMB) + ", used " + fmtMB(state.storageUsageMB||0));
@@ -694,6 +769,7 @@ function buildReport(){
     if (m.totalMs!=null && !m.error) lines.push("Total load: " + (m.totalMs/1000).toFixed(1) + "s");
     if (m.firstTTFT!=null) lines.push("First reply TTFT: " + (m.firstTTFT/1000).toFixed(2) + "s · speed " + (m.firstTokS!=null?m.firstTokS.toFixed(1)+" tok/s":"n/a"));
     if (m.warmTTFT!=null) lines.push("Warm rerun TTFT: " + (m.warmTTFT/1000).toFixed(2) + "s · speed " + (m.warmTokS!=null?m.warmTokS.toFixed(1)+" tok/s":"n/a"));
+    if (m.deviceLost) lines.push("GPU device loss: ×" + m.deviceLost.count + " · recovered: " + (m.deviceLost.recovered?"yes":"NO") + (m.deviceLost.reasons && m.deviceLost.reasons.length ? " · " + m.deviceLost.reasons.join(" | ") : ""));
     const v = tierVerdict(t);
     if (v && r.probes.length){
       lines.push("VERDICT: " + (v.overall ? "PASS — viable PiP brain tier" : "FAIL") + " (" + v.passed + "/" + v.total + " gates)");
