@@ -1,4 +1,4 @@
-/* mAI collector service worker — offline app shell.
+/* mAI collXion service worker — offline app shell.
    This file lives beside the app page (repo root, next to
    mai-collector.html) so its scope covers the page — a worker under
    assets/ could only control pages inside assets/ and Chrome would
@@ -15,7 +15,7 @@
    imported at the bottom of this file (guarded, so a failed import
    can never take the offline shell down with it) and background
    pings surface through onBackgroundMessage. */
-var CACHE = 'mai-collector-shell-v65';
+var CACHE = 'mai-collector-shell-v66';
 var SHELL = [
   './',
   './index.html',
@@ -389,7 +389,7 @@ try {
   fcmSwMessaging.onBackgroundMessage(function (payload) {
     var n = (payload && payload.notification) || {};
     var d = (payload && payload.data) || {};
-    var title = n.title || d.title || 'mAI collector';
+    var title = n.title || d.title || 'mAI collXion';
     var opts = {
       body: n.body || d.body || '',
       icon: d.icon || './assets/icon-192.png',
