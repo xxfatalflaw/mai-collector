@@ -1594,6 +1594,39 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 .game-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 #homeSlabLine{display:flex;align-items:center;gap:10px}
 #homeSlabLine[hidden]{display:none!important}
+/* ============ Push 1.16.0 (SW v49) — movers, shop-the-missing, share page ============
+   Same text-fit discipline as 1.15.0: every mover / shop text span
+   wraps (overflow-wrap:anywhere), every flex child can shrink
+   (min-width:0), prices and link chips never truncate, and nothing
+   is wider than its container at 360px or at wide widths. */
+.movers-list{display:grid;gap:6px}
+.mover-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.mover-row:hover{border-color:var(--accent)}
+.mover-main{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+.mover-name{font-weight:800;overflow-wrap:anywhere}
+.mover-num{color:var(--muted);font-weight:700}
+.mover-meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.mover-vals{flex:0 0 auto;text-align:right;display:grid;gap:1px}
+.mover-prices{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mover-pct{font-weight:800;font-size:13px;white-space:nowrap}
+.mover-pct.up{color:var(--up)}
+.mover-pct.down{color:var(--muted)}
+#huntShopBtn{margin:-4px 0 10px;max-width:100%;white-space:normal;text-align:left}
+#huntShopBtn[hidden]{display:none!important}
+.shop-total{font-size:15px;margin:0 0 10px;overflow-wrap:anywhere}
+.shop-toggle{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.shop-list{display:grid;gap:6px;max-height:52vh;overflow:auto;padding-right:2px}
+.shop-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:9px 11px;min-width:0}
+.shop-main{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+.shop-name{font-weight:700;overflow-wrap:anywhere}
+.shop-num{color:var(--muted)}
+.shop-sub{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.shop-price{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.shop-links{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap}
+.shop-links a{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--accent2);background:var(--card2);white-space:nowrap}
+.shop-note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+@media(max-width:380px){.shop-row{flex-wrap:wrap}.shop-links{flex-basis:100%}}
+#sharePreview img{max-width:100%;display:block}
 </style>
 </head>
 <body>
@@ -1615,6 +1648,8 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="home-total" style="margin-top:14px"><div><small>Total collection value</small><strong id="homeTotal">$0.00</strong><div class="home-delta" id="homeDelta"></div></div></div>
 <button type="button" class="hero-card homerow" id="homeSlabLine" style="margin-bottom:10px" hidden aria-label="Slab value — open the Slabratory"><span style="flex:1 1 auto;min-width:0;text-align:left"><b>Slab value</b><span style="display:block;color:var(--muted);font-size:12.5px" id="homeSlabSub"></span></span><span class="val" id="homeSlabVal"></span><span class="arrow" aria-hidden="true">›</span></button>
 <button type="button" class="hero-card" id="huntHero" style="margin-bottom:10px" hidden aria-label="Hunt next — open this card"></button>
+<button type="button" class="btn small" id="huntShopBtn" hidden>Shop missing</button>
+<div class="hero-card" id="homeMovers" style="margin-bottom:10px"></div>
 <button type="button" id="continueStrip" class="notice continue-card" style="margin-bottom:10px" hidden aria-label="Continue where you left off"></button>
 <div class="hero-card" id="homeYourSets" style="margin-bottom:10px"></div>
 <button type="button" class="search-entry" id="homeSearchEntry" aria-label="Open search — do I own it?"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Do I own it? Search every card…</span></button>
@@ -1742,7 +1777,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.15.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.16.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1780,6 +1815,8 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <dialog id="museSetupDialog"><div class="in"><h3 style="margin-top:0">Companion setup</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Muse helps you <b style="color:var(--ink)">outside</b> the app — price checks, drop watching, listing drafts. PiP lives <b style="color:var(--ink)">in</b> the app and runs the scanner, the filing and the counts. They work side by side; neither replaces the other.</p><ol style="margin:12px 0 0;padding-left:20px;font-size:13.5px;display:grid;gap:8px"><li>Join Muse free with the invite link on the card.</li><li>Within 48 hours of joining, enter the invite code in <b>Muse Settings → Redeem token</b>.</li><li>Start a chat with Muse and paste the starter prompt below — it teaches Muse how to work alongside this app and PiP.</li><li>When you ask Muse about your collection, share a collection export or a screenshot — Muse can’t see inside the app on its own.</li></ol><h4 style="margin:14px 0 6px">Starter prompt</h4><div id="musePromptText" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card2)">You are my TCG collecting partner alongside the mAI Collector app and its companion PiP. Rules: never invent prices, card facts, or set contents — verify live or say you’re unsure and give your top 3. You can’t see or edit my app collection; work from exports and screenshots I share, and give me exact taps for anything inside the app. Grading math: all-in cost = grading fee + shipping both ways; break-even = raw value + all-in; estimated grade values are labeled (est.); verdicts are Sell raw, Grading candidate, or Grade it. Protection: sleeve cards worth $2+ or foil/hit rarity; toploader extras worth $10+. Hunt help: cheapest missing chase first, completion math from owned/total. Market answers in plain words with source and date. Ask before assuming my budget. Be knowledgeable, helpful, and entertaining — no repeated catchphrases, honest when unsure.</div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" id="musePromptCopy">Copy starter prompt</button><button type="button" class="btn" onclick="document.getElementById('museSetupDialog').close()">Close</button></div></div></dialog>
 <dialog id="migDialog"><div class="in"><h3 style="margin-top:0">Review matched printings</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Older marks were matched to exact printings using the price you had saved. Check each one — if a copy landed on the wrong printing, move it. Nothing here blocks the binder; close this and come back any time.</p><div class="mig-list" id="migBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="migAllOk">All look right</button><button class="btn" id="migClose">Close</button></div></div></dialog>
 <dialog id="matchDialog"><div class="in"><h3 style="margin-top:0" id="matchTitle">Match to catalog</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="matchNote"></p><div class="mig-list" id="matchBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="matchClose">Cancel</button></div></div></dialog>
+<dialog id="shopDialog"><div class="in"><h3 style="margin-top:0" id="shopTitle">Shop missing</h3><div id="shopBody"></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" onclick="document.getElementById('shopDialog').close()">Done</button></div></div></dialog>
+<dialog id="shareDialog"><div class="in"><h3 style="margin-top:0">Share page image</h3><div id="sharePreview"><p style="color:var(--muted);margin:0">Building your page image…</p></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="shareStatus" role="status"></p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" id="shareGoBtn">Share / Download PNG</button><button type="button" class="btn" onclick="document.getElementById('shareDialog').close()">Close</button></div></div></dialog>
 <dialog id="printDialog"><div class="in"><h3 style="margin-top:0">Print placeholders</h3><p style="color:var(--muted);font-size:13.5px;margin:0" id="printSetName">Binder placeholders at true card size (2.5″ × 3.5″), 9 per sheet, with cut guides.</p><p style="font-size:13.5px;margin:8px 0 0"><b>Print at Actual size / 100%</b> in your printer or PDF settings — “Fit to page” shrinks the placeholders below true card size and they won’t match your binder pockets.</p><div class="print-opts"><fieldset><legend>Cards</legend><label><input type="radio" name="printScope" value="missing" checked> Missing only</label><label><input type="radio" name="printScope" value="whole"> Whole set</label><label><input type="radio" name="printScope" value="hits"> Hits only</label></fieldset><fieldset><legend>Paper</legend><label><input type="radio" name="printPaper" value="letter" checked> Letter</label><label><input type="radio" name="printPaper" value="a4"> A4</label></fieldset><fieldset><legend>Order</legend><label><input type="radio" name="printOrder" value="stack" checked> Stack-cut</label><label><input type="radio" name="printOrder" value="simple"> Simple</label></fieldset></div><p class="print-info" id="printSheetInfo" role="status"></p><p class="print-cut" id="printCutHint"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="printGoBtn">Download PDF</button><button type="button" class="btn" id="printCancelBtn">Cancel</button></div></div></dialog>
 <dialog id="moveSetDialog"><div class="in"><h3 style="margin-top:0">Move to my set</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="moveSetNote">Pick one of your own sets — the card becomes part of that set, with its marks, extras, and price kept. Or create a new game + set below.</p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Your sets</label><select id="moveSetSel"></select></div><div class="field"><label>…or new game name</label><input type="text" id="moveSetGame" placeholder="e.g. My Little Pony"></div><div class="field"><label>…and its first set name</label><input type="text" id="moveSetName" placeholder="e.g. Enterplay"></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="moveSetGo">Move it</button><button class="btn" id="moveSetCancel">Cancel</button></div></div></dialog>
 <dialog id="customCardDialog"><div class="in"><h3 style="margin-top:0" id="customCardTitle">Add a card</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="ccName" placeholder="Card name"></div><div class="two"><div class="field"><label>Collector number</label><input type="text" id="ccNumber" placeholder="e.g. 12 or P-03"></div><div class="field"><label>Rarity (optional)</label><input type="text" id="ccRarity" placeholder="e.g. Rare"></div></div><div class="field"><label>Price ($) — yours to set</label><input type="number" id="ccPrice" min="0" step="0.01" value="0"></div></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="ccSave">Save card</button><button class="btn danger" id="ccDelete" style="display:none">Remove card</button><button class="btn" id="ccCancel">Cancel</button></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px"><h4 style="margin:0 0 6px">Bulk add — paste a checklist</h4><p style="color:var(--muted);font-size:13px;margin:0 0 8px">One card per line: <b style="color:var(--ink)">Name | Number | Price</b> — the number and price are optional.</p><textarea id="ccBulk" rows="6" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="Twilight Sparkle | 1 | 2.50&#10;Pinkie Pie | 2 | 1.25&#10;Rainbow Dash | 3"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="ccBulkAdd">Add these cards</button></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0" id="ccBulkNote"></p></div></div></dialog>
@@ -2711,6 +2748,283 @@ function trendHTML(p){
  if(!chips.length){const m=histMove(arr,7);if(m)chips.push(moveChip(m,'Over '+m.spanDays+'d'))}
  return '<div class="trend-row">'+sparklineSVG(arr)+'<span class="trend-chips">'+chips.join('')+'</span></div>';
 }
+// ================= Push 1.16.0 — backlog trio: movers, shop-the-missing, share page =================
+// Every number below comes from the app's own data only: movers
+// read the per-printing price history (priceHist) recorded by real
+// price landings, the shop sheet reads the loaded set list's market
+// prices, and the share image draws the binder view on screen.
+// Nothing is estimated, seeded, or fetched for these surfaces.
+// ==== PURE CORE (no DOM — the build harness extracts this block) ====
+function mvMove(arr,days,nowTs){
+ if(!arr||arr.length<2)return null;
+ const last=arr[arr.length-1];if(!(last.p>0))return null;
+ const target=(nowTs||Date.now())-days*24*3600*1000;
+ let base=null;
+ for(let i=0;i<arr.length;i++){const t=Date.parse(arr[i].d);if(isNaN(t))continue;if(t<=target)base=arr[i];else break}
+ const approx=!base;
+ if(!base)base=arr[0];
+ if(base===last||!(base.p>0))return null;
+ const spanDays=Math.max(1,Math.round((Date.parse(last.d)-Date.parse(base.d))/86400000));
+ return {then:base.p,now:last.p,delta:last.p-base.p,pct:(last.p-base.p)/base.p*100,spanDays:spanDays,approx:approx};
+}
+// owned: [{key,name,number,copies,catId,groupId,productId,subType}]
+// — one entry per OWNED printing. Rows sort by $ impact (the move
+// times the copies held), biggest first, gainers and losers mixed.
+// anyHist is true only when some owned printing carries 2+ real
+// history points; with fewer, the caller shows the honest
+// "history builds daily" state instead of inventing movement.
+function moversBuild(histMap,owned,nowTs){
+ const rows=[];let anyHist=false;
+ (owned||[]).forEach(o=>{
+  const arr=histMap?histMap[o.key]:null;
+  if(!arr||arr.length<2)return;
+  anyHist=true;
+  const m=mvMove(arr,7,nowTs);
+  if(m&&m.delta!==0)rows.push({name:o.name||'',number:o.number||'',copies:o.copies||0,catId:o.catId,groupId:o.groupId,productId:o.productId,subType:o.subType||'',then:m.then,now:m.now,delta:m.delta,pct:m.pct,impact:m.delta*(o.copies||0),spanDays:m.spanDays,approx:m.approx});
+ });
+ rows.sort((a,b)=>Math.abs(b.impact)-Math.abs(a.impact));
+ return {rows:rows,anyHist:anyHist};
+}
+// Shop sheet ordering: 'cheap' = cheapest first (the finish-it
+// path), 'chase' = chase-priced first. Total is the plain sum of
+// the listed market prices — the cost to finish the set.
+function shopSortEntries(entries,mode){
+ const list=(entries||[]).slice();
+ if(mode==='chase')list.sort((a,b)=>((b.price||0)-(a.price||0))||String(a.name||'').localeCompare(String(b.name||'')));
+ else list.sort((a,b)=>((a.price||0)-(b.price||0))||String(a.name||'').localeCompare(String(b.name||'')));
+ let total=0;list.forEach(e=>{total+=+e.price||0});
+ return {list:list,total:total};
+}
+// TCGplayer link-out: the app's existing per-card pattern (the
+// product page, as in the close-up) when a productId exists, else
+// a plain site search. No affiliate or tracking parameters, ever.
+function tcgplayerURL(e){
+ if(e&&e.productId!=null&&String(e.productId)!=='')return 'https://www.tcgplayer.com/product/'+encodeURIComponent(String(e.productId));
+ const q=[e&&e.name,e&&e.number].filter(x=>x!=null&&String(x).trim()!=='').join(' ');
+ return 'https://www.tcgplayer.com/search/all/product?q='+encodeURIComponent(q);
+}
+// eBay link-out: a SOLD-listings search built from name + number +
+// set — plain search parameters only (LH_Sold / LH_Complete are
+// eBay's own sold/completed filters, not tracking).
+function ebaySoldURL(name,number,setName){
+ const q=[name,number,setName].filter(x=>x!=null&&String(x).trim()!=='').join(' ');
+ return 'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'&LH_Sold=1&LH_Complete=1';
+}
+// Share-image geometry: pockets are true card proportions
+// (252×352 = 63:88, the same ratio the on-screen pockets use).
+// pagesAcross is 1 for a single page, 2 for a book spread.
+function shareGeom(cols,pagesAcross){
+ const pw=252,ph=352,gap=14,pad=22,head=64,foot=46;
+ const pageW=cols*pw+(cols-1)*gap;
+ const w=pad*2+pagesAcross*pageW+(pagesAcross-1)*(gap*2);
+ const h=head+(3*ph+2*gap)+foot;
+ return {pw:pw,ph:ph,gap:gap,pad:pad,head:head,foot:foot,pageW:pageW,w:w,h:h,pockets:cols*3*pagesAcross};
+}
+// ==== END PURE CORE ====
+// ---------- Value movers (Home card) ----------
+function ownedMoverInputs(){
+ const out=[];
+ items.forEach(i=>{
+  if(i.productId==null)return;
+  const c=copiesOf(i);if(!(c>0))return;
+  out.push({key:printingKeyOf(i.productId,i.subType),name:i.name||'',number:i.number||'',copies:c,catId:i.catId,groupId:i.groupId,productId:i.productId,subType:i.subType||''});
+ });
+ return out;
+}
+function moversList(){return moversBuild(priceHist,ownedMoverInputs(),Date.now())}
+function renderMovers(){
+ const box=document.getElementById('homeMovers');if(!box)return;
+ const res=moversList();
+ let h='<h3 style="margin:0 0 8px;font-size:16px">Movers (7 days)</h3>';
+ if(!res.rows.length){
+  h+='<p style="color:var(--muted);margin:0;font-size:13.5px">'+(res.anyHist?'No movement yet — prices on your owned cards are holding steady this week.':'History builds daily — movers appear after a few days of prices.')+'</p>';
+ }else{
+  h+='<div class="movers-list">'+res.rows.slice(0,6).map((r,i)=>{
+   const up=r.delta>=0;
+   return '<button type="button" class="mover-row" data-mover="'+i+'"><span class="mover-main"><span class="mover-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span class="mover-num">'+esc(r.number)+'</span>':'')+'</span><span class="mover-meta">You own '+r.copies+(r.approx?' · over '+r.spanDays+'d of history':'')+'</span></span><span class="mover-vals"><span class="mover-prices">'+money(r.then)+' → '+money(r.now)+'</span><span class="mover-pct '+(up?'up':'down')+'">'+(up?'▲ +':'▼ −')+Math.abs(r.pct).toFixed(1)+'%</span></span></button>';
+  }).join('')+'</div>';
+ }
+ box.innerHTML=h;
+ box.querySelectorAll('[data-mover]').forEach(b=>b.onclick=()=>{const r=res.rows[+b.dataset.mover];if(r&&r.catId!=null&&r.groupId!=null)openSearchCard(r.catId,r.groupId,r.productId,r.subType,'')});
+}
+// PiP's movers line for a card answer: only when THIS card moved
+// 20% or more across the 7-day window of its real history.
+function pipMoverNote(c){
+ try{
+  const arr=priceHistFor(c);if(!arr||arr.length<2)return '';
+  const m=mvMove(arr,7,Date.now());
+  if(!m||Math.abs(m.pct)<20)return '';
+  return ' Movers: '+(m.pct>=0?'up ':'down ')+Math.round(Math.abs(m.pct))+'% '+(m.approx?('over '+m.spanDays+' days of history'):'this week')+'.';
+ }catch(e){return ''}
+}
+// ---------- Shop the missing ----------
+let shopCtx=null,shopMode='cheap';
+function shopEntriesFor(catId,groupId,setName){
+ const pc=productCache[String(catId)+':'+String(groupId)];
+ if(!pc||pc.status!=='ready'||!Array.isArray(pc.products))return null;
+ const seen=new Set();const out=[];
+ pc.products.forEach(p=>{
+  if(!isNumberedPrinting(p))return;
+  const k=productKey(p);if(seen.has(k))return;seen.add(k);
+  if(!isMissingPrinting(p))return;
+  out.push({name:cleanDisplayName(p.name),rawName:p.name||'',number:p.number||'',subType:p.subType||'',productId:p.productId!=null?p.productId:null,price:+p.marketPrice||0,setName:setName||''});
+ });
+ return out;
+}
+function openShopMissing(catId,groupId,setName){
+ shopCtx={catId:catId,groupId:groupId,setName:setName||''};
+ renderShopMissing();
+ const d=document.getElementById('shopDialog');if(d&&!d.open)d.showModal();
+}
+function renderShopMissing(){
+ if(!shopCtx)return;
+ const title=document.getElementById('shopTitle');if(title)title.textContent='Shop missing — '+(shopCtx.setName||'this set');
+ const body=document.getElementById('shopBody');if(!body)return;
+ const entries=shopEntriesFor(shopCtx.catId,shopCtx.groupId,shopCtx.setName);
+ if(entries==null){body.innerHTML='<p style="color:var(--muted);margin:0">This set’s card list hasn’t loaded yet — open the set once so its prices load, then try Shop missing again.</p>';return}
+ if(!entries.length){body.innerHTML='<p style="color:var(--muted);margin:0">Nothing missing — this set is complete. Nice binder.</p>';return}
+ const srt=shopSortEntries(entries,shopMode);
+ const tog='<div class="shop-toggle" role="group" aria-label="Sort missing cards"><button type="button" class="chip'+(shopMode==='cheap'?' on':'')+'" data-shopmode="cheap" aria-pressed="'+(shopMode==='cheap')+'">Cheapest first</button><button type="button" class="chip'+(shopMode==='chase'?' on':'')+'" data-shopmode="chase" aria-pressed="'+(shopMode==='chase')+'">Chase-priced first</button></div>';
+ body.innerHTML='<p class="shop-total"><b>'+money(srt.total)+'</b> to finish · '+srt.list.length+' missing</p>'+tog+'<div class="shop-list">'+srt.list.map(e=>'<div class="shop-row"><span class="shop-main"><span class="shop-name">'+esc(e.name)+(e.number?' <span class="shop-num">'+esc(e.number)+'</span>':'')+'</span>'+(e.subType?'<span class="shop-sub">'+esc(shortPrinting(e.subType))+'</span>':'')+'</span><span class="shop-price">'+money(e.price)+'</span><span class="shop-links"><a href="'+esc(tcgplayerURL({productId:e.productId,name:e.rawName,number:e.number}))+'" target="_blank" rel="noopener">TCGplayer ↗</a><a href="'+esc(ebaySoldURL(e.rawName,e.number,e.setName))+'" target="_blank" rel="noopener">eBay ↗</a></span></div>').join('')+'</div><p class="shop-note">Prices move — check before buying.</p>';
+ body.querySelectorAll('[data-shopmode]').forEach(b=>b.onclick=()=>{shopMode=b.dataset.shopmode;renderShopMissing()});
+}
+// ---------- Shareable binder page ----------
+let binderViewCtx=null; // parked by renderTracker: the exact list + set on screen
+let shareCanvasEl=null;
+function sharePagesFor(){
+ const ctx=binderViewCtx;if(!ctx||!ctx.singles)return null;
+ const cols=settings.grid===4?4:3;const per=cols*3;
+ const singles=ctx.singles;const pages=Math.max(1,Math.ceil(singles.length/per));
+ const slicePage=idx=>{const s=singles.slice(idx*per,idx*per+per);while(s.length<per)s.push(null);return s};
+ const prog=setProgress(ctx.catId,ctx.groupId);
+ if(isBookMode()){
+  const s=spreadOfPage(binderPage);
+  const lp=s===0?null:2*s-1, rp=s===0?0:2*s;
+  const out=[{cover:lp===null,endCover:false,slots:lp===null?null:slicePage(lp)},{cover:false,endCover:rp>=pages,slots:rp<pages?slicePage(rp):null}];
+  const label=s===0?('Page 1 of '+pages):(rp<pages?('Pages '+(lp+1)+'–'+(rp+1)+' of '+pages):('Page '+(lp+1)+' of '+pages));
+  return {pages:out,cols:cols,label:label,setName:ctx.setName||'Set',prog:prog};
+ }
+ return {pages:[{cover:false,endCover:false,slots:slicePage(binderPage)}],cols:cols,label:'Page '+(binderPage+1)+' of '+pages,setName:ctx.setName||'Set',prog:prog};
+}
+function shareRoundRect(cx,x,y,w,h,r){
+ cx.beginPath();
+ if(cx.roundRect){cx.roundRect(x,y,w,h,r);return}
+ cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();
+}
+function shareFitFont(cx,text,maxW,weight,size,family){
+ let s=size;
+ cx.font=weight+' '+s+'px '+family;
+ while(s>13&&cx.measureText(text).width>maxW){s-=2;cx.font=weight+' '+s+'px '+family}
+ let t=text;
+ while(t.length>4&&cx.measureText(t).width>maxW)t=t.slice(0,-2);
+ if(t!==text)t=t.trim()+'…';
+ return t;
+}
+function shareDrawCoverImg(cx,img,x,y,w,h){
+ const sc=Math.max(w/img.width,h/img.height);
+ const dw=img.width*sc,dh=img.height*sc;
+ cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();
+ cx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+ cx.restore();
+}
+function shareLoadImg(url){
+ return new Promise(res=>{
+  if(!url){res(null);return}
+  const img=new Image();img.crossOrigin='anonymous';
+  const to=setTimeout(()=>res(null),6000);
+  img.onload=()=>{clearTimeout(to);res(img)};
+  img.onerror=()=>{clearTimeout(to);res(null)};
+  try{img.src=url}catch(e){clearTimeout(to);res(null)}
+ });
+}
+async function buildShareCanvas(){
+ const info=sharePagesFor();if(!info)return null;
+ buildSiblingArt(binderViewCtx.singles);
+ const across=info.pages.length;
+ const g=shareGeom(info.cols,across);
+ const cv=document.createElement('canvas');cv.width=g.w;cv.height=g.h;
+ const cx=cv.getContext('2d');
+ const cs=getComputedStyle(document.documentElement);
+ const v=n=>cs.getPropertyValue(n).trim();
+ const colBg=v('--bg')||'#0d0817',colCard=v('--card')||'#1b1233',colCard2=v('--card2')||'#241842',colInk=v('--ink')||'#f5f2ff',colMuted=v('--muted')||'#b8aede',colUp=v('--up')||'#4ade80',colDanger=v('--danger')||'#f87171',colLine=v('--line')||'#34265f';
+ cx.fillStyle=colBg;cx.fillRect(0,0,g.w,g.h);
+ cx.textBaseline='middle';
+ const title=shareFitFont(cx,info.setName,g.w-2*g.pad-190,'800',30,'Outfit, sans-serif');
+ cx.fillStyle=colInk;cx.fillText(title,g.pad,34);
+ cx.font='700 19px Outfit, sans-serif';cx.fillStyle=colMuted;
+ const wm='mAI collector';cx.fillText(wm,g.w-g.pad-cx.measureText(wm).width,36);
+ const wanted=[];
+ info.pages.forEach(pg=>{if(pg.slots)pg.slots.forEach(p=>{if(p)wanted.push(p)})});
+ const imgs={};
+ await Promise.all(wanted.map(async p=>{
+  const src=p.imageUrl||siblingArtMap[String(p.productId)]||numberSiblingArt(p,'');
+  imgs[productKey(p)]=src?await shareLoadImg(src):null;
+ }));
+ info.pages.forEach((pg,pi)=>{
+  const ox=g.pad+pi*(g.pageW+g.gap*2);
+  const gridH=3*g.ph+2*g.gap;
+  if(pg.cover||pg.endCover||!pg.slots){
+   cx.fillStyle=colCard;shareRoundRect(cx,ox,g.head,g.pageW,gridH,14);cx.fill();
+   cx.strokeStyle=colLine;cx.lineWidth=2;shareRoundRect(cx,ox,g.head,g.pageW,gridH,14);cx.stroke();
+   const t=shareFitFont(cx,info.setName,g.pageW-40,'800',26,'Outfit, sans-serif');
+   cx.fillStyle=colInk;cx.fillText(t,ox+20,g.head+42);
+   cx.font='600 18px "IBM Plex Sans", sans-serif';cx.fillStyle=colMuted;
+   cx.fillText(pg.endCover?'End of the binder':'Binder cover',ox+20,g.head+76);
+   return;
+  }
+  pg.slots.forEach((p,i)=>{
+   const r=Math.floor(i/info.cols),c=i%info.cols;
+   const x=ox+c*(g.pw+g.gap),y=g.head+r*(g.ph+g.gap);
+   cx.fillStyle=colCard2;shareRoundRect(cx,x,y,g.pw,g.ph,10);cx.fill();
+   if(!p){cx.strokeStyle=colLine;cx.lineWidth=2;shareRoundRect(cx,x,y,g.pw,g.ph,10);cx.stroke();return}
+   const owned=!isMissingPrinting(p);
+   const img=imgs[productKey(p)];
+   if(img){if(!owned)cx.globalAlpha=0.55;shareDrawCoverImg(cx,img,x+5,y+5,g.pw-10,g.ph-10);cx.globalAlpha=1}
+   else{cx.fillStyle=colMuted;cx.font='800 44px Outfit, sans-serif';cx.textAlign='center';cx.fillText(String(p.number||'—'),x+g.pw/2,y+g.ph/2);cx.textAlign='left'}
+   cx.strokeStyle=owned?colUp:colDanger;cx.lineWidth=4;shareRoundRect(cx,x,y,g.pw,g.ph,10);cx.stroke();
+   if(!owned){
+    cx.font='800 17px "IBM Plex Sans", sans-serif';
+    const tw=cx.measureText('Missing').width+18;
+    cx.fillStyle=colCard;shareRoundRect(cx,x+10,y+10,tw,28,8);cx.fill();
+    cx.fillStyle=colInk;cx.fillText('Missing',x+19,y+25);
+   }
+  });
+ });
+ cx.font='600 19px "IBM Plex Sans", sans-serif';cx.fillStyle=colMuted;
+ const foot=info.label+(info.prog&&info.prog.total!=null?(' · '+info.prog.owned+' owned of '+info.prog.total):'');
+ cx.fillText(shareFitFont(cx,foot,g.w-2*g.pad,'600',19,'"IBM Plex Sans", sans-serif'),g.pad,g.h-g.foot+24);
+ return cv;
+}
+async function openSharePage(){
+ const d=document.getElementById('shareDialog');
+ const prev=document.getElementById('sharePreview');const st=document.getElementById('shareStatus');
+ if(prev)prev.innerHTML='<p style="color:var(--muted);margin:0">Building your page image…</p>';
+ if(st)st.textContent='';
+ if(d&&!d.open)d.showModal();
+ shareCanvasEl=null;
+ let cv=null;
+ try{cv=await buildShareCanvas()}catch(e){cv=null}
+ if(!cv){if(st)st.textContent='Couldn’t build the image — open a binder page first, then try again.';if(prev)prev.innerHTML='';return}
+ shareCanvasEl=cv;
+ if(prev){prev.innerHTML='';const img=document.createElement('img');img.alt='Your binder page, ready to share';img.style.cssText='width:100%;height:auto;border-radius:10px;border:1px solid var(--line)';cv.toBlob(b=>{if(b)img.src=URL.createObjectURL(b)},'image/png');prev.appendChild(img)}
+ if(st)st.textContent='Page image ready — share it, or save the PNG.';
+}
+function shareOrDownload(){
+ const cv=shareCanvasEl;const st=document.getElementById('shareStatus');
+ const say=t=>{if(st)st.textContent=t};
+ if(!cv){say('The image isn’t ready yet — close this and try Share page image again.');return}
+ cv.toBlob(async b=>{
+  if(!b){say('Couldn’t make the PNG — try again.');return}
+  const file=new File([b],'binder-page.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'Binder page'});say('Shared.');return}
+   catch(e){if(e&&e.name==='AbortError'){say('Share cancelled — the PNG is still here to download.');return}}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='binder-page.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}},4000);
+  say('PNG downloaded.');
+ },'image/png');
+}
+(function(){const b=document.getElementById('shareGoBtn');if(b)b.onclick=()=>shareOrDownload()})();
 // ---------- Grading ladder math (Push 1.8.0) ----------
 // David's design: allIn = fee + shipping; break-even $ = raw +
 // allIn; est9 / est10 come from the Settings ratios; the break-even
@@ -6484,7 +6798,7 @@ function renderTracker(){
    // its Sort / Show / Rarity / Dim-missing controls inline inside
    // the menu; the menu's own Add all / Remove all carry the same
    // IDs (and confirms) the Row B buttons used to.
-   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button><button type="button" class="pop-item" id="printProxyBtn" role="menuitem">Print placeholders</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option><option value="hits" ${cardFilter==='hits'?'selected':''}>Hits</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
+   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" id="shopMissingBtn" role="menuitem">Shop missing</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button><button type="button" class="pop-item" id="printProxyBtn" role="menuitem">Print placeholders</button><button type="button" class="pop-item" id="sharePageBtn" role="menuitem">Share page image</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option><option value="hits" ${cardFilter==='hits'?'selected':''}>Hits</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -6514,6 +6828,7 @@ function renderTracker(){
     allSingles.forEach(p=>{const o=findOwned(p);if(o&&copiesOf(o)>0)fc.owned++;else fc.missing++;if(isHitCard(p))fc.hits++});
     filtersRow=`<div class="binder-filters" role="group" aria-label="Filter binder cards">${[['all','All'],['owned','Owned'],['missing','Missing'],['hits','Hits']].map(([v,l])=>`<button type="button" class="chip bfilter${cardFilter===v?' on':''}" data-bfilter="${v}" aria-pressed="${cardFilter===v}">${l}<span class="bf-n">${fc[v]}</span></button>`).join('')}</div>`;}
    binderSetProgress={owned:prog.owned,total:prog.total!=null?prog.total:allSingles.length}; // Push 1.4.4: full-set completion — the bottom bar's missing buttons disable when the set is complete (Push 1.5.0: from setProgress, the one counting rule)
+   binderViewCtx={singles:shown.slice(),catId:nav.cat.id,groupId:nav.group.groupId,setName:nav.group.name||''}; // Push 1.16.0: the share-page image renders exactly this view (same list, same order, same page)
    inner=`
    ${shown.length?binderHTML(shown):emptyNotice}`;
    // Sealed / legacy render AFTER the one-screen fit box (below), never
@@ -6615,6 +6930,8 @@ function renderTracker(){
   const ab=document.getElementById('addItemBtn');if(ab)ab.onclick=()=>{if(isCustomSet)openCustomCardDialog(null);else openItemDialog(null)};
   const slb=document.getElementById('setListBtn');if(slb)slb.onclick=()=>downloadSetList();
   const ppb=body.querySelector('#printProxyBtn');if(ppb)ppb.onclick=()=>openPrintDialog();
+  const smb=body.querySelector('#shopMissingBtn');if(smb)smb.onclick=()=>openShopMissing(nav.cat.id,nav.group.groupId,nav.group.name||'');
+  const spb=body.querySelector('#sharePageBtn');if(spb)spb.onclick=()=>openSharePage();
  }
  wireMigBanner(body);wireManualBanner(body);
  body.querySelectorAll('[data-scanlink]').forEach(b=>b.onclick=()=>showTab('scan'));
@@ -10884,7 +11201,8 @@ function renderHunt(){
  const sets=trackedSetList();
  sets.forEach(s=>ensureHomeSetLoad(s.catId,s.groupId,s.name));
  const pick=huntPick();
- if(!pick){hero.hidden=true;hero.innerHTML='';return}
+ const shopBtn=document.getElementById('huntShopBtn');
+ if(!pick){hero.hidden=true;hero.innerHTML='';if(shopBtn)shopBtn.hidden=true;return}
  const p=pick.card;
  let art=p.imageUrl||'';
  if(!art&&p.number){const pc=productCache[String(pick.set.catId)+':'+String(pick.set.groupId)];if(pc&&pc.products){const sib=pc.products.find(x=>x.number===p.number&&x.imageUrl);if(sib)art=sib.imageUrl}}
@@ -10892,6 +11210,9 @@ function renderHunt(){
  hero.hidden=false;
  hero.innerHTML=`<span class="hunt-art">${art?`<img src="${esc(art)}" alt="${esc(cleanDisplayName(p.name))}" onerror="this.style.display='none'">`:''}<span class="hunt-tag">Hunt next</span></span><span class="hunt-body"><span class="hunt-name">${esc(cleanDisplayName(p.name))}</span><span class="hunt-sub">${esc(pick.set.name||'Set')}${p.number?' · '+esc(p.number):''}${p.subType?' · '+esc(shortPrinting(p.subType)):''} · ${pr.owned}/${pr.total} collected</span>${pick.why?`<span class="hunt-why">${esc(pick.why)} — this set is ${pr.pct}% complete with ${pr.missing} to go.</span>`:''}<span class="hunt-foot"><span class="hunt-price">${priceLabel(p.marketPrice)}</span><span class="hunt-cta">Open in the binder ›</span></span></span>`;
  hero.onclick=()=>openSearchCard(pick.set.catId,pick.set.groupId,p.productId,p.subType,pick.set.name||'');
+ // Push 1.16.0: Shop missing rides the Hunt hero — one tap from
+ // the hunt pick to the whole set's missing list with prices.
+ if(shopBtn){shopBtn.hidden=false;shopBtn.textContent='Shop missing — '+(pick.set.name||'this set');shopBtn.onclick=()=>openShopMissing(pick.set.catId,pick.set.groupId,pick.set.name||'')}
 }
 // Push 1.6.0 — "Your sets" as art tiles: cover = the set's top
 // chase card art, progress ring, x/y · %, owned $, missing $.
@@ -10917,6 +11238,7 @@ function renderHomeExtras(){
  renderFirstRun();
  renderYourSets();
  renderHunt();
+ try{renderMovers()}catch(e){}
  const cs=document.getElementById('continueStrip');
  if(cs){
   const parts=[];
@@ -11868,7 +12190,11 @@ function pipRespond(raw){
    let best=null,bestPrice=0;items.forEach(i=>{if(i.productId!=null&&copiesOf(i)>0){const p=livePrice(i);if(p>0&&p>bestPrice){best=i;bestPrice=p}}});
    if(best){const v=gradeVerdict(bestPrice),g=gradeSettings();call=' Biggest single: '+cleanDisplayName(best.name)+' at '+money(bestPrice)+' — '+((bestPrice>=g.floor)?('grading call: '+v.verdict.toLowerCase()+' · break-even ≥'+money0(v.be)+' · break-even grade '+(v.beGrade||'—')+' (est.).'):'sleeve it and keep it raw — under your $'+g.floor+' grading floor.')}
   }catch(e){}
-  return {text:'Your collection: '+money(t.v)+' across '+t.o+' items. Singles '+money(tv.tracker)+' ('+tv.trackerCount+') · sealed '+money(tv.sealed)+' · slabs '+money(tv.slab)+'.'+(top?' Biggest set: '+top.name+' at '+money(top.value)+'.':'')+call};
+  // Push 1.16.0: a Movers row rides the worth answer when an
+  // owned card swung 20%+ across its 7-day history window.
+  let mvTxt='';
+  try{const mr=moversList().rows.find(r=>Math.abs(r.pct)>=20);if(mr)mvTxt=' Movers: '+cleanDisplayName(mr.name)+' is '+(mr.pct>=0?'up ':'down ')+Math.round(Math.abs(mr.pct))+'% '+(mr.approx?('over '+mr.spanDays+' days of history'):'this week')+' — now '+money(mr.now)+'.'}catch(e){}
+  return {text:'Your collection: '+money(t.v)+' across '+t.o+' items. Singles '+money(tv.tracker)+' ('+tv.trackerCount+') · sealed '+money(tv.sealed)+' · slabs '+money(tv.slab)+'.'+(top?' Biggest set: '+top.name+' at '+money(top.value)+'.':'')+call+mvTxt};
  }
  if(setRef&&( /how close|progress|complete|missing|need|left|finish/.test(q))){
   const pr=setProgress(setRef.catId,setRef.groupId);
@@ -11897,7 +12223,7 @@ function pipRespond(raw){
    const g=gradeSettings();
    return {text:'Grading call on '+cleanDisplayName(c.name)+': '+v.verdict+' — raw '+money0(c.price)+' · all-in '+money0(v.allIn)+' (your fee + shipping) · break-even ≥'+money0(v.be)+' · '+(v.beGrade?('break-even grade '+v.beGrade+' (est.)'):'no grade breaks even (est.)')+'. A 9 ≈ '+money(v.est9)+' · a 10 ≈ '+money(v.est10)+' (est., from your Settings ratios — not sold comps).'+(c.price<g.floor?' It’s under your $'+g.floor+' grading floor, so the ladder wouldn’t normally send it.':''),card:c};
   }
-  return {text:cleanDisplayName(c.name)+(c.number?' #'+c.number:'')+(c.setName?' ('+c.setName+')':'')+' — '+money(c.price)+' at market. '+(copies>0?('You have it: '+(owned.c>0?'in your collection':'extras only')+(owned.t>0?' · '+owned.t+' extra'+(owned.t===1?'':'s'):'')+'.'):'You don’t own this printing yet — it’s a gap in the binder.')+pipPatternNote(c)+pipGradeCallText(c.price),card:c};
+  return {text:cleanDisplayName(c.name)+(c.number?' #'+c.number:'')+(c.setName?' ('+c.setName+')':'')+' — '+money(c.price)+' at market. '+(copies>0?('You have it: '+(owned.c>0?'in your collection':'extras only')+(owned.t>0?' · '+owned.t+' extra'+(owned.t===1?'':'s'):'')+'.'):'You don’t own this printing yet — it’s a gap in the binder.')+pipPatternNote(c)+pipGradeCallText(c.price)+pipMoverNote(c),card:c};
  }
  if(/grade|grading/.test(q))return {text:'Which card? Name it with its number — “should I grade Mega Rayquaza ex 141” — and I’ll run the ladder: raw price, your all-in cost, break-even, and the grade that has to land.'};
  if(/chase|hunt|next|buy/.test(q)){
