@@ -1844,6 +1844,31 @@ body.binder-fit.dock-on .wrap{padding-bottom:0}
 body.binder-fit.dock-on:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - var(--dock-h) - 32px)}
 body.full-binder.dock-on .setfit{bottom:calc(var(--dock-h) + 28px)}
 .modal-actions{position:sticky;bottom:-20px;z-index:2;background:var(--card);border-top:1px solid var(--line);margin-left:-20px;margin-right:-20px;margin-bottom:-20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}
+/* ============ Push 2.3.6 (SW v62) — scroll-container clearance audit ============
+   2.3.5 gave .wrap the job-bar clearance, but Show-day's home
+   still lost its last card ("Show log") under the bar: Show-day
+   renders into #showDayBody, so the clearance now lands on that
+   scroll area itself, with the exact .wrap formulas (job bar
+   measured height + 30px; the Undo dock's height stacks the
+   same way while it is live). The last Show-day card therefore
+   rests fully above the bar both scrolled to the bottom and at
+   rest when the content fits. The same audit swept every other
+   custom scroll container — the PiP threads (PiP panel + the
+   camera dock's compact thread), Trade's shop list, the
+   migration and first-run lists, the sealed scanner's pick
+   lists, and the two catalog grids inside dialogs: each gains
+   bottom padding + scroll padding inside its own scroll area,
+   so its last card/line rests clear of the container's bottom
+   edge instead of sitting flush under it (their outer boxes
+   ride in .wrap or in top-layer dialogs, which the page-level
+   rules already clear). Modal bodies keep the 2.3.5 sticky
+   action row; scroll padding keeps a focused field's scroll
+   position clear of the sheet's bottom edge too. */
+body.jb-on #showDayBody{padding-bottom:calc(var(--jb-h) + 30px)}
+body.dock-on #showDayBody{padding-bottom:calc(60px + var(--dock-h) + 30px)}
+body.jb-on.dock-on #showDayBody{padding-bottom:calc(var(--jb-h) + var(--dock-h) + 38px)}
+.pip-thread,.shop-list,.mig-list,.fr-setlist,.sealed-picks.sealed-scroll,#addBody,#sbGrid{padding-bottom:14px;scroll-padding-bottom:14px}
+dialog .in{scroll-padding-bottom:24px}
 </style>
 </head>
 <body>
@@ -2024,7 +2049,7 @@ body.full-binder.dock-on .setfit{bottom:calc(var(--dock-h) + 28px)}
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.5 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.6 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
