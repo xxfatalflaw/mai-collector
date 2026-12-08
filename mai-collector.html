@@ -1742,7 +1742,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.15.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.15.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1761,7 +1761,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 
 <dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to Collection</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set to add it; tap an added set to open it. The ⋯ on any row holds Remove, and on a category Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty Collection.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div class="add-sort" role="group" aria-label="Set order"><span class="add-sort-label">Sort sets</span><button type="button" data-addsort="setorder" class="on" aria-pressed="true">Set order</button><button type="button" data-addsort="az" aria-pressed="false">A–Z</button><button type="button" data-addsort="oldest" aria-pressed="false">Oldest first</button></div><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:10px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
 
-<dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
+<dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><p style="color:var(--muted);font-size:12.5px;margin:0" id="itemPriceNote" hidden>Market price comes from the catalog and Refresh prices — it isn’t edited here. What you paid goes in Paid below; it never changes the market price.</p><div id="itemPaidWrap" hidden><div class="two"><div class="field"><label>Paid $ (each, optional)</label><input type="number" id="itemPaid" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Paid date (optional)</label><input type="date" id="itemPaidDate"></div></div><div class="field" style="margin-top:10px"><label>Store (optional)</label><input type="text" id="itemPaidStore" placeholder="Where you bought it"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Paid is per item. The shelf tile shows it with the position gain or loss against market.</p></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the WTS/WTB tab, coming in the next push.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
 
 <dialog id="slabDialog"><div class="in"><h3 style="margin-top:0" id="slabDialogTitle">Add a slab</h3><div style="display:grid;gap:10px"><div class="field"><label>Find it in the card index (optional — links the art and raw price)</label><input type="text" id="slabSearch" placeholder="Search card name…" autocomplete="off"><div id="slabPicks" style="display:grid;gap:6px;margin-top:6px"></div><p style="color:var(--muted);font-size:12px;margin:4px 0 0" id="slabLinkNote" hidden></p></div><div class="field"><label>Card name</label><input type="text" id="slabCard" placeholder="Type the card name"></div><div class="two"><div class="field"><label>Company</label><input type="text" id="slabCompany" value="PSA" list="slabCompanies"><datalist id="slabCompanies"><option value="PSA"></option><option value="CGC"></option><option value="BGS"></option><option value="SGC"></option><option value="TAG"></option><option value="Other"></option></datalist></div><div class="field"><label>Grade</label><input type="text" id="slabGrade" value="10"></div></div><div class="field"><label>Cert # (optional)</label><input type="text" id="slabCert" placeholder="e.g. 81234567"></div><div class="field"><label>Value ($) — yours to set; blank uses the grading-ratio estimate (est.)</label><input type="number" id="slabPrice" min="0" step="0.01" placeholder="0.00"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="slabCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="slabTrade" value="0" min="0"></div></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveSlabBtn">Save slab</button><button class="btn danger" id="deleteSlabBtn" style="display:none">Remove slab</button><button class="btn" onclick="document.getElementById('slabDialog').close()">Cancel</button></div></div></dialog>
 
@@ -4082,7 +4082,7 @@ function slabRow(s){
 function wireItemControls(root){
  root.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const[id,k,d]=b.dataset.q.split(':');setItemQty(+id,k,+d)});
  root.querySelectorAll('[data-ctoggle]').forEach(b=>b.onclick=()=>toggleItemCollected(+b.dataset.ctoggle));
- root.querySelectorAll('[data-del-item]').forEach(b=>b.onclick=()=>{const it=items.find(i=>i.id===+b.dataset.delItem);confirmAction(`Remove “${it?it.name:'this item'}” from your collection? This can’t be undone.`,()=>{items=items.filter(i=>i.id!==+b.dataset.delItem);renderAll()})});
+ root.querySelectorAll('[data-del-item]').forEach(b=>b.onclick=()=>{const it=items.find(i=>i.id===+b.dataset.delItem);if(it&&it.kind==='sealed'){const snap=snapshotBeforeAction();items=items.filter(i=>i.id!==it.id);saveState();renderAll();showActionUndoToast('Removed “'+cleanDisplayName(it.name)+'” from the shelf.',snap);return}confirmAction(`Remove “${it?it.name:'this item'}” from your collection? This can’t be undone.`,()=>{items=items.filter(i=>i.id!==+b.dataset.delItem);renderAll()})});
  root.querySelectorAll('[data-edit-item]').forEach(b=>b.onclick=()=>openItemDialog(+b.dataset.editItem));
  root.querySelectorAll('[data-del-slab]').forEach(b=>b.onclick=()=>{const s=slabs.find(x=>x.id===+b.dataset.delSlab);confirmAction(`Remove the slab “${s?s.name:'this slab'}” from your collection? This can’t be undone.`,()=>{slabs=slabs.filter(x=>x.id!==+b.dataset.delSlab);renderAll()})});
  root.querySelectorAll('[data-edit-slab]').forEach(b=>b.onclick=()=>openSlabDialog(+b.dataset.editSlab));
@@ -6905,6 +6905,17 @@ function openItemDialog(id){
  document.getElementById('itemPrice').value=it?it.price:0;
  document.getElementById('itemCollected').value=it?it.c:1;
  document.getElementById('itemTrade').value=it?it.t:0;
+ // Push 1.15.1: sealed items carry what was paid (per unit) —
+ // Paid $ / date / store, all optional. A catalog-linked item's
+ // Price is its market price from the catalog / Refresh, so the
+ // field locks; Paid is separate and never overwrites it.
+ const paidEl=document.getElementById('itemPaid');if(paidEl)paidEl.value=(it&&it.paid!=null&&it.paid!=='')?it.paid:'';
+ const pdEl=document.getElementById('itemPaidDate');if(pdEl)pdEl.value=it?(it.paidDate||''):'';
+ const psEl=document.getElementById('itemPaidStore');if(psEl)psEl.value=it?(it.store||''):'';
+ const catLinked=!!(it&&it.productId!=null);
+ const priceEl=document.getElementById('itemPrice');if(priceEl)priceEl.disabled=catLinked;
+ const pnEl=document.getElementById('itemPriceNote');if(pnEl)pnEl.hidden=!catLinked;
+ syncItemPaidWrap();
  document.getElementById('saveItemBtn').textContent=it?'Save changes':'Add item';
  document.getElementById('deleteItemBtn').style.display=it?'':'none';
  pendingHandAdd=null;
@@ -6913,6 +6924,8 @@ function openItemDialog(id){
  const tsb=document.getElementById('toMySetBtn');if(tsb)tsb.style.display='none';
  document.getElementById('itemDialog').showModal();
 }
+function syncItemPaidWrap(){const w=document.getElementById('itemPaidWrap');if(!w)return;const k=document.getElementById('itemKind');w.hidden=!(k&&k.value==='sealed')}
+document.getElementById('itemKind').addEventListener('change',syncItemPaidWrap);
 let pendingHandAdd=null; // vals held while the no-catalog-match choices are on screen
 document.getElementById('saveItemBtn').onclick=async()=>{
  const name=document.getElementById('itemName').value.trim();if(!name){document.getElementById('itemName').focus();return}
@@ -6921,6 +6934,16 @@ document.getElementById('saveItemBtn').onclick=async()=>{
  // extras. Sealed: quantity counters, Trade a part of Collected.
  if(vals.kind==='sealed'){if(vals.t>vals.c)vals.t=vals.c}
  else if(vals.c>1){vals.t+=(vals.c-1);vals.c=1}
+ // Push 1.15.1: sealed Paid fields ride along (per-unit; a blank
+ // Paid clears it). Paid NEVER touches Price: for a catalog-linked
+ // item the market price stays whatever the catalog / Refresh set.
+ if(vals.kind==='sealed'){
+  const pv=parseFloat(document.getElementById('itemPaid').value);
+  vals.paid=isNaN(pv)?null:Math.max(0,pv);
+  vals.paidDate=document.getElementById('itemPaidDate').value||'';
+  vals.store=document.getElementById('itemPaidStore').value.trim();
+ }else{vals.paid=null;vals.paidDate='';vals.store=''}
+ if(editingItemId!=null){const curIt=items.find(i=>i.id===editingItemId);if(curIt&&curIt.productId!=null)vals.price=curIt.price}
  // Catalog-first (Push 1.1): a NEW card typed by hand is searched
  // against loaded sets + the built-in index FIRST and files to the
  // catalog printing — duplicate hand records can't be created any
@@ -6970,6 +6993,10 @@ document.getElementById('toMySetBtn').onclick=()=>{
 document.getElementById('deleteItemBtn').onclick=()=>{
  if(editingItemId==null)return;
  const it=items.find(i=>i.id===editingItemId);
+ // Push 1.15.1: a sealed removal fires the standard Undo toast
+ // (snapshot restore, qty + paid included) — no can't-be-undone
+ // confirm, same as every other removal on the shelf.
+ if(it&&it.kind==='sealed'){const snap=snapshotBeforeAction();items=items.filter(i=>i.id!==editingItemId);document.getElementById('itemDialog').close();saveState();renderAll();showActionUndoToast('Removed “'+cleanDisplayName(it.name)+'” from the shelf.',snap);return}
  confirmAction(`Remove “${it?it.name:'this item'}” from your collection? This can’t be undone.`,()=>{
   items=items.filter(i=>i.id!==editingItemId);
   document.getElementById('itemDialog').close();renderAll();
@@ -7111,7 +7138,7 @@ function sealedTileHTML(it){
  return '<article class="shelf-tile">'+artOrPh(sealedArtFor(it),it.name,'shelf-art','shelf-art-ph')
   +'<div class="shelf-main"><div class="shelf-name">'+esc(cleanDisplayName(it.name))+'</div>'
   +'<div class="shelf-meta">Sealed · '+esc(SEALED_TYPE_LABEL[it.sub]||SEALED_TYPE_LABEL[sealedTypeOf(it.name)]||'Box')+' · '+money(it.price||0)+' each</div>'
-  +'<div class="shelf-meta">Position <b style="color:var(--ink)">'+money(pos)+'</b>'+(hasPaid?' · Paid '+money(+it.paid)+' each'+(it.store?' · '+esc(it.store):'')+(it.paidDate?' · '+esc(it.paidDate):'')+gainHtml:'')+'</div>'
+  +'<div class="shelf-meta">Position <b style="color:var(--ink)">'+money(pos)+'</b>'+(hasPaid?' · Paid '+money(+it.paid)+(it.store?' · '+esc(it.store):'')+(it.paidDate?' · '+esc(it.paidDate):'')+gainHtml:'')+'</div>'
   +'<div class="qtyrow">'+qtyHtml+'</div>'
   +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn small" data-edit-item="'+it.id+'">Edit</button><button class="btn small danger" data-del-item="'+it.id+'">Remove</button></div>'
   +'</div>'
@@ -7123,8 +7150,13 @@ function renderSealed(){
  const sortEl=document.getElementById('sealedSort');if(!sortEl)return;
  // Push 1.9.3: the section sort IS settings.sealedSort (persisted)
  // — the select is kept in sync from it, never the other way round.
- if(settings.sealedSort&&sortEl.value!==settings.sealedSort)sortEl.value=settings.sealedSort;
- const sort=sortEl.value, f=document.getElementById('sealedFilter').value, qf=document.getElementById('sealedQty').value;
+ // Push 1.15.1: the sort is read from the persisted setting
+ // directly, not back out of the select — so a Rip re-render, a
+ // panel switch, or a browser form restore can never resurrect
+ // the default over the user's position-value choice.
+ const sort=['setname','value','high','low','name','added'].indexOf(settings.sealedSort)>-1?settings.sealedSort:sortEl.value;
+ if(sortEl.value!==sort)sortEl.value=sort;
+ const f=document.getElementById('sealedFilter').value, qf=document.getElementById('sealedQty').value;
  let list=items.filter(i=>i.kind==='sealed'&&i.c>0&&!/code card/i.test(i.name||''));
  list=list.filter(p=>f==='all'||sealedTypeOf(p.name)===f||p.sub===f);
  list=list.filter(p=>qf==='all'||(qf==='collected'?p.c>0:p.t>0));
@@ -7235,7 +7267,7 @@ function sbAddOne(i){
  showActionUndoToast('Added '+cleanDisplayName(p.name)+' — shelf now ×'+it.c+'.',snap);
 }
 (function(){const si=document.getElementById('sbSearch');if(si)si.addEventListener('input',()=>renderSealedBrowse())})();
-document.getElementById('sbHandBtn').onclick=()=>{document.getElementById('sealedBrowseDialog').close();openItemDialog(null);const k=document.getElementById('itemKind');if(k)k.value='sealed'};
+document.getElementById('sbHandBtn').onclick=()=>{document.getElementById('sealedBrowseDialog').close();openItemDialog(null);const k=document.getElementById('itemKind');if(k)k.value='sealed';try{syncItemPaidWrap()}catch(e){}};
 // ---------- Slabs ----------
 // A slab's set + card number, read from the card number printed in
 // its name (slabs carry no separate set field — the name is what
@@ -11741,6 +11773,34 @@ function pipTopSetByValue(){
  trackedSetList().forEach(s=>{const pr=setProgress(s.catId,s.groupId);if(pr.value>0&&(!best||pr.value>best.value))best={name:s.name,value:pr.value}});
  return best;
 }
+// Push 1.15.1: the set-scoped chase answer. The pick is THIS
+// set's cheapest missing chase (the same computation the Hunt
+// hero uses, pinned to one set) plus any chase cards the user
+// has stored against this set — never another set's card. When
+// the set's list hasn't loaded, PiP says so instead of borrowing.
+function pipSetChaseAnswer(s){
+ const label=s.name+(s.abbr?' ('+s.abbr+')':'');
+ const normS=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const mine=Object.values(pipMem.profile.chase).filter(c=>normS(c.setName)===normS(s.name)).sort((a,b)=>b.opens-a.opens);
+ const storedTxt=mine.length?(' Your stored chase there: '+mine.slice(0,3).map(c=>cleanDisplayName(c.name)+' — opened '+c.opens+'×').join(' · ')+'.'):'';
+ ensureHomeSetLoad(s.catId,s.groupId,s.name);
+ const chase=cheapestMissingChase(s.catId,s.groupId);
+ if(chase)return {text:'In '+label+', hunt next: '+cleanDisplayName(chase.name)+(chase.number?' #'+chase.number:'')+' — '+money(chase.marketPrice)+'. That’s the cheapest missing chase in '+s.name+'.'+storedTxt,card:{name:chase.name,number:chase.number||'',subType:chase.subType||'',price:+chase.marketPrice||0,catId:s.catId,groupId:s.groupId,productId:chase.productId,setName:s.name,rarity:chase.rarity||''}};
+ if(mine.length)return {text:'In '+label+', your chase is '+cleanDisplayName(mine[0].name)+' — opened '+mine[0].opens+'× and still on the list. The set’s card list is still loading for a priced hunt-next, so no borrowed pick from another set.'};
+ return {text:'In '+label+' I don’t have a chase pick yet — the set’s list may still be loading (open it once in Collection and ask again), or every chase there is already yours. Either way I won’t borrow another set’s card.'};
+}
+// Push 1.15.1: a set named in the question that PiP does NOT
+// track — a code after "in" (XY99), or the trailing words after
+// "in" (Phantom Tides). Returns the name as typed, or null when
+// the question names no set at all ("in my binder" names none).
+function pipNamedSetMiss(raw){
+ const s=String(raw||'');
+ const code=s.match(/\bin\s+([A-Za-z]{1,5}\d{1,3}[A-Za-z]?)\b/);
+ if(code)return code[1].toUpperCase();
+ const m=s.match(/\bin\s+([A-Za-z][A-Za-z0-9 '&-]*?)\s*[?.!]*$/);
+ if(m){const tail=m[1].trim();if(tail&&!/^(my|the|this|that|your)\b/i.test(tail)&&['binder','collection','stock','storage'].indexOf(tail.toLowerCase())===-1)return tail}
+ return null;
+}
 function pipRespond(raw){
  const q=' '+String(raw||'').toLowerCase().replace(/\s+/g,' ')+' ';
  // Memory probes — honest when there's nothing there.
@@ -11771,7 +11831,20 @@ function pipRespond(raw){
  // (Cut to the Chase) and the name matcher must never win here.
  // The answer carries the hunt pick AND the stored chase cards
  // with their open counts.
- if(/hunt pick|my chase cards|my chases|am i chasing|should i chase|should i hunt/.test(q)||(/what should i/.test(q)&&/(chase|hunt)/.test(q))){
+ if(/hunt pick|my chase|my chases|my hunt|am i chasing|should i chase|should i hunt|chase card in|chase in|hunt in/.test(q)||(/what should i/.test(q)&&/(chase|hunt)/.test(q))){
+  // Push 1.15.1: a chase / hunt question that NAMES a set is
+  // scoped to that set — by code ("ME06"), abbreviation, or set
+  // name words. A named set PiP doesn't track gets a plain
+  // not-tracked answer with the tracked list — never another
+  // set's card borrowed as the answer. No set named → the
+  // global answer below, unchanged; chip questions unchanged.
+  const scopedSet=pipFindSet(raw);
+  if(scopedSet)return pipSetChaseAnswer(scopedSet);
+  const namedMiss=pipNamedSetMiss(raw);
+  if(namedMiss){
+   const tl=trackedSetList();
+   return {text:'I don’t have that set tracked — “'+namedMiss+'” isn’t in the list.'+(tl.length?(' Sets I am tracking: '+tl.map(s=>s.name+(s.abbr?' ('+s.abbr+')':'')).join(', ')+'.'):' No sets are tracked yet — add one in Collection and I’ll watch it.')};
+  }
   const chases=Object.values(pipMem.profile.chase).sort((a,b)=>b.opens-a.opens);
   const chaseTxt=chases.length?(' Your stored chase cards: '+chases.slice(0,4).map(c=>cleanDisplayName(c.name)+(c.setName?' ('+c.setName+')':'')+' — opened '+c.opens+'×').join(' · ')+'.'):' No stored chase cards yet — open a missing hit a few times and I’ll keep it on the list.';
   const pick=huntPick();
