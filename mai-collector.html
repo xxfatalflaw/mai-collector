@@ -1991,7 +1991,7 @@ textarea.trade-io{width:100%;min-height:110px;background:var(--card2);color:var(
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collector doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.2 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.3.3 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -13348,8 +13348,39 @@ function pipBrainSystem(){
  const pack=pipPromptPack||PIP_PROMPT_BUILTIN;
  return String(pack.system||'')+'\n\nAPP DATA (the only facts you may use):\n'+JSON.stringify(pipBrainContext());
 }
+// Push 2.3.3 — provider error bodies mapped to plain-words
+// classes. Status alone is not enough: Gemini answers a bad key
+// with HTTP 400 + API_KEY_INVALID (it used to fall through to
+// "Couldn't reach it" while Groq's 401 read correctly), quota
+// exhaustion can ride a RESOURCE_EXHAUSTED body, and a wrong
+// model name is a 404 — none of those is "unreachable".
+// Classes: 'unauth' = key rejected, 'limit' = daily limit,
+// 'model' = model not found, 'away' = unreachable
+// (network / timeout / 5xx / anything unrecognised).
+function brainClassifyError(status,bodyText){
+ const s=Number(status)||0;
+ const hay=String(bodyText||'').toLowerCase();
+ if(hay.indexOf('resource_exhausted')>-1)return 'limit';
+ if(s===429)return 'limit';
+ if(hay.indexOf('api_key_invalid')>-1||hay.indexOf('invalid_api_key')>-1||hay.indexOf('invalid api key')>-1||hay.indexOf('incorrect api key')>-1||hay.indexOf('api key not valid')>-1||hay.indexOf('api key invalid')>-1)return 'unauth';
+ if(hay.indexOf('model_not_found')>-1||hay.indexOf('model not found')>-1||hay.indexOf('no such model')>-1||(hay.indexOf('model')>-1&&(hay.indexOf('not found')>-1||hay.indexOf('does not exist')>-1)))return 'model';
+ if(s===401)return 'unauth';
+ if(s===403)return 'unauth';
+ if(s===404)return 'model';
+ if(hay.indexOf('rate limit')>-1||hay.indexOf('rate_limit')>-1||hay.indexOf('too many requests')>-1||hay.indexOf('quota exceeded')>-1||hay.indexOf('quota_exceeded')>-1)return 'limit';
+ if(s===400&&hay.indexOf('api key')>-1)return 'unauth';
+ if(s===400&&hay.indexOf('api_key')>-1)return 'unauth';
+ return 'away';
+}
+async function brainReadErrorBody(r){
+ let txt='';
+ try{if(r&&typeof r.text==='function')txt=await r.text()}catch(e){}
+ if(txt)return String(txt);
+ try{if(r&&typeof r.json==='function'){const j=await r.json();if(j)txt=typeof j==='string'?j:JSON.stringify(j)}}catch(e){}
+ return String(txt||'');
+}
 // One direct chat call to a cloud preset. Returns
-// {ok:true,text,actions} or {ok:false,kind:'unauth'|'limit'|'away'}.
+// {ok:true,text,actions} or {ok:false,kind:'unauth'|'limit'|'model'|'away'}.
 async function brainCloudChat(userText,probeOnly){
  const url=String(settings.bridgeUrl||'').trim().replace(/\/+$/,'');
  const model=String(settings.bridgeModel||'').trim();
@@ -13360,9 +13391,7 @@ async function brainCloudChat(userText,probeOnly){
   const msgs=probeOnly?[{role:'user',content:'Reply with the word ready'}]:[{role:'system',content:pipBrainSystem()},{role:'user',content:String(userText||'')}];
   const r=await fetch(url+'/chat/completions',{method:'POST',headers:maiHeaders(),signal:ctl?ctl.signal:undefined,body:JSON.stringify({model:model,messages:msgs,temperature:0.6})});
   clearTimeout(t);
-  if(r.status===401||r.status===403)return {ok:false,kind:'unauth'};
-  if(r.status===429)return {ok:false,kind:'limit'};
-  if(!r.ok)return {ok:false,kind:'away'};
+  if(!r.ok){const bodyText=await brainReadErrorBody(r);return {ok:false,kind:brainClassifyError(r.status,bodyText)}}
   const j=await r.json().catch(()=>null);
   const content=j&&j.choices&&j.choices[0]&&j.choices[0].message?j.choices[0].message.content:null;
   if(typeof content!=='string'||!content.trim())return {ok:false,kind:'away'};
@@ -13387,9 +13416,7 @@ async function maiHealth(){
   try{
    const r=await fetch(url+'/models',{method:'GET',headers:maiHeaders(),signal:ctl?ctl.signal:undefined});
    clearTimeout(t);
-   if(r.status===401||r.status===403)return {status:'unauth'};
-   if(r.status===429)return {status:'limit'};
-   if(!r.ok)return {status:'away'};
+   if(!r.ok){const bodyText=await brainReadErrorBody(r);const kind=brainClassifyError(r.status,bodyText);return {status:kind==='model'?'away':kind}}
    return {status:'ready',trio:null};
   }catch(e){clearTimeout(t);return {status:'away'}}
  }
@@ -13417,6 +13444,7 @@ async function pipMaiHealthCheck(announce){
   else if(h.status==='unauth')pipPost('mai',brainName()+'’s away right now — PiP’s on it. (That was a sign-in refusal — check the details in Settings → Companion → Advanced.)',{kind:'away'});
   else if(h.status==='busy')pipPost('mai',brainName()+'’s busy right now — PiP’s on it. Ask again in a bit and I’ll check again.',{kind:'away'});
   else if(h.status==='limit')pipPost('mai',brainName()+' hit its free daily limit — PiP’s on it with his built-in brain.',{kind:'away'});
+  else if(h.status==='model')pipPost('mai',brainName()+' doesn\u2019t know that model name — PiP\u2019s on it with his built-in brain. (Fix the model name in Settings → Companion → Advanced.)',{kind:'away'});
   else if(h.status==='ready')pipPost('mai',brainName()+' is here — talk right in this thread. PiP still runs the scanner and every filing; proposals land as cards PiP files when you confirm.',{kind:'sys'});
  }
  renderPipSessionBits();pipRenderMaiLine();
@@ -13426,7 +13454,7 @@ function pipRenderMaiLine(){
  const el=document.getElementById('pipMaiLine');if(!el)return;
  if(!maiConfigured()){el.hidden=true;el.textContent='';return}
  el.hidden=false;
- el.textContent=maiState.status==='ready'?brainName()+' is connected — in this conversation now.':maiState.status==='busy'?brainName()+' answered but is busy — PiP’s covering.':maiState.status==='limit'?brainName()+' hit its free daily limit — PiP’s covering with his built-in brain.':maiState.status==='unauth'?brainName()+' refused the sign-in — check it in Settings → Companion → Advanced. PiP’s covering.':brainName()+'’s away — PiP’s covering everything.';
+ el.textContent=maiState.status==='ready'?brainName()+' is connected — in this conversation now.':maiState.status==='busy'?brainName()+' answered but is busy — PiP’s covering.':maiState.status==='limit'?brainName()+' hit its free daily limit — PiP’s covering with his built-in brain.':maiState.status==='model'?brainName()+' doesn’t know that model name — check it in Settings → Companion → Advanced. PiP’s covering.':maiState.status==='unauth'?brainName()+' refused the sign-in — check it in Settings → Companion → Advanced. PiP’s covering.':brainName()+'’s away — PiP’s covering everything.';
 }
 // ---------- Brain setup: presets, guided key steps, Test, pairing QR, Muse card ----------
 // Push 1.14.0: five presets. Cloud presets prefill endpoint +
@@ -13519,11 +13547,14 @@ async function bridgeTest(){
   if(res.ok){settings.bridgeTestedOk=true;saveState();maiState={status:'ready',at:Date.now()};if(line)line.textContent='Connected — '+brainName()+' answered in '+csecs+'s ('+String(settings.bridgeModel||'').trim()+').'}
   else if(res.kind==='unauth'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='That key was rejected — double-check it and try again. PiP still works.'}
   else if(res.kind==='limit'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='The free daily limit is reached — PiP still works; try again later.'}
+  else if(res.kind==='model'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='That model name wasn\u2019t found — check the model name and try again. PiP still works.'}
   else{settings.bridgeTestedOk=false;saveState();if(line)line.textContent='Couldn\u2019t reach it — check the endpoint and your connection. PiP still works.'}
   pipApplySettings();pipRenderMaiLine();return;
  }
  const h=await maiHealth();
  if(h.status==='unauth'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='It answered but refused the sign-in — check the '+(brainProvider()==='mypc'?'pairing token':'key')+'. PiP still works.';pipApplySettings();return}
+ if(h.status==='limit'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='The free daily limit is reached — PiP still works; try again later.';pipApplySettings();return}
+ if(h.status==='model'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='That model name wasn\u2019t found — check the model name and try again. PiP still works.';pipApplySettings();return}
  if(h.status!=='ready'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='Couldn’t reach it — PiP still works.';pipApplySettings();return}
  const ok=await bridgeChatProbe();
  const secs=((performance.now()-t0)/1000).toFixed(1);
@@ -13628,10 +13659,11 @@ async function pipAskCloud(text){
  await pipLoadPromptPack();
  const res=await brainCloudChat(text,false);
  if(!res.ok){
-  maiState={status:res.kind==='unauth'?'unauth':res.kind==='limit'?'limit':'away',at:Date.now()};
+  maiState={status:res.kind==='unauth'?'unauth':res.kind==='limit'?'limit':res.kind==='model'?'model':'away',at:Date.now()};
   renderPipSessionBits();pipRenderMaiLine();
   if(res.kind==='unauth')pipPost('pip',brainName()+' refused that key — I\u2019m carrying on with my built-in brain. (Fix the key in Settings → Companion → Advanced whenever.)',{kind:'away'});
   else if(res.kind==='limit')pipPost('pip',brainName()+' hit its free daily limit — I\u2019m carrying on with my built-in brain.',{kind:'away'});
+  else if(res.kind==='model')pipPost('pip',brainName()+' doesn\u2019t know that model name — I\u2019m carrying on with my built-in brain. (Fix the model name in Settings → Companion → Advanced whenever.)',{kind:'away'});
   else pipPost('pip',brainName()+'\u2019s away right now — PiP\u2019s on it.',{kind:'away'});
   const fb=pipRespond(text);
   pipPost('pip',fb?fb.text:pipSay('fallback',{}),fb&&fb.card?{card:fb.card}:null);
@@ -13657,6 +13689,8 @@ async function pipAskMai(text){
  if(h.status!=='ready'){
   if(h.status==='busy')pipPost('mai',brainName()+'’s busy right now — PiP’s on it.',{kind:'away'});
   else if(h.status==='unauth')pipPost('mai',brainName()+'’s away right now — PiP’s on it. (Sign-in refused — check the details in Settings.)',{kind:'away'});
+  else if(h.status==='limit')pipPost('mai',brainName()+' hit its free daily limit — PiP’s on it with his built-in brain.',{kind:'away'});
+  else if(h.status==='model')pipPost('mai',brainName()+' doesn\u2019t know that model name — PiP\u2019s on it. (Fix the model name in Settings.)',{kind:'away'});
   else pipPost('mai',brainName()+'’s away right now — PiP’s on it.',{kind:'away'});
   const fb=pipRespond(text);
   pipPost('pip',fb?fb.text:pipSay('fallback',{}),fb&&fb.card?{card:fb.card}:null);
