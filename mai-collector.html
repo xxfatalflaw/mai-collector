@@ -1119,7 +1119,7 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
    box and on the scan screen (its camera is full-height) —
    syncJobBar() toggles body.jb-on. 44px+ targets, safe-area
    padding, active tab in brand purple. */
-#jobBar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 32px);z-index:650;display:none;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+#jobBar{position:fixed;left:0;right:0;bottom:0;z-index:650;display:none;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 12px)}
 body.jb-on #jobBar{display:block}
 #jobBar .jb-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;gap:6px}
 body.no-companion #jobBar .jb-in{grid-template-columns:1fr 1fr 1.25fr 1fr}
@@ -1269,7 +1269,7 @@ body.jb-on .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ys-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .ys-cover .ys-abbr{font-family:Outfit;font-size:28px;font-weight:800;color:var(--accent2);letter-spacing:.02em}
 .ys-info{padding:9px 11px 11px;display:grid;gap:3px}
-.ys-name{font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-name{font-weight:800;font-size:14px;line-height:1.25;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;min-height:35px}
 .ys-game{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ys-prog{display:flex;align-items:center;gap:7px;margin-top:2px}
 .ys-nums{font-size:12px;color:var(--muted)}
@@ -1951,6 +1951,37 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
    maiCollectionHTML, …) is untouched. At 8 letters the bar label
    is two shorter than "Collection", so the 2.3.9 width math only
    gains headroom — no layout change. */
+/* ============ Push 2.4.4 (SW v70) — job bar set at the bottom + set titles wrap ============
+   David's Fold screenshot (2026-12-08, Push 2.4.3): the five-job
+   bar floated 32px above the screen bottom (the 2.3.8 wallet-
+   handle raise) with page content — set tiles — visible in the
+   gap underneath it, so the bar did not read as set at the
+   bottom. The bar is now ANCHORED to the bottom edge (bottom:0)
+   with a solid app-background backdrop running from the bar's
+   top border all the way to the screen edge: nothing shows
+   beneath or behind it. Clearance for the Samsung Wallet
+   bottom-edge handle and Android 3-button navigation now lives
+   INSIDE the bar as bottom padding — safe-area inset + 12px —
+   so every label and full tap target sits at least 12px above
+   the bottom edge under gesture navigation (inset 0) and 60px
+   above it under 3-button navigation (inset ~48px). --jb-h is
+   still published by jbClearancePx() from the measured bar:
+   with bottom:0 the measured height already includes the
+   inset + 12px padding, so .wrap / #showDayBody bottom padding,
+   the Undo dock's ride height, and the binder fit all clear
+   the anchored bar unchanged. :root fallback --jb-h follows
+   the new geometry: 1 border + 6 top pad + 56 Scan circle +
+   12 bottom pad = 75px (zero-inset case); JS measurement
+   replaces it on first paint.
+   Same screenshot, second fix: Home "Your sets" tile titles
+   truncated to one line with an ellipsis ("Brightness of Hope
+   R…"). .ys-name now wraps to two full lines (line-clamp 2,
+   no permanent truncation — the text-fit gate), with a two-line
+   min-height so the progress counts stay aligned across a row.
+   Icons are untouched in this push. */
+:root{--jb-h:75px}
+#jobBar{bottom:0;background:var(--bg);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.ys-name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;min-height:35px}
 </style>
 </head>
 <body>
@@ -2132,7 +2163,7 @@ body.no-companion #jobBar .jb-in{grid-template-columns:minmax(48px,1fr) minmax(6
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Join free servers yourself — never forward another server's pings. mAI collXion doesn't redistribute anyone's alerts; these are the servers to join directly.</p><h4 style="margin:14px 0 2px">Start here</h4><div id="sourcesRec"></div><h4 style="margin:14px 0 2px">The full list</h4><div id="sourcesFull"></div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications — squad pings</h3><p style="color:var(--muted);margin:0">Pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.4.3 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.4.4 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2894,18 +2925,24 @@ function hideToast(){if(toastTimer){clearTimeout(toastTimer);toastTimer=null}if(
 // binder fit box shrinks by it, so the floating dock never
 // covers an interactive row (binder pagination, sealed qty
 // steppers). Called from every dock/toast state change.
-// ---------- Push 2.3.8 — job bar clearance measurement ----------
+// ---------- Push 2.3.8 / 2.4.4 — job bar clearance measurement ----------
 // --jb-h must equal the distance from the viewport's bottom edge
-// to the bar's TOP edge: the bar's own height plus its computed
-// bottom offset (safe-area-inset-bottom + 32px — the inset is 0
-// under gesture navigation and ~48px under Android 3-button
-// navigation, and viewport-fit=cover makes env() report it for
-// real in the installed app). Reading the computed bottom back
-// keeps the published clearance exact in both cases; if the
-// computed value can't be read, the bare 32px lift is the floor.
+// to the bar's TOP edge. Push 2.4.4 anchors the bar at bottom:0,
+// so that distance is simply the bar's measured height — which
+// already includes its bottom padding (safe-area inset + 12px;
+// the inset is 0 under gesture navigation and ~48px under
+// Android 3-button navigation, and viewport-fit=cover makes
+// env() report it for real in the installed app). Reading the
+// computed bottom back keeps the published clearance exact if
+// the bar ever gains an offset again.
 function jbClearancePx(bar){
  if(!bar||!(bar.offsetHeight>0))return 0;
- let off=32;
+ // Push 2.4.4: the bar is anchored at bottom:0 and its bottom
+ // padding (safe-area inset + 12px) is INSIDE offsetHeight, so
+ // the clearance is the bar height plus any computed bottom
+ // offset (0 while anchored). The fallback offset is 0, not the
+ // old 32px raise.
+ let off=0;
  try{const cb=parseFloat(getComputedStyle(bar).bottom);if(isFinite(cb)&&cb>=0)off=cb;}catch(e){}
  return bar.offsetHeight+off;
 }
@@ -5244,11 +5281,11 @@ function syncJobBar(){
  // Push 2.3.5: publish the bar's measured height — .wrap's bottom
  // clearance (bar height + safe margin) is computed from it, so
  // the last card of any jb-on view always rests clear of the bar.
- // Push 2.3.8: the published value is jbClearancePx() — bar
- // height + its computed bottom offset (safe-area inset + the
- // 32px raise) — so every clearance fed by --jb-h (content
- // padding, Undo dock, binder fit) clears the raised bar under
- // both gesture and 3-button navigation.
+ // Push 2.4.4: the published value is jbClearancePx() — the
+ // anchored bar's measured height (bottom:0; its bottom padding
+ // of safe-area inset + 12px is inside that height) — so every
+ // clearance fed by --jb-h (content padding, Undo dock, binder
+ // fit) clears the bar under both gesture and 3-button nav.
  if(!hide){const jh=jbClearancePx(bar);if(jh>0)document.documentElement.style.setProperty('--jb-h',jh+'px');}
  let pipOn=false;try{pipOn=!!pipCamMode}catch(e){}
  const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed'||currentPanel==='slabs')?'tracker':currentPanel==='trade'?'trade':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
