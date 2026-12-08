@@ -1115,8 +1115,9 @@ body.mark-mode .pocket-art{box-shadow:inset 0 0 0 2px rgba(139,92,246,.55)}
 #homeYourSets .ys-setrow .setprog-txt{margin-left:auto}
 /* ============ Push 1.6.0 — shell, Home, first-run ============ */
 /* Bottom job bar: Home · Collection · Scan (centre, emphasised)
-   · Search. Present on every screen EXCEPT inside the binder fit
-   box and on the scan screen (its camera is full-height) —
+   · Search. Present on every screen EXCEPT the scan screen (its
+   camera is full-height) — Push 2.5.6: the binder keeps it too,
+   as normal app chrome, with the fit box shrunk by --jb-h.
    syncJobBar() toggles body.jb-on. 44px+ targets, safe-area
    padding, active tab in brand purple. */
 #jobBar{position:fixed;left:0;right:0;bottom:0;z-index:650;display:none;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 12px)}
@@ -2179,6 +2180,51 @@ body.dg-off [data-collsec="digital"]{display:none!important}
 .dg-logrow{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
 .dg-logrow small{color:var(--muted);display:block}
 @media (prefers-reduced-motion: reduce){.dg-flip-in{transition:none}.dg-flip.hit-top .dg-face.front{animation:none;box-shadow:0 0 19px 4px rgba(167,139,250,.8)}}
+/* ============ Push 2.5.6 — job bar in the binder, Xchange pills, digital close-up ============
+   (1) JOB BAR IN THE BINDER: syncJobBar no longer hides the bar
+   inside a set — it is normal app chrome there too (Scan / PiP
+   camera stay immersive, bar hidden, as before). The binder fit
+   box shrinks by the bar's measured clearance (--jb-h, the same
+   2.3.5/2.3.8 value every other view clears by), so pockets and
+   pagination ride above the bar and nothing hides under it; the
+   toast / Undo dock stacking already rides --jb-h when jb-on.
+   The dock-on toast case stacks dock + bar the same way the
+   2.3.5 dock rule stacked the dock alone. */
+body.jb-on.binder-fit .setfit{height:calc(var(--app-h,100dvh) - 2px - var(--jb-h))}
+body.jb-on.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px - var(--jb-h))}
+body.jb-on.binder-fit.dock-on:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - var(--jb-h) - var(--dock-h) - 32px)}
+body.jb-on.binder-fit .wrap{padding-bottom:0}
+body.jb-on.full-binder .setfit{bottom:var(--jb-h)}
+body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) + 28px)}
+/* (2) XCHANGE SET-LIST MARKING PILLS: the WTS / WTB pills in the
+   Xchange set list (only there — Show day keeps its own layout)
+   become full thumb-size targets: 44px+ tall, wide padding, 14px
+   labels that never wrap or clip; the active side reads filled +
+   a ✓ in the label. The card's name / number / price block above
+   them is its own tap target (.tr-cardtap opens the close-up);
+   the pills stay outside it, so a pill tap never opens the
+   close-up and a name tap never marks. Row text wraps anywhere —
+   nothing in the row truncates. */
+.tr-cardtap{display:grid;gap:2px;width:100%;min-height:44px;padding:2px 0;background:none;border:none;color:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.tr-cardtap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tr-marks{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.tr-marks .mark-chip{min-height:44px;padding:10px 24px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.tr-marks .mark-chip[disabled]{opacity:.45;cursor:default}
+/* (3) DIGITAL BINDER TILES are buttons now (tap → digital
+   close-up); the close-up is a detail card in the binder's own
+   pattern, marked Digital, reading the digital copy record —
+   it never touches the real collection. */
+.dg-pocket{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.dg-pocket:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dg-detail{display:flex;gap:12px;border:1px solid var(--accent);background:var(--card2);border-radius:12px;padding:10px 12px;margin:10px 0;min-width:0}
+.dg-detail .dg-d-art{flex:0 0 84px;width:84px;aspect-ratio:63/88;border-radius:8px;overflow:hidden;background:var(--card);display:grid;place-items:center;position:relative}
+.dg-detail .dg-d-art img{width:100%;height:100%;object-fit:cover;display:block}
+.dg-detail .dg-d-main{flex:1 1 auto;min-width:0;display:grid;gap:3px;align-content:start}
+.dg-detail .dg-d-name{font-weight:800;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}
+.dg-detail .dg-d-meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.dg-detail .dg-d-status{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.dg-detail .dg-d-price{font-weight:800;color:var(--accent2)}
+.dg-detail .dg-d-close{align-self:start;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -2376,7 +2422,7 @@ body.dg-off [data-collsec="digital"]{display:none!important}
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. The linked ones below are simply the ones David actually uses. Join free servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Ones I use</h4><p style="color:var(--muted);margin:6px 0 0;font-size:13px;font-weight:700">Start here — the three free ones</p><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">Also in my rotation</p><div id="sourcesFull"></div><h4 style="margin:18px 0 2px;font-size:16px">Others out there</h4><div id="sourcesOthers"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.5 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.6 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -3350,6 +3396,7 @@ let treeOpen={games:{},cats:{}};
 // of a set returns to the tree with exactly those rows expanded.
 let treeReturnGame=null,treeReturnCatId=null;
 let binderPage=0; let trackerView=null; let groupSearch="";
+let binderOpenHealKey=null; // Push 2.5.6: the set key whose open is still waiting for its first ready paint — see the cold-open heal in renderTracker
 let markMode=false; // Push 1.4.11: Mark mode — pocket taps toggle Collected instead of opening the close-up (session-only, default OFF)
 let searchOpen=false; // Push 1.4.11: the binder search row shows only when opened from the ⋯ menu (or while it holds text)
 // Slim sort / filter controls (session-only UI state; defaults match the
@@ -5410,7 +5457,8 @@ function pushHistory(){
 // entry (name==='slabs' bypasses the dirty check below) — queuing
 // a card from a close-up never marks the panel dirty, so a
 // dirty-only render used to greet you with the stale empty bench.
-function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{dgSyncSettingsUI()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderPingsCard()}catch(e){}try{renderEstHistLine()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}try{dgRenderRipCard()}catch(e){}}if(name==='digital'&&typeof settings!=='undefined'&&settings.ripPip===false)name='home';if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(name==='slabs'||name==='digital'||panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade();else if(name==='showday')renderShowDay();else if(name==='digital')renderDigital()}catch(e){}}if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
+function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{dgSyncSettingsUI()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderPingsCard()}catch(e){}try{renderEstHistLine()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}try{dgRenderRipCard()}catch(e){}}if(name==='digital'&&typeof settings!=='undefined'&&settings.ripPip===false)name='home';if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(name==='slabs'||name==='digital'||panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade();else if(name==='showday')renderShowDay();else if(name==='digital')renderDigital()}catch(e){}}try{maybeShowPriceFailNotice()}catch(e){} // Push 2.5.6: landing on Home / a binder with prices still outstanding offers the once-per-session calm notice here (it no-ops on other panels and after it has fired)
+if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
 const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
 function applyState(s){
  nav.game=s.game||null;nav.cat=null;
@@ -5427,6 +5475,7 @@ function applyState(s){
   nav.cat={id:isNaN(+s.catId)?s.catId:+s.catId,name:info?info.name:('Category '+s.catId),display:info?info.display:undefined};
  }
  if(nav.cat&&nav.group)visitedGroups[nav.cat.id+':'+nav.group.groupId]=true;
+ if(nav.cat&&nav.group)binderOpenHealKey=String(nav.cat.id)+':'+String(nav.group.groupId); // Push 2.5.6: a restored / deep-linked set open arms the cold-open heal too
  // Push 1.12.0: #pip is the Companion Camera — the scan panel with
  // PiP on; #scan is the classic scanner with PiP off. Both doors
  // share the one camera panel and engine.
@@ -5493,14 +5542,15 @@ function menuBackupText(){
  return 'Backup: saved in this browser only — link a folder in Settings.';
 }
 // Push 1.6.0 — bottom job bar state. Visible on every screen
-// EXCEPT inside the binder fit box (the binder's own First / Prev
-// / Page / Next / Next-missing bar owns the bottom there) and on
-// the scan screen (its camera runs full-height). Active tab:
-// Home / Collection (tracker + sealed + slabs) / Scan / Search.
+// EXCEPT the scan screen (its camera runs full-height).
+// Push 2.5.6: the binder no longer hides the bar — inside a set
+// it stays as normal app chrome, and the binder fit box shrinks
+// by --jb-h (see the Push 2.5.6 CSS block) so pockets and
+// pagination ride above it. Active tab: Home / Collection
+// (tracker + sealed + slabs) / Scan / Search.
 function syncJobBar(){
  const bar=document.getElementById('jobBar');if(!bar)return;
- const inBinder=currentPanel==='tracker'&&!!nav.group;
- const hide=inBinder||currentPanel==='scan';
+ const hide=currentPanel==='scan';
  document.body.classList.toggle('jb-on',!hide);
  // Push 2.3.5: publish the bar's measured height — .wrap's bottom
  // clearance (bar height + safe margin) is computed from it, so
@@ -7409,6 +7459,7 @@ function openTrackedSet(catId,gid){
  nav.game=g.name;nav.cat=cat;
  nav.group={groupId:isNaN(+gid)?gid:+gid,name:name,abbreviation:abbr};
  visitedGroups[catId+':'+nav.group.groupId]=true;binderPage=0;trackerView=null;groupSearch="";searchOpen=false;continueTarget=null;
+ binderOpenHealKey=String(catId)+':'+String(nav.group.groupId); // Push 2.5.6: arm the cold-open heal for this open
  if(currentPanel!=='tracker')showPanel('tracker');
  renderTracker();pushHistory();
 }
@@ -8033,7 +8084,7 @@ function inAppHintHTML(){
 }
 function renderTracker(){
  document.body.classList.toggle('in-set',currentPanel==='tracker'&&!!nav.group);
- syncJobBar(); // entering / leaving a set flips the job bar (the binder fit box owns the bottom inside a set)
+ syncJobBar(); // Push 2.5.6: the job bar stays up inside a set too — this keeps --jb-h published so the fit box shrinks clear of it
  try{if(nav.group&&window.innerWidth<700&&screen.orientation&&screen.orientation.lock){const pr=screen.orientation.lock('portrait');if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}
  document.body.classList.toggle('binder-book',!!nav.group&&isBookMode());
  if(!nav.group&&document.body.classList.contains('full-binder'))exitFullBinder();
@@ -8121,6 +8172,30 @@ function renderTracker(){
    // The enlarged card view swipes through the set in exactly this
    // display order (and through the sealed products in theirs).
    shownDetailList=shown.slice();sealedDetailList=sealedProds.slice();
+   // Push 2.5.6 — binder cold-open heal. A set open arms
+   // binderOpenHealKey (openTrackedSet / openSearchCard /
+   // applyState); the FIRST ready paint of that open checks the
+   // view it landed on: if the filter / rarity / search state it
+   // inherited (persisted from an earlier session, or left over
+   // from another set) hides EVERY card of a set that has cards,
+   // the binder would open on an empty "No cards match" state
+   // with the All chip lit — and only tapping All (which resets
+   // exactly this state) brought the cards back. Heal it here
+   // instead: reset the view state to All and repaint once, so
+   // the initial All view renders its cards immediately, on
+   // first open and on set switch, no tap needed. One heal per
+   // open, first ready paint only — a filter the user picks
+   // mid-session, even one that empties the view, is never
+   // overridden.
+   if(binderOpenHealKey===key){
+    binderOpenHealKey=null;
+    if(!shown.length&&allSingles.length&&(cardFilter!=='all'||cardRarity!=='all'||q)){
+     cardFilter='all';cardRarity='all';groupSearch='';searchOpen=false;binderPage=0;
+     if(settings.binderFilter!=='all'){settings.binderFilter='all';try{saveState()}catch(e){}}
+     renderTracker();
+     return;
+    }
+   }
    applyContinueTarget(shown); // Push 1.4.3: a pending Continue target lands on its card's page here — after the filters/sort that shape `shown`, and after any binderPage=0 reset in the load path that produced this paint
    // Push 1.4.11: Row B is GONE. The search input appears only as
    // this slim row under the header when opened from the ⋯ menu
@@ -8132,7 +8207,7 @@ function renderTracker(){
    // its Sort / Show / Rarity / Dim-missing controls inline inside
    // the menu; the menu's own Add all / Remove all carry the same
    // IDs (and confirms) the Row B buttons used to.
-   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" id="shopMissingBtn" role="menuitem">Shop missing</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':'↻ Refresh prices'}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button><button type="button" class="pop-item" id="printProxyBtn" role="menuitem">Print placeholders</button><button type="button" class="pop-item" id="sharePageBtn" role="menuitem">Share page image</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option><option value="hits" ${cardFilter==='hits'?'selected':''}>Hits</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
+   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" id="shopMissingBtn" role="menuitem">Shop missing</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':((typeof priceFailCount!=='undefined'&&priceFailCount>0)?('↻ Refresh prices — '+priceFailCount+' set'+(priceFailCount===1?'':'s')+' didn’t update, tap to retry'):'↻ Refresh prices')}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button><button type="button" class="pop-item" id="printProxyBtn" role="menuitem">Print placeholders</button><button type="button" class="pop-item" id="sharePageBtn" role="menuitem">Share page image</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option><option value="hits" ${cardFilter==='hits'?'selected':''}>Hits</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -11708,6 +11783,22 @@ document.getElementById('slabSort').onchange=e=>{settings.slabSort=e.target.valu
 // after prices have already loaded.
 let pricesPulledAt=0;
 const PRICES_AT_KEY='mai-collector-prices-at';
+// Push 2.5.6 — partial price failures, calm edition. A refresh
+// that lands most sets but misses a few no longer stamps a
+// "N failed — tap Refresh" line that rides every screen: the
+// failed sets retry ONCE, quietly, on a timer; if they still
+// miss, a calm note ("N prices couldn’t refresh") shows ONCE
+// per session as an ordinary toast in a price context (Home /
+// binder) — navigating away dismisses it like any toast — and
+// the durable state lives where prices live: the top-bar prices
+// pill's calm line and the binder ⋯ menu's Refresh prices item
+// ("N sets didn’t update, tap to retry") until a refresh lands
+// every set, which clears it silently. True offline (hosted
+// unreachable, nothing applied) keeps its Offline wording.
+let priceFailCount=0;        // sets that didn't update in the latest refresh (0 = all landed)
+let priceFailKeys=[];        // their target keys — the quiet retry pulls only these
+let priceFailNotified=false; // the once-per-session calm notice has fired
+let priceRetryTimer=null;    // the pending quiet retry, if any
 // Push 1.4.12: there is NO prices pill in the binder header any
 // more, so there is nothing for syncSetPrice to paint there — it
 // stays as a no-op seam for its existing callers (the lastRefresh
@@ -11888,11 +11979,12 @@ function setPriceStatus(labelText,noteText){
 async function refreshPricesCore(opts){
  opts=opts||{};
  if(refreshing)return null;
- const targets=collectPriceTargets();
+ let targets=collectPriceTargets();
+ if(opts.onlyKeys&&opts.onlyKeys.length){const only=new Set(opts.onlyKeys);targets=targets.filter(t=>only.has(t.key))} // Push 2.5.6: the quiet retry re-pulls only the sets that missed
  if(!targets.length)return {empty:true,changed:0,done:0,failed:0,total:0,hostedDone:0,liveDone:0,hostedReachable:false};
  refreshing=true;
  const label=document.getElementById('lastRefresh');
- if(label)label.textContent=opts.auto
+ if(label&&!opts.quietRetry)label.textContent=opts.auto
   ?'Prices: auto-refreshing '+targets.length+' tracked set'+(targets.length===1?'':'s')+'…'
   :'Prices: refreshing '+targets.length+' set'+(targets.length===1?'':'s')+'…';
  // Push 1.4.12 — HOSTED DATA IS THE REFRESH. Step 0: re-fetch the
@@ -11904,7 +11996,7 @@ async function refreshPricesCore(opts){
  // the Offline state may appear.
  const man=await refreshHostedManifest();
  const hostedReachable=!!man;
- let changed=0,done=0,failed=0,liveDone=0,hostedDone=0;
+ let changed=0,done=0,failed=0,liveDone=0,hostedDone=0;const failedKeys=[];
  // Push 1.9.3: targets refresh FOUR AT A TIME. Hosted fetches are
  // same-origin and independent; the old strictly-sequential loop
  // made the wait grow linearly with the tracked-set count. Each
@@ -11962,7 +12054,7 @@ async function refreshPricesCore(opts){
     applied=true;liveDone++;
    }catch(e){/* silent by design — see above */}
   }
-  if(applied)done++;else failed++;
+  if(applied)done++;else{failed++;failedKeys.push(t.key)}
  };
  for(let i=0;i<targets.length;i+=4){await Promise.all(targets.slice(i,i+4).map(refreshOneTarget))}
  refreshing=false;
@@ -11976,8 +12068,48 @@ async function refreshPricesCore(opts){
   targets.forEach(t=>{const pc=productCache[t.key];if(pc&&pc.status==='ready')pc.stale=true});
  }
  postTargetsToSw();
- return {empty:false,changed:changed,done:done,failed:failed,total:targets.length,liveDone:liveDone,hostedDone:hostedDone,hostedReachable:hostedReachable,manifestBuilt:hostedBuiltISO};
+ return {empty:false,changed:changed,done:done,failed:failed,total:targets.length,liveDone:liveDone,hostedDone:hostedDone,hostedReachable:hostedReachable,manifestBuilt:hostedBuiltISO,failedKeys:failedKeys};
 }
+// Push 2.5.6 — the partial-failure landing, shared by the manual
+// Refresh, the daily auto-refresh, and the quiet retry itself.
+// Success anywhere clears the failure state silently; a partial
+// result records the count + keys, arms the ONE quiet retry,
+// and offers the once-per-session calm notice.
+function clearPriceFailures(){
+ priceFailCount=0;priceFailKeys=[];
+ if(priceRetryTimer){clearTimeout(priceRetryTimer);priceRetryTimer=null}
+}
+function maybeShowPriceFailNotice(){
+ if(!priceFailCount||priceFailNotified)return;
+ if(currentPanel!=='home'&&currentPanel!=='tracker')return; // price contexts only — on any other screen the pill / menu line carries it, and landing on Home or a binder offers the notice then
+ priceFailNotified=true;
+ toast(priceFailCount+' price'+(priceFailCount===1?'':'s')+' couldn’t refresh — your last good prices are still showing. They’ll retry on their own.');
+}
+function handlePartialPriceFailure(r){
+ priceFailCount=r.failed;priceFailKeys=(r.failedKeys||[]).slice();
+ if(priceRetryTimer)clearTimeout(priceRetryTimer);
+ priceRetryTimer=setTimeout(()=>{priceRetryTimer=null;runPriceRetry()},20000); // quiet: no spinner, no pill churn — it just lands or updates the count
+ maybeShowPriceFailNotice();
+}
+async function runPriceRetry(){
+ if(refreshing||!priceFailKeys.length)return;
+ const r=await refreshPricesCore({auto:true,quietRetry:true,onlyKeys:priceFailKeys.slice()});
+ if(!r||r.empty)return;
+ if(r.failed){
+  priceFailCount=r.failed;priceFailKeys=(r.failedKeys||[]).slice();
+  setPriceStatus('Prices: '+priceFailCount+' price'+(priceFailCount===1?'':'s')+' couldn’t refresh · last good prices still showing','The last refresh landed most sets; '+priceFailCount+' couldn’t refresh and kept their previous prices. The Refresh prices line in a set’s ⋯ menu keeps the count until a refresh lands them.');
+  maybeShowPriceFailNotice(); // the retry was the quiet part — if it still misses, the once-per-session notice may fire now
+  renderAll();
+ } else {
+  clearPriceFailures(); // landed on the retry — clears silently, no announcement
+  const stamp=new Date().toLocaleString();
+  setPriceStatus('Prices: up to date · pulled '+stamp,'Prices auto-refresh once a day — last pulled '+stamp+'. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.');
+  renderAll();
+ }
+}
+// Harness seam (Push 2.5.6 verification): read the failure state
+// and flush the quiet retry without waiting out its timer.
+try{window.__priceFail={state:()=>({count:priceFailCount,notified:priceFailNotified,retryPending:!!priceRetryTimer,keys:priceFailKeys.slice()}),flushRetry:()=>{if(priceRetryTimer){clearTimeout(priceRetryTimer);priceRetryTimer=null}return runPriceRetry()}}}catch(e){}
 // Manual Refresh: a force-refresh — it pulls now regardless of when
 // the last pull was. Push 1.4.12: success is a HOSTED refresh — the
 // status line names the hosted build's as-of stamp and the user
@@ -11996,6 +12128,7 @@ async function refreshPrices(){
  const stamp=new Date().toLocaleString();
  const asOf=r.manifestBuilt?new Date(r.manifestBuilt).toLocaleString():'';
  if(r.done&&!r.failed){
+  clearPriceFailures(); // Push 2.5.6: a full landing clears any outstanding failure state, silently
   if(r.liveDone&&!r.hostedDone){
    setPriceStatus('Prices: refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Last refresh '+stamp+': re-pulled '+r.done+' tracked set'+(r.done===1?'':'s')+', '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Quantities and filing were not touched.');
   } else {
@@ -12004,8 +12137,12 @@ async function refreshPrices(){
   toast('Prices refreshed'+(r.changed?' — '+r.changed+' price'+(r.changed===1?'':'s')+' changed':''));
   renderAll();
  } else if(r.done){
-  setPriceStatus('Prices: refreshed '+r.done+' of '+r.total+' sets · hosted data as of '+(asOf||stamp)+' · '+r.failed+' kept their previous prices','Last refresh '+stamp+': '+r.done+' of '+r.total+' tracked sets refreshed from hosted data, '+r.changed+' prices changed. The rest kept their previous prices — tap Refresh prices to retry them.');
+  // Push 2.5.6: partial landing — calm pill line, the failed sets
+  // retry once quietly, and the count lives on the pill + the
+  // ⋯ menu's Refresh prices line until a refresh lands them.
+  setPriceStatus('Prices: refreshed '+r.done+' of '+r.total+' sets · hosted data as of '+(asOf||stamp)+' · '+r.failed+' price'+(r.failed===1?'':'s')+' couldn’t refresh','Last refresh '+stamp+': '+r.done+' of '+r.total+' tracked sets refreshed from hosted data, '+r.changed+' prices changed. '+r.failed+' price'+(r.failed===1?'':'s')+' couldn’t refresh and kept their previous prices — they retry once on their own shortly, and the Refresh prices line in a set’s ⋯ menu keeps the count until then.');
   toast('Prices refreshed for '+r.done+' of '+r.total+' sets');
+  handlePartialPriceFailure(r);
   renderAll();
  } else if(!r.hostedReachable){
   setPriceStatus('Prices: offline — showing your last good prices · they’ll refresh when hosted data is reachable again','You’re offline: the app’s hosted price data couldn’t be reached, so nothing changed — your last good prices are still on screen, and the binder shows its saved copy. Prices refresh themselves when you’re back online.');
@@ -12044,10 +12181,15 @@ async function maybeAutoRefreshPrices(reason){
  if(!r||r.empty)return;
  const stamp=new Date().toLocaleString();
  if(r.done&&!r.failed){
+  clearPriceFailures(); // Push 2.5.6: a full landing clears any outstanding failure state, silently
   setPriceStatus('Prices: up to date · auto-refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Prices auto-refresh once a day — last pulled '+stamp+', '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.');
   renderAll();
  } else if(r.done){
-  setPriceStatus('Prices: auto-refreshed '+r.done+' of '+r.total+' sets '+stamp+' · '+r.failed+' failed — tap Refresh to retry','Auto-refresh pulled '+r.done+' of '+r.total+' tracked sets; the rest kept their previous prices and will retry on the next open, or tap Refresh prices now.');
+  // Push 2.5.6: partial auto-refresh — no "failed — tap Refresh"
+  // nag on the pill; the missed sets retry once quietly and the
+  // count waits on the pill + ⋯ menu line until they land.
+  setPriceStatus('Prices: auto-refreshed '+r.done+' of '+r.total+' sets '+stamp+' · '+r.failed+' price'+(r.failed===1?'':'s')+' couldn’t refresh','Auto-refresh pulled '+r.done+' of '+r.total+' tracked sets; '+r.failed+' couldn’t refresh and kept their previous prices. They retry once on their own shortly — or tap Refresh prices any time.');
+  handlePartialPriceFailure(r);
   renderAll();
  } else {
   const when=pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'';
@@ -12923,6 +13065,7 @@ function openSearchCard(catId,groupId,productId,subType,groupName){
  nav.group={groupId:(typeof groupId==='string'&&isNaN(+groupId))?groupId:(isNaN(+groupId)?groupId:+groupId),name:gname,abbreviation:gabbr};
  visitedGroups[cat.id+':'+nav.group.groupId]=true;binderPage=0;trackerView=null;groupSearch="";searchOpen=false;
  cardFilter='all';cardSort='number';cardRarity='all';
+ binderOpenHealKey=String(cat.id)+':'+String(nav.group.groupId); // Push 2.5.6: arm the cold-open heal for this open
  continueTarget=(productId!=null)?{key:String(cat.id)+':'+String(nav.group.groupId),productId:productId,subType:subType!=null?subType:null}:null;
  if(pendingDetail&&pendingDetail.timer)clearTimeout(pendingDetail.timer);
  pendingDetail=(productId!=null)?{key:String(cat.id)+':'+String(nav.group.groupId),productId:productId,subType:subType,until:Date.now()+20000,timer:null}:null;
@@ -14782,9 +14925,15 @@ function renderTradeSetList(body){
   } else if(m&&m.side==='wtb'){
    ctrls='<div class="tr-controls"><span class="field"><label>Want qty</label><input type="number" min="1" step="1" value="'+m.qty+'" data-mqty="'+esc(productKey(p))+'"></span><span class="field"><label>Max $ (optional)</label><input type="number" min="0" step="0.01" value="'+(m.ask>0?m.ask:'')+'" placeholder="Any" data-mask="'+esc(productKey(p))+'"></span><button type="button" class="mark-chip'+(m.anyPrinting?' on-wtb':'')+'" data-many="'+esc(productKey(p))+'" aria-pressed="'+(m.anyPrinting?'true':'false')+'">Any printing</button></div>';
   }
-  return '<div class="trow2"><div class="tr-main"><span class="tr-name">'+esc(cleanDisplayName(p.name))+(p.number?' <span style="color:var(--muted)">#'+esc(p.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(shortPrinting(p.subType||'Normal'))+' · '+money(p.marketPrice)+'</span><span class="tr-own">'+ownTxt+'</span><div class="tr-controls">'
-   +'<button type="button" class="mark-chip'+(m&&m.side==='wts'?' on-wts':'')+'" data-mark="wts" data-mk="'+esc(productKey(p))+'" aria-pressed="'+(m&&m.side==='wts'?'true':'false')+'"'+(copies===0?' disabled title="Nothing to sell — you don’t own this printing"':'')+'>WTS</button>'
-   +'<button type="button" class="mark-chip'+(m&&m.side==='wtb'?' on-wtb':'')+'" data-mark="wtb" data-mk="'+esc(productKey(p))+'" aria-pressed="'+(m&&m.side==='wtb'?'true':'false')+'">WTB</button></div>'
+  // Push 2.5.6: the name / printing / price / own block is one
+  // tap target (.tr-cardtap) that opens the card close-up — the
+  // binder is home, the close-up opens everywhere. The WTS / WTB
+  // pills live OUTSIDE it in .tr-marks (thumb-size targets, ✓ on
+  // the active side), so a pill tap never opens the close-up and
+  // a name tap never marks.
+  return '<div class="trow2"><div class="tr-main"><button type="button" class="tr-cardtap" data-tdetail="'+esc(productKey(p))+'" aria-label="View '+esc(cleanDisplayName(p.name))+' close-up"><span class="tr-name">'+esc(cleanDisplayName(p.name))+(p.number?' <span style="color:var(--muted)">#'+esc(p.number)+'</span>':'')+'</span><span class="tr-meta">'+esc(shortPrinting(p.subType||'Normal'))+' · '+money(p.marketPrice)+'</span><span class="tr-own">'+ownTxt+'</span></button><div class="tr-marks">'
+   +'<button type="button" class="mark-chip'+(m&&m.side==='wts'?' on-wts':'')+'" data-mark="wts" data-mk="'+esc(productKey(p))+'" aria-pressed="'+(m&&m.side==='wts'?'true':'false')+'"'+(copies===0?' disabled title="Nothing to sell — you don’t own this printing"':'')+'>'+(m&&m.side==='wts'?'✓ WTS':'WTS')+'</button>'
+   +'<button type="button" class="mark-chip'+(m&&m.side==='wtb'?' on-wtb':'')+'" data-mark="wtb" data-mk="'+esc(productKey(p))+'" aria-pressed="'+(m&&m.side==='wtb'?'true':'false')+'">'+(m&&m.side==='wtb'?'✓ WTB':'WTB')+'</button></div>'
    +ctrls+'</div></div>';
  }).join('');
  body.innerHTML=sel+bulk+'<div class="trade-list">'+rows+'</div><p class="trade-note">Marks live here in Xchange — they never change your collection counts. Only a logged sale moves a count, extras first.</p>';
@@ -14794,6 +14943,7 @@ function wireTradeSetList(body,info,products){
  const sel=body.querySelector('#tradeSetSel');
  if(sel)sel.onchange=()=>{tradeSetKey=sel.value;renderTrade()};
  const byKey={};products.forEach(p=>{byKey[productKey(p)]=p});
+ body.querySelectorAll('[data-tdetail]').forEach(b=>b.onclick=()=>{const p=byKey[b.dataset.tdetail];if(p)openCardDetail(p)}); // Push 2.5.6: name/price tap opens the close-up for exactly this printing
  body.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{
   const p=byKey[b.dataset.mk];if(!p)return;
   const side=b.dataset.mark;const cur=tradeMarks[b.dataset.mk];
@@ -16618,13 +16768,49 @@ function dgPocketHTML(p,rec,total){
  // phone widths; the price span is flex-fixed so it always fits
  // fully. Badges (+N, From real pack) stay as art overlays, never
  // in the strip, so they can't push the price out.
- return '<div class="dg-pocket '+(has?'owned':'missing')+'"><div class="dg-art">'
+ // Push 2.5.6: the tile is a button — tapping it opens the
+ // digital close-up (dgTileDetailHTML, rendered by dgBinderHTML
+ // above the grid). Same close-up pattern as the real binder,
+ // marked Digital, reading the digital copy record only.
+ return '<button type="button" class="dg-pocket '+(has?'owned':'missing')+'" data-dg-tile="'+esc(productKey(p))+'" aria-label="View '+esc(cleanDisplayName(p.name))+' — digital close-up"><span class="dg-art">'
   +(p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="dg-num">'+esc(p.number||'—')+'</span>')
   +'<span class="dg-tag">Digital</span>'
   +(has&&rec.real>0?'<span class="dg-tag real" style="top:auto;bottom:4px">From real pack</span>':'')
   +(has&&rec.n>1?'<span class="dg-extra">+'+(rec.n-1)+'</span>':'')
   +(!has?'<span class="dg-miss">Missing</span>':'')
-  +'</div><div class="dg-line"><span class="dg-pnum">'+esc(p.number||'')+'</span><span class="dg-pprice">'+money(price)+'</span></div></div>';
+  +'</span><span class="dg-line"><span class="dg-pnum">'+esc(p.number||'')+'</span><span class="dg-pprice">'+money(price)+'</span></span></button>';
+}
+// Push 2.5.6 — the digital close-up: one tapped tile, big art,
+// the printing's facts, and this side's digital holding (copies,
+// dupes, real-pack provenance), marked Digital throughout. It
+// reads digitalState only — opening it can never file, mark, or
+// price anything in the real collection.
+let dgTileDetail=null; // {side,setKey,key} — the open tile's close-up, if any
+function dgTileDetailHTML(side,opt){
+ if(!dgTileDetail||dgTileDetail.side!==side||dgTileDetail.setKey!==opt.setKey)return '';
+ const pc=dgEnsureSet(opt.catId,opt.groupId,opt.name);
+ if(!pc||pc.status!=='ready'||!Array.isArray(pc.products))return '';
+ const p=pc.products.find(x=>productKey(x)===dgTileDetail.key);
+ const rec=digitalState.profiles[side].copies[dgTileDetail.key];
+ if(!p&&!rec)return '';
+ const name=side==='david'?'David':dgCompName();
+ const nm=p?cleanDisplayName(p.name):(rec?cleanDisplayName(rec.name||''):'Card');
+ const img=(p&&p.imageUrl)||(rec&&rec.img)||'';
+ const num=p?(p.number||''):(rec?(rec.number||''):'');
+ const sub=p?(p.subType||''):(rec?(rec.sub||''):'');
+ const rar=p?(p.rarity||''):(rec?(rec.rarity||''):'');
+ const price=p?(+p.marketPrice||0):(rec?(+rec.price||0):0);
+ const has=!!(rec&&rec.n>0);
+ const status=has?('<b>'+esc(name)+'</b> hold'+(side==='david'?'':'s')+' <b>×'+rec.n+'</b> digital cop'+(rec.n===1?'y':'ies')+(rec.n>1?' ('+(rec.n-1)+' spare dupe'+(rec.n===2?'':'s')+')':'')+(rec.real>0?(' · '+rec.real+' from real pack'+(rec.real===1?'':'s')):''))
+  :('<b>'+esc(name)+'</b> doesn’t hold this one yet — it’s a digital gap in this binder.');
+ return '<div class="dg-detail"><div class="dg-d-art">'
+  +(img?'<img src="'+esc(img)+'" alt="'+esc(nm)+' card art" onerror="this.style.display=\'none\'">':'<span class="dg-num">'+esc(num||'—')+'</span>')
+  +'<span class="dg-tag">Digital</span></div>'
+  +'<div class="dg-d-main"><span class="dg-d-name">'+esc(nm)+(num?' <span style="color:var(--muted)">#'+esc(num)+'</span>':'')+'</span>'
+  +'<span class="dg-d-meta">'+esc(opt.name)+(sub?' · '+esc(shortPrinting(sub)):'')+(rar?' · '+esc(rar):'')+'</span>'
+  +'<span class="dg-d-status">'+status+'</span>'
+  +'<span class="dg-d-meta">Reference price <span class="dg-d-price">'+money(price)+'</span> · digital only — never counts toward the real collection</span></div>'
+  +'<button type="button" class="btn small dg-d-close" data-dg-act="tile-close">Close</button></div>';
 }
 function dgBinderHTML(side){
  const comp=dgCompName();const name=side==='david'?'David':comp;
@@ -16651,6 +16837,7 @@ function dgBinderHTML(side){
  const slice=prods.slice(page*perPage,page*perPage+perPage);
  while(slice.length<perPage)slice.push(null);
  h+='<p style="margin:10px 0 8px"><b>'+esc(opt.name)+'</b> · '+owned+'/'+prods.length+' digital printings · page '+(page+1)+' of '+pages+'</p>'
+  +dgTileDetailHTML(side,opt)
   +'<div class="dg-grid">'+slice.map(p=>p?dgPocketHTML(p,copies[productKey(p)],prods.length):'<div class="dg-pocket" style="border-style:dotted;opacity:.35"><div class="dg-art"></div><div class="dg-line"><span class="dg-pnum">&nbsp;</span></div></div>').join('')+'</div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" data-dg-act="bpage-prev" '+(page<=0?'disabled':'')+'>← Prev page</button><button type="button" class="btn small" data-dg-act="bpage-next" '+(page>=pages-1?'disabled':'')+'>Next page →</button></div>'
   +'</div>';
@@ -16784,6 +16971,7 @@ function dgWireBody(body){
   else if(forWhat==='matched')dgOpenMatched(dgBid,o);
  });
  body.querySelectorAll('[data-dg-bset]').forEach(b=>b.onclick=()=>{const side=dgView==='comp'?'comp':'david';dgBinderSel[side]=b.dataset.dgBset;dgBinderPage[side]=0;renderDigital()});
+ body.querySelectorAll('[data-dg-tile]').forEach(b=>b.onclick=()=>{const side=dgView==='comp'?'comp':'david';dgTileDetail={side:side,setKey:dgBinderSel[side],key:b.dataset.dgTile};renderDigital()}); // Push 2.5.6: tile tap opens the digital close-up
  body.querySelectorAll('[data-dg-give]').forEach(b=>b.onclick=()=>{const k=b.dataset.dgGive;dgTradeSel.give.has(k)?dgTradeSel.give.delete(k):dgTradeSel.give.add(k);renderDigital()});
  body.querySelectorAll('[data-dg-get]').forEach(b=>b.onclick=()=>{const k=b.dataset.dgGet;dgTradeSel.get.has(k)?dgTradeSel.get.delete(k):dgTradeSel.get.add(k);renderDigital()});
  body.querySelectorAll('[data-dg-act]').forEach(b=>b.onclick=()=>dgAction(b.dataset.dgAct,b));
@@ -16804,6 +16992,7 @@ function dgAction(act,btn){
  else if(act==='reveal-next'){const st=dgStage;if(st&&st.mode==='together'&&!st.done)dgRevealTogetherIdx(st.turn,null)}
  else if(act==='leave-stage')dgLeaveStage();
  else if(act==='close-stage'){dgStage=null;renderDigital()}
+ else if(act==='tile-close'){dgTileDetail=null;renderDigital()} // Push 2.5.6: close the digital close-up
  else if(act==='goto-binder'){dgStage=null;dgView='david';renderDigital()}
  else if(act==='goto-comp-binder'){dgStage=null;dgView='comp';renderDigital()}
  else if(act==='bpage-prev'){const side=dgView==='comp'?'comp':'david';dgBinderPage[side]=Math.max(0,(dgBinderPage[side]||0)-1);renderDigital()}
