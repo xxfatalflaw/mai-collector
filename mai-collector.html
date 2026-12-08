@@ -31,15 +31,29 @@ button,select,input[type=text],input[type=number]{min-height:44px}
 a{color:var(--accent2)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 10px 60px}
 .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1180px;margin:0 auto;padding:4px 8px 4px 52px;min-height:34px;display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.topbar-in{max-width:1180px;margin:0 auto;padding:3px 8px 3px 52px;min-height:34px;display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
 .brand{display:flex;align-items:center;gap:6px;min-width:0;flex:0 0 auto}.mark{width:28px;height:28px;min-height:28px;border-radius:7px;background:#241842;display:grid;place-items:center;flex:0 0 auto;font-size:26px;font-weight:900;line-height:1;color:#fff;-webkit-text-fill-color:#fff}.mark span{color:#fff;-webkit-text-fill-color:#fff;font-weight:900;line-height:1}
 .brand b{font-family:Outfit;font-size:14px;white-space:nowrap}.brand span{display:none}
-.top-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0;justify-content:flex-end}
+.top-actions{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;min-width:0;justify-content:flex-end;flex:1 1 auto}
 .topbar .pill{padding:3px 8px;font-size:11.5px;white-space:nowrap}
-.topbar #lastRefresh{min-width:0}
-.topbar .btn{min-height:26px;padding:3px 8px;font-size:12px;white-space:nowrap}
+/* Push 2.5.9 — ONE-line header: the price status and its refresh
+   control share a single pill on the same row as the brand. The
+   status text sits left inside the pill; the refresh control is
+   an icon-only button (↻, aria-label "Refresh prices") at the
+   pill's end with a full 36px tap target. Nothing in the header
+   wraps, so there is no second header line at any width — the
+   pill copy is kept short in JS (priceAsOfShort) so every state
+   renders whole at 360px with no truncation. */
+.price-pill{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:1px 1px 1px 10px;font-size:11.5px;font-weight:600;white-space:nowrap;min-width:0}
+.price-pill #lastRefresh{white-space:nowrap;min-width:0}
+#refreshBtn{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;border:none;background:transparent;color:var(--accent2);font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#refreshBtn:hover{background:var(--card2)}
+#refreshBtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#refreshBtn.refreshing{animation:priceSpin 1s linear infinite;opacity:.7}
+@keyframes priceSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#refreshBtn.refreshing{animation:none}}
 @media(max-width:720px){.topbar .pill.source-pill{display:none}}
-@media(max-width:520px){.brand b{font-size:13px}.top-actions{flex:1 1 100%;justify-content:flex-start}.topbar #lastRefresh{white-space:normal}}
+@media(max-width:520px){.brand b{font-size:12.5px}.topbar-in{gap:4px;padding-right:6px}.price-pill{font-size:11px;padding-left:8px}}
 .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:600}
 .hero-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
 .home-total{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
@@ -445,12 +459,12 @@ body:not(.full-binder) .setfit .binder-wrap{overflow:hidden}
    keeps it) and the control stack shrinks to 36px. */
 @media(max-height:620px){
 .wrap{padding:0 6px 40px}
-.topbar-in{min-height:28px;height:auto;padding:2px 6px 2px 50px}
+.topbar-in{min-height:38px;height:auto;padding:2px 6px 2px 50px}
 .mark{width:22px;height:22px;min-height:22px}
 .brand b{font-size:12px}
 .topbar .pill{padding:2px 6px;font-size:10.5px}
 .topbar .pill.source-pill{display:none}
-.topbar .btn{min-height:22px;padding:2px 6px;font-size:11px}
+.price-pill{font-size:10.5px}
 .tracktop{margin:0}
 .back-btn{min-height:20px;padding:1px 7px;font-size:11px}
 .crumb{font-size:11px}
@@ -2243,6 +2257,12 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 .home-price-note .btn{min-height:30px;padding:3px 10px;font-size:12px;flex:0 0 auto}
 .hpn-dismiss{flex:0 0 auto;width:30px;height:30px;min-height:30px;border:none;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;border-radius:8px;padding:0}
 .hpn-dismiss:hover{color:var(--ink);background:var(--card)}
+/* ============ Push 2.5.9 — one-line header ============
+   The price pill + refresh live in the .price-pill rules by the
+   top bar above: one row on every screen, the freed second line
+   returned to the content below. The 2.5.8 calm behaviour is
+   unchanged — the pill stays neutral on partial failure and the
+   Home note above is still its only standing home. */
 </style>
 </head>
 <body>
@@ -2251,7 +2271,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
 <div class="brand"><div><b>mAI collXion</b><span>Scanner runs on this device</span></div></div>
-<div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="pill" id="lastRefresh">Prices: not refreshed yet</span><button type="button" class="btn" id="refreshBtn">↻ Refresh prices</button></div>
+<div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="price-pill"><span id="lastRefresh">Prices: not refreshed yet</span><button type="button" id="refreshBtn" aria-label="Refresh prices" title="Refresh prices">↻</button></span></div>
 </div>
 </header>
 <div class="toast-zone"><div class="toast" id="toast" role="status"></div></div>
@@ -2440,7 +2460,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Free alert sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. The linked ones below are simply the ones David actually uses. Join free servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Ones I use</h4><p style="color:var(--muted);margin:6px 0 0;font-size:13px;font-weight:700">Start here — the three free ones</p><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">Also in my rotation</p><div id="sourcesFull"></div><h4 style="margin:18px 0 2px;font-size:16px">Others out there</h4><div id="sourcesOthers"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.8 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.5.9 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -6216,7 +6236,7 @@ function loadHostedManifest(){
   const m=JSON.parse(t);
   if(!m||typeof m!=='object'||!m.games)throw new Error('bad hosted manifest');
   hostedManifest=m;hostedBuiltISO=m.built||'';
-  try{const l=document.getElementById('lastRefresh');if(l&&!(typeof refreshing!=='undefined'&&refreshing)&&(!(typeof pricesPulledAt!=='undefined'&&pricesPulledAt)||pricesAreStale()))l.textContent='Prices: hosted data as of '+hostedBuiltLabel(hostedBuiltISO)+' · Refresh prices re-checks the hosted data'}catch(e){}
+  try{const l=document.getElementById('lastRefresh');if(l&&!(typeof refreshing!=='undefined'&&refreshing)&&(!(typeof pricesPulledAt!=='undefined'&&pricesPulledAt)||pricesAreStale()))l.textContent='Prices: as of '+hostedBuiltLabel(hostedBuiltISO)}catch(e){}
   const el=document.getElementById('setDataBuilt');
   if(el)el.textContent='Set data built '+(hostedBuiltISO?new Date(hostedBuiltISO).toLocaleDateString([],{year:'numeric',month:'short',day:'numeric'}):'—')+' · hosted same-origin in this app, rebuilt daily from tcgcsv.';
   try{console.info('[hosted] manifest ok built='+hostedBuiltISO+' games='+Object.keys(m.games).length)}catch(e){}
@@ -11867,6 +11887,26 @@ function binderMenuPriceLabel(pc,isCustom){
  }catch(e){return 'Prices'}
 }
 (function(){const l=document.getElementById('lastRefresh');if(l&&window.MutationObserver)new MutationObserver(()=>syncSetPrice()).observe(l,{childList:true,characterData:true,subtree:true})})();
+// Push 2.5.9 — the header pill is ONE short line: the as-of stamp
+// is a time on the day it happened ("6:09 PM") and a short date
+// before that ("Dec 7"), never the full locale string — so every
+// pill state renders whole at 360px with no truncation. The full
+// timestamp still lives in the Settings Prices note.
+function priceAsOfShort(ts){
+ if(!ts)return '';
+ const d=new Date(ts);if(isNaN(d))return '';
+ const n=new Date();
+ if(d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate())return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ return d.toLocaleDateString([],{month:'short',day:'numeric'});
+}
+// Push 2.5.9 — the in-pill refresh button mirrors the pull state:
+// spinning + disabled while a refresh runs, idle otherwise.
+function syncPriceBtn(){
+ const b=document.getElementById('refreshBtn');if(!b)return;
+ const on=(typeof refreshing!=='undefined'&&refreshing);
+ b.classList.toggle('refreshing',on);b.disabled=on;
+ if(on)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');
+}
 function paintPriceStatus(){
  if(!pricesPulledAt)return;
  if(typeof refreshing!=='undefined'&&refreshing)return; // a pull is running — its own status text owns the pill
@@ -11877,10 +11917,10 @@ function paintPriceStatus(){
   // Last good prices are on screen but from a previous day: say so
   // plainly instead of calling them up to date. The daily
   // auto-refresh (launch / foreground / set-open) replaces them.
-  if(label)label.textContent='Prices: showing prices from '+when+' · due for today’s auto-refresh';
+  if(label)label.textContent='Prices: stale · '+priceAsOfShort(pricesPulledAt);
   if(note)note.textContent='Prices auto-refresh once a day — when you open the app, come back to it, or open a set. Last pulled '+when+'. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.';
  } else {
-  if(label)label.textContent='Prices: up to date · pulled '+when;
+  if(label)label.textContent='Prices: up to date · '+priceAsOfShort(pricesPulledAt);
   if(note)note.textContent='Prices auto-refresh once a day — last pulled '+when+'. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.';
  }
 }
@@ -11907,7 +11947,7 @@ function restorePriceStatus(){
  const hasPrices=(typeof items!=='undefined'&&Array.isArray(items)&&items.some(i=>i&&(+i.price||0)>0))||(typeof slabs!=='undefined'&&Array.isArray(slabs)&&slabs.some(s=>s&&(+s.price||0)>0));
  if(hasPrices){
   const label=document.getElementById('lastRefresh');
-  if(label&&!(typeof refreshing!=='undefined'&&refreshing))label.textContent='Prices: saved prices on screen · they auto-refresh daily on open';
+  if(label&&!(typeof refreshing!=='undefined'&&refreshing))label.textContent='Prices: saved prices';
  }
 }
 // ---------- Price refresh (real) ----------
@@ -11999,6 +12039,7 @@ function setPriceStatus(labelText,noteText){
  const label=document.getElementById('lastRefresh'),note=document.getElementById('refreshNote');
  if(label&&labelText!=null)label.textContent=labelText;
  if(note&&noteText!=null)note.textContent=noteText;
+ try{syncPriceBtn()}catch(e){}
 }
 async function refreshPricesCore(opts){
  opts=opts||{};
@@ -12008,9 +12049,8 @@ async function refreshPricesCore(opts){
  if(!targets.length)return {empty:true,changed:0,done:0,failed:0,total:0,hostedDone:0,liveDone:0,hostedReachable:false};
  refreshing=true;
  const label=document.getElementById('lastRefresh');
- if(label&&!opts.quietRetry)label.textContent=opts.auto
-  ?'Prices: auto-refreshing '+targets.length+' tracked set'+(targets.length===1?'':'s')+'…'
-  :'Prices: refreshing '+targets.length+' set'+(targets.length===1?'':'s')+'…';
+ if(label&&!opts.quietRetry)label.textContent='Prices: refreshing…'; // Push 2.5.9: one short line — the set count lives in the result toast / Settings note
+ if(!opts.quietRetry){try{syncPriceBtn()}catch(e){}}
  // Push 1.4.12 — HOSTED DATA IS THE REFRESH. Step 0: re-fetch the
  // hosted manifest (cache-busted). It is same-origin, so its
  // success/failure is the reachability truth for the whole
@@ -12082,6 +12122,7 @@ async function refreshPricesCore(opts){
  };
  for(let i=0;i<targets.length;i+=4){await Promise.all(targets.slice(i,i+4).map(refreshOneTarget))}
  refreshing=false;
+ try{syncPriceBtn()}catch(e){}
  if(liveDone)markPricesFresh(); // the "up to date" stamp only moves when a LIVE pull actually landed — hosted refreshes keep their honest manifest "as of" time
  // True offline ONLY: nothing applied AND the hosted origin itself
  // was unreachable. Mark the ready sets stale so the binder shows
@@ -12151,7 +12192,7 @@ async function runPriceRetry(){
  } else {
   clearPriceFailures(); // landed on the retry — clears silently, no announcement
   const stamp=new Date().toLocaleString();
-  setPriceStatus('Prices: up to date · pulled '+stamp,'Prices auto-refresh once a day — last pulled '+stamp+'. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.');
+  setPriceStatus('Prices: up to date · '+priceAsOfShort(Date.now()),'Prices auto-refresh once a day — last pulled '+stamp+'. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.');
   renderAll();
  }
 }
@@ -12168,7 +12209,7 @@ try{window.__priceFail={state:()=>({count:priceFailCount,notified:priceFailNotif
 async function refreshPrices(){
  if(refreshing)return;
  if(!collectPriceTargets().length){
-  setPriceStatus('Prices: open a set in collXion first — refresh re-pulls the sets you track','Nothing to refresh yet: no set has been opened or added yet, so there are no pulled prices to update. Open any set in collXion and its prices pull fresh automatically.');
+  setPriceStatus('Prices: no sets yet','Nothing to refresh yet: no set has been opened or added yet, so there are no pulled prices to update. Open any set in collXion and its prices pull fresh automatically.');
   return;
  }
  const r=await refreshPricesCore({auto:false});
@@ -12178,9 +12219,9 @@ async function refreshPrices(){
  if(r.done&&!r.failed){
   clearPriceFailures(); // Push 2.5.6: a full landing clears any outstanding failure state, silently
   if(r.liveDone&&!r.hostedDone){
-   setPriceStatus('Prices: refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Last refresh '+stamp+': re-pulled '+r.done+' tracked set'+(r.done===1?'':'s')+', '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Quantities and filing were not touched.');
+   setPriceStatus('Prices: up to date · '+priceAsOfShort(Date.now()),'Last refresh '+stamp+': re-pulled '+r.done+' tracked set'+(r.done===1?'':'s')+', '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Quantities and filing were not touched.');
   } else {
-   setPriceStatus('Prices: refreshed · hosted data as of '+(asOf||stamp)+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Prices refreshed '+stamp+' from the app’s hosted set data'+(asOf?' (built '+asOf+')':'')+': '+r.done+' tracked set'+(r.done===1?'':'s')+' re-checked, '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Quantities and filing were not touched.');
+   setPriceStatus('Prices: up to date · '+priceAsOfShort(r.manifestBuilt?Date.parse(r.manifestBuilt):Date.now()),'Prices refreshed '+stamp+' from the app’s hosted set data'+(asOf?' (built '+asOf+')':'')+': '+r.done+' tracked set'+(r.done===1?'':'s')+' re-checked, '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Quantities and filing were not touched.');
   }
   toast('Prices refreshed'+(r.changed?' — '+r.changed+' price'+(r.changed===1?'':'s')+' changed':''));
   renderAll();
@@ -12191,16 +12232,16 @@ async function refreshPrices(){
   // the count lives in the Settings note below, the Home inline
   // note, and the ⋯ menu's Refresh prices line until a refresh
   // lands them.
-  setPriceStatus('Prices: refreshed · hosted data as of '+(asOf||stamp)+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Last refresh '+stamp+': '+r.done+' of '+r.total+' tracked sets refreshed from hosted data, '+r.changed+' prices changed. '+r.failed+' price'+(r.failed===1?'':'s')+' couldn’t refresh and kept their previous prices — they retry once on their own shortly, and the Refresh prices line in a set’s ⋯ menu keeps the count until then.');
+  setPriceStatus('Prices: up to date · '+priceAsOfShort(r.manifestBuilt?Date.parse(r.manifestBuilt):Date.now()),'Last refresh '+stamp+': '+r.done+' of '+r.total+' tracked sets refreshed from hosted data, '+r.changed+' prices changed. '+r.failed+' price'+(r.failed===1?'':'s')+' couldn’t refresh and kept their previous prices — they retry once on their own shortly, and the Refresh prices line in a set’s ⋯ menu keeps the count until then.');
   toast('Prices refreshed for '+r.done+' of '+r.total+' sets');
   handlePartialPriceFailure(r);
   renderAll();
  } else if(!r.hostedReachable){
-  setPriceStatus('Prices: offline — showing your last good prices · they’ll refresh when hosted data is reachable again','You’re offline: the app’s hosted price data couldn’t be reached, so nothing changed — your last good prices are still on screen, and the binder shows its saved copy. Prices refresh themselves when you’re back online.');
+  setPriceStatus('Prices: Offline','You’re offline: the app’s hosted price data couldn’t be reached, so nothing changed — your last good prices are still on screen, and the binder shows its saved copy. Prices refresh themselves when you’re back online.');
   toast('Offline — showing your saved prices');
   renderAll();
  } else {
-  setPriceStatus('Prices: refresh didn’t update any set — showing your last good prices','Hosted data answered, but no tracked set could be updated from it and the direct pull didn’t come back either, so nothing changed — your last good prices are still on screen. Tap Refresh prices to try again.');
+  setPriceStatus('Prices: not updated','Hosted data answered, but no tracked set could be updated from it and the direct pull didn’t come back either, so nothing changed — your last good prices are still on screen. Tap Refresh prices to try again.');
   toast('Refresh didn’t update any prices — your last good prices are still on screen');
  }
 }
@@ -12224,7 +12265,7 @@ async function maybeAutoRefreshPrices(reason){
  if(typeof navigator!=='undefined'&&navigator.onLine===false){
   autoPriceAttemptAt=now;
   const when=pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'';
-  setPriceStatus('Prices: stale — you’re offline'+(when?' · showing prices from '+when:'')+' · they’ll auto-refresh when you’re back online',null);
+  setPriceStatus('Prices: Offline'+(pricesPulledAt?' · '+priceAsOfShort(pricesPulledAt):''),null);
   return;
  }
  autoPriceAttemptAt=now;
@@ -12233,7 +12274,7 @@ async function maybeAutoRefreshPrices(reason){
  const stamp=new Date().toLocaleString();
  if(r.done&&!r.failed){
   clearPriceFailures(); // Push 2.5.6: a full landing clears any outstanding failure state, silently
-  setPriceStatus('Prices: up to date · auto-refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Prices auto-refresh once a day — last pulled '+stamp+', '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.');
+  setPriceStatus('Prices: up to date · '+priceAsOfShort(Date.now()),'Prices auto-refresh once a day — last pulled '+stamp+', '+r.changed+' price'+(r.changed===1?'':'s')+' changed. Refresh prices now forces a fresh pull anytime. Updates prices only — quantities and check-offs never change.');
   renderAll();
  } else if(r.done){
   // Push 2.5.6: partial auto-refresh — no "failed — tap Refresh"
@@ -12241,12 +12282,12 @@ async function maybeAutoRefreshPrices(reason){
   // pill gets the same neutral up-to-date line a full landing
   // gets; the count waits in the Settings note, the Home inline
   // note, and the ⋯ menu line until they land.
-  setPriceStatus('Prices: up to date · auto-refreshed '+stamp+' · '+r.changed+' price'+(r.changed===1?'':'s')+' changed','Auto-refresh pulled '+r.done+' of '+r.total+' tracked sets; '+r.failed+' couldn’t refresh and kept their previous prices. They retry once on their own shortly — or tap Refresh prices any time.');
+  setPriceStatus('Prices: up to date · '+priceAsOfShort(Date.now()),'Auto-refresh pulled '+r.done+' of '+r.total+' tracked sets; '+r.failed+' couldn’t refresh and kept their previous prices. They retry once on their own shortly — or tap Refresh prices any time.');
   handlePartialPriceFailure(r);
   renderAll();
  } else {
   const when=pricesPulledAt?new Date(pricesPulledAt).toLocaleString():'';
-  setPriceStatus('Prices: stale — auto-refresh couldn’t reach the hosted price data'+(when?' · showing prices from '+when:'')+' · tap Refresh to retry','Auto-refresh couldn’t reach the app’s hosted price data, so your last good prices are still on screen. It retries when you reopen the app, or tap Refresh prices now.');
+  setPriceStatus('Prices: stale'+(pricesPulledAt?' · '+priceAsOfShort(pricesPulledAt):''),'Auto-refresh couldn’t reach the app’s hosted price data, so your last good prices are still on screen. It retries when you reopen the app, or tap Refresh prices now.');
   renderAll(); // Push 1.4.12: a true-offline auto-refresh surfaces the saved-copy banner refreshPricesCore marked
  }
 }
