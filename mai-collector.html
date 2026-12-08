@@ -1476,6 +1476,18 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 #sealedGuide .sg-hint b{font-size:13px}
 .camera-view.live #sealedGuide .sg-hint{display:none}
 #sealedPanel{margin-top:12px}
+/* ============ Push 1.13.1 (SW v44) — sealed ranking fixes, brain settings, Muse card ============
+   The sealed panel (and its heading) carry scroll-margin so an
+   auto-scroll never parks them under the sticky top bar. The Muse
+   referral card and the pairing-QR view wrap at 360px like
+   everything else: min-width:0, anywhere-wrapping text. */
+#sealedPanel{scroll-margin-top:84px}
+#sealedPanel .section-head{scroll-margin-top:84px}
+.muse-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card2);min-width:0}
+.muse-card h4{margin:0 0 6px;font-size:15px;overflow-wrap:anywhere}
+.muse-card p{color:var(--muted);font-size:13px;margin:0 0 10px;overflow-wrap:anywhere}
+.bridge-presets .btn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent) inset}
+#bridgeQrVideo{width:100%;max-height:240px;border-radius:12px;background:#000;object-fit:cover;display:block}
 .sealed-confirm{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2)}
 .sealed-confirm img{width:84px;height:84px;object-fit:cover;border-radius:8px;background:var(--card);flex:0 0 auto}
 .sealed-confirm .sc-main{flex:1 1 auto;min-width:0}
@@ -1623,20 +1635,27 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 <div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Companion — PiP</h3><label class="toggle"><input type="checkbox" id="setCompanion" checked><span><b>PiP companion</b><small>PiP is this app's own little companion: he works the scanner, files cards (only when you confirm), keeps session totals, and answers collection questions from your data — all on this device. Off = no PiP anywhere and no companion network calls.</small></span></label>
 <div class="two" style="margin-top:12px"><div class="field"><label>Who's in the companion?</label><select id="setCompanionPresence"><option value="pip">PiP — just PiP</option></select></div><div class="field"><label>PiP's chattiness</label><select id="setPipChat"><option value="quiet">Quiet — facts only</option><option value="helpful">Helpful — flags &amp; light reactions</option><option value="entertainer">Entertainer — full pack energy</option></select></div></div>
-<p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="pipPresenceNote">Mai joins only when her bridge endpoint and pairing token are set up under Advanced below — until then this picker is PiP only, and friends' copies never see her. PiP never pretends to be Mai, and Mai never files anything herself: she proposes, PiP files, you confirm.</p>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="pipPresenceNote">PiP is the companion — he runs the scanner, the filing and the counts, all on this device.</p>
 <label class="toggle" style="margin-top:10px"><input type="checkbox" id="setPipSpeak"><span><b>Spoken replies</b><small>PiP reads his replies aloud (device voice). Off by default.</small></span></label>
 <p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="pipPackLine">Persona pack: built-in — checking for the hosted pack…</p>
-<details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced — Mai's bridge (David's install only)</summary>
-<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Pairing: copy the TCG token from the mAI app's pairing display, once. It's stored only in this browser, sent only to your bridge, and left out of backups and exports.</p>
-<div class="field" style="margin-top:8px"><label>Bridge endpoint URL</label><input type="text" id="setBridgeUrl" placeholder="http://100.x.x.x:8799" autocomplete="off"></div>
-<div class="field" style="margin-top:8px"><label>TCG pairing token</label><input type="password" id="setBridgeToken" placeholder="Paste the token from the mAI app" autocomplete="off"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="bridgeTestBtn">Test connection</button><span id="bridgeTestLine" role="status" style="font-size:13px;color:var(--muted);align-self:center"></span></div>
+<details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced — Optional: connect a smarter brain</summary>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0">PiP works fully without this. Nothing here is needed.</p>
+<div class="bridge-presets" role="group" aria-label="Brain provider" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" data-bridge-provider="mypc" aria-pressed="true">My PC</button><button type="button" class="btn small" data-bridge-provider="gemini" aria-pressed="false">Gemini</button><button type="button" class="btn small" data-bridge-provider="other" aria-pressed="false">Other</button></div>
+<div class="field" style="margin-top:10px"><label>Endpoint URL</label><input type="text" id="setBridgeUrl" placeholder="http://100.x.x.x:8799" autocomplete="off"></div>
+<div class="field" style="margin-top:8px"><label>Model name</label><input type="text" id="setBridgeModel" placeholder="The model the brain should use" autocomplete="off"></div>
+<div class="field" id="bridgeKeyField" style="margin-top:8px;display:none"><label>API key</label><input type="password" id="setBridgeKey" placeholder="Paste your key" autocomplete="off"></div>
+<div class="field" style="margin-top:8px" id="bridgeTokenField"><label>Pairing token</label><input type="password" id="setBridgeToken" placeholder="Paste the token from the mAI app" autocomplete="off"></div>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="bridgePrivacyNote" hidden>Your collection summaries go to this provider. Photos never leave this device.</p>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Keys and tokens are stored only in this browser, sent only to the endpoint above, and left out of backups and exports. The brain only ever receives compact collection summaries — totals, top sets, recent adds — never photos or your full collection.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="bridgeQrBtn">Scan pairing QR</button><button type="button" class="btn primary" id="bridgeTestBtn">Test connection</button><span id="bridgeTestLine" role="status" style="font-size:13px;color:var(--muted);align-self:center;min-width:0;overflow-wrap:anywhere"></span></div>
+<div id="bridgeQrView" hidden style="margin-top:10px"><video id="bridgeQrVideo" playsinline muted></video><p style="font-size:13px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere" id="bridgeQrStatus" role="status">Point the camera at the pairing QR code.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn small" id="bridgeQrPhotoBtn">Use a photo</button><button type="button" class="btn small" id="bridgeQrCancel">Cancel</button></div><input type="file" id="bridgeQrFile" accept="image/*" hidden></div>
+<div class="muse-card-slot" style="margin-top:12px"></div>
 </details></div>
-<div class="hero-card"><h3 style="margin-top:0">What PiP remembers</h3><p style="color:var(--muted);margin:0;font-size:13.5px">PiP's memory lives on this device only — distilled facts, never raw chat transcripts. It's included in backups (the bridge token never is).</p><div id="pipMemView" style="margin-top:10px;font-size:13.5px"></div>
+<div class="hero-card"><h3 style="margin-top:0">What PiP remembers</h3><p style="color:var(--muted);margin:0;font-size:13.5px">PiP's memory lives on this device only — distilled facts, never raw chat transcripts. It's included in backups (sign-in keys never are).</p><div id="pipMemView" style="margin-top:10px;font-size:13.5px"></div>
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.13.0 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 1.13.1 build · 2026-12-07</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">mAI collector. Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -1663,6 +1682,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 
 <dialog id="restoreDialog"><div class="in"><h3 style="margin-top:0">Restore this backup?</h3><p style="color:var(--muted);margin:0" id="restoreScope"></p><div style="display:grid;gap:8px;margin-top:14px"><button class="btn primary" id="restoreMergeBtn">Merge — keep mine, add the backup</button><button class="btn danger" id="restoreReplaceBtn">Replace — use only the backup</button><button class="btn" id="restoreCancelBtn">Cancel</button></div></div></dialog>
 <dialog id="confirmDialog"><div class="in"><h3 style="margin-top:0" id="confirmTitle">Remove this?</h3><p style="color:var(--muted);margin:0" id="confirmMsg"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn danger" id="confirmYes">Remove</button><button class="btn" id="confirmNo">Cancel</button></div></div></dialog>
+<dialog id="museSetupDialog"><div class="in"><h3 style="margin-top:0">Companion setup</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Muse helps you <b style="color:var(--ink)">outside</b> the app — price checks, drop watching, listing drafts. PiP lives <b style="color:var(--ink)">in</b> the app and runs the scanner, the filing and the counts. They work side by side; neither replaces the other.</p><ol style="margin:12px 0 0;padding-left:20px;font-size:13.5px;display:grid;gap:8px"><li>Join Muse free with the invite link on the card.</li><li>Within 48 hours of joining, enter the invite code in <b>Muse Settings → Redeem token</b>.</li><li>Start a chat with Muse and paste the starter prompt below — it teaches Muse how to work alongside this app and PiP.</li><li>When you ask Muse about your collection, share a collection export or a screenshot — Muse can’t see inside the app on its own.</li></ol><h4 style="margin:14px 0 6px">Starter prompt</h4><div id="musePromptText" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card2)">You are my TCG collecting partner alongside the mAI Collector app and its companion PiP. Rules: never invent prices, card facts, or set contents — verify live or say you’re unsure and give your top 3. You can’t see or edit my app collection; work from exports and screenshots I share, and give me exact taps for anything inside the app. Grading math: all-in cost = grading fee + shipping both ways; break-even = raw value + all-in; estimated grade values are labeled (est.); verdicts are Sell raw, Grading candidate, or Grade it. Protection: sleeve cards worth $2+ or foil/hit rarity; toploader extras worth $10+. Hunt help: cheapest missing chase first, completion math from owned/total. Market answers in plain words with source and date. Ask before assuming my budget. Be knowledgeable, helpful, and entertaining — no repeated catchphrases, honest when unsure.</div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" id="musePromptCopy">Copy starter prompt</button><button type="button" class="btn" onclick="document.getElementById('museSetupDialog').close()">Close</button></div></div></dialog>
 <dialog id="migDialog"><div class="in"><h3 style="margin-top:0">Review matched printings</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Older marks were matched to exact printings using the price you had saved. Check each one — if a copy landed on the wrong printing, move it. Nothing here blocks the binder; close this and come back any time.</p><div class="mig-list" id="migBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="migAllOk">All look right</button><button class="btn" id="migClose">Close</button></div></div></dialog>
 <dialog id="matchDialog"><div class="in"><h3 style="margin-top:0" id="matchTitle">Match to catalog</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="matchNote"></p><div class="mig-list" id="matchBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="matchClose">Cancel</button></div></div></dialog>
 <dialog id="printDialog"><div class="in"><h3 style="margin-top:0">Print placeholders</h3><p style="color:var(--muted);font-size:13.5px;margin:0" id="printSetName">Binder placeholders at true card size (2.5″ × 3.5″), 9 per sheet, with cut guides.</p><p style="font-size:13.5px;margin:8px 0 0"><b>Print at Actual size / 100%</b> in your printer or PDF settings — “Fit to page” shrinks the placeholders below true card size and they won’t match your binder pockets.</p><div class="print-opts"><fieldset><legend>Cards</legend><label><input type="radio" name="printScope" value="missing" checked> Missing only</label><label><input type="radio" name="printScope" value="whole"> Whole set</label><label><input type="radio" name="printScope" value="hits"> Hits only</label></fieldset><fieldset><legend>Paper</legend><label><input type="radio" name="printPaper" value="letter" checked> Letter</label><label><input type="radio" name="printPaper" value="a4"> A4</label></fieldset><fieldset><legend>Order</legend><label><input type="radio" name="printOrder" value="stack" checked> Stack-cut</label><label><input type="radio" name="printOrder" value="simple"> Simple</label></fieldset></div><p class="print-info" id="printSheetInfo" role="status"></p><p class="print-cut" id="printCutHint"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="printGoBtn">Download PDF</button><button type="button" class="btn" id="printCancelBtn">Cancel</button></div></div></dialog>
@@ -1675,6 +1695,10 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 
 
 <script>
+// Push 1.13.1: Muse referral — David's invite link goes here when
+// he supplies it. While it's empty, the "Get Muse" card renders
+// nowhere (bridge setup + About slots stay empty).
+const MUSE_INVITE_URL='';
 // ---------- Catalog directory (names + IDs only, from tcgcsv) — nothing is preloaded: the Collection starts empty for everyone, the full catalog loads on demand from the + Add menu, and a set’s card list loads when the set is opened ----------
 // MASTER_GAMES is only a grouping definition — which tcgcsv categories
 // belong to one game, plus display names. NOTHING from it appears in
@@ -2503,7 +2527,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"setnum",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeTestedOk:false,pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -8424,7 +8448,7 @@ function showSealedConfirm(prod,opts){
  main.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{const inp=document.getElementById('sealedQtyInput');if(!inp)return;const v=Math.min(999,Math.max(1,(+inp.value||1)+(+b.dataset.sq)));inp.value=v;sealedPending.qty=v});
  const qi=document.getElementById('sealedQtyInput');if(qi)qi.onchange=()=>{sealedPending.qty=Math.min(999,Math.max(1,+qi.value||1));qi.value=sealedPending.qty};
  document.getElementById('sealedFileBtn').onclick=sealedFilePending;
- document.getElementById('sealedSkipBtn').onclick=()=>{sealedPending=null;document.getElementById('sealedMain').innerHTML='';sealedStatus('Skipped — ready for the next barcode. Nothing was filed.')};
+ document.getElementById('sealedSkipBtn').onclick=()=>{if(opts.via==='photo'){showSealedPickSearch();return}sealedPending=null;document.getElementById('sealedMain').innerHTML='';sealedStatus('Skipped — ready for the next barcode. Nothing was filed.')};
  sealedStatus('Found it'+(opts.upc?' — barcode '+opts.upc:'')+(sealedLastMs!=null?' · read in '+(sealedLastMs/1000).toFixed(1)+'s':'')+'. Set the quantity, tap File, then scan the next one.');
  try{pipOnSealedResolved(prod,owned)}catch(e){}
 }
@@ -8458,7 +8482,7 @@ function sealedFilePending(){
  sealedPending=null;
  document.getElementById('sealedMain').innerHTML='';
  try{renderAll()}catch(e){}
- showActionUndoToast('Filed '+qty+' × '+cleanDisplayName(prod.name)+' — shelf now ×'+it.c+'.',snap,()=>{if(sealedSess){sealedSess.items=Math.max(0,sealedSess.items-1);sealedSess.units=Math.max(0,sealedSess.units-qty);sealedSess.market=Math.max(0,sealedSess.market-qty*(prod.price||0));if(paid!=null)sealedSess.paid=Math.max(0,sealedSess.paid-qty*paid);renderSealedSess()}sealedRecent.shift();renderSealedRecent()});
+ showActionUndoToast('Filed '+qty+' × '+cleanDisplayName(prod.name)+' — shelf now ×'+it.c+'.',snap,()=>{if(sealedSess){sealedSess.items=Math.max(0,sealedSess.items-1);sealedSess.units=Math.max(0,sealedSess.units-qty);sealedSess.market=Math.max(0,sealedSess.market-qty*(prod.price||0));if(paid!=null)sealedSess.paid=Math.max(0,sealedSess.paid-qty*paid);renderSealedSess()}sealedRecent.shift();renderSealedRecent();const restored=sealedOwnedOf(prod);const rq=restored?restored.c:0;sealedStatus('Undone — '+cleanDisplayName(prod.name)+' is back to shelf ×'+rq+'. Ready for the next barcode.');try{pipOnSealedUndone(prod,rq)}catch(e){}});
  sealedStatus('Filed — shelf now ×'+it.c+' of '+cleanDisplayName(prod.name)+'. Ready for the next barcode.');
  try{pipOnSealedFiled(prod,qty,wasQty)}catch(e){}
 }
@@ -8601,19 +8625,73 @@ async function handleSealedPhoto(canvas){
   try{pipOnSealedUnread()}catch(e){}
  }finally{sealedBusy=false}
 }
+// Push 1.13.1 — box-front ranking on DISTINCTIVE tokens only.
+// The 1.13.0 scorer compared whole names, so the words every box
+// shares (Pokemon, TCG, Elite Trainer Box) swamped the words that
+// actually separate products: the standard Prismatic Evolutions
+// ETB lost to the Pokemon Center exclusive. Now generic tokens
+// (brand/game words, booster/pack/box, plain counts) are stripped
+// from BOTH sides; the score is coverage of the candidate's
+// distinctive tokens in the read, minus a penalty for each
+// distinctive candidate token the read does NOT contain (Center,
+// Exclusive, Battle Academy, Celebration, year tokens…). A
+// candidate carrying a retailer-exclusive marker (center /
+// exclusive) the read never mentions is excluded outright, and
+// an exact distinctive-phrase match ranks first. The gates stay
+// never-confident-wrong: only a clear, well-separated winner
+// settles on its own; anything close shows picks.
+const SEALED_GENERIC_TOKENS={pokemon:1,tcg:1,booster:1,boosters:1,pack:1,packs:1,box:1,boxes:1,card:1,cards:1,trading:1,game:1,the:1,a:1,an:1,and:1,of:1,with:1,each:1,contains:1,inside:1,set:1,collection:1};
+function sealedTokensOf(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').split(/\s+/).filter(Boolean)}
+function sealedDistinctiveOf(tokens){
+ return tokens.filter(t=>{
+  if(SEALED_GENERIC_TOKENS[t])return false;
+  if(/^\d+$/.test(t))return /^(19|20)\d\d$/.test(t); // counts are generic; years are distinctive
+  return true;
+ });
+}
+function sealedBoxScore(ocrSet,ocrSeq,candName){
+ const ct=sealedDistinctiveOf(sealedTokensOf(candName));
+ if(!ct.length)return null;
+ const hasMarker=ocrSet.has('center')||ocrSet.has('exclusive');
+ for(let i=0;i<ct.length;i++){if((ct[i]==='center'||ct[i]==='exclusive')&&!hasMarker)return null}
+ let hit=0,absent=0;
+ ct.forEach(t=>{
+  if(ocrSet.has(t)){hit++;return}
+  // "center" and "exclusive" name the same retailer variant —
+  // the box prints one ("Pokemon Center"), the catalog name can
+  // carry both ("… (Exclusive)"), so either satisfies the other.
+  if((t==='center'&&ocrSet.has('exclusive'))||(t==='exclusive'&&ocrSet.has('center'))){hit++;return}
+  let f=false;ocrSet.forEach(o=>{if(!f&&t.length>=4&&o.length>=4&&levRatio(t,o)>=0.8)f=true});
+  if(f)hit+=0.75;else absent++;
+ });
+ // Two-sided: F1 over the candidate's distinctive tokens and the
+ // read's. Candidate-only coverage let a bare booster pack (its
+ // name strips down to just the set name) tie the ETB the read
+ // actually spelled out — the read's unexplained words count.
+ const f1=hit?(2*hit/(ct.length+ocrSet.size)):0;
+ let phrase=false;
+ if(ct.length>=2&&ocrSeq.length>=ct.length){
+  outer:for(let i=0;i+ct.length<=ocrSeq.length;i++){for(let j=0;j<ct.length;j++){if(ocrSeq[i+j]!==ct[j])continue outer}phrase=true;break}
+ }
+ // An exact distinctive-phrase read earns a small bonus — it
+ // breaks ties toward the product whose words appear in order,
+ // but never lifts a weak match over a stronger one.
+ return {score:f1-0.13*absent+(phrase?0.05:0),phrase:phrase};
+}
 function sealedMatchBoxText(texts){
  const lines=[];
  (texts||[]).forEach(t=>{String(t||'').split('\n').map(x=>x.trim()).filter(x=>x.length>=3&&/[A-Za-z]/.test(x)).forEach(l=>lines.push(l))});
- const joined=lines.join(' ').slice(0,200);
+ const ocrSeq=sealedDistinctiveOf(sealedTokensOf(lines.join(' ')));
+ const ocrSet=new Set(ocrSeq);
+ if(!ocrSet.size)return {top:null,confident:false,picks:[]};
  const scored=sealedCatalogAll().map(p=>{
-  let s=matchScore(joined,p.name);
-  lines.forEach(l=>{const ls=matchScore(l,p.name);if(ls>s)s=ls});
-  return {p:p,s:s};
- }).filter(x=>x.s>=0.4).sort((a,b)=>b.s-a.s);
+  const r=sealedBoxScore(ocrSet,ocrSeq,p.name);
+  return r?{p:p,s:r.score,phrase:r.phrase}:null;
+ }).filter(x=>x&&x.s>=0.2).sort((a,b)=>b.s-a.s);
  if(!scored.length)return {top:null,confident:false,picks:[]};
  const top=scored[0];
  const rival=scored.find(x=>String(x.p.pid)!==String(top.p.pid));
- const confident=top.s>=0.62&&(!rival||top.s-rival.s>=0.07);
+ const confident=top.s>=0.85&&(!rival||top.s-rival.s>=0.1);
  return {top:top.p,confident:confident,picks:scored.slice(0,3).map(x=>x.p)};
 }
 function showSealedPicks(picks,texts){
@@ -8621,13 +8699,43 @@ function showSealedPicks(picks,texts){
  const read=(texts||[]).join(' ').trim().slice(0,140);
  const main=document.getElementById('sealedMain');if(!main)return;
  main.innerHTML='<div class="sealed-confirm"><div class="sc-main"><div class="sc-name">Closest matches — tap the right one</div>'
-  +'<div class="sc-meta">The box-front read wasn’t clear enough to settle on its own, so nothing files until you pick. '+(read?'Read: “'+esc(read)+'”':'')+'</div>'
+  +'<div class="sc-meta">The box-front read wasn’t clear enough to settle on its own, so nothing files until you pick.'+(sealedLastMs!=null?' Read in '+(sealedLastMs/1000).toFixed(1)+'s.':'')+(read?' Read: “'+esc(read)+'”':'')+'</div>'
   +'<div class="sealed-picks">'+picks.map((p,i)=>'<button type="button" class="sealed-pick" data-boxpick="'+i+'">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':'')+'<span class="sp-main"><span class="sp-name">'+esc(cleanDisplayName(p.name))+'</span><div class="sp-meta">'+esc([p.groupName,sealedGameOf(p)].filter(Boolean).join(' · '))+' · '+money(p.price)+'</div></span></button>').join('')+'</div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="sealedPickNone">None of these</button></div>'
   +'</div></div>';
  main.querySelectorAll('[data-boxpick]').forEach(b=>b.onclick=()=>showSealedConfirm(picks[+b.dataset.boxpick],{via:'photo'}));
- document.getElementById('sealedPickNone').onclick=()=>{sealedFlow=null;document.getElementById('sealedMain').innerHTML='';sealedStatus('No pick made — nothing filed. Try another photo, or add it by hand.')};
- sealedStatus('Closest matches are showing — tap the right product, or none of these.');
+ document.getElementById('sealedPickNone').onclick=()=>showSealedPickSearch();
+ sealedStatus('Closest matches are showing'+(sealedLastMs!=null?' — read in '+(sealedLastMs/1000).toFixed(1)+'s':'')+' — tap the right product, or none of these to search the catalog.');
+ try{pipOnSealedPicks()}catch(e){}
+}
+// Push 1.13.1 — the picks correction path: "None of these" (and a
+// photo-flow "Not this one") lands here, on the same sealed
+// catalog search the teach-once flow uses. Picking a result opens
+// its confirm card; nothing files until File is tapped there.
+function showSealedPickSearch(){
+ sealedPending=null;sealedFlow={code:'',thumb:null,hand:false};
+ const main=document.getElementById('sealedMain');if(!main)return;
+ main.innerHTML='<div class="sealed-confirm"><div class="sc-main">'
+  +'<div class="sc-name">Search the sealed catalog</div>'
+  +'<div class="sc-meta">Type what’s in your hand — picking a result opens its confirm card, and nothing files until you tap File there.</div>'
+  +'<div class="field" style="margin-top:8px"><label>Search sealed products</label><input type="text" id="sealedPickSearch" placeholder="e.g. Elite Trainer Box" autocomplete="off"></div>'
+  +'<div class="sealed-picks" id="sealedPickResults"></div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="sealedPickHand">Not in the catalog — add by hand</button><button type="button" class="btn" id="sealedPickDismiss">Dismiss</button></div>'
+  +'</div></div>';
+ sealedStatus('Catalog search — pick the product in your hand and it opens on the confirm card.');
+ const inp=document.getElementById('sealedPickSearch');
+ const draw=()=>{
+  const box=document.getElementById('sealedPickResults');if(!box)return;
+  const q=(inp.value||'').trim();
+  if(q.length<2){box.innerHTML='';return}
+  const hits=sealedCatalogAll().map(p=>({p:p,s:matchScore(q,p.name)})).filter(x=>x.s>=0.35).sort((a,b)=>b.s-a.s).slice(0,8);
+  box.innerHTML=hits.length?hits.map((x,i)=>'<button type="button" class="sealed-pick" data-picksearch="'+i+'">'+(x.p.img?'<img src="'+esc(x.p.img)+'" alt="">':'')+'<span class="sp-main"><span class="sp-name">'+esc(cleanDisplayName(x.p.name))+'</span><div class="sp-meta">'+esc([x.p.groupName,sealedGameOf(x.p)].filter(Boolean).join(' · '))+' · '+money(x.p.price)+'</div></span></button>').join(''):'<div class="sc-meta" style="color:var(--muted);font-size:12.5px">No catalog match for that — try the set or product name, or add it by hand below.</div>';
+  box.querySelectorAll('[data-picksearch]').forEach(b=>b.onclick=()=>showSealedConfirm(hits[+b.dataset.picksearch].p,{via:'photo'}));
+ };
+ inp.addEventListener('input',draw);
+ document.getElementById('sealedPickHand').onclick=()=>showSealedHandForm('',null);
+ document.getElementById('sealedPickDismiss').onclick=()=>{sealedFlow=null;document.getElementById('sealedMain').innerHTML='';sealedStatus('No pick made — nothing filed. Ready for the next barcode.')};
+ if(inp)inp.focus();
 }
 // ----- Live barcode loop -----
 function sealedBcTick(){
@@ -8712,6 +8820,19 @@ function pipOnSealedUnread(){
  const txt=pipChatty()==='quiet'?'Couldn’t read that box.':'Couldn’t read that box front — a sharper, straight-on photo usually does it, or add it by hand below.';
  pipCaption(txt);pipPost('pip',txt,{kind:'sealed'});
  pipSetMood('sympathy');
+}
+function pipOnSealedPicks(){
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true)return;
+ pipStartSession();
+ const txt='Closest matches — pick the one in your hand.';
+ pipCaption(txt);pipPost('pip',txt,{kind:'sealed'});
+ pipSetMood('thinking');
+}
+function pipOnSealedUndone(prod,restoredQty){
+ if(settings.companionOn===false||!pipCamMode||settings.justScan===true)return;
+ const txt='Undone — '+cleanDisplayName(prod.name)+' is back to shelf ×'+restoredQty+'.';
+ pipCaption(txt);pipPost('pip',txt,{kind:'sealed'});
+ pipSetMood('idle');
 }
 // Push 1.9.3 (D): Add-by-name matches report into the same timing
 // bar as camera scans ("Last scan: X.Xs · by name"), so the bar is
@@ -9055,7 +9176,7 @@ async function generateProxyPDF(){
 
 // ---------- Settings wiring ----------
 (function(){const fb=document.getElementById('freeSpaceBtn');if(fb)fb.onclick=()=>{try{Object.keys(sessionStorage).filter(k=>k.indexOf('mai-collector-products-')===0||k.indexOf('mai-collector-groups-')===0).forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{Object.keys(localStorage).filter(k=>k.indexOf('mai-collector-lsp-')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}if(typeof setIdbClear==='function')setIdbClear();if(typeof setRevalidated!=='undefined')Object.keys(setRevalidated).forEach(k=>delete setRevalidated[k]);priceHist={};scans.forEach(sc=>{sc.thumb=null});Object.keys(productCache).forEach(k=>delete productCache[k]);Object.keys(groupCache).forEach(k=>delete groupCache[k]);saveState();updateStorageMeter();renderScans();toast('Freed cached set lists, scan photos, and price history. Your collection is untouched.')}})();
-document.getElementById('backupDlBtn').onclick=()=>{const data=currentPayload();try{if(data&&data.settings){data.settings=Object.assign({},data.settings);data.settings.bridgeToken=''}}catch(e){}download('mai-collector-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,1),'application/json');toast('Backup downloaded — keep the file somewhere safe.')};
+document.getElementById('backupDlBtn').onclick=()=>{const data=currentPayload();try{if(data&&data.settings){data.settings=Object.assign({},data.settings);data.settings.bridgeToken='';data.settings.bridgeKey=''}}catch(e){}download('mai-collector-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,1),'application/json');toast('Backup downloaded — keep the file somewhere safe.')};
 document.getElementById('backupRestoreBtn').onclick=()=>{const fi=document.getElementById('backupFileInput');if(fi)fi.click()};
 let pendingRestore=null;
 function mergeBackupData(d){
@@ -10456,11 +10577,11 @@ function pipCardHTML(msg){
    +(isCand&&!inSlabQueue(prod)?'<button type="button" class="btn small" data-pipact="slab:'+msg.id+'">Send to Slabratory</button>':'')
    +'</div>';
  }
- return '<div class="pip-card"><div class="pc-name">'+esc(cleanDisplayName(c.name))+(c.number?' <span style="color:var(--muted)">#'+esc(c.number)+'</span>':'')+'</div><div class="pc-meta">'+esc(c.setName||'')+(c.subType?' · '+esc(shortPrinting(c.subType)):'')+' · '+money(price)+(copies>0?' · in your collection'+(owned.t>0?' · '+owned.t+' extra'+(owned.t===1?'':'s'):''):' · missing')+'</div>'+chips+(msg.by==='mai'?'<div class="pc-by">Suggested by Mai — PiP files it when you confirm.</div>':'')+'</div>';
+ return '<div class="pip-card"><div class="pc-name">'+esc(cleanDisplayName(c.name))+(c.number?' <span style="color:var(--muted)">#'+esc(c.number)+'</span>':'')+'</div><div class="pc-meta">'+esc(c.setName||'')+(c.subType?' · '+esc(shortPrinting(c.subType)):'')+' · '+money(price)+(copies>0?' · in your collection'+(owned.t>0?' · '+owned.t+' extra'+(owned.t===1?'':'s'):''):' · missing')+'</div>'+chips+(msg.by==='mai'?'<div class="pc-by">Suggested by '+esc(brainName())+' — PiP files it when you confirm.</div>':'')+'</div>';
 }
 function pipMsgHTML(m){
  if(m.dismissed)return '';
- const whoLabel=m.who==='pip'?PIP_NAME:(m.who==='mai'?'Mai':'You');
+ const whoLabel=m.who==='pip'?PIP_NAME:(m.who==='mai'?brainName():'You');
  let inner='<div class="pip-bubble"><span class="pip-who">'+esc(whoLabel)+'</span><span class="pip-text">'+esc(m.text)+'</span>';
  if(m.card)inner+=pipCardHTML(m);
  if(m.cards)m.cards.forEach((c,i)=>{inner+=pipCardHTML({id:m.id+'_'+i,card:c,done:m.done,confirm:null,by:m.by})});
@@ -10686,7 +10807,7 @@ function pipSessionNote(card,kind,filing){
 function pipEndSession(manual){
  if(!pipSession){renderPipSessionBits();return}
  const s=pipSession;pipSession=null;
- const pres=maiConfigured()?'PiP + Mai':'PiP';
+ const pres=maiConfigured()?('PiP + '+brainName()):'PiP';
  const bestTxt=s.best?(' Best pull: '+cleanDisplayName(s.best.name)+' · '+money(s.best.price)+'.'):'';
  const txt=s.filed?('Session done: '+s.filed+' filed ('+s.newCount+' new, '+s.extraCount+' extra'+(s.extraCount===1?'':'s')+') · '+money(s.value)+' added.'+bestTxt):(pipChatty()==='quiet'?'Session done: 0 filed.':'Session over — nothing filed this time. The binder forgives you.');
  pipPost('pip',txt,{kind:'sys'});
@@ -11028,7 +11149,7 @@ function pipRespond(raw){
   if(chaseList.length&&/chase|hunting/.test(q))return {text:'You keep opening '+cleanDisplayName(chaseList[0].name)+' from '+chaseList[0].setName+' — '+chaseList[0].opens+' looks and counting. It’s top of my chase list for you.'};
   return {text:'I don’t remember that — my memory only holds what we’ve actually done in here: cards filed, sets chased, sessions ripped. Nothing invented, ever.'};
  }
- if(/who are you|are you mai|you'?re mai/.test(q))return {text:'I’m PiP — this app’s own companion. I run the scanner, the filing and the counts. Mai is the partner layer on David’s install when her bridge is connected; I’m not her, and I don’t pretend to be.'};
+ if(/who are you|are you mai|you'?re mai/.test(q))return {text:'I’m PiP — this app’s own companion. I run the scanner, the filing and the counts. mAI is the partner layer on David’s install when her bridge is connected; I’m not her, and I don’t pretend to be.'};
  if(/price mover|movers|moving|jumped|spiked|dropped/.test(q)){
   const mv=pipMovers();
   if(!mv.length)return {text:'No big movers among cards you own — I checked your saved price history and nothing’s swung 10% or more. Quiet binder, steady binder.'};
@@ -11110,15 +11231,25 @@ function pipRespond(raw){
  if(/thank/.test(q))return {text:'Any time. Tidy binders are their own reward — but I’ll take the thanks too.'};
  return null;
 }
-// ---------- Mai layer (bridge; David's install only) ----------
+// ---------- Brain layer (optional bridge; Push 1.13.1) ----------
+// One fixed contract (/health, /chat, compact context) against
+// whatever endpoint the Advanced settings point at: My PC (the
+// local bridge — mAI's persona), Gemini, or another compatible
+// endpoint. PiP works fully with none of this; a brain joins the
+// companion only after a Test passes, and every failure falls
+// back to PiP with a plain-words line, never a dead panel.
 let maiState={status:'off',at:0};
-function maiConfigured(){return settings.companionOn!==false&&settings.companionPresence==='mai'&&!!String(settings.bridgeUrl||'').trim()&&!!String(settings.bridgeToken||'').trim()}
-function maiHeaders(){const h={'Content-Type':'application/json'};const tk=String(settings.bridgeToken||'').trim();if(tk)h.Authorization='Bearer '+tk;return h}
+function brainProvider(){return ['mypc','gemini','other'].indexOf(settings.bridgeProvider)>-1?settings.bridgeProvider:'mypc'}
+function brainName(){const p=brainProvider();return p==='gemini'?'Gemini':p==='other'?'Other':'mAI'}
+function brainCred(){return brainProvider()==='mypc'?String(settings.bridgeToken||'').trim():String(settings.bridgeKey||'').trim()}
+function brainConfigComplete(){return !!String(settings.bridgeUrl||'').trim()&&!!brainCred()}
+function maiConfigured(){return settings.companionOn!==false&&settings.companionPresence==='brain'&&brainConfigComplete()&&settings.bridgeTestedOk===true}
+function maiHeaders(){const h={'Content-Type':'application/json'};const tk=brainCred();if(tk)h.Authorization='Bearer '+tk;return h}
 async function maiHealth(){
  const url=String(settings.bridgeUrl||'').trim().replace(/\/+$/,'');
  if(!url)return {status:'away'};
  const ctl=('AbortController' in window)?new AbortController():null;
- const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},3000);
+ const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},5000);
  try{
   const r=await fetch(url+'/health',{method:'GET',headers:maiHeaders(),signal:ctl?ctl.signal:undefined});
   clearTimeout(t);
@@ -11137,10 +11268,10 @@ async function pipMaiHealthCheck(announce){
  maiState={status:h.status,at:Date.now(),trio:h.trio||null};
  if(announce&&maiNoteShown!==h.status){
   maiNoteShown=h.status;
-  if(h.status==='away')pipPost('mai','Mai’s away right now — PiP’s on it.',{kind:'away'});
-  else if(h.status==='unauth')pipPost('mai','Mai’s away right now — PiP’s on it. (That was a pairing refusal — check the TCG token in Settings → Companion → Advanced.)',{kind:'away'});
-  else if(h.status==='busy')pipPost('mai','Mai’s busy right now — PiP’s on it. Ask again in a bit and I’ll check on her.',{kind:'away'});
-  else if(h.status==='ready')pipPost('mai','Mai’s here — talk to her right in this thread. PiP still runs the scanner and every filing; she proposes, he files, you confirm.',{kind:'sys'});
+  if(h.status==='away')pipPost('mai',brainName()+'’s away right now — PiP’s on it.',{kind:'away'});
+  else if(h.status==='unauth')pipPost('mai',brainName()+'’s away right now — PiP’s on it. (That was a sign-in refusal — check the details in Settings → Companion → Advanced.)',{kind:'away'});
+  else if(h.status==='busy')pipPost('mai',brainName()+'’s busy right now — PiP’s on it. Ask again in a bit and I’ll check again.',{kind:'away'});
+  else if(h.status==='ready')pipPost('mai',brainName()+' is here — talk right in this thread. PiP still runs the scanner and every filing; proposals land as cards PiP files when you confirm.',{kind:'sys'});
  }
  renderPipSessionBits();pipRenderMaiLine();
  return maiState;
@@ -11149,7 +11280,125 @@ function pipRenderMaiLine(){
  const el=document.getElementById('pipMaiLine');if(!el)return;
  if(!maiConfigured()){el.hidden=true;el.textContent='';return}
  el.hidden=false;
- el.textContent=maiState.status==='ready'?'Mai is connected through your bridge — she’s in this conversation.':maiState.status==='busy'?'Mai’s bridge answered but she’s busy — PiP’s covering.':maiState.status==='unauth'?'Mai’s bridge refused the pairing token — check it in Settings → Companion → Advanced. PiP’s covering.':'Mai’s away — PiP’s covering everything.';
+ el.textContent=maiState.status==='ready'?brainName()+' is connected — in this conversation now.':maiState.status==='busy'?brainName()+' answered but is busy — PiP’s covering.':maiState.status==='unauth'?brainName()+' refused the sign-in — check it in Settings → Companion → Advanced. PiP’s covering.':brainName()+'’s away — PiP’s covering everything.';
+}
+// ---------- Bridge setup: fields, Test, pairing QR, Muse card ----------
+const BRIDGE_DEFAULT_ENDPOINTS={mypc:'',gemini:'https://generativelanguage.googleapis.com/v1beta/openai',other:''};
+function bridgeRenderFields(){
+ const prov=brainProvider();
+ document.querySelectorAll('[data-bridge-provider]').forEach(b=>{const on=b.dataset.bridgeProvider===prov;b.classList.toggle('primary',on);b.setAttribute('aria-pressed',on?'true':'false')});
+ const bu=document.getElementById('setBridgeUrl');if(bu&&bu.value!==String(settings.bridgeUrl||''))bu.value=settings.bridgeUrl||'';
+ const bm=document.getElementById('setBridgeModel');if(bm&&bm.value!==String(settings.bridgeModel||''))bm.value=settings.bridgeModel||'';
+ const bk=document.getElementById('setBridgeKey');if(bk&&bk.value!==String(settings.bridgeKey||''))bk.value=settings.bridgeKey||'';
+ const bt=document.getElementById('setBridgeToken');if(bt&&bt.value!==String(settings.bridgeToken||''))bt.value=settings.bridgeToken||'';
+ const kf=document.getElementById('bridgeKeyField');if(kf)kf.style.display=prov==='mypc'?'none':'';
+ const tf=document.getElementById('bridgeTokenField');if(tf)tf.style.display=prov==='mypc'?'':'none';
+ const pn=document.getElementById('bridgePrivacyNote');if(pn)pn.hidden=prov==='mypc';
+ if(bu)bu.placeholder=prov==='gemini'?'https://generativelanguage.googleapis.com/v1beta/openai':prov==='other'?'https://your-provider.example/v1':'http://100.x.x.x:8799';
+}
+function bridgeFieldEdited(){
+ settings.bridgeTestedOk=false;saveState();maiNoteShown='';
+ const tl=document.getElementById('bridgeTestLine');if(tl)tl.textContent='';
+ pipApplySettings();
+}
+async function bridgeChatProbe(){
+ const url=String(settings.bridgeUrl||'').trim().replace(/\/+$/,'');
+ const ctl=('AbortController' in window)?new AbortController():null;
+ const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},15000);
+ try{
+  const r=await fetch(url+'/chat',{method:'POST',headers:maiHeaders(),signal:ctl?ctl.signal:undefined,body:JSON.stringify({message:'Ping — reply with one short line.',context:pipContext()})});
+  clearTimeout(t);
+  if(!r.ok)return false;
+  const j=await r.json().catch(()=>null);
+  return !!(j&&typeof j.reply==='string');
+ }catch(e){clearTimeout(t);return false}
+}
+async function bridgeTest(){
+ const line=document.getElementById('bridgeTestLine');
+ if(!String(settings.bridgeUrl||'').trim()){if(line)line.textContent='Add an endpoint first — type one above, or scan a pairing QR.';return}
+ if(line)line.textContent='Checking…';
+ const t0=performance.now();
+ const h=await maiHealth();
+ if(h.status==='unauth'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='It answered but refused the sign-in — check the '+(brainProvider()==='mypc'?'pairing token':'key')+'. PiP still works.';pipApplySettings();return}
+ if(h.status!=='ready'){settings.bridgeTestedOk=false;saveState();if(line)line.textContent='Couldn’t reach it — PiP still works.';pipApplySettings();return}
+ const ok=await bridgeChatProbe();
+ const secs=((performance.now()-t0)/1000).toFixed(1);
+ if(ok){settings.bridgeTestedOk=true;saveState();maiState={status:'ready',at:Date.now()};if(line)line.textContent='Connected — '+brainName()+' answered in '+secs+'s.'}
+ else{settings.bridgeTestedOk=false;saveState();if(line)line.textContent='It answered the health check but not the chat probe — PiP still works.'}
+ pipApplySettings();pipRenderMaiLine();
+}
+// Pairing QR: decode with the browser's own detector first, then
+// the shipped ZXing reader (a dedicated QR reader — the sealed
+// scanner's reader is locked to UPC/EAN formats). The payload is
+// JSON {endpoint, token?, provider?, model?}; a good read fills
+// the fields, a bad one changes nothing.
+async function qrTextFromCanvas(canvas){
+ if(typeof BarcodeDetector!=='undefined'){
+  try{const d=new BarcodeDetector({formats:['qr_code']});const f=await d.detect(canvas);if(f&&f.length&&f[0].rawValue)return String(f[0].rawValue)}catch(e){/* detector present but refused — fall through to ZXing */}
+ }
+ try{
+  await loadZXing();
+  const w=canvas.width,h=canvas.height;if(!w||!h)return null;
+  const data=canvas.getContext('2d').getImageData(0,0,w,h).data;
+  const lums=new Int32Array(w*h);
+  for(let i=0,j=0;i<lums.length;i++,j+=4)lums[i]=(255<<24)|(data[j]<<16)|(data[j+1]<<8)|data[j+2];
+  const hints=new Map();
+  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE]);
+  hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  const reader=new ZXing.MultiFormatReader();reader.setHints(hints);
+  const r=reader.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.RGBLuminanceSource(lums,w,h))));
+  return r?String(r.getText()||''):null;
+ }catch(e){return null}
+}
+function applyBridgeQr(text){
+ let j=null;try{j=JSON.parse(String(text||'').trim())}catch(e){}
+ const stat=document.getElementById('bridgeQrStatus');
+ if(!j||typeof j!=='object'||!j.endpoint){if(stat)stat.textContent='That code wasn’t a pairing code — nothing changed.';return false}
+ if(j.provider&&['mypc','gemini','other'].indexOf(j.provider)>-1)settings.bridgeProvider=j.provider;
+ settings.bridgeUrl=String(j.endpoint).trim();
+ if(j.model)settings.bridgeModel=String(j.model);
+ if(j.key)settings.bridgeKey=String(j.key);
+ if(j.token){if(brainProvider()==='mypc')settings.bridgeToken=String(j.token);else settings.bridgeKey=String(j.token)}
+ settings.bridgeTestedOk=false;saveState();
+ bridgeRenderFields();pipApplySettings();
+ const tl=document.getElementById('bridgeTestLine');if(tl)tl.textContent='';
+ toast('Pairing details filled in — tap Test connection to check it.');
+ return true;
+}
+let bridgeQrStream=null,bridgeQrTimer=null;
+function bridgeQrStop(){
+ if(bridgeQrTimer){clearInterval(bridgeQrTimer);bridgeQrTimer=null}
+ if(bridgeQrStream){try{bridgeQrStream.getTracks().forEach(t=>t.stop())}catch(e){}bridgeQrStream=null}
+ const vid=document.getElementById('bridgeQrVideo');if(vid)vid.srcObject=null;
+}
+async function bridgeQrStart(){
+ const view=document.getElementById('bridgeQrView');if(view)view.hidden=false;
+ const stat=document.getElementById('bridgeQrStatus');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){if(stat)stat.textContent='No camera here — use “Use a photo” instead, or type the details in.';return}
+ try{
+  bridgeQrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  const vid=document.getElementById('bridgeQrVideo');
+  vid.srcObject=bridgeQrStream;await vid.play().catch(()=>{});
+  if(stat)stat.textContent='Point the camera at the pairing QR code…';
+  const cvs=document.createElement('canvas');
+  bridgeQrTimer=setInterval(async()=>{
+   if(!vid.videoWidth)return;
+   cvs.width=vid.videoWidth;cvs.height=vid.videoHeight;
+   cvs.getContext('2d').drawImage(vid,0,0);
+   const txt=await qrTextFromCanvas(cvs);
+   if(txt){bridgeQrStop();if(applyBridgeQr(txt)){const v2=document.getElementById('bridgeQrView');if(v2)v2.hidden=true}}
+  },450);
+ }catch(e){if(stat)stat.textContent='Camera didn’t open — use “Use a photo” instead, or type the details in.'}
+}
+function fallbackCopy(txt){
+ try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e){}
+}
+function renderMuseCards(){
+ document.querySelectorAll('.muse-card-slot').forEach(el=>{
+  if(!MUSE_INVITE_URL){el.innerHTML='';return}
+  el.innerHTML='<div class="muse-card"><h4>Want a mAI of your own? Get Muse free</h4><p>PiP works on his own — no account needed. Muse is a personal agent who can help you outside the app: price checks, drop watching, listing drafts. Join free, then enter the invite code in Muse Settings → Redeem token within 48 hours.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="'+esc(MUSE_INVITE_URL)+'" target="_blank" rel="noopener">Get Muse free</a><button type="button" class="btn" data-muse-setup>Companion setup</button></div></div>';
+  const b=el.querySelector('[data-muse-setup]');if(b)b.onclick=()=>{const d=document.getElementById('museSetupDialog');if(d&&!d.open)d.showModal()};
+ });
 }
 function pipContext(){
  const tv=tabValues(),top=pipTopSetByValue(),pick=huntPick();
@@ -11162,9 +11411,9 @@ async function pipAskMai(text){
  maiState={status:h.status,at:Date.now(),trio:h.trio||null};
  renderPipSessionBits();pipRenderMaiLine();
  if(h.status!=='ready'){
-  if(h.status==='busy')pipPost('mai','Mai’s busy right now — PiP’s on it.',{kind:'away'});
-  else if(h.status==='unauth')pipPost('mai','Mai’s away right now — PiP’s on it. (Pairing refused — check the TCG token in Settings.)',{kind:'away'});
-  else pipPost('mai','Mai’s away right now — PiP’s on it.',{kind:'away'});
+  if(h.status==='busy')pipPost('mai',brainName()+'’s busy right now — PiP’s on it.',{kind:'away'});
+  else if(h.status==='unauth')pipPost('mai',brainName()+'’s away right now — PiP’s on it. (Sign-in refused — check the details in Settings.)',{kind:'away'});
+  else pipPost('mai',brainName()+'’s away right now — PiP’s on it.',{kind:'away'});
   const fb=pipRespond(text);
   pipPost('pip',fb?fb.text:pipSay('fallback',{}),fb&&fb.card?{card:fb.card}:null);
   return;
@@ -11177,8 +11426,8 @@ async function pipAskMai(text){
   clearTimeout(t);
   const j=await r.json().catch(()=>null);
   if(j&&j.error){
-   if(j.error==='unauthorized'){pipPost('mai','Mai’s away right now — PiP’s on it. (Pairing refused — check the TCG token in Settings.)',{kind:'away'});maiState={status:'unauth',at:Date.now()};pipRenderMaiLine()}
-   else pipPost('mai',String(j.detail||'Mai couldn’t answer that one.'),{kind:'away'});
+   if(j.error==='unauthorized'){pipPost('mai',brainName()+'’s away right now — PiP’s on it. (Sign-in refused — check the details in Settings.)',{kind:'away'});maiState={status:'unauth',at:Date.now()};pipRenderMaiLine()}
+   else pipPost('mai',String(j.detail||brainName()+' couldn’t answer that one.'),{kind:'away'});
    const fb2=pipRespond(text);if(!fb2)pipPost('pip',pipSay('fallback',{}));else pipPost('pip',fb2.text,fb2.card?{card:fb2.card}:null);
    return;
   }
@@ -11187,14 +11436,14 @@ async function pipAskMai(text){
   (j.actions||[]).forEach(a=>{
    if(!a||a.productId==null)return;
    const found=pipFindCardById(a.productId,a.subType);
-   if(!found){pipPost('pip','Mai suggested an action I couldn’t match to a card in the index, so I dropped it — nothing was filed.',{kind:'sys'});return}
+   if(!found){pipPost('pip',brainName()+' suggested an action I couldn’t match to a card in the index, so I dropped it — nothing was filed.',{kind:'sys'});return}
    if(a.type==='add'||a.type==='extra'){found._preset=a.type}
    pipPost('mai',(a.label||'Proposed action:'),{card:found,by:'mai',kind:'proposal'});
    if(a.type==='open')openSearchCard(found.catId,found.groupId,found.productId,found.subType,found.setName||'');
   });
  }catch(e){
   clearTimeout(t);
-  pipPost('mai','Mai’s away right now — PiP’s on it.',{kind:'away'});
+  pipPost('mai',brainName()+'’s away right now — PiP’s on it.',{kind:'away'});
   maiState={status:'away',at:Date.now()};renderPipSessionBits();pipRenderMaiLine();
  }
 }
@@ -11230,7 +11479,9 @@ function pipSend(text,fromCam){
 function pipSpeak(text){
  if(!settings.pipSpeak||!('speechSynthesis' in window))return;
  try{
-  const u=new SpeechSynthesisUtterance(String(text).slice(0,220));
+  // Spoken form is always "Mai" — the written name is mAI, and a
+  // voice must never spell it out ("em-ay-eye").
+  const u=new SpeechSynthesisUtterance(String(text).replace(/\bmAI\b/g,'Mai').slice(0,220));
   u.rate=1.02;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(u);
@@ -11293,26 +11544,28 @@ function pipApplySettings(){
  if(!on){pipCamMode=false;try{pipChromeSync()}catch(e){}}
  else{try{pipChromeSync()}catch(e){}}
  const pres=document.getElementById('setCompanionPresence');
- // Push 1.11.1 (inspection fix): the Mai option EXISTS in the picker
- // only once the Advanced bridge endpoint AND pairing token are both
- // configured — until then the picker is PiP only, so friends never
- // see an unusable Mai option. A saved 'mai' presence without a full
- // bridge config falls back to PiP here; a configured-but-unreachable
- // bridge still falls back per-message via the health check.
- const bridgeOk=!!String(settings.bridgeUrl||'').trim()&&!!String(settings.bridgeToken||'').trim();
+ // Push 1.13.1: the brain option EXISTS in the picker only once a
+ // provider is fully set up in Advanced AND a Test has passed —
+ // until then the picker is PiP only, so friends never see an
+ // unusable option. A saved brain presence without a passing test
+ // falls back to PiP here; a tested-but-unreachable brain still
+ // falls back per-message via the health check. (The 1.11–1.12
+ // presence value 'mai' is renamed 'brain'.)
+ if(settings.companionPresence==='mai')settings.companionPresence='brain';
+ const brainOk=brainConfigComplete()&&settings.bridgeTestedOk===true;
  if(pres){
-  let maiOpt=pres.querySelector('option[value="mai"]');
-  if(bridgeOk&&!maiOpt){maiOpt=document.createElement('option');maiOpt.value='mai';maiOpt.textContent='PiP + Mai (my bridge)';pres.appendChild(maiOpt)}
-  if(!bridgeOk&&maiOpt)maiOpt.remove();
-  if(settings.companionPresence==='mai'&&!bridgeOk)settings.companionPresence='pip';
-  pres.value=settings.companionPresence==='mai'?'mai':'pip';
+  let brainOpt=pres.querySelector('option[value="brain"]');
+  if(brainOk&&!brainOpt){brainOpt=document.createElement('option');brainOpt.value='brain';pres.appendChild(brainOpt)}
+  if(brainOk&&brainOpt)brainOpt.textContent='PiP + '+brainName()+(brainProvider()==='mypc'?' (My PC)':'');
+  if(!brainOk&&brainOpt)brainOpt.remove();
+  if(settings.companionPresence==='brain'&&!brainOk)settings.companionPresence='pip';
+  pres.value=settings.companionPresence==='brain'?'brain':'pip';
  }
  const note=document.getElementById('pipPresenceNote');
- if(note)note.textContent=bridgeOk?'Mai joins through your bridge when her health check answers; if she’s away or busy, PiP covers and says so. PiP never pretends to be Mai, and Mai never files anything herself: she proposes, PiP files, you confirm.':'Mai joins only when her bridge endpoint and pairing token are set up under Advanced below — until then this picker is PiP only, and friends’ copies never see her. PiP never pretends to be Mai, and Mai never files anything herself: she proposes, PiP files, you confirm.';
+ if(note)note.textContent=brainOk?(brainName()+' can join the conversation when picked above — it proposes, PiP files, you confirm, and PiP covers whenever it’s away.'):'PiP is the companion — he runs the scanner, the filing and the counts, all on this device.';
  const chat=document.getElementById('setPipChat');if(chat)chat.value=pipChatty();
  const spk=document.getElementById('setPipSpeak');if(spk)spk.checked=!!settings.pipSpeak;
- const bu=document.getElementById('setBridgeUrl');if(bu&&bu.value!==String(settings.bridgeUrl||''))bu.value=settings.bridgeUrl||'';
- const bt=document.getElementById('setBridgeToken');if(bt&&bt.value!==String(settings.bridgeToken||''))bt.value=settings.bridgeToken||'';
+ try{bridgeRenderFields()}catch(e){}
  const fg=document.getElementById('setPipFavGame');
  if(fg){
   const cur=settings.pipFavGame||'';
@@ -11348,27 +11601,47 @@ function pipRenderStorage(){
  if(on)on.onchange=e=>{settings.companionOn=e.target.checked;saveState();pipApplySettings();if(!settings.companionOn&&currentPanel==='pip')navigateTo('home');toast(settings.companionOn?'PiP is on.':'PiP is off — no companion anywhere, no companion calls.')};
  const pres=document.getElementById('setCompanionPresence');
  if(pres)pres.onchange=e=>{
-  if(e.target.value==='mai'&&!(String(settings.bridgeUrl||'').trim()&&String(settings.bridgeToken||'').trim())){toast('Set Mai’s bridge endpoint and pairing token under Advanced first — the Mai option appears once both are filled in.');pres.value='pip';return}
+  if(e.target.value==='brain'&&!brainConfigComplete()){toast('Set the brain up under Advanced first — provider, endpoint, and its '+(brainProvider()==='mypc'?'pairing token':'key')+'.');pres.value='pip';return}
+  if(e.target.value==='brain'&&settings.bridgeTestedOk!==true){toast('Tap Test connection under Advanced first — the brain joins the picker once a test passes.');pres.value='pip';return}
   settings.companionPresence=e.target.value;saveState();maiNoteShown='';pipApplySettings();
-  if(settings.companionPresence==='mai')pipMaiHealthCheck(true);
+  if(settings.companionPresence==='brain')pipMaiHealthCheck(true);
  };
  const chat=document.getElementById('setPipChat');if(chat)chat.onchange=e=>{settings.pipChat=e.target.value;saveState();toast('PiP chattiness: '+e.target.selectedOptions[0].textContent)};
  const spk=document.getElementById('setPipSpeak');if(spk)spk.onchange=e=>{settings.pipSpeak=e.target.checked;saveState()};
- // Push 1.12.0 (inspection fix): editing either bridge field
- // clears the stale test result — a "Connected" line must never
- // outlive the fields it was tested against.
- const bu=document.getElementById('setBridgeUrl');if(bu)bu.onchange=e=>{settings.bridgeUrl=e.target.value.trim();saveState();maiNoteShown='';const tl=document.getElementById('bridgeTestLine');if(tl)tl.textContent='';pipApplySettings()};
- const bt=document.getElementById('setBridgeToken');if(bt)bt.onchange=e=>{settings.bridgeToken=e.target.value.trim();saveState();maiNoteShown='';const tl=document.getElementById('bridgeTestLine');if(tl)tl.textContent='';pipApplySettings()};
- const tb=document.getElementById('bridgeTestBtn');
- if(tb)tb.onclick=async()=>{
-  const line=document.getElementById('bridgeTestLine');
-  if(!String(settings.bridgeUrl||'').trim()){if(line)line.textContent='Enter an endpoint URL first.';return}
-  if(line)line.textContent='Checking… (3s timeout)';
-  const h=await maiHealth();
-  maiState={status:h.status,at:Date.now(),trio:h.trio||null};
-  if(line)line.textContent=h.status==='ready'?'Connected — Mai is ready.':h.status==='busy'?'Connected — Mai is busy right now; PiP will cover until she’s free.':h.status==='unauth'?'Refused — check the pairing token.':'No answer — Mai’s away; PiP will cover.';
-  pipRenderMaiLine();
+ // Push 1.13.1: the brain settings. Editing any field clears the
+ // stale test result (the 1.12.0 rule, kept) — a "Connected" line
+ // must never outlive the fields it was tested against, and the
+ // presence option follows the test, so it clears too.
+ document.querySelectorAll('[data-bridge-provider]').forEach(b=>{b.onclick=()=>{
+  const prev=brainProvider(),next=b.dataset.bridgeProvider;
+  if(next===prev)return;
+  settings.bridgeProvider=next;
+  const cur=String(settings.bridgeUrl||'').trim();
+  if(!cur||cur===BRIDGE_DEFAULT_ENDPOINTS[prev])settings.bridgeUrl=BRIDGE_DEFAULT_ENDPOINTS[next];
+  bridgeFieldEdited();
+ }});
+ const bu=document.getElementById('setBridgeUrl');if(bu)bu.onchange=e=>{settings.bridgeUrl=e.target.value.trim();bridgeFieldEdited()};
+ const bt=document.getElementById('setBridgeToken');if(bt)bt.onchange=e=>{settings.bridgeToken=e.target.value.trim();bridgeFieldEdited()};
+ const bk=document.getElementById('setBridgeKey');if(bk)bk.onchange=e=>{settings.bridgeKey=e.target.value.trim();bridgeFieldEdited()};
+ const bm=document.getElementById('setBridgeModel');if(bm)bm.onchange=e=>{settings.bridgeModel=e.target.value.trim();bridgeFieldEdited()};
+ const tb=document.getElementById('bridgeTestBtn');if(tb)tb.onclick=()=>bridgeTest();
+ const qb=document.getElementById('bridgeQrBtn');if(qb)qb.onclick=()=>bridgeQrStart();
+ const qc=document.getElementById('bridgeQrCancel');if(qc)qc.onclick=()=>{bridgeQrStop();const v=document.getElementById('bridgeQrView');if(v)v.hidden=true};
+ const qp=document.getElementById('bridgeQrPhotoBtn');if(qp)qp.onclick=()=>{const v=document.getElementById('bridgeQrView');if(v)v.hidden=false;const f=document.getElementById('bridgeQrFile');if(f)f.click()};
+ const qf=document.getElementById('bridgeQrFile');if(qf)qf.onchange=e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const img=new Image();
+  img.onload=()=>{const sc=Math.min(1,1600/Math.max(img.width||1,img.height||1));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);try{URL.revokeObjectURL(img.src)}catch(err){}qrTextFromCanvas(c).then(txt=>{const stat=document.getElementById('bridgeQrStatus');if(txt)applyBridgeQr(txt);else if(stat)stat.textContent='No QR code found in that photo — try a clearer, straight-on shot.'})};
+  img.onerror=()=>{const stat=document.getElementById('bridgeQrStatus');if(stat)stat.textContent='That photo couldn’t be opened — try another.'};
+  img.src=URL.createObjectURL(f);
  };
+ const mpc=document.getElementById('musePromptCopy');if(mpc)mpc.onclick=()=>{
+  const el=document.getElementById('musePromptText');const txt=el?el.textContent:'';
+  const done=()=>toast('Starter prompt copied — paste it into your first Muse chat.');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done()});
+  else{fallbackCopy(txt);done()}
+ };
+ try{renderMuseCards()}catch(e){}
  const fg=document.getElementById('setPipFavGame');if(fg)fg.onchange=e=>{settings.pipFavGame=e.target.value;pipMem.profile.favGame=e.target.value;saveState();pipRenderMemView()};
  const fj=document.getElementById('pipForgetJokes');if(fj)fj.onclick=()=>{pipMem.profile.jokes=[];saveState();pipRenderMemView();toast('Jokes forgotten. PiP is briefly less funny.')};
  const fr=document.getElementById('pipForgetRips');if(fr)fr.onclick=()=>{pipMem.episodic=[];pipMem.sessionLog=[];pipMem.profile.ripStats={sessions:0,filed:0,value:0,bestPull:null};saveState();pipRenderMemView();pipRenderStorage();renderPipPast();toast('Rip history forgotten.')};
