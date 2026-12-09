@@ -2190,6 +2190,10 @@ body.dg-off [data-collsec="digital"]{display:none!important}
 .dg-face.front .dg-art img{width:100%;height:100%;object-fit:cover;display:block}
 .dg-face.front .dg-cname{font-size:11.5px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 .dg-face.front .dg-cmeta{font-size:10.5px;color:var(--muted);overflow-wrap:anywhere}
+/* Push 2.7.1: the Energy-slot honesty note rides ON the tile —
+   amber, small, and wrapped inside the face (the art flexes to
+   make room, so the note never clips or overlaps). */
+.dg-face.front .dg-efill{font-size:10px;line-height:1.3;font-weight:700;color:var(--amber);overflow-wrap:anywhere}
 .dg-new{color:var(--up);font-weight:800}
 .dg-dupe{color:var(--muted);font-weight:700}
 .dg-line-box{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;min-height:44px;overflow-wrap:anywhere}
@@ -2483,7 +2487,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.0 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.1 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -5992,13 +5996,13 @@ function markToggleCollected(p){
  // hand (the stepper path's shape), so the tap that lands the 3rd
  // extra writes + persists the joke at that exact moment.
  if(settings.companionOn!==false&&nav.cat&&nav.group){try{if(pipWriteJokeIfReady({name:p.name,productId:p.productId,subType:p.subType||'',number:p.number||'',catId:nav.cat.id,groupId:nav.group.groupId},it))saveState()}catch(e){}}
- if(settings.companionOn!==false&&nav.cat&&nav.group){try{pipAfterFile({name:p.name,price:+p.marketPrice||0,catId:nav.cat.id,groupId:nav.group.groupId,productId:p.productId,number:p.number||'',subType:p.subType||'',rarity:p.rarity||''})}catch(e){}}
+ if(settings.companionOn!==false&&nav.cat&&nav.group){try{const dgRcpt=pipAfterFile({name:p.name,price:+p.marketPrice||0,catId:nav.cat.id,groupId:nav.group.groupId,productId:p.productId,number:p.number||'',subType:p.subType||'',rarity:p.rarity||''});if(dgRcpt&&lastUndo)lastUndo.dgCredit=dgRcpt}catch(e){}} // Push 2.7.1: if this tap's filing created a digital credit, the tap's Undo owns revoking it
 }
 let lastUndo=null;
 function showUndoToast(msg){
  const u=lastUndo;
  dockUndoShow(msg||'Removed from collection.',()=>{
-  if(u){const it=items.find(i=>i.id===u.itemId);if(it){it.c=u.c;it.t=u.t}if(lastUndo===u)lastUndo=null;renderAll();toast('Restored')}
+  if(u){const it=items.find(i=>i.id===u.itemId);if(it){it.c=u.c;it.t=u.t}if(u.dgCredit){try{dgRevokeCredit(u.dgCredit)}catch(e){}u.dgCredit=null}if(lastUndo===u)lastUndo=null;renderAll();toast('Restored')}
  },()=>{if(lastUndo===u)lastUndo=null});
 }
 // The full categories list goes through the same tcgFetchText helper
@@ -13600,8 +13604,12 @@ function pipAfterFile(card){
  // Post-filing layer for EVERY filing path (camera confirm, chat
  // review cards, tray, page batch): the jokes layer, the
  // once-per-completion celebration, hit narration, episodic memory.
- try{ripNotePull(card)}catch(e){} // Push 2.0.0: an active rip session counts every pull filed through here
- try{dgRipContextCredit(card)}catch(e){} // Push 2.5.0: a plain rip (Surprise me / shelf rip) credits its filed pulls the same way
+ // Push 2.7.1: returns the digital-credit receipt when this filing
+ // created one (rip-context or rip-session credit), so the
+ // filing's own Undo can revoke exactly that credit.
+ let dgReceipt=null;
+ try{const rr=ripNotePull(card);if(rr)dgReceipt=rr}catch(e){} // Push 2.0.0: an active rip session counts every pull filed through here
+ try{const rc=dgRipContextCredit(card);if(rc)dgReceipt=rc}catch(e){} // Push 2.5.0: a plain rip (Surprise me / shelf rip) credits its filed pulls the same way
  try{
   const quiet=pipChatty()==='quiet';
   // Jokes layer (Push 1.12.0): a dupe streak — 3+ extras of one
@@ -13625,6 +13633,7 @@ function pipAfterFile(card){
   }
  }catch(e){}
  saveState();
+ return dgReceipt;
 }
 // ---------- Companion Camera session ----------
 // One session, two streams: PiP's work stream (IDs, filings,
@@ -16453,13 +16462,15 @@ function ripSessionFinish(){
 }
 function ripNotePull(card){
  const s=ripSession;if(!s||s.done||!card)return;
- try{dgCreditRealPull(card)}catch(e){} // Push 2.5.0: the same pull lands in David's digital binder, tagged from a real pack
+ let dgReceipt=null;
+ try{dgReceipt=dgCreditRealPull(card)}catch(e){} // Push 2.5.0: the same pull lands in David's digital binder, tagged from a real pack
  const owned=card.productId!=null?findOwned({productId:card.productId,subType:card.subType||'',number:card.number||''}):null;
  const copies=owned?copiesOf(owned):1;
  const price=(+card.price||0)>0?+card.price:pipPriceFor({productId:card.productId,subType:card.subType||'',price:0});
  p2RipAddPull(s,{name:card.name||'',price:price},copies);
  saveState();renderRipStrip();
  if(currentPanel==='sealed')renderRipBox();
+ return dgReceipt; // Push 2.7.1: receipt for the Undo path (pipAfterFile passes it on)
 }
 function renderRipStrip(){
  const strip=document.getElementById('ripStrip'),txt=document.getElementById('ripStripTxt');if(!strip||!txt)return;
@@ -16788,8 +16799,8 @@ function dgCleanCopies(src){
 // only (arrays, never Sets), so it survives save/load untouched and
 // a mid-battle exit resumes card-for-card.
 function dgCleanBattleCard(c){
- if(!c||typeof c!=='object')return {key:'',pid:null,sub:'',name:'',number:'',rarity:'',tier:'common',price:0,img:'',code:false,energy:false,reverse:false};
- return {key:String(c.key||''),pid:c.pid!=null?c.pid:null,sub:String(c.sub||''),name:String(c.name||''),number:String(c.number||''),rarity:String(c.rarity||''),tier:DG_TIER_RANK[c.tier]!=null?c.tier:'common',price:Math.max(0,+c.price||0),img:String(c.img||''),code:!!c.code,energy:!!c.energy,reverse:!!c.reverse,wasNew:typeof c.wasNew==='boolean'?c.wasNew:undefined,filed:!!c.filed};
+ if(!c||typeof c!=='object')return {key:'',pid:null,sub:'',name:'',number:'',rarity:'',tier:'common',price:0,img:'',code:false,energy:false,energyFill:false,reverse:false};
+ return {key:String(c.key||''),pid:c.pid!=null?c.pid:null,sub:String(c.sub||''),name:String(c.name||''),number:String(c.number||''),rarity:String(c.rarity||''),tier:DG_TIER_RANK[c.tier]!=null?c.tier:'common',price:Math.max(0,+c.price||0),img:String(c.img||''),code:!!c.code,energy:!!c.energy,energyFill:!!c.energyFill,reverse:!!c.reverse,wasNew:typeof c.wasNew==='boolean'?c.wasNew:undefined,filed:!!c.filed};
 }
 function dgCleanBattlePack(p){
  if(!p||typeof p!=='object'||!Array.isArray(p.cards))return null;
@@ -16908,6 +16919,11 @@ function dgBuckets(products){
 // SET PURITY: every pool below is built ONLY from `products` — the
 // pack set's own product list — so a generated pack can never
 // contain a foreign-set card. (Verified by __digital.purityCheck.)
+// Push 2.7.1: one shared basic-Energy name test — the pack draw,
+// the per-set footer verdict, and the harness all read it, so
+// "has a basic Energy" means the same thing everywhere.
+function dgIsBasicEnergyName(name){const n=String(name||'');return /basic\s+\w*\s*energy/i.test(n)||/^(grass|fire|water|lightning|psychic|fighting|darkness|metal|fairy) energy$/i.test(n)}
+function dgTierWord(tier){return tier==='common'?'common':tier==='uncommon'?'uncommon':tier==='rare'?'rare':tier==='double'?'double rare':tier==='ultra'?'ultra rare':'top-tier card'}
 function dgDrawPack(products,seed){
  const rng=dgRng(seed);const B=dgBuckets(products);const notes=[];const used=new Set();
  const all=Array.isArray(products)?products:[];
@@ -16936,10 +16952,14 @@ function dgDrawPack(products,seed){
    // Energy printings (numbered printings first, so the copy shows
    // in the binder). A set whose data has no basic Energy printing
    // fills the slot with a common and says so — no fake Energy.
-  const isBasicEnergy=p=>{const n=String((p&&p.name)||'');return /basic\s+\w*\s*energy/i.test(n)||/^(grass|fire|water|lightning|psychic|fighting|darkness|metal|fairy) energy$/i.test(n)};
-  const ePool=all.filter(p=>p&&p.productId!=null&&isBasicEnergy(p)&&!used.has(productKey(p))).sort((a,b)=>((isNumberedPrinting(b)?1:0)-(isNumberedPrinting(a)?1:0)));
+   // Push 2.7.1: the fill is FLAGGED on the card record
+   // (energyFill) so the reveal tile itself carries the honest
+   // note, and the note text is the plain full sentence the pack
+   // summary shows — ME06/ME01/BLK data has no basic Energy
+   // printings at all, so this fires for every pack of those sets.
+  const ePool=all.filter(p=>p&&p.productId!=null&&dgIsBasicEnergyName(p.name)&&!used.has(productKey(p))).sort((a,b)=>((isNumberedPrinting(b)?1:0)-(isNumberedPrinting(a)?1:0)));
   if(ePool.length){const p=ePool[Math.floor(rng()*ePool.length)];used.add(productKey(p));cards.push(recOf(p,1,{energy:true}))}
-  else{const d=drawFrom(['common','uncommon','rare','double','ultra','top']);if(d){notes.push('Energy slot: this set’s data has no basic Energy printing — filled with a '+DG_TIER_LABEL[d.tier]+' instead. No fake Energy.');push(d,1,false)}}
+  else{const d=drawFrom(['common','uncommon','rare','double','ultra','top']);if(d){notes.push('Energy slot — this set’s data has no basic Energy card, so a '+dgTierWord(d.tier)+' fills it.');push(d,1,false);const fc=cards[cards.length-1];if(fc)fc.energyFill=true}}
  }
  for(let i=0;i<4;i++){const d=drawFrom(['common','uncommon','rare','double','ultra','top']);if(!d)break;if(d.tier!=='common')notes.push('Slot '+(i+2)+' (common): no commons to draw — fell back to '+DG_TIER_LABEL[d.tier]+'.');push(d,i+2,false)}
  for(let i=0;i<3;i++){const d=drawFrom(['uncommon','common','rare','double','ultra','top']);if(!d)break;if(d.tier!=='uncommon')notes.push('Slot '+(i+6)+' (uncommon): fell back to '+DG_TIER_LABEL[d.tier]+'.');push(d,i+6,false)}
@@ -16976,6 +16996,16 @@ function dgPurityCheck(packsPerSet){
   }
  });
  return out;
+}
+// Push 2.7.1: does THIS set's data hold a basic Energy printing?
+// The drawn slot card answers first (energy / energyFill are set
+// at draw time); otherwise the loaded product list decides; when
+// neither is known the verdict is null and the pack-structure
+// footer keeps its general wording rather than guessing.
+function dgEnergyVerdict(catId,groupId,slotCard){
+ if(slotCard){if(slotCard.energyFill)return false;if(slotCard.energy)return true}
+ try{const pc=productCache[dgSetKeyOf(catId,groupId)];if(pc&&pc.status==='ready'&&Array.isArray(pc.products)&&pc.products.length)return pc.products.some(p=>p&&p.productId!=null&&dgIsBasicEnergyName(p.name))}catch(e){}
+ return null;
 }
 function dgSetKeyOf(catId,groupId){return String(catId)+':'+String(groupId)}
 function dgSetNameFor(catId,groupId,fallback){
@@ -17028,17 +17058,57 @@ function dgRevokeRip(bankedId){
  try{dgRenderRipCard()}catch(e){}
 }
 function dgCreditRealPull(card){
- if(!dgOn()||!card||card.productId==null)return;
+ if(!dgOn()||!card||card.productId==null)return null;
  const catId=card.catId!=null?card.catId:null,groupId=card.groupId!=null?card.groupId:null;
  let price=+card.price||0;
  if(!(price>0)){try{price=pipPriceFor({productId:card.productId,subType:card.subType||'',price:0})}catch(e){}}
  let img='';
  try{const pc=productCache[dgSetKeyOf(catId,groupId)];if(pc&&pc.products){const p=pc.products.find(x=>String(x.productId)===String(card.productId)&&String(x.subType||'')===String(card.subType||''));if(p)img=p.imageUrl||''}}catch(e){}
  const rec={key:printingKeyOf(card.productId,card.subType||''),pid:card.productId,sub:card.subType||'',name:card.name||'',number:card.number||'',rarity:card.rarity||'',price:price,img:img};
+ // Push 2.7.1: capture the exact pre-credit state BEFORE filing,
+ // so the Undo of the action that created this credit can revoke
+ // exactly this delta (see dgRevokeCredit): the copy record as it
+ // was, the pull-tally entries this credit is about to add, the
+ // scan-group card it is about to append, and the rip-context
+ // budget it is about to spend.
+ const prof=digitalState.profiles.david;
+ const receipt={key:rec.key,prev:prof.copies[rec.key]?JSON.parse(JSON.stringify(prof.copies[rec.key])):null,addsIds:[],groupId:null,groupIdx:-1,groupNew:false,ctxBankedId:(typeof dgRipCtx!=='undefined'&&dgRipCtx)?dgRipCtx.bankedId:null};
+ const seq0=digitalState.seq;
+ const gBefore={};digitalState.scanGroups.forEach(g=>{gBefore[String(g.id)]=g.cards.length});
  dgFileCard('david',{catId:catId,groupId:groupId,setName:dgSetNameFor(catId,groupId,card.setName||'')},rec,'real');
  try{dgScanGroupAdd(rec,card)}catch(e){} // Push 2.7.0: the same pull joins this rip's scanned-pack group — a battle can later run those exact cards
+ receipt.addsIds=(digitalState.adds||[]).filter(a=>a.id>=seq0).map(a=>a.id);
+ digitalState.scanGroups.forEach(g=>{const id=String(g.id);if(!(id in gBefore)){receipt.groupId=g.id;receipt.groupIdx=g.cards.length-1;receipt.groupNew=true}else if(g.cards.length>gBefore[id]){receipt.groupId=g.id;receipt.groupIdx=gBefore[id];receipt.groupNew=false}});
  saveState();
  try{dgMilestoneCheck(dgSetKeyOf(catId,groupId))}catch(e){}
+ if(typeof currentPanel!=='undefined'&&currentPanel==='digital'&&!dgStage)try{renderDigital()}catch(e){}
+ return receipt;
+}
+// Push 2.7.1: revoke exactly one real-pack digital credit — the
+// mirror of the receipt dgCreditRealPull returns. Undoing the
+// filing that created a credit (a Mark-mode tap, an extra, a rip
+// filing) restores the EXACT prior digital state: the copy record
+// back to what it was (or gone, if the credit created it), the
+// pull-tally entries removed, the scan-group card taken back out,
+// and the rip-context budget unit returned. A deliberate un-mark
+// outside Undo never comes through here — that standing behavior
+// is unchanged.
+function dgRevokeCredit(r){
+ if(!r||!r.key)return;
+ const prof=digitalState.profiles.david;
+ if(r.prev)prof.copies[r.key]=r.prev;else delete prof.copies[r.key];
+ if(r.addsIds&&r.addsIds.length&&Array.isArray(digitalState.adds))digitalState.adds=digitalState.adds.filter(a=>r.addsIds.indexOf(a.id)<0);
+ if(r.groupId!=null){
+  const gi=digitalState.scanGroups.findIndex(g=>String(g.id)===String(r.groupId));
+  if(gi>=0){const g=digitalState.scanGroups[gi];
+   if(r.groupIdx>=0&&r.groupIdx<g.cards.length&&g.cards[r.groupIdx]&&g.cards[r.groupIdx].key===r.key)g.cards.splice(r.groupIdx,1);
+   if(r.groupNew&&!g.cards.length)digitalState.scanGroups.splice(gi,1);
+  }
+ }
+ if(r.ctxBankedId!=null&&typeof dgRipCtx!=='undefined'&&dgRipCtx&&dgRipCtx.bankedId===r.ctxBankedId)dgRipCtx.left=Math.min(20,(dgRipCtx.left||0)+1);
+ saveState();
+ try{dgRenderRipCard()}catch(e){}
+ try{dgHomeLine()}catch(e){}
  if(typeof currentPanel!=='undefined'&&currentPanel==='digital'&&!dgStage)try{renderDigital()}catch(e){}
 }
 // Push 2.7.0 — scanned-pack groups: every real rip's filed pulls,
@@ -17060,12 +17130,12 @@ function dgScanGroupAdd(rec,card){
  digitalState.scanGroups=digitalState.scanGroups.slice(-6);
 }
 function dgRipContextCredit(card){
- if(!dgOn()||!card||card.productId==null)return;
- if(typeof ripSession!=='undefined'&&ripSession&&!ripSession.done)return; // session pulls credit through ripNotePull instead
- const ctx=dgRipCtx;if(!ctx||ctx.left<=0)return;
- if(ctx.catId!=null&&card.catId!=null&&dgSetKeyOf(ctx.catId,ctx.groupId)!==dgSetKeyOf(card.catId,card.groupId))return;
+ if(!dgOn()||!card||card.productId==null)return null;
+ if(typeof ripSession!=='undefined'&&ripSession&&!ripSession.done)return null; // session pulls credit through ripNotePull instead
+ const ctx=dgRipCtx;if(!ctx||ctx.left<=0)return null;
+ if(ctx.catId!=null&&card.catId!=null&&dgSetKeyOf(ctx.catId,ctx.groupId)!==dgSetKeyOf(card.catId,card.groupId))return null;
  ctx.left--;
- dgCreditRealPull(card);
+ return dgCreditRealPull(card); // Push 2.7.1: the receipt rides back so an Undo can revoke exactly this credit
 }
 // ---------- Trading (companion, need-based, deterministic) ----------
 function dgDupes(side){
@@ -17687,7 +17757,7 @@ function dgFlipHTML(card,revealed,clickable,sideLabel){
  // suffix (the section states reference-only once).
  const front=card.code
   ?'<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Code card</span></div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">Code card · never filed, never scores</div></div>'
-  :'<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Digital</span>'+hitBadge+(card.reverse?'<span class="dg-tag" style="top:auto;bottom:4px;left:4px">Reverse</span>':'')+'</div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">'+esc(card.number||'')+' · '+esc(card.rarity||DG_TIER_LABEL[card.tier])+' · '+money(card.price)+(card.wasNew!==undefined?(' · '+(card.wasNew?'<span class="dg-new">NEW</span>':'<span class="dg-dupe">DUPE</span>')):'')+'</div></div>';
+  :'<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Digital</span>'+hitBadge+(card.reverse?'<span class="dg-tag" style="top:auto;bottom:4px;left:4px">Reverse</span>':'')+'</div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">'+esc(card.number||'')+' · '+esc(card.rarity||DG_TIER_LABEL[card.tier])+' · '+money(card.price)+(card.wasNew!==undefined?(' · '+(card.wasNew?'<span class="dg-new">NEW</span>':'<span class="dg-dupe">DUPE</span>')):'')+'</div>'+(card.energyFill?'<div class="dg-efill">Energy slot — no basic Energy in this set’s data, so a '+dgTierWord(card.tier)+' fills it.</div>':'')+'</div>';
  const back='<div class="dg-face back"><span class="dg-back-orb" aria-hidden="true"></span><span class="dg-back-lab">Digital pack<br>'+esc(sideLabel||'')+'</span></div>';
  return '<button type="button" class="dg-flip'+(revealed?' up':'')+hitCls+'" '+(clickable?'':'disabled')+' aria-label="'+(revealed?esc(cleanDisplayName(card.name)):'Face-down digital card — tap to reveal')+'"><span class="dg-flip-in">'+back+front+'</span></button>';
 }
@@ -17781,9 +17851,18 @@ function dgPacksHTML(){
   }
  }
  const log=digitalState.packLog.slice(-6).reverse();
+ // Push 2.7.1: the pack-structure footer tells the truth for the
+ // set on screen. A staged pack or a live battle names the set;
+ // when that set's data has no basic Energy printing, the Energy
+ // slot line says a common fills it — never claim an Energy card
+ // is in a pack that has none. No set on screen (or data not
+ // loaded) keeps the general wording.
+ let dgStructLine='Pack structure, like a real booster: a code card first, then a basic Energy slot, 4 commons, 3 uncommons, a reverse slot, and a rare slot — 10 cards, all from the pack’s own set.';
+ if(dgStage){const sc=dgStage.mode==='together'?dgStage.dCards[1]:dgStage.cards[1];if(dgEnergyVerdict(dgStage.catId,dgStage.groupId,sc)===false)dgStructLine='Pack structure, like a real booster: a code card first, then an Energy slot (filled by a common — this set’s data has no basic Energy card), 4 commons, 3 uncommons, a reverse slot, and a rare slot — 10 cards, all from the pack’s own set.'}
+ else if(digitalState.battle&&digitalState.battle.dPacks&&digitalState.battle.dPacks[0]){const p0=digitalState.battle.dPacks[0];if(dgEnergyVerdict(p0.catId,p0.groupId,p0.cards[0])===false)dgStructLine='Pack structure, like a real booster: a code card first, then an Energy slot (filled by a common — this set’s data has no basic Energy card), 4 commons, 3 uncommons, a reverse slot, and a rare slot — 10 cards, all from the pack’s own set.'}
  h+='<div class="hero-card"><h3 style="margin-top:0">Pack log</h3>'
   +(log.length?'<div style="display:grid;gap:6px">'+log.map(e=>'<div class="dg-logrow"><b>'+(e.side==='david'?'David':comp)+'</b> · '+esc(e.setName||'Set')+' · '+esc(e.date||'')+'<small>'+(e.mode==='matched'?'Matched pack from a real rip':e.mode==='together'?'Opened together':e.mode==='battle'?'Pack battle':'Today’s pack')+' · '+e.newCount+' new, '+((e.cards||[]).length-e.newCount)+' dupes'+(e.best?' · best pull '+esc(cleanDisplayName(e.best.name))+' ('+DG_TIER_LABEL[e.best.tier]+', '+money(e.best.price)+' reference)':'')+' · seed '+e.seed+'</small></div>').join('')+'</div>':'<p class="dg-note" style="margin:0">No packs opened yet — the first one is waiting above.</p>')
-  +'<p class="dg-note" style="margin:10px 0 0">Simulated pack rates — close to published odds, not exact. Pack structure, like a real booster: a code card first, then a basic Energy slot, 4 commons, 3 uncommons, a reverse slot, and a rare slot — 10 cards, all from the pack’s own set. The code card never files and never scores. Every pack’s seed is written to this log; a pack opens once and never re-rolls.</p></div>';
+  +'<p class="dg-note" style="margin:10px 0 0">Simulated pack rates — close to published odds, not exact. '+dgStructLine+' The code card never files and never scores. Every pack’s seed is written to this log; a pack opens once and never re-rolls.</p></div>';
  if(!dgStage&&!digitalState.battle&&!dgBattleSetup)h+=dgBattleHistoryHTML();
  return h;
 }
@@ -18166,7 +18245,11 @@ function dgApplyVisibility(){
 try{window.__digital={state:()=>digitalState,drawPack:dgDrawPack,buckets:dgBuckets,tierOf:dgTierOf,evalTrade:dgEvalTrade,onRealRip:dgOnRealRip,creditRealPull:dgCreditRealPull,todayUsed:dgTodayUsed,useToday:dgUseToday,executeTrade:dgExecuteTrade,fileCard:dgFileCard,sanitize:dgSanitizeState,addedSince:dgAddedSince,huntList:dgCompHuntList,resetDigital:()=>{digitalState=dgDefaultState();saveState()},
  // Push 2.7.0 — battle seam: purity assertion, pure scorer,
  // readiness, and the live battle controls, for the build harness.
- purityCheck:dgPurityCheck,battleCompute:dgBattleCompute,battleReadiness:dgBattleReadiness,battle:()=>digitalState.battle,battleLog:()=>digitalState.battleLog,scanGroups:()=>digitalState.scanGroups,openBattleSetup:dgOpenBattleSetup,battleSetup:()=>dgBattleSetup,setBattleSetup:s=>{dgBattleSetup=s},battleStart:dgBattleStart,battleReveal:dgBattleReveal,battleSkip:dgBattleSkip,battleClose:dgBattleClose}}catch(e){}
+ purityCheck:dgPurityCheck,battleCompute:dgBattleCompute,battleReadiness:dgBattleReadiness,battle:()=>digitalState.battle,battleLog:()=>digitalState.battleLog,scanGroups:()=>digitalState.scanGroups,openBattleSetup:dgOpenBattleSetup,battleSetup:()=>dgBattleSetup,setBattleSetup:s=>{dgBattleSetup=s},battleStart:dgBattleStart,battleReveal:dgBattleReveal,battleSkip:dgBattleSkip,battleClose:dgBattleClose,
+ // Push 2.7.1 — Energy-honesty + Undo-symmetry seam: the shared
+ // basic-Energy test, the per-set footer verdict, the credit
+ // revoke, and the live rip context, for the build harness.
+ isBasicEnergyName:dgIsBasicEnergyName,energyVerdict:dgEnergyVerdict,revokeCredit:dgRevokeCredit,ripCtx:()=>dgRipCtx,revokeRip:dgRevokeRip}}catch(e){}
 function renderAll(){renderVisiblePanel();updateStats();saveState()}
 loadState();try{migrateGeminiModelDefault()}catch(e){}try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
 primeAllCustomSets(); // custom sets are local data — their product lists exist from the first paint, so Home search and totals see them with no set opened
