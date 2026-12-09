@@ -15,7 +15,7 @@
    imported at the bottom of this file (guarded, so a failed import
    can never take the offline shell down with it) and background
    pings surface through onBackgroundMessage. */
-var CACHE = 'mai-collector-shell-v93';
+var CACHE = 'mai-collector-shell-v94'; // Push 2.7.6/2.7.7: scanner-eyes assets are NOT precached — they download lazily on first Scan and ride the same-origin runtime cache below.
 var SHELL = [
   './',
   './index.html',
