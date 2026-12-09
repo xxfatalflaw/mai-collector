@@ -1343,6 +1343,25 @@ body.first-run #frSpacer{display:block;height:max(0px,calc(100dvh - 660px))}
 .print-opts input[type=radio]{width:18px;height:18px;accent-color:var(--accent)}
 .print-info{font-size:13.5px;margin:12px 0 0}
 .print-cut{font-size:12.5px;color:var(--muted);margin:4px 0 0;line-height:1.4}
+/* Pick-and-choose proxy list (Push 2.7.10). */
+.print-pick{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px}
+.print-pick[hidden]{display:none}
+.pick-poolrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pick-poolrow .pp-label{font-size:12.5px;font-weight:700;margin-right:2px}
+.pick-pool{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;min-height:32px}
+.pick-pool[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.pick-tools{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.pick-tools .btn{min-height:32px;padding:4px 10px;font-size:12.5px}
+.pick-count{font-size:12.5px;color:var(--muted);margin-left:auto}
+.pick-list{display:grid;gap:2px;max-height:36vh;overflow:auto;margin-top:8px;padding-right:4px}
+.pick-row{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;cursor:pointer;font-size:13.5px;min-height:36px}
+.pick-row:hover{background:var(--card2)}
+.pick-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.pick-row .pk-num{color:var(--muted);font-size:12.5px;min-width:34px}
+.pick-row .pk-name{flex:1;min-width:0}
+.pick-row .pk-meta{color:var(--muted);font-size:12px;white-space:nowrap}
+.pick-row .pk-miss{font-size:10px;font-weight:800;letter-spacing:.4px;background:#16102a;color:#fff;border-radius:4px;padding:2px 5px}
+.pick-empty{color:var(--muted);font-size:13px;margin:8px 0 2px}
 /* ============ Push 1.9.0 — BINDER VISUAL REBUILD ============
    Calm, art-first pockets in the Rare Candy / Collectr pattern:
    - NO STRETCH: the art box is locked to the true card ratio
@@ -2470,7 +2489,11 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="play" aria-expanded="false"><span>Play</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="play" hidden><button type="button" class="pop-item" data-goto="digital" id="menuDigitalBtn">RiP w/ PiP</button><button type="button" class="pop-item" data-act="duel" id="menuDuelBtn">Duel / Battle</button></div></div>
 <div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="pip" aria-expanded="false"><span>PiP</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="pip" hidden><button type="button" class="pop-item" data-act="pipcam">PiP — Companion Camera</button><button type="button" class="pop-item" data-act="pipbrain">PiP brain</button><button type="button" class="pop-item" data-act="pipabout">PiP chat, companion &amp; memory</button></div></div>
 <div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="learn" aria-expanded="false"><span>Learn</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="learn" hidden><button type="button" class="pop-item" data-goto="sources">Sources</button></div></div>
-<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="app" aria-expanded="false"><span>App</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="app" hidden><button type="button" class="pop-item" data-goto="prices">Prices</button><button type="button" class="pop-item" data-goto="notifications">Notifications</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button></div></div>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="app" aria-expanded="false"><span>App</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="app" hidden><button type="button" class="pop-item" data-goto="prices">Prices</button><button type="button" class="pop-item" data-goto="notifications">Notifications</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button></div></div>
+<!-- Push 2.7.11: Settings is a top-level drawer item, pinned under
+     the groups and always visible — it used to sit inside the
+     collapsed App group, where it read as missing from the ☰ menu. -->
+<div class="pop-sep" role="separator"></div><button type="button" class="pop-item" data-goto="settings">Settings</button>
 <div class="pop-status" id="menuBackupLine" role="status"></div></nav>
 <div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
@@ -2700,11 +2723,15 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 
 
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.9 build · 2026-12-09</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.12</span> build · 2026-12-09</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
-<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings.</footer>
+<!-- Push 2.7.12: the build stamp rides the bottom footer, always
+     visible without opening About. #footerBuild and #aboutBuild
+     are both rendered from the one APP_BUILD string (end of body),
+     so footer and About can never drift apart. -->
+<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.12</span></footer>
 </div>
 
 <nav id="jobBar" aria-label="Main jobs"><div class="jb-in">
@@ -2746,7 +2773,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <dialog id="shopDialog"><div class="in"><h3 style="margin-top:0" id="shopTitle">Shop missing</h3><div id="shopBody"></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" onclick="document.getElementById('shopDialog').close()">Done</button></div></div></dialog>
 <dialog id="shareDialog"><div class="in"><h3 style="margin-top:0">Share page image</h3><div id="sharePreview"><p style="color:var(--muted);margin:0">Building your page image…</p></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="shareStatus" role="status"></p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn primary" id="shareGoBtn">Share / Download PNG</button><button type="button" class="btn" onclick="document.getElementById('shareDialog').close()">Close</button></div></div></dialog>
 <dialog id="saleSheetDialog"><div class="in"><h3 style="margin-top:0">Sale sheet</h3><div id="saleSheetList"><p style="color:var(--muted);margin:0">Building your sale sheet…</p></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="saleSheetStatus" role="status"></p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" onclick="document.getElementById('saleSheetDialog').close()">Close</button></div></div></dialog>
-<dialog id="printDialog"><div class="in"><h3 style="margin-top:0">Print placeholders</h3><p style="color:var(--muted);font-size:13.5px;margin:0" id="printSetName">Binder placeholders at true card size (2.5″ × 3.5″), 9 per sheet, with cut guides.</p><p style="font-size:13.5px;margin:8px 0 0"><b>Print at Actual size / 100%</b> in your printer or PDF settings — “Fit to page” shrinks the placeholders below true card size and they won’t match your binder pockets.</p><div class="print-opts"><fieldset><legend>Cards</legend><label><input type="radio" name="printScope" value="missing" checked> Missing only</label><label><input type="radio" name="printScope" value="whole"> Whole set</label><label><input type="radio" name="printScope" value="hits"> Hits only</label></fieldset><fieldset><legend>Paper</legend><label><input type="radio" name="printPaper" value="letter" checked> Letter</label><label><input type="radio" name="printPaper" value="a4"> A4</label></fieldset><fieldset><legend>Order</legend><label><input type="radio" name="printOrder" value="stack" checked> Stack-cut</label><label><input type="radio" name="printOrder" value="simple"> Simple</label></fieldset></div><p class="print-info" id="printSheetInfo" role="status"></p><p class="print-cut" id="printCutHint"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="printGoBtn">Download PDF</button><button type="button" class="btn" id="printCancelBtn">Cancel</button></div></div></dialog>
+<dialog id="printDialog"><div class="in"><h3 style="margin-top:0">Print placeholders</h3><p style="color:var(--muted);font-size:13.5px;margin:0" id="printSetName">Binder placeholders at true card size (2.5″ × 3.5″), 9 per sheet, with cut guides.</p><p style="font-size:13.5px;margin:8px 0 0"><b>Print at Actual size / 100%</b> in your printer or PDF settings — “Fit to page” shrinks the placeholders below true card size and they won’t match your binder pockets.</p><div class="print-opts"><fieldset><legend>Cards</legend><label><input type="radio" name="printScope" value="missing" checked> Missing only</label><label><input type="radio" name="printScope" value="whole"> Whole set</label><label><input type="radio" name="printScope" value="hits"> Hits only</label><label><input type="radio" name="printScope" value="pick"> Pick cards…</label></fieldset></div><div class="print-pick" id="printPickPanel" hidden><div class="pick-poolrow" role="group" aria-label="Pick from"><span class="pp-label">Pick from</span><button type="button" class="pick-pool" data-pickpool="missing" aria-pressed="true">Missing</button><button type="button" class="pick-pool" data-pickpool="whole" aria-pressed="false">Whole set</button><button type="button" class="pick-pool" data-pickpool="hits" aria-pressed="false">Hits</button></div><div class="pick-tools"><button type="button" class="btn" id="pickAllBtn">Select all</button><button type="button" class="btn" id="pickNoneBtn">Select none</button><span class="pick-count" id="pickCount" role="status"></span></div><div class="pick-list" id="printPickList"></div></div><div class="print-opts" style="margin-top:10px"><fieldset><legend>Paper</legend><label><input type="radio" name="printPaper" value="letter" checked> Letter</label><label><input type="radio" name="printPaper" value="a4"> A4</label></fieldset><fieldset><legend>Order</legend><label><input type="radio" name="printOrder" value="stack" checked> Stack-cut</label><label><input type="radio" name="printOrder" value="simple"> Simple</label></fieldset></div><p class="print-info" id="printSheetInfo" role="status"></p><p class="print-cut" id="printCutHint"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="printGoBtn">Download PDF</button><button type="button" class="btn" id="printCancelBtn">Cancel</button></div></div></dialog>
 <dialog id="scanPrefsDialog" class="sheet"><div class="in" id="scanPrefsCard"><h3 style="margin-top:0">Scan settings</h3><p style="color:var(--muted);font-size:13px;margin:0 0 10px">How the scanner files and captures — these live here, where scanning happens.</p><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced</summary><label class="toggle" style="margin-top:8px"><input type="checkbox" id="setAutoScan"><span><b>Auto capture</b><small>On by default. The scanner grabs the card by itself once it sits steady and sharp in the guide (brief countdown first). Tap-to-capture always works, auto or not.</small></span></label></details><h4 style="margin:16px 0 6px">The camera-row toggles</h4><div style="display:grid;gap:7px;font-size:13.5px;color:var(--muted)"><p style="margin:0"><b style="color:var(--ink)">PiP</b> — PiP rides in the camera: captions, session totals, and confirm cards for every filing.</p><p style="margin:0"><b style="color:var(--ink)">Just scan</b> — quiet mode: PiP's chip, captions and narration hide; the guide, timing and filing work exactly as usual.</p><p style="margin:0"><b style="color:var(--ink)">Double-Check</b> — re-reads every scan photo in the tray and re-matches it; only a confident re-read can change a match.</p><p style="margin:0"><b style="color:var(--ink)">Auto capture</b> — the chip in the camera row shows its live state; the Advanced toggle above is the same switch.</p><p style="margin:0"><b style="color:var(--ink)">Card / Page / Sealed</b> — the mode control under the camera: one card, a whole binder page, or sealed-product barcodes.</p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="scanPrefsClose">Done</button></div></div></dialog>
 
 <dialog id="scanBrainDialog" class="sheet"><div class="in"><h3 style="margin-top:0">PiP’s brain</h3><p style="color:var(--muted);font-size:13.5px;margin:0">Brain changes how PiP talks and answers. Eyes make scanning faster and more accurate. Card identification always uses the scanner gate — no brain ever names a card.</p><p style="font-size:13.5px;margin:10px 0 0">Active brain: <b id="scanBrainActive">Built-in brain</b></p><div id="scanBrainList" style="display:grid;gap:8px;margin-top:12px"></div><div class="wiz-foot"><button type="button" class="btn primary" id="scanBrainTestBtn">Say hi to PiP</button><button type="button" class="btn" id="scanBrainSetupBtn">Open PiP setup</button></div><div class="wiz-out" id="scanBrainOut"></div><p class="wiz-status" id="scanBrainStatus" role="status"></p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" id="scanBrainClose">Close</button></div></div></dialog>
@@ -11929,6 +11956,12 @@ async function downloadSetList(){
 }
 
 // ---------- Proxy placeholders printing (Push 1.7.0) ----------
+// Push 2.7.10: pick-and-choose individual proxies from the
+// Missing / Whole set / Hits pools (a few picks pack onto one
+// sheet; multi-sheet picks keep the stack-cut imposition across
+// the picked sequence), a pre-flight stack-cut verification gate
+// on every PDF, and a sheet number printed in every sheet's
+// corner so the stack order is checkable before cutting.
 // Binder ⋯ → "Print placeholders": true-card-size (63×88mm)
 // placeholders, 9 per sheet (3×3) on Letter or A4, cut guides on
 // every sheet, via the same jsPDF path as the set list. Scopes:
@@ -11986,9 +12019,36 @@ function proxySelfTest(){
   const simpleOk=flat.length===n&&flat.every((v,i)=>v===i+1);
   results.push({paper:paper,n:n,stackCut:stackOk,simple:simpleOk});
  }
- const pass=results.every(r=>r.stackCut&&r.simple);
- try{console.info('[proxy-print] stack-cut simulation '+(pass?'PASS':'FAIL')+' — 1..N for N=9,10,25,100,228 on letter + a4')}catch(e){}
+ // Pick-and-choose (Push 2.7.10): the print sequence can be a
+ // non-contiguous subset of a bigger pool, kept in pool order.
+ // The layout only ever sees the picked sequence, so the
+ // simulated stack-cut of a pick must hand back exactly the
+ // picked cards in the picked order — a few picks on one sheet
+ // and picks spanning several sheets alike.
+ const step=(a,b,s)=>{const o=[];for(let i=a;i<b;i+=s)o.push(i);return o};
+ const pickCases=[
+  {pool:228,picks:step(0,228,7)},
+  {pool:100,picks:[0,5,42,99]},
+  {pool:25,picks:[3]},
+  {pool:40,picks:step(0,10,1)},
+  {pool:60,picks:step(1,60,5)}
+ ];
+ for(const c of pickCases){
+  const back=simulateStackCut(proxyLayout(c.picks.length,'stack')).map(pos=>c.picks[pos-1]);
+  const ok=back.length===c.picks.length&&back.every((v,i)=>v===c.picks[i]);
+  results.push({paper:'any',pool:c.pool,picks:c.picks.length,selection:ok});
+ }
+ const pass=results.every(r=>(r.stackCut===undefined||r.stackCut)&&(r.simple===undefined||r.simple)&&(r.selection===undefined||r.selection));
+ try{console.info('[proxy-print] stack-cut simulation '+(pass?'PASS':'FAIL')+' — 1..N for N=9,10,25,100,228 on letter + a4; pick-and-choose selections reproduce exactly')}catch(e){}
  return {pass:pass,results:results};
+}
+// Pre-flight gate, run before every stack-cut PDF: the exact
+// count about to print must survive the simulated stack-cut in
+// order. If it ever doesn't, the caller falls back to Simple
+// order rather than ship a stack that needs hand-sorting.
+function proxyOrderVerified(count){
+ const seq=simulateStackCut(proxyLayout(count,'stack'));
+ return seq.length===count&&seq.every((v,i)=>v===i+1);
 }
 // === PROXY-IMPOSITION-END ===
 try{window.maiProxySelfTest=proxySelfTest()}catch(e){}
@@ -12000,6 +12060,9 @@ function openPrintDialog(){
  const singles=pc.products.filter(isNumberedPrinting);
  if(!singles.length){toast('No numbered cards in this set to print.');return}
  printCtx={setName:nav.group.name||pc.groupName||'Set',singles:singles};
+ printPickPool='missing';printPicks=null; // Push 2.7.10: every open starts the picker fresh on the Missing pool
+ document.querySelectorAll('[data-pickpool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pickpool==='missing'?'true':'false'));
+ const pl0=document.getElementById('printPickList');if(pl0){pl0.innerHTML='';delete pl0.dataset.built}
  const sn=document.getElementById('printSetName');if(sn)sn.textContent='Binder placeholders for '+printCtx.setName+' — true card size (2.5″ × 3.5″), 9 per sheet, cut guides on every sheet.';
  updatePrintInfo();
  const d=document.getElementById('printDialog');if(d&&!d.open)d.showModal();
@@ -12007,25 +12070,85 @@ function openPrintDialog(){
 function printChoice(name){const el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:''}
 function printScopeCards(scope){
  if(!printCtx)return [];
+ if(scope==='pick')return pickedPrintCards();
  if(scope==='whole')return printCtx.singles.slice();
  if(scope==='hits')return printCtx.singles.filter(isHitCard);
  return printCtx.singles.filter(p=>isMissingPrinting(p));
 }
+// Pick-and-choose (Push 2.7.10): the picker lists one pool —
+// Missing, Whole set, or Hits — with a checkbox per card. The
+// picked cards, in pool order, become the print sequence: a
+// handful of picks packs onto a single sheet, and a pick that
+// spans sheets still gets the stack-cut imposition across the
+// picked sequence, so the cutter hands them back in order.
+let printPickPool='missing';
+let printPicks=null; // Set of indices into printCtx.singles; null until the list is built
+function printPoolEntries(scope){
+ if(!printCtx)return [];
+ const out=[];
+ printCtx.singles.forEach((p,i)=>{
+  if(scope==='whole'||(scope==='hits'?isHitCard(p):isMissingPrinting(p)))out.push({i:i,p:p});
+ });
+ return out;
+}
+function buildPrintPickList(){
+ const list=document.getElementById('printPickList');if(!list||!printCtx)return;
+ const entries=printPoolEntries(printPickPool);
+ if(!printPicks)printPicks=new Set(entries.map(e=>e.i));
+ list.innerHTML=entries.length?entries.map(e=>'<label class="pick-row"><input type="checkbox" data-pickidx="'+e.i+'"'+(printPicks.has(e.i)?' checked':'')+'><span class="pk-num">#'+esc(e.p.number||'—')+'</span><span class="pk-name">'+esc(cleanDisplayName(e.p.name))+'</span>'+(isMissingPrinting(e.p)?'<span class="pk-miss">MISSING</span>':'')+'<span class="pk-meta">'+esc(shortPrinting(e.p.subType||'Normal'))+' · '+money(e.p.marketPrice)+'</span></label>').join(''):'<p class="pick-empty">No cards in that pool for this set.</p>';
+}
+function pickedPrintCards(){
+ if(!printCtx||!printPicks)return [];
+ return printPoolEntries(printPickPool).filter(e=>printPicks.has(e.i)).map(e=>e.p);
+}
+function syncPrintPickUI(){
+ const scope=printChoice('printScope')||'missing';
+ const panel=document.getElementById('printPickPanel');
+ if(panel)panel.hidden=scope!=='pick';
+ if(scope!=='pick'||!printCtx)return;
+ const list=document.getElementById('printPickList');
+ if(list&&list.dataset.built!==printPickPool){buildPrintPickList();list.dataset.built=printPickPool}
+ const cnt=document.getElementById('pickCount');
+ if(cnt)cnt.textContent=(printPicks?printPicks.size:0)+' of '+printPoolEntries(printPickPool).length+' picked';
+}
 function updatePrintInfo(){
  if(!printCtx)return;
+ syncPrintPickUI();
  const scope=printChoice('printScope')||'missing';
  const paper=printChoice('printPaper')||'letter';
  const order=printChoice('printOrder')||'stack';
  const n=printScopeCards(scope).length;
  const S=proxySheetsFor(n);
  const info=document.getElementById('printSheetInfo');
- if(info)info.textContent=n?`${n} placeholder${n===1?'':'s'} · ${S} sheet${S===1?'':'s'} (${paper==='a4'?'A4':'Letter'})`:'No cards in that scope for this set.';
+ if(info)info.textContent=n?((scope==='pick'?`${n} picked · `:`${n} placeholder${n===1?'':'s'} · `)+`${S} sheet${S===1?'':'s'} (${paper==='a4'?'A4':'Letter'})`):(scope==='pick'?'Nothing picked yet — tick the cards you want above.':'No cards in that scope for this set.');
  const hint=document.getElementById('printCutHint');
- if(hint)hint.textContent=!n?'':(order==='stack'?'Stack sheets in order → cut columns → cut rows → piles read in order. Cards come off the cutter already in set order — no sorting.':'Sheets print in set order, 9 at a time — cut one sheet at a time.');
+ if(hint)hint.textContent=!n?'':(order==='stack'?(S>1?'Every sheet is numbered in its corner. Stack the sheets in that order, sheet 1 on top → cut along the two column guides → cut each strip along the row guides → stack the 9 piles in grid order: top row left-to-right, then middle row, then bottom row. The cards come off the cutter already in order — no sorting afterwards.':'One sheet — cut along the guides and the cards are already in order.'):(S>1?'Sheets print in order, 9 at a time — cut one sheet at a time.':'One sheet — cut along the guides.'));
  const go=document.getElementById('printGoBtn');if(go)go.disabled=!n;
 }
 ['printScope','printPaper','printOrder'].forEach(nm=>{document.querySelectorAll('input[name="'+nm+'"]').forEach(r=>r.addEventListener('change',updatePrintInfo))});
 (function(){const go=document.getElementById('printGoBtn');if(go)go.onclick=()=>{const d=document.getElementById('printDialog');if(d&&d.open)d.close();generateProxyPDF()};const cb=document.getElementById('printCancelBtn');if(cb)cb.onclick=()=>{const d=document.getElementById('printDialog');if(d&&d.open)d.close()}})();
+// Pick-and-choose wiring (Push 2.7.10): checkbox toggles update
+// the pick set and the live count / sheet info; pool chips swap
+// the listed pool and start it fully picked; Select all / none
+// set the whole pool at once.
+(function(){
+ const list=document.getElementById('printPickList');
+ if(list)list.addEventListener('change',ev=>{
+  const t=ev.target;if(!t||!t.dataset||t.dataset.pickidx===undefined)return;
+  if(!printPicks)printPicks=new Set();
+  const i=+t.dataset.pickidx;
+  if(t.checked)printPicks.add(i);else printPicks.delete(i);
+  updatePrintInfo();
+ });
+ document.querySelectorAll('[data-pickpool]').forEach(b=>b.addEventListener('click',()=>{
+  printPickPool=b.dataset.pickpool;printPicks=null;
+  document.querySelectorAll('[data-pickpool]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  const l=document.getElementById('printPickList');if(l)delete l.dataset.built;
+  updatePrintInfo();
+ }));
+ const all=document.getElementById('pickAllBtn');if(all)all.onclick=()=>{printPicks=new Set(printPoolEntries(printPickPool).map(e=>e.i));const l=document.getElementById('printPickList');if(l)delete l.dataset.built;updatePrintInfo()};
+ const none=document.getElementById('pickNoneBtn');if(none)none.onclick=()=>{printPicks=new Set();const l=document.getElementById('printPickList');if(l)delete l.dataset.built;updatePrintInfo()};
+})();
 // Ghosted art for a placeholder: the card's own art, washed out
 // on an offscreen canvas so the slot reads as "this belongs here"
 // without pretending to be the card. Best-effort — a blocked or
@@ -12081,9 +12204,13 @@ async function generateProxyPDF(){
  if(!printCtx)return;
  const scope=printChoice('printScope')||'missing';
  const paper=printChoice('printPaper')||'letter';
- const order=printChoice('printOrder')||'stack';
+ let order=printChoice('printOrder')||'stack';
  const cards=printScopeCards(scope);
- if(!cards.length){toast('Nothing to print for that scope.');return}
+ if(!cards.length){toast(scope==='pick'?'Nothing picked — tick at least one card first.':'Nothing to print for that scope.');return}
+ // Push 2.7.10: verify before shipping — the simulated stack-cut
+ // of this exact sequence must come back in order, or the PDF
+ // falls back to Simple order instead of a scrambled stack.
+ if(order==='stack'&&!proxyOrderVerified(cards.length)){order='simple';toast('Stack-cut check failed for this print — using Simple order instead.')}
  toast('Building your placeholders PDF…');
  let JsPDF;
  try{JsPDF=await loadJsPDF()}catch(e){toast('The PDF tool couldn’t load — check your connection and try again.');return}
@@ -12103,6 +12230,15 @@ async function generateProxyPDF(){
   for(let ci=0;ci<=3;ci++){const gx=x0+ci*cw;doc.line(gx,3,gx,ph-3)}
   for(let ri=0;ri<=3;ri++){const gy=y0+ri*ch;doc.line(3,gy,pw-3,gy)}
   try{doc.setLineDashPattern([],0)}catch(e){}
+  doc.setTextColor(20,15,40);
+  // Push 2.7.10: every sheet carries its stack position in the
+  // corner margin, so the printed stack can be put (and checked)
+  // in order before it ever meets the cutter — a face-down
+  // printer tray reverses the pile, and unnumbered sheets gave
+  // no way to catch that. Sheet 1 also carries the cut recipe.
+  doc.setFontSize(7);doc.setTextColor(120,115,150);
+  doc.text('Sheet '+(si+1)+' of '+sheets.length,3,5);
+  if(si===0&&order==='stack'&&sheets.length>1)doc.text('Stack in sheet order, sheet 1 on top. Cut the column guides, then cut each strip on the row guides. Stack piles: top row left-to-right, then middle, then bottom.',pw/2,ph-3.2,{align:'center'});
   doc.setTextColor(20,15,40);
   sheet.forEach((idx,pos)=>{
    if(idx==null||idx<0)return;
@@ -19929,6 +20065,11 @@ async function eyesRunHarness(manifestUrl){
 }
 
 /* ---------- Seam + init ---------- */
+/* Push 2.7.12 — ONE source string for the build stamp: the About
+   stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
+   both render APP_BUILD, so the two can never drift apart. */
+const APP_BUILD='Push 2.7.12';
+['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
   modeSeg:!!document.getElementById('scanModeSeg'),
@@ -19958,7 +20099,7 @@ window.__nav276={
  eyesEnsureAll:()=>eyesEnsureAll(),
  eyesPacksReady:()=>eyesReadyGames().map(g=>g.game),
  eyesHarness:(u)=>eyesRunHarness(u),
- version:'2.7.9'
+ version:'2.7.12'
 };
 try{syncScanModeSeg()}catch(e){}
 try{syncScanPrefsLine()}catch(e){}
