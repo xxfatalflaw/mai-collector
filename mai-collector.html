@@ -2209,6 +2209,17 @@ body.dg-off [data-collsec="digital"]{display:none!important}
 .dg-trade-pick .dg-tp-n{flex:0 0 auto;font-weight:800;color:var(--accent2);white-space:nowrap}
 .dg-logrow{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
 .dg-logrow small{color:var(--muted);display:block}
+/* Push 2.7.0 — pack battles: selected setup rows, the running
+   scoreboard, the code-card mini row, and the winner banner. */
+.dg-setrow.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.dg-score{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+.dg-score-side{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 10px;text-align:center;display:grid;gap:1px;align-content:start}
+.dg-score-name{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
+.dg-score-num{font-family:Outfit,sans-serif;font-size:30px;font-weight:800;line-height:1.05}
+.dg-score-sub{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.dg-score-mid{align-self:center;font-weight:800;color:var(--muted);flex:0 0 auto}
+.dg-codegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:360px}
+.dg-winbanner{border:2px solid var(--accent);background:var(--card2);border-radius:12px;padding:12px;font-size:16.5px;font-weight:800;text-align:center;line-height:1.45;overflow-wrap:anywhere;margin:10px 0}
 @media (prefers-reduced-motion: reduce){.dg-flip-in{transition:none}.dg-flip.hit-top .dg-face.front{animation:none;box-shadow:0 0 19px 4px rgba(167,139,250,.8)}}
 /* ============ Push 2.5.6 — job bar in the binder, Xchange pills, digital close-up ============
    (1) JOB BAR IN THE BINDER: syncJobBar no longer hides the bar
@@ -2445,7 +2456,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <label class="toggle" style="margin-top:10px"><input type="checkbox" id="setRipPip" checked><span><b>RiP w/ PiP</b><small>Digital packs with your companion</small></span></label>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Digital-only packs and binders for you and your companion. Real packs you rip credit your digital binder with the same pulls and trigger a matched digital pack for your companion; each side also gets one “Today’s pack” a day in the section. The companion in RiP w/ PiP follows your companion setting above — PiP by default, or Mai when Mai is your tested companion presence. Off hides the whole section (drawer, Home card, everywhere) and keeps all digital data safe for when you turn it back on.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small danger" id="dgResetBtn">Reset digital binders</button></div>
-<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Resetting clears the digital copies, Today’s pack state, banked matched packs, and the pack, trade and shared-opening logs for both sides — digital only. Your real collection is never touched, and Undo is offered right after.</p>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Resetting clears the digital copies, Today’s pack state, banked matched packs, scanned-pack groups, any battle in progress, battle history, and the pack, trade and shared-opening logs for both sides — digital only. Your real collection is never touched, and Undo is offered right after.</p>
 <div class="two" style="margin-top:12px"><div class="field"><label>Who's in the companion?</label><select id="setCompanionPresence"><option value="pip">PiP — just PiP</option></select></div><div class="field"><label>PiP's chattiness</label><select id="setPipChat"><option value="quiet">Quiet — facts only</option><option value="helpful">Helpful — flags &amp; light reactions</option><option value="entertainer">Entertainer — full pack energy</option></select></div></div>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="pipPresenceNote">PiP is the companion — he runs the scanner, the filing and the counts, all on this device.</p>
 <label class="toggle" style="margin-top:10px"><input type="checkbox" id="setPipSpeak"><span><b>Spoken replies</b><small>PiP reads his replies aloud (device voice). Off by default.</small></span></label>
@@ -2472,7 +2483,7 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
 <div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.6.1 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.0 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -16384,8 +16395,9 @@ function renderRipBox(){
   box.innerHTML='<div class="hero-card" style="margin-bottom:12px"><h3 style="margin-top:0">Rip session — done</h3>'
    +'<p class="prot-rule"><b>'+s.ripped+'</b> pack'+(s.ripped===1?'':'s')+' ripped · <b>'+s.filed+'</b> pull'+(s.filed===1?'':'s')+' filed ('+s.newCount+' new · '+s.extraCount+' extras)</p>'
    +'<p class="prot-rule">Pull value: <b>'+money(s.value)+'</b>'+(s.best?(' · Best pull: <b>'+esc(cleanDisplayName(s.best.name))+'</b> at '+money(s.best.price)):'')+'</p>'
-   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="ripAgainBtn">Start another session</button><button type="button" class="btn" id="ripDismissBtn">Dismiss</button></div></div>';
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="ripAgainBtn">Start another session</button>'+(dgBattlePromptReady()?'<button type="button" class="btn" id="ripBattleBtn">Battle '+dgCompName()+' with these pulls</button>':'')+'<button type="button" class="btn" id="ripDismissBtn">Dismiss</button></div></div>';
   const a=box.querySelector('#ripAgainBtn');if(a)a.onclick=()=>{ripSession=null;ripPlan={};ripSetupOpen=true;renderRipBox();renderRipStrip()};
+  const bt=box.querySelector('#ripBattleBtn');if(bt)bt.onclick=()=>dgOpenBattleSetup({cat:'duel',dSrc:'scan'});
   const d=box.querySelector('#ripDismissBtn');if(d)d.onclick=()=>{ripSession=null;renderRipBox();renderRipStrip()};
   return;
  }
@@ -16746,7 +16758,7 @@ function renderVisiblePanel(){
 // movers, or any real-money surface — digital state lives only in
 // digitalState (saved under the payload's own `digital` field) and
 // prices shown here are reference only.
-function dgDefaultState(){return {v:1,profiles:{david:{copies:{}},comp:{copies:{}}},banked:[],packLog:[],tradeLog:[],sharedLog:[],adds:[],today:{date:'',david:false,comp:false},milestones:[],proposal:null,seedCounter:0,seq:1}}
+function dgDefaultState(){return {v:1,profiles:{david:{copies:{}},comp:{copies:{}}},banked:[],packLog:[],tradeLog:[],sharedLog:[],adds:[],today:{date:'',david:false,comp:false},milestones:[],proposal:null,seedCounter:0,seq:1,battle:null,battleLog:[],scanGroups:[]}}
 // Push 2.5.1: the completion race counts cards ADDED, from one log
 // written at the moment of the add — pack reveals and real-pack
 // credits land in dgFileCard, trade gains land in dgExecuteTrade.
@@ -16772,6 +16784,35 @@ function dgCleanCopies(src){
   out[k]={n:Math.max(0,Math.floor(+c.n||0)),real:Math.max(0,Math.min(Math.floor(+c.n||0),Math.floor(+c.real||0))),catId:c.catId!=null?c.catId:null,groupId:c.groupId!=null?c.groupId:null,setName:String(c.setName||''),pid:c.pid!=null?c.pid:null,sub:String(c.sub||''),name:String(c.name||''),number:String(c.number||''),rarity:String(c.rarity||''),price:Math.max(0,+c.price||0),img:String(c.img||''),at:+c.at||0}});
  return out;
 }
+// Push 2.7.0 — battle state cleaners. A battle is plain JSON data
+// only (arrays, never Sets), so it survives save/load untouched and
+// a mid-battle exit resumes card-for-card.
+function dgCleanBattleCard(c){
+ if(!c||typeof c!=='object')return {key:'',pid:null,sub:'',name:'',number:'',rarity:'',tier:'common',price:0,img:'',code:false,energy:false,reverse:false};
+ return {key:String(c.key||''),pid:c.pid!=null?c.pid:null,sub:String(c.sub||''),name:String(c.name||''),number:String(c.number||''),rarity:String(c.rarity||''),tier:DG_TIER_RANK[c.tier]!=null?c.tier:'common',price:Math.max(0,+c.price||0),img:String(c.img||''),code:!!c.code,energy:!!c.energy,reverse:!!c.reverse,wasNew:typeof c.wasNew==='boolean'?c.wasNew:undefined,filed:!!c.filed};
+}
+function dgCleanBattlePack(p){
+ if(!p||typeof p!=='object'||!Array.isArray(p.cards))return null;
+ return {src:(p.src==='scan'||p.src==='banked'||p.src==='today')?p.src:'today',credit:!!p.credit,bankedId:p.bankedId!=null?p.bankedId:null,preRevealed:Math.max(0,Math.min(11,+p.preRevealed||0)),seed:+p.seed>>>0,catId:p.catId!=null?p.catId:null,groupId:p.groupId!=null?p.groupId:null,setName:String(p.setName||''),codeCard:p.codeCard?dgCleanBattleCard(p.codeCard):null,cards:p.cards.slice(0,10).map(c=>c?dgCleanBattleCard(c):null)};
+}
+function dgCleanBattle(b){
+ if(!b||typeof b!=='object')return null;
+ const cat=b.cat==='battle'?'battle':'duel';
+ const packsPer=cat==='duel'?1:([3,6].indexOf(+b.packsPer)>-1?+b.packsPer:3);
+ if(!Array.isArray(b.dPacks)||!Array.isArray(b.cPacks)||b.dPacks.length!==packsPer||b.cPacks.length!==packsPer)return null;
+ const dPacks=b.dPacks.map(dgCleanBattlePack),cPacks=b.cPacks.map(dgCleanBattlePack);
+ if(dPacks.some(p=>!p)||cPacks.some(p=>!p))return null;
+ const rev10=a=>{const out=[];for(let i=0;i<10;i++)out.push(!!(Array.isArray(a)&&a[i]));return out};
+ const cur=(b.cur&&typeof b.cur==='object')?b.cur:{};
+ return {id:+b.id||0,at:+b.at||0,date:String(b.date||''),cat:cat,packsPer:packsPer,mode:'classic',
+  dPacks:dPacks,cPacks:cPacks,
+  pack:Math.max(0,Math.min(packsPer-1,+b.pack||0)),slot:Math.max(0,Math.min(9,+b.slot||0)),turn:b.turn==='comp'?'comp':'david',
+  dCodeRev:!!b.dCodeRev,cCodeRev:!!b.cCodeRev,dRev:rev10(b.dRev),cRev:rev10(b.cRev),
+  dSlots:Math.max(0,Math.floor(+b.dSlots||0)),cSlots:Math.max(0,Math.floor(+b.cSlots||0)),dTotal:Math.max(0,+b.dTotal||0),cTotal:Math.max(0,+b.cTotal||0),
+  cur:{dSlots:Math.max(0,Math.floor(+cur.dSlots||0)),cSlots:Math.max(0,Math.floor(+cur.cSlots||0)),dTotal:Math.max(0,+cur.dTotal||0),cTotal:Math.max(0,+cur.cTotal||0)},
+  packResults:(Array.isArray(b.packResults)?b.packResults:[]).filter(x=>x&&typeof x==='object').slice(0,6).map(x=>({dSlots:Math.max(0,Math.floor(+x.dSlots||0)),cSlots:Math.max(0,Math.floor(+x.cSlots||0)),dTotal:Math.max(0,+x.dTotal||0),cTotal:Math.max(0,+x.cTotal||0)})),
+  done:!!b.done,winner:(b.winner==='david'||b.winner==='comp'||b.winner==='draw')?b.winner:null,lastLine:String(b.lastLine||''),setLabel:String(b.setLabel||'')};
+}
 function dgSanitizeState(d){
  const s=dgDefaultState();if(!d||typeof d!=='object')return s;
  if(d.profiles&&typeof d.profiles==='object'){
@@ -16779,7 +16820,7 @@ function dgSanitizeState(d){
   if(d.profiles.comp)s.profiles.comp.copies=dgCleanCopies(d.profiles.comp.copies);
   else if(d.profiles.mai)s.profiles.comp.copies=dgCleanCopies(d.profiles.mai.copies); // early-shape backups: the companion slot was drafted as "mai"
  }
- if(Array.isArray(d.banked))s.banked=d.banked.filter(b=>b&&typeof b==='object'&&typeof b.seed==='number').map(b=>({id:+b.id||0,seed:+b.seed>>>0,catId:b.catId!=null?b.catId:null,groupId:b.groupId!=null?b.groupId:null,setName:String(b.setName||''),at:+b.at||0,revealed:Math.max(0,Math.min(10,+b.revealed||0)),anySet:!!b.anySet})).slice(-40);
+ if(Array.isArray(d.banked))s.banked=d.banked.filter(b=>b&&typeof b==='object'&&typeof b.seed==='number').map(b=>({id:+b.id||0,seed:+b.seed>>>0,catId:b.catId!=null?b.catId:null,groupId:b.groupId!=null?b.groupId:null,setName:String(b.setName||''),at:+b.at||0,revealed:Math.max(0,Math.min(11,+b.revealed||0)),anySet:!!b.anySet})).slice(-40);
  if(Array.isArray(d.packLog))s.packLog=d.packLog.filter(x=>x&&typeof x==='object').slice(-300);
  if(Array.isArray(d.tradeLog))s.tradeLog=d.tradeLog.filter(x=>x&&typeof x==='object').slice(-200);
  if(Array.isArray(d.sharedLog))s.sharedLog=d.sharedLog.filter(x=>x&&typeof x==='object').slice(-100);
@@ -16791,6 +16832,12 @@ function dgSanitizeState(d){
   s.adds=s.adds.slice(-800);
  }
  if(Array.isArray(d.milestones))s.milestones=d.milestones.filter(x=>x&&typeof x==='object'&&x.key).slice(-30);
+ // Push 2.7.0: battle history, scanned-pack pull groups, and a
+ // battle in progress all persist inside digitalState, so leaving
+ // mid-battle and coming back resumes the exact same battle.
+ if(Array.isArray(d.battleLog))s.battleLog=d.battleLog.filter(x=>x&&typeof x==='object').slice(-50);
+ if(Array.isArray(d.scanGroups))s.scanGroups=d.scanGroups.filter(g=>g&&typeof g==='object'&&Array.isArray(g.cards)).map(g=>({id:g.id,at:+g.at||0,catId:g.catId!=null?g.catId:null,groupId:g.groupId!=null?g.groupId:null,setName:String(g.setName||''),used:!!g.used,battleId:g.battleId!=null?g.battleId:null,cards:g.cards.filter(c=>c&&typeof c==='object').slice(0,20).map(dgCleanBattleCard)})).slice(-6);
+ if(d.battle&&typeof d.battle==='object')s.battle=dgCleanBattle(d.battle);
  if(d.proposal&&typeof d.proposal==='object'&&d.proposal.give&&d.proposal.get)s.proposal={give:String(d.proposal.give),get:String(d.proposal.get),at:+d.proposal.at||0};
  if(typeof d.seedCounter==='number')s.seedCounter=Math.max(0,Math.floor(d.seedCounter));
  if(typeof d.seq==='number')s.seq=Math.max(1,Math.floor(d.seq));
@@ -16810,6 +16857,11 @@ function dgMergeState(d){
  else if(inc.today.date>digitalState.today.date)digitalState.today=inc.today;
  {if(!Array.isArray(digitalState.adds))digitalState.adds=[];const seenA=new Set(digitalState.adds.map(a=>a.id+'|'+a.at+'|'+a.side+'|'+a.n));inc.adds.forEach(a=>{const k=a.id+'|'+a.at+'|'+a.side+'|'+a.n;if(!seenA.has(k)){digitalState.adds.push(a);seenA.add(k)}});digitalState.adds.sort((x,y)=>x.at-y.at);digitalState.adds=digitalState.adds.slice(-800)}
  inc.milestones.forEach(m=>{if(!digitalState.milestones.some(x=>x.key===m.key))digitalState.milestones.push(m)});
+ inc.battleLog.forEach(x=>{if(x.id!=null&&!digitalState.battleLog.some(y=>y.id===x.id))digitalState.battleLog.push(x)});
+ digitalState.battleLog=digitalState.battleLog.slice(-50);
+ inc.scanGroups.forEach(g=>{const ex=digitalState.scanGroups.find(x=>String(x.id)===String(g.id));if(!ex)digitalState.scanGroups.push(g);else if(g.cards.length>ex.cards.length)ex.cards=g.cards});
+ digitalState.scanGroups=digitalState.scanGroups.slice(-6);
+ if(!digitalState.battle&&inc.battle)digitalState.battle=inc.battle;
  digitalState.seedCounter=Math.max(digitalState.seedCounter,inc.seedCounter);
  digitalState.seq=Math.max(digitalState.seq,inc.seq);
  if(!digitalState.proposal&&inc.proposal)digitalState.proposal=inc.proposal;
@@ -16844,10 +16896,21 @@ function dgBuckets(products){
  });
  return {pools:pools,revByPid:revByPid};
 }
-// The pack itself: 10 slots, modern structure, seeded — the same
-// seed + the same set list always draws the same 10 printings.
+// The pack itself (Push 2.7.0): mirrors a real booster — a CODE
+// CARD slot first, then 10 scored cards: a basic Energy slot,
+// 4 commons, 3 uncommons, a reverse-holo slot, and the rare/hit
+// slot (65/20/10/5 ladder). The old common-or-energy flex slot
+// folds into the Energy slot — it IS that slot, moved to the
+// front where a real pack keeps it, and it fills with a common
+// when a set has no basic Energy. Total scored cards stays 10.
+// Seeded — the same seed + the same set list always draws the
+// same pack.
+// SET PURITY: every pool below is built ONLY from `products` — the
+// pack set's own product list — so a generated pack can never
+// contain a foreign-set card. (Verified by __digital.purityCheck.)
 function dgDrawPack(products,seed){
  const rng=dgRng(seed);const B=dgBuckets(products);const notes=[];const used=new Set();
+ const all=Array.isArray(products)?products:[];
  const drawFrom=chain=>{
   for(const t of chain){const pool=B.pools[t].filter(p=>!used.has(productKey(p)));if(pool.length){const p=pool[Math.floor(rng()*pool.length)];used.add(productKey(p));return {p:p,tier:t}}}
   for(const t of chain){const pool=B.pools[t];if(pool.length)return {p:pool[Math.floor(rng()*pool.length)],tier:t}}
@@ -16859,20 +16922,60 @@ function dgDrawPack(products,seed){
   if(reverse){const rev=B.revByPid[String(p.productId)];if(rev){p=rev;isRev=true}}
   cards.push({key:productKey(p),pid:p.productId,sub:p.subType||'',name:p.name||'',number:p.number||'',rarity:p.rarity||'',tier:d.tier,price:+p.marketPrice||0,img:p.imageUrl||'',slot:slot,reverse:isRev});
  };
- for(let i=0;i<4;i++){const d=drawFrom(['common','uncommon','rare','double','ultra','top']);if(!d)break;if(d.tier!=='common')notes.push('Slot '+(i+1)+' (common): no commons to draw — fell back to '+DG_TIER_LABEL[d.tier]+'.');push(d,i+1,false)}
- for(let i=0;i<3;i++){const d=drawFrom(['uncommon','common','rare','double','ultra','top']);if(!d)break;if(d.tier!=='uncommon')notes.push('Slot '+(i+5)+' (uncommon): fell back to '+DG_TIER_LABEL[d.tier]+'.');push(d,i+5,false)}
- { // slot 8 — the reverse slot: any rarity, weighted common-heavy
-  const all=[];['common','uncommon','rare','double','ultra','top'].forEach(t=>{const w=t==='common'?6:t==='uncommon'?3:t==='rare'?1.5:0.6;B.pools[t].forEach(p=>{if(!used.has(productKey(p)))all.push({p:p,tier:t,w:w})})});
-  if(all.length){const tot=all.reduce((n,x)=>n+x.w,0);let r=rng()*tot,pick=all[all.length-1];for(const x of all){r-=x.w;if(r<=0){pick=x;break}}used.add(productKey(pick.p));if(!B.revByPid[String(pick.p.productId)])notes.push('Slot 8 (reverse): that card has no reverse-holo printing in this set — filed as its normal printing.');push({p:pick.p,tier:pick.tier},8,true)}
-  else{const d=drawFrom(['common','uncommon','rare']);if(d)push(d,8,false)}
+ const recOf=(p,slot,extra)=>Object.assign({key:productKey(p),pid:p.productId,sub:p.subType||'',name:p.name||'',number:p.number||'',rarity:p.rarity||'',tier:dgTierOf(p),price:+p.marketPrice||0,img:p.imageUrl||'',slot:slot,reverse:false},extra||{});
+ { // slot 0 — the code card, first out of a real pack. Uses the
+   // set's own booster-pack code card product when the data carries
+   // one; otherwise a plain presentation-only code card. A code
+   // card is NEVER filed into a binder and NEVER scores — price 0.
+  const codeProds=all.filter(p=>p&&p.productId!=null&&/code card/i.test(String(p.name||'')));
+  const cp=codeProds.find(p=>/booster/i.test(String(p.name||'')))||codeProds[0]||null;
+  if(cp)cards.push({key:productKey(cp),pid:cp.productId,sub:cp.subType||'',name:cp.name||'Code Card',number:'',rarity:'Code Card',tier:'common',price:0,img:cp.imageUrl||'',slot:0,reverse:false,code:true});
+  else cards.push({key:'codecard',pid:null,sub:'',name:'Code Card',number:'',rarity:'Code Card',tier:'common',price:0,img:'',slot:0,reverse:false,code:true});
  }
- { // slot 9 — the rare slot: rare 65% / double 20% / ultra 10% / top 5%
+ { // slot 1 — the basic Energy slot: draws from THIS set's basic
+   // Energy printings (numbered printings first, so the copy shows
+   // in the binder). A set whose data has no basic Energy printing
+   // fills the slot with a common and says so — no fake Energy.
+  const isBasicEnergy=p=>{const n=String((p&&p.name)||'');return /basic\s+\w*\s*energy/i.test(n)||/^(grass|fire|water|lightning|psychic|fighting|darkness|metal|fairy) energy$/i.test(n)};
+  const ePool=all.filter(p=>p&&p.productId!=null&&isBasicEnergy(p)&&!used.has(productKey(p))).sort((a,b)=>((isNumberedPrinting(b)?1:0)-(isNumberedPrinting(a)?1:0)));
+  if(ePool.length){const p=ePool[Math.floor(rng()*ePool.length)];used.add(productKey(p));cards.push(recOf(p,1,{energy:true}))}
+  else{const d=drawFrom(['common','uncommon','rare','double','ultra','top']);if(d){notes.push('Energy slot: this set’s data has no basic Energy printing — filled with a '+DG_TIER_LABEL[d.tier]+' instead. No fake Energy.');push(d,1,false)}}
+ }
+ for(let i=0;i<4;i++){const d=drawFrom(['common','uncommon','rare','double','ultra','top']);if(!d)break;if(d.tier!=='common')notes.push('Slot '+(i+2)+' (common): no commons to draw — fell back to '+DG_TIER_LABEL[d.tier]+'.');push(d,i+2,false)}
+ for(let i=0;i<3;i++){const d=drawFrom(['uncommon','common','rare','double','ultra','top']);if(!d)break;if(d.tier!=='uncommon')notes.push('Slot '+(i+6)+' (uncommon): fell back to '+DG_TIER_LABEL[d.tier]+'.');push(d,i+6,false)}
+ { // slot 9 — the reverse slot: any rarity, weighted common-heavy
+  const allT=[];['common','uncommon','rare','double','ultra','top'].forEach(t=>{const w=t==='common'?6:t==='uncommon'?3:t==='rare'?1.5:0.6;B.pools[t].forEach(p=>{if(!used.has(productKey(p)))allT.push({p:p,tier:t,w:w})})});
+  if(allT.length){const tot=allT.reduce((n,x)=>n+x.w,0);let r=rng()*tot,pick=allT[allT.length-1];for(const x of allT){r-=x.w;if(r<=0){pick=x;break}}used.add(productKey(pick.p));if(!B.revByPid[String(pick.p.productId)])notes.push('Slot 9 (reverse): that card has no reverse-holo printing in this set — filed as its normal printing.');push({p:pick.p,tier:pick.tier},9,true)}
+  else{const d=drawFrom(['common','uncommon','rare']);if(d)push(d,9,false)}
+ }
+ { // slot 10 — the rare slot: rare 65% / double 20% / ultra 10% / top 5%
   const roll=rng();const want=roll<0.65?'rare':roll<0.85?'double':roll<0.95?'ultra':'top';
   const chain=[want,'rare','double','ultra','top','uncommon','common'].filter((v,i,a)=>a.indexOf(v)===i);
-  const d=drawFrom(chain);if(d){if(d.tier!==want)notes.push('Slot 9 (rare slot): no '+DG_TIER_LABEL[want]+' card in this set — fell back to '+DG_TIER_LABEL[d.tier]+'.');push(d,9,false)}
+  const d=drawFrom(chain);if(d){if(d.tier!==want)notes.push('Slot 10 (rare slot): no '+DG_TIER_LABEL[want]+' card in this set — fell back to '+DG_TIER_LABEL[d.tier]+'.');push(d,10,false)}
  }
- {const d=drawFrom(['common','uncommon','rare']);if(d)push(d,10,false)} // slot 10 — common-or-energy
  return {cards:cards,notes:notes};
+}
+// Push 2.7.0 — set-purity assertion for the harness: draw packs
+// across every loaded set and count any card whose productId is
+// not in that set's own product list. The synthetic code card
+// (pid null, when a set's data carries no code card product) is
+// presentation-only and exempt; a real code card product belongs
+// to the set and is checked like any other card.
+function dgPurityCheck(packsPerSet){
+ const out={sets:0,packs:0,cards:0,foreign:0};
+ Object.keys(productCache).forEach(k=>{
+  const pc=productCache[k];
+  if(!pc||pc.status!=='ready'||!Array.isArray(pc.products)||!pc.products.length)return;
+  const ids=new Set(pc.products.map(p=>String(p.productId)));
+  out.sets++;
+  const n=Math.max(1,Math.floor(+packsPerSet||20));
+  for(let i=0;i<n;i++){
+   const d=dgDrawPack(pc.products,(1000003+out.sets*104729+i*7919)>>>0);
+   out.packs++;
+   d.cards.forEach(c=>{if(c.code&&c.pid==null)return;out.cards++;if(!ids.has(String(c.pid)))out.foreign++});
+  }
+ });
+ return out;
 }
 function dgSetKeyOf(catId,groupId){return String(catId)+':'+String(groupId)}
 function dgSetNameFor(catId,groupId,fallback){
@@ -16895,7 +16998,7 @@ function dgProfileStats(side){
  return {cards:cards,distinct:distinct.size,sets:sets.size};
 }
 function dgBestOf(cards){
- let best=null;(cards||[]).forEach(c=>{if(!best||DG_TIER_RANK[c.tier]>DG_TIER_RANK[best.tier]||(DG_TIER_RANK[c.tier]===DG_TIER_RANK[best.tier]&&(+c.price||0)>(+best.price||0)))best=c});
+ let best=null;(cards||[]).forEach(c=>{if(!c||c.code)return;if(!best||DG_TIER_RANK[c.tier]>DG_TIER_RANK[best.tier]||(DG_TIER_RANK[c.tier]===DG_TIER_RANK[best.tier]&&(+c.price||0)>(+best.price||0)))best=c});
  return best;
 }
 // ---------- Real rips → digital ----------
@@ -16933,9 +17036,28 @@ function dgCreditRealPull(card){
  try{const pc=productCache[dgSetKeyOf(catId,groupId)];if(pc&&pc.products){const p=pc.products.find(x=>String(x.productId)===String(card.productId)&&String(x.subType||'')===String(card.subType||''));if(p)img=p.imageUrl||''}}catch(e){}
  const rec={key:printingKeyOf(card.productId,card.subType||''),pid:card.productId,sub:card.subType||'',name:card.name||'',number:card.number||'',rarity:card.rarity||'',price:price,img:img};
  dgFileCard('david',{catId:catId,groupId:groupId,setName:dgSetNameFor(catId,groupId,card.setName||'')},rec,'real');
+ try{dgScanGroupAdd(rec,card)}catch(e){} // Push 2.7.0: the same pull joins this rip's scanned-pack group — a battle can later run those exact cards
  saveState();
  try{dgMilestoneCheck(dgSetKeyOf(catId,groupId))}catch(e){}
  if(typeof currentPanel!=='undefined'&&currentPanel==='digital'&&!dgStage)try{renderDigital()}catch(e){}
+}
+// Push 2.7.0 — scanned-pack groups: every real rip's filed pulls,
+// in file order, keyed by the rip's banked-pack id. A group is the
+// exact pack David scanned (already credited to his digital binder
+// at scan time); a battle that uses it is presentation + scoring
+// only and never credits those cards a second time.
+function dgScanGroupAdd(rec,card){
+ if(!dgOn())return;
+ const ctx=(typeof dgRipCtx!=='undefined')?dgRipCtx:null;
+ const gid=ctx?ctx.bankedId:null;
+ let g=gid!=null?digitalState.scanGroups.find(x=>String(x.id)===String(gid)):null;
+ if(!g&&gid==null){const last=digitalState.scanGroups[digitalState.scanGroups.length-1];if(last&&!last.used&&Date.now()-(+last.at||0)<6*3600*1000)g=last}
+ if(!g){
+  g={id:gid!=null?gid:('scan-'+(digitalState.seq++)),at:Date.now(),catId:card.catId!=null?card.catId:null,groupId:card.groupId!=null?card.groupId:null,setName:dgSetNameFor(card.catId,card.groupId,card.setName||''),cards:[],used:false,battleId:null};
+  digitalState.scanGroups.push(g);
+ }
+ if(g.cards.length<20)g.cards.push({key:rec.key,pid:rec.pid,sub:rec.sub||'',name:rec.name||'',number:rec.number||'',rarity:rec.rarity||'',tier:dgTierOf({rarity:rec.rarity||''}),price:+rec.price||0,img:rec.img||'',code:false,energy:false,reverse:false});
+ digitalState.scanGroups=digitalState.scanGroups.slice(-6);
 }
 function dgRipContextCredit(card){
  if(!dgOn()||!card||card.productId==null)return;
@@ -17160,8 +17282,10 @@ function dgRevealIdx(i){
  if(st.rev.has(i))return;
  const card=st.cards[i];const side=st.side||'david';
  const ctx={catId:st.catId,groupId:st.groupId,setName:st.setName};
- const wasNew=dgFileCard(side,ctx,card,'sim');card.wasNew=wasNew;
- st.rev.add(i);st.lastLine=dgLineFor(side,card,wasNew);
+ // Push 2.7.0: the code card flips like any tile but is never
+ // filed into a binder — it is presentation only, in every flow.
+ const wasNew=card.code?undefined:dgFileCard(side,ctx,card,'sim');if(!card.code)card.wasNew=wasNew;
+ st.rev.add(i);st.lastLine=card.code?'Code card — first out of every real pack. It never files into a binder and never scores.':dgLineFor(side,card,wasNew);
  if(st.mode==='matched'){const b=digitalState.banked.find(x=>x.id===st.bankedId);if(b){b.revealed=st.rev.size}}
  saveState();
  if(st.rev.size>=st.cards.length)dgFinishStage();else renderDigital();
@@ -17172,8 +17296,8 @@ function dgRevealTogetherIdx(side,i){
  if(i==null){i=0;while(i<cards.length&&rev.has(i))i++;if(i>=cards.length)return}
  if(rev.has(i))return;
  const card=cards[i];const ctx={catId:st.catId,groupId:st.groupId,setName:st.setName};
- const wasNew=dgFileCard(side,ctx,card,'sim');card.wasNew=wasNew;
- rev.add(i);st.lastLine=dgLineFor(side,card,wasNew);
+ const wasNew=card.code?undefined:dgFileCard(side,ctx,card,'sim');if(!card.code)card.wasNew=wasNew;
+ rev.add(i);st.lastLine=card.code?'Code card — first out of every real pack. It never files into a binder and never scores.':dgLineFor(side,card,wasNew);
  const other=side==='david'?'comp':'david';
  const otherRev=other==='david'?st.dRev:st.cRev;const otherCards=other==='david'?st.dCards:st.cCards;
  st.turn=(otherRev.size<otherCards.length)?other:side;
@@ -17181,9 +17305,10 @@ function dgRevealTogetherIdx(side,i){
  if(st.dRev.size>=st.dCards.length&&st.cRev.size>=st.cCards.length)dgFinishStage();else renderDigital();
 }
 function dgLogPack(side,mode,st,cards){
- let newCount=0;cards.forEach(c=>{if(c.wasNew)newCount++});
- const best=dgBestOf(cards);
- digitalState.packLog.push({id:digitalState.seq++,at:Date.now(),date:dgTodayStr(),side:side,mode:mode,setKey:dgSetKeyOf(st.catId,st.groupId),setName:st.setName,seed:st.seed||st.dSeed||0,cards:cards.map(c=>({key:c.key,name:c.name,number:c.number,tier:c.tier,price:c.price,wasNew:!!c.wasNew})),newCount:newCount,best:best?{name:best.name,price:best.price,tier:best.tier}:null});
+ const filed=(cards||[]).filter(c=>!c.code); // Push 2.7.0: the code card is never a pull — it stays out of the log's new/dupe counts
+ let newCount=0;filed.forEach(c=>{if(c.wasNew)newCount++});
+ const best=dgBestOf(filed);
+ digitalState.packLog.push({id:digitalState.seq++,at:Date.now(),date:dgTodayStr(),side:side,mode:mode,setKey:dgSetKeyOf(st.catId,st.groupId),setName:st.setName,seed:st.seed||st.dSeed||0,cards:filed.map(c=>({key:c.key,name:c.name,number:c.number,tier:c.tier,price:c.price,wasNew:!!c.wasNew})),newCount:newCount,best:best?{name:best.name,price:best.price,tier:best.tier}:null});
  return best;
 }
 function dgFinishStage(){
@@ -17203,8 +17328,9 @@ function dgFinishStage(){
   const best=dgLogPack(side,st.mode==='matched'?'matched':'today',st,st.cards);
   if(st.mode==='matched')digitalState.banked=digitalState.banked.filter(b=>b.id!==st.bankedId);
   let newCount=0;st.cards.forEach(c=>{if(c.wasNew)newCount++});
+  const filedCount=st.cards.filter(c=>!c.code).length; // Push 2.7.0: the code card is not a pull — never counted as a dupe
   st.summary={kind:'solo',side:side,best:best,newCount:newCount};
-  st.lastLine=(side==='david'?'Your':dgCompName()+'’s')+' best pull: '+(best?cleanDisplayName(best.name)+' ('+DG_TIER_LABEL[best.tier]+', '+money(best.price)+' reference)':'—')+' · '+newCount+' new for the binder, '+(st.cards.length-newCount)+' dupes.';
+  st.lastLine=(side==='david'?'Your':dgCompName()+'’s')+' best pull: '+(best?cleanDisplayName(best.name)+' ('+DG_TIER_LABEL[best.tier]+', '+money(best.price)+' reference)':'—')+' · '+newCount+' new for the binder, '+(filedCount-newCount)+' dupes.';
  }
  saveState();
  dgMilestoneCheck(dgSetKeyOf(st.catId,st.groupId));
@@ -17225,6 +17351,326 @@ function dgLeaveStage(){
  }
  dgStage=null;saveState();renderDigital();
 }
+// ---------- RiP w/ PiP — pack battles (Push 2.7.0) ----------
+// Duel (1 pack vs 1 pack) and Battle (3 or 6 packs per side),
+// Classic scoring only: slot i vs slot i, the higher market value
+// takes the slot, equal values draw the slot, most slots wins; a
+// slot tie goes to the higher total value, then a draw. Code cards
+// reveal first and never score; the Energy slot scores as a normal
+// slot at its market value; a card with no price counts as $0.00.
+// A battle is presentation + scoring: David's scanned pulls were
+// credited at scan time, his digital pack credits as it reveals,
+// the companion's packs credit her binder as they reveal. Packs
+// are consumed exactly once, at battle start, and the whole battle
+// lives in digitalState.battle — leaving mid-battle and returning
+// resumes the same battle, card for card.
+const dgR2=n=>Math.round((+n||0)*100)/100;
+function dgCardPrice(c){return c?(+c.price||0):0}
+function dgRevInit(pack){return pack.cards.map(c=>c==null)}
+function dgBattleCompute(dPacks,cPacks){
+ let dSlots=0,cSlots=0,dTotal=0,cTotal=0;const packResults=[];
+ const n=Math.min(dPacks.length,cPacks.length);
+ for(let pi=0;pi<n;pi++){
+  let pd=0,pc=0,ptd=0,ptc=0;
+  for(let i=0;i<10;i++){
+   const dv=dgCardPrice(dPacks[pi].cards[i]),cv=dgCardPrice(cPacks[pi].cards[i]);
+   ptd=dgR2(ptd+dv);ptc=dgR2(ptc+cv);
+   if(dv>cv)pd++;else if(cv>dv)pc++;
+  }
+  dSlots+=pd;cSlots+=pc;dTotal=dgR2(dTotal+ptd);cTotal=dgR2(cTotal+ptc);
+  packResults.push({dSlots:pd,cSlots:pc,dTotal:ptd,cTotal:ptc});
+ }
+ let winner='draw';
+ if(dSlots!==cSlots)winner=dSlots>cSlots?'david':'comp';
+ else if(dTotal!==cTotal)winner=dTotal>cTotal?'david':'comp';
+ return {dSlots:dSlots,cSlots:cSlots,dTotal:dTotal,cTotal:cTotal,packResults:packResults,winner:winner};
+}
+let dgBattleSetup=null; // {cat:'duel'|'battle', packs:3|6, dSrc:'scan'|'today'|null, todaySetKey}
+let dgBattleTimer=null;
+function dgBattleReadiness(cat,packsPer,dSrc){
+ cat=(cat||(dgBattleSetup?dgBattleSetup.cat:null)||'duel')==='battle'?'battle':'duel';
+ packsPer=cat==='duel'?1:([3,6].indexOf(+(packsPer||(dgBattleSetup?dgBattleSetup.packs:3)))>-1?+(packsPer||(dgBattleSetup?dgBattleSetup.packs:3)):3);
+ dSrc=dSrc||(dgBattleSetup?dgBattleSetup.dSrc:null);
+ const groups=digitalState.scanGroups.filter(g=>!g.used&&g.cards&&g.cards.length);
+ const dTodayAvail=!dgTodayUsed('david'),cTodayAvail=!dgTodayUsed('comp');
+ const banked=digitalState.banked.slice();
+ let dGroups=[],dToday=false,cBanked=[],cToday=false;
+ if(cat==='duel'){
+  if(dSrc==='today'){if(dTodayAvail)dToday=true;else if(groups.length){dGroups=[groups[groups.length-1]];dSrc='scan'}}
+  else if(groups.length){dGroups=[groups[groups.length-1]];dSrc='scan'}
+  else if(dTodayAvail){dToday=true;dSrc='today'}
+  if(banked.length)cBanked=[banked[0]];else if(cTodayAvail)cToday=true;
+ } else {
+  dGroups=groups.slice(0,packsPer);
+  if(dGroups.length<packsPer&&dTodayAvail)dToday=true;
+  cBanked=banked.slice(0,packsPer);
+  if(cBanked.length<packsPer&&cTodayAvail)cToday=true;
+ }
+ const dCount=dGroups.length+(dToday?1:0),cCount=cBanked.length+(cToday?1:0);
+ const needsTodaySet=!!(dToday||cToday||cBanked.some(b=>b.anySet));
+ const opts=dgSetOptions();
+ let todayOpt=null;
+ if(needsTodaySet&&opts.length){
+  const wantKey=dgBattleSetup?dgBattleSetup.todaySetKey:null;
+  todayOpt=opts.find(o=>o.setKey===wantKey)||null;
+  if(!todayOpt&&dGroups.length&&dGroups[0].catId!=null)todayOpt=opts.find(o=>o.setKey===dgSetKeyOf(dGroups[0].catId,dGroups[0].groupId))||null;
+  if(!todayOpt){const nb=cBanked.find(b=>!b.anySet);if(nb)todayOpt=opts.find(o=>o.setKey===dgSetKeyOf(nb.catId,nb.groupId))||null}
+  if(!todayOpt)todayOpt=opts[0];
+ }
+ const comp=dgCompName();const lines=[];
+ if(cat==='duel'){
+  if(dGroups.length)lines.push('Your pack: the pulls from your scanned pack'+(dGroups[0].setName?' ('+dGroups[0].setName+')':'')+' — '+dGroups[0].cards.length+' card'+(dGroups[0].cards.length===1?'':'s')+', already in your digital binder.');
+  else if(dToday)lines.push('Your pack: your unopened today’s pack.');
+  else lines.push('You have no pack ready — scan a real pack, or come back when your today’s pack resets.');
+  if(cBanked.length)lines.push(comp+'’s pack: a banked matched pack'+(cBanked[0].setName?' ('+cBanked[0].setName+')':'')+' from your real rip.');
+  else if(cToday)lines.push(comp+'’s pack: '+(dgIsMai()?'her':'his')+' unopened today’s pack.');
+  else lines.push(comp+' has no pack ready — scan a real pack to bank one for '+comp+', or come back tomorrow.');
+ } else {
+  lines.push('You: '+dCount+' of '+packsPer+' packs ready'+(dCount>=packsPer?'.':' — scan '+(packsPer-dCount)+' more real pack'+(packsPer-dCount===1?'':'s')+' and file the pulls.'));
+  lines.push(comp+': '+cCount+' of '+packsPer+' packs ready'+(cCount>=packsPer?'.':' — every real pack you scan banks one for '+comp+'.'));
+ }
+ return {cat:cat,packsPer:packsPer,dSrc:dSrc,groups:groups,dGroups:dGroups,dToday:dToday,cBanked:cBanked,cToday:cToday,dCount:dCount,cCount:cCount,dReady:dCount>=packsPer,cReady:cCount>=packsPer,ready:dCount>=packsPer&&cCount>=packsPer,needsTodaySet:needsTodaySet,todayOpt:todayOpt,dScanAvail:groups.length>0,dTodayAvail:dTodayAvail,lines:lines};
+}
+function dgOpenBattleSetup(preset){
+ dgBattleSetup={cat:(preset&&preset.cat)==='battle'?'battle':'duel',packs:3,dSrc:(preset&&preset.dSrc)||null,todaySetKey:null};
+ dgStage=null;dgPicker=null;dgAskTogether=false;dgView='packs';
+ if(typeof currentPanel!=='undefined'&&currentPanel!=='digital')navigateTo('digital');else renderDigital();
+ const el=document.getElementById('dgBattleSetupBox');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function dgBattlePackFromDraw(products,seed,meta){
+ const drawn=dgDrawPack(products,seed);
+ const codeCard=drawn.cards.find(c=>c.code)||null;
+ const scored=drawn.cards.filter(c=>!c.code).slice(0,10).map(c=>dgCleanBattleCard(c));
+ while(scored.length<10)scored.push(null);
+ return Object.assign({},meta,{seed:seed,codeCard:codeCard?dgCleanBattleCard(codeCard):null,cards:scored});
+}
+function dgBattlePackFromScan(group){
+ const codeC=group.cards.find(c=>/code card/i.test(String(c.name||'')))||null;
+ const scored=group.cards.filter(c=>c!==codeC).slice(0,10).map(c=>dgCleanBattleCard(c));
+ while(scored.length<10)scored.push(null);
+ return {src:'scan',credit:false,bankedId:null,preRevealed:0,seed:0,catId:group.catId,groupId:group.groupId,setName:group.setName||'',codeCard:codeC?dgCleanBattleCard(codeC):null,cards:scored};
+}
+async function dgBattleStart(){
+ const s=dgBattleSetup;if(!s)return;
+ const R=dgBattleReadiness();
+ if(!R.ready){toast('Both sides need their packs ready before a battle can start.');return}
+ const todayOpt=R.todayOpt;
+ // Load every product list BEFORE anything is consumed — a failed
+ // load leaves every pack exactly where it was.
+ let todayProducts=null;
+ if(R.needsTodaySet){
+  if(!todayOpt){toast('No set to draw today’s packs from yet — add a set to collXion first.');return}
+  todayProducts=await dgLoadForOpen(todayOpt.catId,todayOpt.groupId,todayOpt.name);
+  if(!todayProducts||!todayProducts.length){toast('That set’s card list couldn’t load — the battle didn’t start and no pack was used.');return}
+ }
+ const bankedProducts={};
+ for(const b of R.cBanked){
+  if(b.anySet)continue;
+  const key=dgSetKeyOf(b.catId,b.groupId);
+  if(bankedProducts[key])continue;
+  const prods=await dgLoadForOpen(b.catId,b.groupId,b.setName||'');
+  if(!prods||!prods.length){toast('A matched pack’s set couldn’t load — the battle didn’t start and no pack was used.');return}
+  bankedProducts[key]=prods;
+ }
+ // Everything loaded: consume each pack exactly once, lock the
+ // cards in, and the battle runs from this saved state only.
+ const dPacks=[],cPacks=[];
+ R.dGroups.forEach(g=>{g.used=true;dPacks.push(dgBattlePackFromScan(g))});
+ if(R.dToday){const seed=dgNextSeed();dgUseToday('david');dPacks.push(dgBattlePackFromDraw(todayProducts,seed,{src:'today',credit:true,catId:todayOpt.catId,groupId:todayOpt.groupId,setName:todayOpt.name}))}
+ R.cBanked.forEach(b=>{
+  let catId=b.catId,groupId=b.groupId,setName=b.setName||'',prods;
+  if(b.anySet){catId=todayOpt.catId;groupId=todayOpt.groupId;setName=todayOpt.name;prods=todayProducts}
+  else prods=bankedProducts[dgSetKeyOf(b.catId,b.groupId)];
+  cPacks.push(dgBattlePackFromDraw(prods,b.seed,{src:'banked',credit:true,bankedId:b.id,preRevealed:b.revealed||0,catId:catId,groupId:groupId,setName:setName}));
+ });
+ if(R.cToday){const seed=dgNextSeed();dgUseToday('comp');cPacks.push(dgBattlePackFromDraw(todayProducts,seed,{src:'today',credit:true,catId:todayOpt.catId,groupId:todayOpt.groupId,setName:todayOpt.name}))}
+ const bankedIds=new Set(R.cBanked.map(b=>b.id));
+ digitalState.banked=digitalState.banked.filter(b=>!bankedIds.has(b.id));
+ const setNames=[];dPacks.concat(cPacks).forEach(p=>{if(p.setName&&setNames.indexOf(p.setName)<0)setNames.push(p.setName)});
+ const b={id:digitalState.seq++,at:Date.now(),date:dgTodayStr(),cat:s.cat,packsPer:s.cat==='duel'?1:s.packs,mode:'classic',dPacks:dPacks,cPacks:cPacks,pack:0,slot:0,turn:'david',dCodeRev:!dPacks[0].codeCard,cCodeRev:!cPacks[0].codeCard,dRev:dgRevInit(dPacks[0]),cRev:dgRevInit(cPacks[0]),dSlots:0,cSlots:0,dTotal:0,cTotal:0,cur:{dSlots:0,cSlots:0,dTotal:0,cTotal:0},packResults:[],done:false,winner:null,lastLine:'',setLabel:setNames.join(' · ')};
+ R.dGroups.forEach(g=>{g.battleId=b.id});
+ digitalState.battle=b;
+ dgBattleSetup=null;
+ dgBattleSettle();
+ saveState();
+ dgView='packs';renderDigital();
+ const el=document.getElementById('dgBattleBox');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function dgBattleSettle(){
+ const b=digitalState.battle;if(!b||b.done)return;
+ let guard=0;
+ while(guard++<80){
+  if(b.pack>=b.packsPer){dgBattleFinish();return}
+  if(!b.dCodeRev){b.turn='david';return}
+  if(!b.cCodeRev){b.turn='comp';return}
+  const dR=b.dRev[b.slot],cR=b.cRev[b.slot];
+  if(dR&&cR){
+   const dv=dgCardPrice(b.dPacks[b.pack].cards[b.slot]),cv=dgCardPrice(b.cPacks[b.pack].cards[b.slot]);
+   if(dv>cv){b.dSlots++;b.cur.dSlots++}else if(cv>dv){b.cSlots++;b.cur.cSlots++}
+   b.slot++;
+   if(b.slot>9){
+    b.packResults.push({dSlots:b.cur.dSlots,cSlots:b.cur.cSlots,dTotal:b.cur.dTotal,cTotal:b.cur.cTotal});
+    b.lastLine='Pack '+(b.pack+1)+' is in the books — slots '+b.cur.dSlots+'–'+b.cur.cSlots+', value '+money(b.cur.dTotal)+' to '+money(b.cur.cTotal)+'.';
+    b.pack++;b.slot=0;b.cur={dSlots:0,cSlots:0,dTotal:0,cTotal:0};
+    if(b.pack<b.packsPer){b.dRev=dgRevInit(b.dPacks[b.pack]);b.cRev=dgRevInit(b.cPacks[b.pack]);b.dCodeRev=!b.dPacks[b.pack].codeCard;b.cCodeRev=!b.cPacks[b.pack].codeCard;b.turn='david'}
+   }
+   continue;
+  }
+  if(dR&&!cR){b.turn='comp';return}
+  if(cR&&!dR){b.turn='david';return}
+  return; // both face-down: the current turn stands
+ }
+}
+function dgBattleRevealCore(side){
+ const b=digitalState.battle;if(!b||b.done)return false;
+ const comp=dgCompName();
+ if(side==='david'&&!b.dCodeRev){b.dCodeRev=true;b.lastLine='Your code card is out — code cards have no battle value.';b.turn='comp';dgBattleSettle();return true}
+ if(side==='comp'&&!b.cCodeRev){b.cCodeRev=true;b.lastLine=comp+'’s code card is out — code cards have no battle value.';b.turn='david';dgBattleSettle();return true}
+ if(b.turn!==side)return false;
+ const pack=(side==='david'?b.dPacks:b.cPacks)[b.pack];
+ const rev=side==='david'?b.dRev:b.cRev;
+ const i=b.slot;
+ if(i>9||rev[i]){dgBattleSettle();return false}
+ const card=pack.cards[i];rev[i]=true;
+ if(card){
+  const price=dgCardPrice(card);
+  if(pack.credit&&i>=(pack.preRevealed||0)&&!card.filed){
+   card.wasNew=dgFileCard(side,{catId:pack.catId,groupId:pack.groupId,setName:pack.setName},card,'sim');
+   card.filed=true;
+  }
+  if(side==='david'){b.dTotal=dgR2(b.dTotal+price);b.cur.dTotal=dgR2(b.cur.dTotal+price)}
+  else{b.cTotal=dgR2(b.cTotal+price);b.cur.cTotal=dgR2(b.cur.cTotal+price)}
+  b.lastLine=pack.src==='scan'?('Your scanned '+cleanDisplayName(card.name)+' — '+money(price)+' on the board.'):dgLineFor(side,card,card.wasNew);
+ }
+ b.turn=side==='david'?'comp':'david';
+ dgBattleSettle();
+ return true;
+}
+function dgBattleReveal(side){
+ if(!dgBattleRevealCore(side))return;
+ saveState();renderDigital();
+}
+function dgBattleSkip(){
+ const b=digitalState.battle;if(!b||b.done)return;
+ let guard=0;
+ while(!b.done&&guard++<600){
+  if(!b.dCodeRev){dgBattleRevealCore('david');continue}
+  if(!b.cCodeRev){dgBattleRevealCore('comp');continue}
+  if(!dgBattleRevealCore(b.turn))break;
+ }
+ saveState();renderDigital();
+}
+function dgBattleFinish(){
+ const b=digitalState.battle;if(!b||b.done)return;
+ const calc=dgBattleCompute(b.dPacks,b.cPacks);
+ b.dSlots=calc.dSlots;b.cSlots=calc.cSlots;b.dTotal=calc.dTotal;b.cTotal=calc.cTotal;b.packResults=calc.packResults;
+ b.winner=calc.winner;b.done=true;
+ digitalState.battleLog.push({id:digitalState.seq++,at:Date.now(),date:dgTodayStr(),cat:b.cat,packs:b.packsPer,mode:'Classic',dSlots:calc.dSlots,cSlots:calc.cSlots,dTotal:calc.dTotal,cTotal:calc.cTotal,winner:calc.winner,setName:b.setLabel});
+ digitalState.battleLog=digitalState.battleLog.slice(-50);
+ b.dPacks.forEach(p=>{if(p.credit)dgLogPack('david','battle',p,p.cards)});
+ b.cPacks.forEach(p=>{if(p.credit)dgLogPack('comp','battle',p,p.cards)});
+ const keys=new Set();b.dPacks.concat(b.cPacks).forEach(p=>{if(p.catId!=null)keys.add(dgSetKeyOf(p.catId,p.groupId))});
+ keys.forEach(k=>{try{dgMilestoneCheck(k)}catch(e){}});
+ try{dgMaybeCompProposal()}catch(e){}
+ b.lastLine=calc.winner==='draw'?('Dead level — slots '+calc.dSlots+'–'+calc.cSlots+' and the totals are level too. A draw.'):(calc.winner==='david'?('You take it, David — slots '+calc.dSlots+'–'+calc.cSlots+', '+money(calc.dTotal)+' to '+money(calc.cTotal)+'.'):(dgCompName()+' takes it — slots '+calc.dSlots+'–'+calc.cSlots+', '+money(calc.dTotal)+' to '+money(calc.cTotal)+'. Rematch?'));
+ saveState();
+}
+function dgBattleClose(){digitalState.battle=null;saveState();renderDigital()}
+function dgBattlePromptReady(){
+ if(!dgOn()||digitalState.battle)return false;
+ if(!digitalState.scanGroups.some(g=>!g.used&&g.cards&&g.cards.length))return false;
+ return digitalState.banked.length>0||!dgTodayUsed('comp');
+}
+function dgBattleSetupHTML(){
+ const s=dgBattleSetup;if(!s)return '';
+ const comp=dgCompName();const R=dgBattleReadiness();const opts=dgSetOptions();
+ const catRow=(cat,name,sub)=>'<button type="button" class="dg-setrow'+(s.cat===cat?' sel':'')+'" data-dg-bcat="'+cat+'" aria-pressed="'+(s.cat===cat?'true':'false')+'"><span class="dg-sr-main"><span class="dg-sr-name">'+name+'</span><span class="dg-sr-sub">'+sub+'</span></span><span class="arrow" aria-hidden="true">›</span></button>';
+ let h='<div class="hero-card" id="dgBattleSetupBox"><h3 style="margin-top:0">Pack battle</h3>'
+  +'<p class="dg-note" style="margin:0">Classic scoring — slot by slot, the higher market value takes the slot and most slots wins. Level slots go to the higher total value. A card with no price counts as $0.00, and code cards reveal first but never score.</p>'
+  +'<h4 class="dg-side-h">Format</h4><div style="display:grid;gap:6px">'
+  +catRow('duel','Duel','One pack each, slot by slot.')
+  +catRow('battle','Battle','3 or 6 packs each — match score across packs.')
+  +'</div>';
+ if(s.cat==='battle'){
+  h+='<h4 class="dg-side-h">Packs per side</h4><div class="dg-tabs" role="group" aria-label="Packs per side">'
+   +[3,6].map(n=>'<button type="button" class="chip'+(s.packs===n?' on':'')+'" data-dg-bcount="'+n+'" aria-pressed="'+(s.packs===n?'true':'false')+'">'+n+' packs</button>').join('')
+   +'</div>';
+ }
+ if(s.cat==='duel'&&R.dScanAvail&&R.dTodayAvail){
+  h+='<h4 class="dg-side-h">Your pack</h4><div style="display:grid;gap:6px">'
+   +'<button type="button" class="dg-setrow'+(R.dSrc==='scan'?' sel':'')+'" data-dg-bsrc="scan"><span class="dg-sr-main"><span class="dg-sr-name">Your scanned pack</span><span class="dg-sr-sub">The pulls from your last real rip — already in your digital binder.</span></span></button>'
+   +'<button type="button" class="dg-setrow'+(R.dSrc==='today'?' sel':'')+'" data-dg-bsrc="today"><span class="dg-sr-main"><span class="dg-sr-name">Your today’s pack</span><span class="dg-sr-sub">Your unopened digital pack for today.</span></span></button>'
+   +'</div>';
+ }
+ if(R.needsTodaySet&&opts.length){
+  h+='<h4 class="dg-side-h">Set for today’s packs</h4><div style="display:grid;gap:6px">'
+   +opts.map((o,i)=>'<button type="button" class="dg-setrow'+(R.todayOpt&&o.setKey===R.todayOpt.setKey?' sel':'')+'" data-dg-btodayset="'+i+'"><span class="dg-sr-main"><span class="dg-sr-name">'+esc(o.name)+'</span><span class="dg-sr-sub">'+esc(o.game||'Digital')+' · Digital pack</span></span></button>').join('')
+   +'</div>';
+ }
+ h+='<div style="display:grid;gap:6px;margin-top:12px">'+R.lines.map(l=>'<div class="dg-logrow">'+esc(l)+'</div>').join('')+'</div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" data-dg-act="battle-start" '+(R.ready?'':'disabled')+'>Start the '+(s.cat==='duel'?'Duel':'Battle')+'</button><button type="button" class="btn" data-dg-act="battle-cancel">Cancel</button></div>'
+  +'</div>';
+ return h;
+}
+function dgBattleStageHTML(){
+ const b=digitalState.battle;if(!b)return '';
+ const comp=dgCompName();
+ const catName=b.cat==='duel'?'Duel':'Battle';
+ const title=catName+(b.cat==='battle'?' ×'+b.packsPer:'')+(b.setLabel?' — '+esc(b.setLabel):'');
+ let h='<div class="hero-card" id="dgBattleBox"><h3 style="margin-top:0">'+title+'</h3>';
+ if(b.cat==='battle')h+='<p class="dg-note" style="margin:0 0 4px">'+(b.done?'All '+b.packsPer+' packs played.':'Pack '+(Math.min(b.pack+1,b.packsPer))+' of '+b.packsPer+' · 10 scored slots per pack · code cards never score')+'</p>';
+ else h+='<p class="dg-note" style="margin:0 0 4px">One pack each · 10 scored slots · code cards never score</p>';
+ if(b.done){
+  h+='<div class="dg-winbanner" role="status">'+(b.winner==='draw'?'A draw — dead level.':b.winner==='david'?('You win the '+catName+', David!'):(comp+' wins the '+catName+'.'))+'</div>'
+   +'<p style="margin:0 0 4px">Final score — slots <b>'+b.dSlots+'–'+b.cSlots+'</b> · total value <b>'+money(b.dTotal)+' – '+money(b.cTotal)+'</b>'+(b.dSlots===b.cSlots&&b.winner!=='draw'?' · slots were level, so the higher total value takes it.':'')+'</p>';
+ } else {
+  h+='<div class="dg-score" role="status"><div class="dg-score-side"><span class="dg-score-name">David · slots</span><span class="dg-score-num">'+b.dSlots+'</span><span class="dg-score-sub">'+money(b.dTotal)+' revealed value</span></div><div class="dg-score-mid">:</div><div class="dg-score-side"><span class="dg-score-name">'+esc(comp)+' · slots</span><span class="dg-score-num">'+b.cSlots+'</span><span class="dg-score-sub">'+money(b.cTotal)+' revealed value</span></div></div>';
+ }
+ const subLines=[];
+ b.packResults.forEach((r,i)=>subLines.push('Pack '+(i+1)+': slots '+r.dSlots+'–'+r.cSlots+' · '+money(r.dTotal)+' – '+money(r.cTotal)));
+ if(!b.done&&(b.cur.dSlots||b.cur.cSlots||b.cur.dTotal||b.cur.cTotal))subLines.push('Pack '+(b.pack+1)+' so far: slots '+b.cur.dSlots+'–'+b.cur.cSlots+' · '+money(b.cur.dTotal)+' – '+money(b.cur.cTotal));
+ if(subLines.length)h+='<p class="dg-note" style="margin:0 0 8px">'+subLines.map(x=>esc(x)).join('<br>')+'</p>';
+ h+='<div class="dg-line-box" role="status">'+(b.lastLine?esc(b.lastLine):(b.turn==='david'?'Your reveal, David.':'Waiting on '+comp+'…'))+'</div>';
+ const packIdx=Math.min(b.pack,b.packsPer-1);
+ const dPack=b.dPacks[packIdx],cPack=b.cPacks[packIdx];
+ const codeCell=(card,rev,clickable,label)=>{
+  if(!card)return '<div class="dg-logrow" style="display:grid;place-items:center;text-align:center;height:100%">No code card</div>';
+  return '<span data-dg-bwrap="'+label+':code">'+dgFlipHTML(card,rev,clickable,label==='david'?'David':comp)+'</span>';
+ };
+ h+='<h4 class="dg-side-h">Code cards — no battle value</h4><div class="dg-codegrid">'
+  +codeCell(dPack.codeCard,b.dCodeRev,!b.done&&b.turn==='david'&&!b.dCodeRev,'david')
+  +codeCell(cPack.codeCard,b.cCodeRev,false,'comp')
+  +'</div>';
+ const grid=(pack,rev,side)=>{
+  return '<div class="dg-revgrid">'+pack.cards.map((c,i)=>{
+   if(!c)return '<div class="dg-logrow" style="display:grid;place-items:center;text-align:center">No card filed for slot '+(i+1)+'</div>';
+   const revealed=rev[i];
+   const clickable=!b.done&&side==='david'&&b.turn==='david'&&b.dCodeRev&&b.cCodeRev&&i===b.slot&&!revealed;
+   return '<span data-dg-bwrap="'+side+':'+i+'">'+dgFlipHTML(c,revealed,clickable,side==='david'?'David':comp)+'</span>';
+  }).join('')+'</div>';
+ };
+ h+='<h4 class="dg-side-h">Your pack'+(b.cat==='battle'?' '+(packIdx+1):'')+(!b.done&&b.turn==='david'?' · <span style="color:var(--accent2)">your reveal</span>':'')+'</h4>'+grid(dPack,b.dRev,'david');
+ h+='<h4 class="dg-side-h">'+comp+'’s pack'+(b.cat==='battle'?' '+(packIdx+1):'')+(!b.done&&b.turn==='comp'?' · <span style="color:var(--amber)">'+comp+' is revealing…</span>':'')+'</h4>'+grid(cPack,b.cRev,'comp');
+ h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">';
+ if(!b.done){
+  if(b.turn==='david')h+='<button type="button" class="btn primary" data-dg-act="battle-reveal">'+(!b.dCodeRev?'Reveal your code card':'Reveal your next card')+'</button>';
+  else h+='<button type="button" class="btn primary" disabled>'+comp+' is revealing…</button>';
+  h+='<button type="button" class="btn" data-dg-act="battle-skip">Skip to result</button>';
+ } else {
+  h+='<button type="button" class="btn primary" data-dg-act="battle-close">Done</button><button type="button" class="btn" data-dg-act="goto-binder">See your binder</button><button type="button" class="btn" data-dg-act="goto-comp-binder">See '+comp+'’s binder</button>';
+ }
+ h+='</div>';
+ if(!b.done)h+='<p class="dg-note" style="margin:10px 0 0">You can leave and come back — this battle picks up right where it stopped.</p>';
+ return h+'</div>';
+}
+function dgBattleHistoryHTML(){
+ const log=(digitalState.battleLog||[]).slice(-6).reverse();
+ if(!log.length)return '';
+ const comp=dgCompName();
+ return '<div class="hero-card"><h3 style="margin-top:0">Battle history</h3><div style="display:grid;gap:6px">'
+  +log.map(e=>'<div class="dg-logrow"><b>'+(e.cat==='battle'?('Battle ×'+e.packs):'Duel')+'</b> · Classic · '+esc(e.date||'')+(e.setName?' · '+esc(e.setName):'')+'<small>Slots '+e.dSlots+'–'+e.cSlots+' · value '+money(e.dTotal)+' – '+money(e.cTotal)+' · '+(e.winner==='draw'?'Draw':e.winner==='david'?'David won':comp+' won')+'</small></div>').join('')
+  +'</div></div>';
+}
 // ---------- RiP w/ PiP — rendering ----------
 function dgFlipHTML(card,revealed,clickable,sideLabel){
  // Push 2.5.2: hit emphasis starts at Rare tier (rank 2), not just
@@ -17239,7 +17685,9 @@ function dgFlipHTML(card,revealed,clickable,sideLabel){
  // view — lazy loading inside the flipped, backface-hidden face is
  // what left tiles blank), and the meta line carries no "ref"
  // suffix (the section states reference-only once).
- const front='<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Digital</span>'+hitBadge+(card.reverse?'<span class="dg-tag" style="top:auto;bottom:4px;left:4px">Reverse</span>':'')+'</div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">'+esc(card.number||'')+' · '+esc(card.rarity||DG_TIER_LABEL[card.tier])+' · '+money(card.price)+(card.wasNew!==undefined?(' · '+(card.wasNew?'<span class="dg-new">NEW</span>':'<span class="dg-dupe">DUPE</span>')):'')+'</div></div>';
+ const front=card.code
+  ?'<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Code card</span></div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">Code card · never filed, never scores</div></div>'
+  :'<div class="dg-face front"><div class="dg-art">'+(card.img?'<img src="'+esc(card.img)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span class="dg-tag">Digital</span>'+hitBadge+(card.reverse?'<span class="dg-tag" style="top:auto;bottom:4px;left:4px">Reverse</span>':'')+'</div><div class="dg-cname">'+esc(cleanDisplayName(card.name))+'</div><div class="dg-cmeta">'+esc(card.number||'')+' · '+esc(card.rarity||DG_TIER_LABEL[card.tier])+' · '+money(card.price)+(card.wasNew!==undefined?(' · '+(card.wasNew?'<span class="dg-new">NEW</span>':'<span class="dg-dupe">DUPE</span>')):'')+'</div></div>';
  const back='<div class="dg-face back"><span class="dg-back-orb" aria-hidden="true"></span><span class="dg-back-lab">Digital pack<br>'+esc(sideLabel||'')+'</span></div>';
  return '<button type="button" class="dg-flip'+(revealed?' up':'')+hitCls+'" '+(clickable?'':'disabled')+' aria-label="'+(revealed?esc(cleanDisplayName(card.name)):'Face-down digital card — tap to reveal')+'"><span class="dg-flip-in">'+back+front+'</span></button>';
 }
@@ -17249,7 +17697,7 @@ function dgStageHTML(){
  if(st.mode==='done'){
   return '<div class="hero-card"><h3 style="margin-top:0">'+esc(st.title)+'</h3>'
    +(st.lines&&st.lines.length?'<div class="dg-line-box">'+st.lines.map(l=>esc(l)).join('<br>')+'</div>':'')
-   +'<p class="dg-note" style="margin:8px 0 0">Best pull: <b style="color:var(--ink)">'+(st.best?esc(cleanDisplayName(st.best.name))+' ('+DG_TIER_LABEL[st.best.tier]+', '+money(st.best.price)+' reference)':'—')+'</b> · '+st.newCount+' new for '+comp+'’s binder, '+(st.cards.length-st.newCount)+' dupes. All filed as Digital.</p>'
+   +'<p class="dg-note" style="margin:8px 0 0">Best pull: <b style="color:var(--ink)">'+(st.best?esc(cleanDisplayName(st.best.name))+' ('+DG_TIER_LABEL[st.best.tier]+', '+money(st.best.price)+' reference)':'—')+'</b> · '+st.newCount+' new for '+comp+'’s binder, '+(st.cards.filter(c=>!c.code).length-st.newCount)+' dupes. All filed as Digital.</p>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" data-dg-act="close-stage">Back to packs</button><button type="button" class="btn" data-dg-act="goto-comp-binder">See '+comp+'’s binder</button></div></div>';
  }
  let h='<div class="hero-card"><h3 style="margin-top:0">';
@@ -17301,11 +17749,17 @@ function dgPickerHTML(){
 function dgPacksHTML(){
  const comp=dgCompName();let h='';
  if(dgStage){h+=dgStageHTML()}
+ else if(digitalState.battle){h+=dgBattleStageHTML()}
+ else if(dgBattleSetup){h+=dgBattleSetupHTML()}
  else if(dgAskTogether){
   h+='<div class="hero-card"><h3 style="margin-top:0">Open together?</h3><p class="dg-note" style="margin:0">'+comp+'’s today’s pack is ready too. Open together rips both packs of the same set side by side — alternating reveals, a session score by best pull, and the session saved to your shared openings.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" data-dg-act="ask-together">Open together</button><button type="button" class="btn" data-dg-act="ask-solo">Just mine</button><button type="button" class="btn" data-dg-act="ask-cancel">Cancel</button></div></div>';
  }
  else if(dgPicker){h+=dgPickerHTML()}
  else{
+  const scanReady=digitalState.scanGroups.filter(g=>!g.used&&g.cards&&g.cards.length);
+  h+='<div class="hero-card"><h3 style="margin-top:0">Pack battle</h3><p class="dg-note" style="margin:0 0 8px"><b style="color:var(--ink)">Duel</b> — one pack each, slot by slot. <b style="color:var(--ink)">Battle</b> — 3 or 6 packs each, match score across packs. Classic scoring: the higher value takes the slot, most slots wins.</p>'
+   +(scanReady.length?'<p class="dg-note" style="margin:0 0 8px">Your scanned pack'+(scanReady[scanReady.length-1].setName?' ('+esc(scanReady[scanReady.length-1].setName)+')':'')+' is ready to battle with.</p>':'')
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-dg-act="battle-open">Start a pack battle</button></div></div>';
   const prop=digitalState.proposal;
   if(prop){
    const giveC=digitalState.profiles.david.copies[prop.give],getC=digitalState.profiles.comp.copies[prop.get];
@@ -17322,14 +17776,15 @@ function dgPacksHTML(){
    +'</div>';
   if(banked.length){
    h+='<div class="hero-card"><h3 style="margin-top:0">'+comp+'’s matched packs</h3><p class="dg-note" style="margin:0 0 8px">Banked from your real rips. The cards were fixed when the rip happened — revealing now or next month shows the same pack.</p><div style="display:grid;gap:6px">'
-    +banked.map(b=>'<div class="dg-logrow"><b>'+esc(b.anySet?'Matched pack — any set':(b.setName||'Matched pack'))+'</b> · from your real rip '+new Date(b.at).toLocaleDateString()+(b.revealed?' · '+b.revealed+' of 10 revealed':'')+'<div style="margin-top:6px"><button type="button" class="btn small primary" data-dg-act="open-matched" data-id="'+b.id+'">'+(b.revealed?'Finish revealing':'Reveal the pack')+'</button></div></div>').join('')
+    +banked.map(b=>'<div class="dg-logrow"><b>'+esc(b.anySet?'Matched pack — any set':(b.setName||'Matched pack'))+'</b> · from your real rip '+new Date(b.at).toLocaleDateString()+(b.revealed?' · '+b.revealed+' of 11 revealed':'')+'<div style="margin-top:6px"><button type="button" class="btn small primary" data-dg-act="open-matched" data-id="'+b.id+'">'+(b.revealed?'Finish revealing':'Reveal the pack')+'</button></div></div>').join('')
     +'</div></div>';
   }
  }
  const log=digitalState.packLog.slice(-6).reverse();
  h+='<div class="hero-card"><h3 style="margin-top:0">Pack log</h3>'
-  +(log.length?'<div style="display:grid;gap:6px">'+log.map(e=>'<div class="dg-logrow"><b>'+(e.side==='david'?'David':comp)+'</b> · '+esc(e.setName||'Set')+' · '+esc(e.date||'')+'<small>'+(e.mode==='matched'?'Matched pack from a real rip':e.mode==='together'?'Opened together':'Today’s pack')+' · '+e.newCount+' new, '+((e.cards||[]).length-e.newCount)+' dupes'+(e.best?' · best pull '+esc(cleanDisplayName(e.best.name))+' ('+DG_TIER_LABEL[e.best.tier]+', '+money(e.best.price)+' reference)':'')+' · seed '+e.seed+'</small></div>').join('')+'</div>':'<p class="dg-note" style="margin:0">No packs opened yet — the first one is waiting above.</p>')
-  +'<p class="dg-note" style="margin:10px 0 0">Simulated pack rates — close to published odds, not exact. Pack structure: 4 commons, 3 uncommons, a reverse slot, a rare slot, and a common-or-energy slot. Every pack’s seed is written to this log; a pack opens once and never re-rolls.</p></div>';
+  +(log.length?'<div style="display:grid;gap:6px">'+log.map(e=>'<div class="dg-logrow"><b>'+(e.side==='david'?'David':comp)+'</b> · '+esc(e.setName||'Set')+' · '+esc(e.date||'')+'<small>'+(e.mode==='matched'?'Matched pack from a real rip':e.mode==='together'?'Opened together':e.mode==='battle'?'Pack battle':'Today’s pack')+' · '+e.newCount+' new, '+((e.cards||[]).length-e.newCount)+' dupes'+(e.best?' · best pull '+esc(cleanDisplayName(e.best.name))+' ('+DG_TIER_LABEL[e.best.tier]+', '+money(e.best.price)+' reference)':'')+' · seed '+e.seed+'</small></div>').join('')+'</div>':'<p class="dg-note" style="margin:0">No packs opened yet — the first one is waiting above.</p>')
+  +'<p class="dg-note" style="margin:10px 0 0">Simulated pack rates — close to published odds, not exact. Pack structure, like a real booster: a code card first, then a basic Energy slot, 4 commons, 3 uncommons, a reverse slot, and a rare slot — 10 cards, all from the pack’s own set. The code card never files and never scores. Every pack’s seed is written to this log; a pack opens once and never re-rolls.</p></div>';
+ if(!dgStage&&!digitalState.battle&&!dgBattleSetup)h+=dgBattleHistoryHTML();
  return h;
 }
 function dgPocketHTML(p,rec,total){
@@ -17506,7 +17961,7 @@ function renderDigital(){
  if(sub)sub.textContent='Digital packs and digital binders for you and '+comp+', side by side. Digital cards are their own thing — they never count toward your real collection, its value, Xchange, or Slabratory. Prices on digital cards are reference only.';
  const views=[['packs','Packs'],['david','David’s binder'],['comp',comp+'’s binder'],['trade','Trade'],['together','Together']];
  tabs.innerHTML=views.map(v=>'<button type="button" class="chip'+(dgView===v[0]?' on':'')+'" role="tab" aria-selected="'+(dgView===v[0]?'true':'false')+'" data-dg-view="'+v[0]+'">'+esc(v[1])+'</button>').join('');
- tabs.querySelectorAll('[data-dg-view]').forEach(b=>b.onclick=()=>{dgView=b.dataset.dgView;if(dgView!=='packs'){dgStage=null;dgPicker=null;dgAskTogether=false}renderDigital()});
+ tabs.querySelectorAll('[data-dg-view]').forEach(b=>b.onclick=()=>{dgView=b.dataset.dgView;if(dgView!=='packs'){dgStage=null;dgPicker=null;dgAskTogether=false;dgBattleSetup=null}renderDigital()});
  const mile=document.getElementById('dgMile');
  if(mile){const ms=digitalState.milestones;const last=ms[ms.length-1];mile.textContent=last?last.text:''}
  const body=document.getElementById('dgBody');if(!body)return;
@@ -17527,12 +17982,30 @@ function renderDigital(){
   if(st.timer)clearTimeout(st.timer);
   st.timer=setTimeout(()=>{if(dgStage!==st||st.done)return;let i=0;while(i<st.cards.length&&st.rev.has(i))i++;if(i<st.cards.length)dgRevealIdx(i)},700);
  }
+ // Push 2.7.0: in a battle, the companion's reveals run on their
+ // own — David taps only his own cards.
+ if(dgBattleTimer){clearTimeout(dgBattleTimer);dgBattleTimer=null}
+ const bt=digitalState.battle;
+ if(bt&&!bt.done&&bt.turn==='comp'&&dgView==='packs'){
+  const bid=bt.id;
+  dgBattleTimer=setTimeout(()=>{dgBattleTimer=null;const cur=digitalState.battle;if(cur&&cur.id===bid&&!cur.done&&cur.turn==='comp')dgBattleReveal('comp')},900);
+ }
 }
 function dgWireBody(body){
  body.querySelectorAll('[data-dg-revealwrap]').forEach(w=>{
   const btn=w.querySelector('.dg-flip');if(!btn||btn.disabled)return;
   const parts=w.dataset.dgRevealwrap.split(':');const side=parts[0],i=+parts[1];
   btn.onclick=()=>{if(dgStage&&dgStage.mode==='together')dgRevealTogetherIdx(side,i);else dgRevealIdx(i)};
+ });
+ // Push 2.7.0 — battle wiring: setup pickers + stage tiles.
+ body.querySelectorAll('[data-dg-bcat]').forEach(b=>b.onclick=()=>{if(!dgBattleSetup)return;dgBattleSetup.cat=b.dataset.dgBcat==='battle'?'battle':'duel';renderDigital()});
+ body.querySelectorAll('[data-dg-bcount]').forEach(b=>b.onclick=()=>{if(!dgBattleSetup)return;dgBattleSetup.packs=+b.dataset.dgBcount===6?6:3;renderDigital()});
+ body.querySelectorAll('[data-dg-bsrc]').forEach(b=>b.onclick=()=>{if(!dgBattleSetup)return;dgBattleSetup.dSrc=b.dataset.dgBsrc==='today'?'today':'scan';renderDigital()});
+ body.querySelectorAll('[data-dg-btodayset]').forEach(b=>b.onclick=()=>{if(!dgBattleSetup)return;const opts=dgSetOptions();const o=opts[+b.dataset.dgBtodayset];if(o)dgBattleSetup.todaySetKey=o.setKey;renderDigital()});
+ body.querySelectorAll('[data-dg-bwrap]').forEach(w=>{
+  const btn=w.querySelector('.dg-flip');if(!btn||btn.disabled)return;
+  const side=w.dataset.dgBwrap.split(':')[0];
+  btn.onclick=()=>dgBattleReveal(side);
  });
  body.querySelectorAll('[data-dg-pickset]').forEach(b=>b.onclick=async()=>{
   const opts=dgSetOptions();const o=opts[+b.dataset.dgPickset];if(!o||!dgPicker)return;
@@ -17549,7 +18022,13 @@ function dgWireBody(body){
  body.querySelectorAll('[data-dg-act]').forEach(b=>b.onclick=()=>dgAction(b.dataset.dgAct,b));
 }
 function dgAction(act,btn){
- if(act==='open-david'){ // Push 2.5.1: both Today's packs waiting → offer Open together before the solo picker
+ if(act==='battle-open')dgOpenBattleSetup(null);
+ else if(act==='battle-cancel'){dgBattleSetup=null;renderDigital()}
+ else if(act==='battle-start')dgBattleStart();
+ else if(act==='battle-reveal'){const b=digitalState.battle;if(b&&!b.done)dgBattleReveal(b.turn)}
+ else if(act==='battle-skip')dgBattleSkip();
+ else if(act==='battle-close')dgBattleClose();
+ else if(act==='open-david'){ // Push 2.5.1: both Today's packs waiting → offer Open together before the solo picker
   if(!dgTodayUsed('david')&&!dgTodayUsed('comp')){dgAskTogether=true;dgPicker=null;renderDigital()}
   else dgStartPicker('david');
  }
@@ -17652,8 +18131,9 @@ function dgRenderRipCard(){
  const comp=dgCompName();
  box.innerHTML='<div class="hero-card" style="margin-bottom:12px"><h3 style="margin-top:0">'+comp+'’s matched pack'+(digitalState.banked.length===1?'':'s')+' — RiP w/ PiP</h3>'
   +'<p class="dg-note" style="margin:0">Your real rip banked a digital pack for '+comp+' — same set, cards already fixed, no re-roll. File your pulls and reveal it any time; it never expires.</p>'
-  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="dgRipGoBtn">Go to RiP w/ PiP</button></div></div>';
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="dgRipGoBtn">Go to RiP w/ PiP</button>'+(dgBattlePromptReady()?'<button type="button" class="btn" id="dgRipBattleBtn">Battle '+comp+' with these pulls</button>':'')+'</div></div>';
  const g=box.querySelector('#dgRipGoBtn');if(g)g.onclick=()=>navigateTo('digital');
+ const bb=box.querySelector('#dgRipBattleBtn');if(bb)bb.onclick=()=>dgOpenBattleSetup({cat:'duel',dSrc:'scan'});
 }
 function dgSyncSettingsUI(){
  const el=document.getElementById('setRipPip');if(el)el.checked=dgOn();
@@ -17673,9 +18153,9 @@ function dgApplyVisibility(){
  // logs. The real collection is never in digitalState, so it
  // cannot be touched; Undo restores a full digital snapshot.
  const rb=document.getElementById('dgResetBtn');
- if(rb)rb.onclick=()=>confirmAction('Reset the digital binders? Every digital copy for both sides clears, along with Today’s pack state, banked matched packs, and the pack, trade and shared-opening logs. Your real collection is untouched.',()=>{
+ if(rb)rb.onclick=()=>confirmAction('Reset the digital binders? Every digital copy for both sides clears, along with Today’s pack state, banked matched packs, scanned-pack groups, any battle in progress, battle history, and the pack, trade and shared-opening logs. Your real collection is untouched.',()=>{
   const snap=JSON.parse(JSON.stringify(digitalState));
-  digitalState=dgDefaultState();dgStage=null;dgPicker=null;dgAskTogether=false;dgTradeSel={give:new Set(),get:new Set(),gift:false};dgTradeMsg='';
+  digitalState=dgDefaultState();dgStage=null;dgPicker=null;dgAskTogether=false;dgBattleSetup=null;dgTradeSel={give:new Set(),get:new Set(),gift:false};dgTradeMsg='';
   saveState();dgApplyVisibility();if(typeof currentPanel!=='undefined'&&currentPanel==='digital')renderDigital();
   showActionUndoToast('Digital binders reset — your real collection is untouched.',items,()=>{digitalState=snap;saveState();dgApplyVisibility();if(typeof currentPanel!=='undefined'&&currentPanel==='digital')renderDigital()});
  },'Reset digital binders?','Reset');
@@ -17683,7 +18163,10 @@ function dgApplyVisibility(){
 })();
 // Harness seam (Push 2.5.0 verification): the pure digital core,
 // exposed for the build harness only — no UI depends on it.
-try{window.__digital={state:()=>digitalState,drawPack:dgDrawPack,buckets:dgBuckets,tierOf:dgTierOf,evalTrade:dgEvalTrade,onRealRip:dgOnRealRip,creditRealPull:dgCreditRealPull,todayUsed:dgTodayUsed,useToday:dgUseToday,executeTrade:dgExecuteTrade,fileCard:dgFileCard,sanitize:dgSanitizeState,addedSince:dgAddedSince,huntList:dgCompHuntList,resetDigital:()=>{digitalState=dgDefaultState();saveState()}}}catch(e){}
+try{window.__digital={state:()=>digitalState,drawPack:dgDrawPack,buckets:dgBuckets,tierOf:dgTierOf,evalTrade:dgEvalTrade,onRealRip:dgOnRealRip,creditRealPull:dgCreditRealPull,todayUsed:dgTodayUsed,useToday:dgUseToday,executeTrade:dgExecuteTrade,fileCard:dgFileCard,sanitize:dgSanitizeState,addedSince:dgAddedSince,huntList:dgCompHuntList,resetDigital:()=>{digitalState=dgDefaultState();saveState()},
+ // Push 2.7.0 — battle seam: purity assertion, pure scorer,
+ // readiness, and the live battle controls, for the build harness.
+ purityCheck:dgPurityCheck,battleCompute:dgBattleCompute,battleReadiness:dgBattleReadiness,battle:()=>digitalState.battle,battleLog:()=>digitalState.battleLog,scanGroups:()=>digitalState.scanGroups,openBattleSetup:dgOpenBattleSetup,battleSetup:()=>dgBattleSetup,setBattleSetup:s=>{dgBattleSetup=s},battleStart:dgBattleStart,battleReveal:dgBattleReveal,battleSkip:dgBattleSkip,battleClose:dgBattleClose}}catch(e){}
 function renderAll(){renderVisiblePanel();updateStats();saveState()}
 loadState();try{migrateGeminiModelDefault()}catch(e){}try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
 primeAllCustomSets(); // custom sets are local data — their product lists exist from the first paint, so Home search and totals see them with no set opened
