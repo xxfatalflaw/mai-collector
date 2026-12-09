@@ -2289,15 +2289,98 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
    returned to the content below. The 2.5.8 calm behaviour is
    unchanged — the pill stays neutral on partial failure and the
    Home note above is still its only standing home. */
+
+/* ============ Push 2.7.2 — navigation rework ============
+   Settings keeps preferences only; content / reference / working
+   sections live with their feature. The ☰ drawer is grouped
+   (Collect expanded by default, the rest collapsed, persisted in
+   settings.menuGroups), Home carries a full Sections hub, the
+   header price pill opens the Prices section, and the moved
+   blocks (Sealed barcodes, Grading settings, PiP brain) are
+   scroll anchors in their new homes. */
+.menu{max-height:calc(100dvh - 58px);overflow-y:auto;min-width:min(276px,calc(100vw - 16px))}
+.pop-item[hidden]{display:none!important}
+.menu-group-head{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:6px 12px;border:none;background:none;color:var(--muted);border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;text-align:left}
+.menu-group-head:hover{background:var(--card2);color:var(--ink)}
+.menu-group-head:focus-visible{background:var(--card2);outline:none}
+.menu-group-head .mg-chev{margin-left:auto;color:var(--muted);font-size:12px}
+.menu-group-items{display:grid;gap:2px}
+.menu-group-items[hidden]{display:none}
+.menu-group + .menu-group{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.ref-anchor{scroll-margin-top:56px}
+#lastRefresh{cursor:pointer;border-radius:6px}
+#lastRefresh:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:760px){.hub-grid{grid-template-columns:repeat(3,1fr)}}
+.hub-tile{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;color:var(--ink);font:inherit;min-width:0}
+.hub-tile:hover{border-color:var(--accent)}
+.hub-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hub-tile[hidden]{display:none}
+.hub-ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent2)}
+.hub-main{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+.hub-name{font-weight:700;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
+.hub-sub{color:var(--muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+
+/* ============ Push 2.7.2 (layout amendment) — Back shares the
+   title row; summary pages fit one screen ============
+   No page carries a Back-only row: the Back pill is the first
+   item of the title row (section-head, sd-head, card heads).
+   Show day Home is a fixed-height flex column — totals stay,
+   the four summary rows grow to fill the space down to the job
+   bar, and the page does not scroll when everything fits. The
+   Sealed / Slabratory / RiP overviews get the same fill via
+   min-height (long lists still scroll normally), and the page
+   footer leaves those panels so no phantom scroll remains. */
+.section-head>.back-btn{min-height:38px;padding:5px 13px;font-size:13.5px;align-self:center;flex:0 0 auto}
+.section-head:has(>.back-btn){justify-content:flex-start}
+.section-head:has(>.back-btn)>div{flex:1 1 0;min-width:0}
+#showDayBody .back-btn{min-height:44px;padding:6px 14px;font-size:14.5px;flex:0 0 auto}
+#showDayBody.sd-home{display:flex;flex-direction:column;height:calc(100dvh - 47px - var(--jb-h,84px));padding-bottom:10px}
+body.jb-on #showDayBody.sd-home{padding-bottom:10px}
+#showDayBody.sd-home .sd-bigbtn{flex:1 1 0;margin:0 0 10px}
+#showDayBody.sd-home .sd-bigbtn:last-child{margin-bottom:0}
+#showDayBody.sd-home .sd-head,#showDayBody.sd-home .sd-dayline,#showDayBody.sd-home .sd-nav,#showDayBody.sd-home .sd-totals{flex:0 0 auto}
+body:has(#panel-showday.active) #pageFooter,body:has(#panel-digital.active) #pageFooter,body:has(#panel-slabs.active) #pageFooter,body:has(#panel-sealed.active) #pageFooter{display:none}
+body.jb-on:has(#panel-showday.active) .wrap,body.jb-on:has(#panel-digital.active) .wrap,body.jb-on:has(#panel-slabs.active) .wrap,body.jb-on:has(#panel-sealed.active) .wrap{padding-bottom:6px}
+#panel-digital.active,#panel-slabs.active,#panel-sealed.active{display:flex;flex-direction:column;min-height:calc(100dvh - 47px - var(--jb-h,84px) - 14px)}
+#panel-digital.active #dgBody{flex:1 1 auto}
+
+/* ============ Push 2.7.2 — PiP setup wizard ============ */
+.wiz-dots{display:flex;gap:6px;margin:0 0 12px}
+.wiz-dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.wiz-dots span.on{background:var(--accent)}
+.wiz-choice{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;color:var(--ink);font:inherit;margin:0 0 8px;min-width:0}
+.wiz-choice:hover{border-color:var(--accent)}
+.wiz-choice[disabled]{opacity:.55;cursor:default}
+.wiz-choice .wc-main{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.wiz-choice .wc-name{font-weight:800;font-size:15.5px;overflow-wrap:anywhere}
+.wiz-choice .wc-sub{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.wiz-choice .wc-why{color:var(--amber);font-size:12.5px;overflow-wrap:anywhere}
+.wiz-badge{flex:0 0 auto;background:var(--accent);color:#fff;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+.wiz-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.wiz-status{font-size:13.5px;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere}
+.wiz-out{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+.wiz-out:empty{display:none}
+
+.dg-presence{font-size:15px;margin:10px 0 0}
+.dg-presence-link{display:block;background:none;border:0;color:var(--accent);font:inherit;font-size:13.5px;padding:6px 0 0;cursor:pointer;text-align:left}
 </style>
 </head>
 <body>
 <button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open the More menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
-<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-goto="trade">Xchange</button><button type="button" class="pop-item" data-goto="digital" id="menuDigitalBtn">RiP w/ PiP</button><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuSourcesBtn">Sources</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button><button type="button" class="pop-item" id="menuAddBtn">Add / Remove sets</button><div class="pop-status" id="menuBackupLine" role="status"></div></nav>
+<nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="collect" aria-expanded="true"><span>Collect</span><span class="mg-chev" aria-hidden="true">▾</span></button><div class="menu-group-items" data-mgroup-items="collect"><button type="button" class="pop-item" data-goto="home">Home</button><button type="button" class="pop-item" data-goto="tracker">collXion</button><button type="button" class="pop-item" id="menuAddBtn">Sets</button><button type="button" class="pop-item" data-act="scan">Scan a card</button><button type="button" class="pop-item" data-goto="search">Search — do I own it?</button></div></div>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="trade" aria-expanded="false"><span>Trade &amp; shows</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="trade" hidden><button type="button" class="pop-item" data-goto="trade">Xchange</button><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-act="xwant">Want list</button><button type="button" class="pop-item" data-act="xsell">Sell list</button><button type="button" class="pop-item" data-act="xsold">Sold today</button></div></div>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="grade" aria-expanded="false"><span>Grade &amp; protect</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="grade" hidden><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="sealed">Sealed</button><button type="button" class="pop-item" data-goto="protection">Protection guide</button></div></div>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="play" aria-expanded="false"><span>Play</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="play" hidden><button type="button" class="pop-item" data-goto="digital" id="menuDigitalBtn">RiP w/ PiP</button><button type="button" class="pop-item" data-act="duel" id="menuDuelBtn">Duel / Battle</button></div></div>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="pip" aria-expanded="false"><span>PiP</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="pip" hidden><button type="button" class="pop-item" data-act="pipcam">PiP — Companion Camera</button><button type="button" class="pop-item" data-act="pipbrain">PiP brain</button><button type="button" class="pop-item" data-act="pipabout">What can PiP do?</button></div></div>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="learn" aria-expanded="false"><span>Learn</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="learn" hidden><button type="button" class="pop-item" data-goto="sources">Sources</button></div></div>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="app" aria-expanded="false"><span>App</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="app" hidden><button type="button" class="pop-item" data-goto="prices">Prices</button><button type="button" class="pop-item" data-goto="settings">Settings</button><button type="button" class="pop-item" id="menuInstallBtn" hidden>Install app</button></div></div>
+<div class="pop-status" id="menuBackupLine" role="status"></div></nav>
 <div class="action-menu pop-menu" id="actionMenu" role="menu" aria-label="Row actions" hidden></div>
 <header class="topbar"><div class="topbar-in">
 <div class="brand"><div><b>mAI collXion</b><span>Scanner runs on this device</span></div></div>
-<div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="price-pill"><span id="lastRefresh">Prices: not refreshed yet</span><button type="button" id="refreshBtn" aria-label="Refresh prices" title="Refresh prices">↻</button></span></div>
+<div class="top-actions"><span class="pill source-pill">Source: tcgcsv · TCGplayer data</span><span class="price-pill"><span id="lastRefresh" role="button" tabindex="0" title="Open Prices">Prices: not refreshed yet</span><button type="button" id="refreshBtn" aria-label="Refresh prices" title="Refresh prices">↻</button></span></div>
 </div>
 </header>
 <div class="toast-zone"><div class="toast" id="toast" role="status"></div></div>
@@ -2317,13 +2400,14 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div class="hsec" data-hsec="trade"><div class="hsec-head hsec-head-split"><button type="button" class="hsec-mainbtn" id="homeTradeHead" aria-label="Xchange — open the Set list"><span class="hsec-main"><span class="hsec-title">Xchange</span><span class="hsec-sum" id="hsecSum-trade"></span></span></button><button type="button" class="hsec-chevbtn" data-hsec-toggle="trade" aria-expanded="false" aria-label="Fold or unfold the Xchange card"><span class="hsec-chev" aria-hidden="true">▸</span></button></div><div class="hsec-body" data-hsec-body="trade" hidden><div class="hsum-rows"><button type="button" class="hsum-row" data-xgo="want" aria-label="Want list — open the Xchange Want view"><span class="hsum-main"><span class="hsum-name">Want list</span><span class="hsum-sub" id="homeXWantSub"></span></span><span class="hsum-val" id="homeXWantVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xgo="have" aria-label="Sell list — open the Xchange Have view"><span class="hsum-main"><span class="hsum-name">Sell list</span><span class="hsum-sub" id="homeXSellSub"></span></span><span class="hsum-val" id="homeXSellVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xgo="sold" aria-label="Sold today — open the Xchange Sold view"><span class="hsum-main"><span class="hsum-name">Sold today</span><span class="hsum-sub" id="homeXSoldSub"></span></span><span class="hsum-val" id="homeXSoldVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xgo="log" aria-label="Show log — open the Show day log"><span class="hsum-main"><span class="hsum-name">Show log</span><span class="hsum-sub" id="homeXLogSub"></span></span><span class="hsum-val" id="homeXLogVal"></span><span class="arrow" aria-hidden="true">›</span></button></div></div></div>
 <div class="hsec" data-hsec="digital" id="hsecDigital"><button type="button" class="hsec-head" data-hsec-toggle="digital" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">RiP w/ PiP</span><span class="hsec-sum" id="hsecSum-digital"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="digital" hidden><div class="hsum-rows"><button type="button" class="hsum-row" id="homeDigitalBtn" aria-label="RiP w/ PiP — open the Digital section"><span class="hsum-main"><span class="hsum-name">Digital binders</span><span class="hsum-sub" id="homeDigitalSub">Digital packs for you and your companion</span></span><span class="hsum-val" id="homeDigitalVal"></span><span class="arrow" aria-hidden="true">›</span></button></div><p class="dg-note" id="homeDigitalDetail" style="margin:8px 2px 0"></p></div></div>
 <div class="hsec" data-hsec="news"><button type="button" class="hsec-head" data-hsec-toggle="news" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Card news &amp; releases</span><span class="hsec-sum" id="hsecSum-news"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="news" hidden><div class="hero-card" id="homeNewsBody"></div></div></div>
+<div class="hero-card" id="pipSetupHomeCard" hidden style="margin-bottom:10px"><h3 style="margin-top:0">Finish setting up PiP’s brain</h3><p style="color:var(--muted);margin:0">PiP works right now with his built-in brain. Finish setup to connect a smarter one — or pick the built-in brain in the flow and tap Save &amp; finish to be done. Your progress is saved, so Resume picks up where you left off.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pipSetupResumeBtn">Resume setup</button><button type="button" class="btn" id="pipSetupLaterBtn">Later</button></div></div>
+<div class="hsec" data-hsec="hub"><button type="button" class="hsec-head" data-hsec-toggle="hub" aria-expanded="true"><span class="hsec-main"><span class="hsec-title">Sections</span><span class="hsec-sum" id="hsecSum-hub">Every part of the app, one tap away</span></span><span class="hsec-chev" aria-hidden="true">▾</span></button><div class="hsec-body" data-hsec-body="hub"><div class="hub-grid" id="homeHub"></div></div></div>
 <button type="button" class="search-entry" id="homeSearchEntry" aria-label="Open search — do I own it?"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Do I own it? Search every card…</span></button>
 </section>
 
 <!-- SEARCH ("Do I own it?", full-screen — opened from the job bar or Home) -->
 <section class="panel" id="panel-search">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Search</span></div>
-<div class="hero-card" style="margin-top:6px"><h3 style="margin:0 0 6px;font-size:16px">Do I own it?</h3><input type="text" id="globalSearch" placeholder="Card name or set…" aria-label="Search your collection and the card index" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="globalResults" style="display:grid;gap:6px;margin-top:8px"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Searches your collection plus the built-in card index — no set needs to be loaded first.</p></div>
+<div class="hero-card" style="margin-top:6px"><div style="display:flex;align-items:center;gap:10px;margin:0 0 8px"><button class="btn back-btn" data-back>← Back</button><h3 style="margin:0;font-size:16px">Do I own it?</h3></div><input type="text" id="globalSearch" placeholder="Card name or set…" aria-label="Search your collection and the card index" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div id="globalResults" style="display:grid;gap:6px;margin-top:8px"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Searches your collection plus the built-in card index — no set needs to be loaded first.</p></div>
 </section>
 
 <!-- TRACKER -->
@@ -2369,9 +2453,8 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 
 <!-- PIP COMPANION (Push 1.11.0) -->
 <section class="panel" id="panel-pip">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Companion</span></div>
 <div class="hero-card pip-head">
-<div class="pip-head-row"><span class="pip-chip lg" id="pipHeadChip" data-mood="idle"></span><div class="grow"><h2 style="margin:0" id="pipHeadName">PiP</h2><p style="color:var(--muted);margin:2px 0 0" id="pipHeadSub">Your collecting companion — he runs the scanner, the filing and the counts.</p><p style="margin:4px 0 0;font-size:13px" id="pipMaiLine" hidden></p></div></div>
+<div class="pip-head-row"><button class="btn back-btn" data-back>← Back</button><span class="pip-chip lg" id="pipHeadChip" data-mood="idle"></span><div class="grow"><h2 style="margin:0" id="pipHeadName">PiP</h2><p style="color:var(--muted);margin:2px 0 0" id="pipHeadSub">Your collecting companion — he runs the scanner, the filing and the counts.</p><p style="margin:4px 0 0;font-size:13px" id="pipMaiLine" hidden></p></div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pipCamGo">Companion Camera</button><button type="button" class="btn" id="pipEndBtn2" hidden>End session</button></div>
 <p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="pipSessLine" hidden></p>
 <button type="button" class="btn" id="pipPackNote" hidden style="margin-top:10px"></button>
@@ -2384,24 +2467,24 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div class="pip-thread" id="pipThread"></div>
 <div class="pip-inputrow" style="margin-top:10px"><input type="text" id="pipInput" placeholder="Ask PiP…" aria-label="Message PiP"><button type="button" class="btn" id="pipMic" hidden aria-label="Speak your message"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button type="button" class="btn primary" id="pipSend">Send</button></div>
 <div id="pipPastWrap" style="margin-top:16px"></div>
+<div class="hero-card" style="margin-top:16px"><h3 style="margin-top:0">PiP brain</h3><p style="color:var(--muted);font-size:13px;margin:0">PiP’s brain setup is step 1 at the top of Settings — his built-in brain works with no setup at all, and the smarter-brain options live there too.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" id="pipBrainGoBtn">Set up PiP’s brain</button></div></div>
 </section>
 
 <!-- SEALED -->
 <section class="panel" id="panel-sealed">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">collXion</span></div>
 <div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip on" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div>
-<div class="section-head"><div><h2>Sealed</h2><p>Your sealed stock shelf, grouped by game and set with position values. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p><p style="font-size:13px" id="sealedCovLine">Barcode coverage: checking the sealed catalog…</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="scanSealedBtn">Scan sealed</button><button class="btn" id="ripSessionBtn">Rip session</button><button class="btn" id="randomRipBtn">Surprise me</button><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div></div>
+<div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Sealed</h2><p>Your sealed stock shelf, grouped by game and set with position values. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p><p style="font-size:13px" id="sealedCovLine">Barcode coverage: checking the sealed catalog…</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="scanSealedBtn">Scan sealed</button><button class="btn" id="ripSessionBtn">Rip session</button><button class="btn" id="randomRipBtn">Surprise me</button><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div></div>
 <div id="ripBox"></div>
 <div id="dgRipCard"></div>
 <div class="toolbar"><label style="font-weight:700">Sort <select id="sealedSort"><option value="setname">Set, then name</option><option value="value">Position value high → low</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option><option value="added">Recently added</option></select></label><label style="font-weight:700">Filter <select id="sealedFilter"><option value="all">All</option><option value="box">Boxes &amp; cases</option><option value="pack">Packs</option><option value="bundle">Bundles</option><option value="tin">Tins</option><option value="blister">Blisters</option></select></label><label style="font-weight:700">Holding <select id="sealedQty"><option value="all">All</option><option value="collected">Collected</option><option value="trade">Extras</option></select></label><span class="pill" id="sealedTotal"></span></div>
 <div id="sealedBody" style="margin-top:12px"></div>
+<div class="hero-card ref-anchor" id="sealedBarcodesCard" style="margin-top:14px"><h3 style="margin-top:0">Learned barcodes</h3><p style="color:var(--muted);margin:0">The sealed scanner reads a product's barcode and files it to the Sealed shelf. Known barcodes come from the catalog data the app ships (tcgcsv publishes a barcode for some products, not all) plus the ones you teach it here on this device.</p><h4 style="margin:14px 0 6px">Barcode coverage</h4><div id="upcCoverage" style="font-size:13.5px">Checking the sealed catalog…</div><h4 style="margin:14px 0 6px">Barcodes you taught PiP</h4><div id="upcLearnedList" style="font-size:13.5px"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Taught barcodes are saved with your collection and included in backups. Removing one just forgets the link — the product stays on your shelf.</p></div>
 </section>
 
 <!-- SLABS -->
 <section class="panel" id="panel-slabs">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">collXion</span></div>
 <div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip on" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div>
-<div class="section-head"><div><h2>Slabratory</h2><p>Grade candidates wait on the bench, submissions track their trip to the grading company, and finished slabs live on the trophy shelf. Slabs are trophies — they never count toward set completion.</p></div><button class="btn primary" id="addSlabBtn">+ Add a slab</button></div>
+<div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Slabratory</h2><p>Grade candidates wait on the bench, submissions track their trip to the grading company, and finished slabs live on the trophy shelf. Slabs are trophies — they never count toward set completion.</p></div><button class="btn primary" id="addSlabBtn">+ Add a slab</button></div>
 <div id="slabSummaryBox"></div>
 <div id="slabQueueBox"></div>
 <div id="slabSubsBox"></div>
@@ -2409,12 +2492,12 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <div id="slabList" style="margin-top:6px"></div>
 <div class="section-head" style="margin-top:20px"><div><h2 style="font-size:17px">Sold slabs</h2><p>Realized results from your own sales — the price you actually got, minus fees, next to the estimate it replaced. No sold comps are invented here; these are your numbers.</p></div></div>
 <div id="slabSoldBox" style="margin-top:6px"></div>
+<div class="hero-card ref-anchor" id="gradingCard" style="margin-top:20px"><h3 style="margin-top:0">Grading settings</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p><h4 style="margin:14px 0 6px">Estimate history</h4><p style="color:var(--muted);font-size:13px;margin:0" id="estHistLine">Checking…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn danger" id="clearEstHistBtn">Clear estimate history</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Clearing resets the Slabratory’s estimate track record to zero returns — from then on it counts only returns recorded after the clear — and offers Undo right after. Your slabs keep their own per-slab “Est. → got” lines, and submissions and sold results stay exactly as they are.</p></div>
 </section>
 
 <!-- TRADE (Push 2.0.0) -->
 <section class="panel" id="panel-trade">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Xchange</span></div>
-<div class="section-head"><div><h2>Xchange</h2><p>Mark cards WTS (want to sell) or WTB (want to buy) from a set list, export your lists, log sales, and match a friend's list against yours — all on this device. No accounts, no money through the app: you copy the message and send it wherever you two talk.</p></div></div>
+<div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Xchange</h2><p>Mark cards WTS (want to sell) or WTB (want to buy) from a set list, export your lists, log sales, and match a friend's list against yours — all on this device. No accounts, no money through the app: you copy the message and send it wherever you two talk.</p></div></div>
 <div class="trade-views" role="group" aria-label="Xchange views">
 <button type="button" class="chip on" data-tview="setlist">Set list</button>
 <button type="button" class="chip" data-tview="have">Have · WTS</button>
@@ -2428,8 +2511,8 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 
 <!-- DIGITAL — RiP w/ PiP (Push 2.5.0) -->
 <section class="panel" id="panel-digital">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">RiP w/ PiP</span></div>
-<div class="section-head"><div><h2>RiP w/ PiP</h2><p id="dgSub">Digital packs and digital binders for you and your companion, side by side. Digital cards are their own thing — they never count toward your real collection, its value, Xchange, or Slabratory. Prices on digital cards are reference only.</p></div></div>
+<div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>RiP w/ PiP</h2><p id="dgSub">Digital packs and digital binders for you and your companion, side by side. Digital cards are their own thing — they never count toward your real collection, its value, Xchange, or Slabratory. Prices on digital cards are reference only.</p></div></div>
+<div id="dgPresence"></div>
 <div class="dg-mile" id="dgMile" role="status"></div>
 <div class="dg-tabs" role="tablist" aria-label="RiP w/ PiP views" id="dgTabs"></div>
 <div id="dgBody" style="margin-top:10px"></div>
@@ -2437,35 +2520,35 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 
 <!-- SHOW DAY (Push 2.2.0) -->
 <section class="panel" id="panel-showday">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Show day</span></div>
 <div id="showDayBody"></div>
+</section>
+
+<!-- PRICES (Push 2.7.2) -->
+<section class="panel" id="panel-prices">
+<div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Prices</h2><p>Where your prices stand — status, per-set detail, and refresh.</p></div></div>
+<div style="display:grid;gap:14px">
+<div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Per-set detail</h3><p style="color:var(--muted);margin:0 0 6px" id="pricesStatusLine">Prices: not refreshed yet</p><div id="pricesDetail" style="font-size:13.5px">Checking your sets…</div></div>
+</div>
+</section>
+
+<!-- SOURCES (Push 2.7.2) -->
+<section class="panel" id="panel-sources">
+<div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Sources</h2><p>News, restock alerts, and pages worth following.</p></div></div>
+<div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. Join servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Recommended news</h4><div id="sourcesNews"></div><h4 style="margin:18px 0 2px;font-size:16px">Recommended alert services</h4><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">More services out there</p><div id="sourcesFull"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p><h4 style="margin:18px 0 2px;font-size:16px">Recommended pages to follow</h4><div id="sourcesFollow"></div></div>
+</section>
+
+<!-- PROTECTION GUIDE (Push 2.7.2) -->
+<section class="panel" id="panel-protection">
+<div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Protection guide</h2><p>How to sleeve, topload, and grade — and what needs a sleeve right now.</p></div></div>
+<div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 </section>
 
 <!-- SETTINGS -->
 <section class="panel" id="panel-settings">
-<div class="backbar"><button class="btn back-btn" data-back>← Back</button><span class="backbar-title">Settings</span></div>
-<div class="section-head"><div><h2>Settings</h2><p>Mass settings for every section. Changes apply right away.</p></div></div>
+<div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Settings</h2><p>Preferences only — everything else lives with its section, one tap from the ☰ menu or Home. Changes apply right away.</p></div></div>
 <div style="display:grid;gap:14px">
-<div class="hero-card"><h3 style="margin-top:0">collXion defaults</h3><div class="field" style="max-width:340px"><label>Binder grid</label><select id="setGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option></select></div><p style="color:var(--muted);font-size:13px">collXion shows your sets as binder pages — that’s the one view. Sealed and Slabs are simple lists.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="setname">Set, then name</option><option value="value">Position value high → low</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="gradevalue">Grade, then value</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">Sealed barcodes</h3><p style="color:var(--muted);margin:0">The sealed scanner reads a product's barcode and files it to the Sealed shelf. Known barcodes come from the catalog data the app ships (tcgcsv publishes a barcode for some products, not all) plus the ones you teach it here on this device.</p><h4 style="margin:14px 0 6px">Barcode coverage</h4><div id="upcCoverage" style="font-size:13.5px">Checking the sealed catalog…</div><h4 style="margin:14px 0 6px">Barcodes you taught PiP</h4><div id="upcLearnedList" style="font-size:13.5px"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Taught barcodes are saved with your collection and included in backups. Removing one just forgets the link — the product stays on your shelf.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">Scan</h3><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced</summary><label class="toggle" style="margin-top:8px"><input type="checkbox" id="setAutoScan"><span><b>Auto capture</b><small>On by default. The scanner grabs the card by itself once it sits steady and sharp in the guide (brief countdown first). Tap-to-capture always works, auto or not.</small></span></label></details></div>
-<div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collXion on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collXion</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
-<div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, scan photos, and saved price history. Your collection marks are never cleared.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin-top:0">Singles &amp; sealed: TCGplayer prices from tcgcsv. Slabs: manual, set in Slabs. Prices check themselves once a day — when you open the app, come back to it, or open a set — and update in the background; where your browser allows it, they can also pull while the app is closed and be waiting when you open it. No notifications are sent for prices.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="refreshBtn2">↻ Refresh prices now</button></div><p style="font-size:13px;color:var(--muted)" id="refreshNote">Updates prices only — quantities and check-offs never change.</p></div>
-<div class="hero-card" id="sourcesCard"><h3 style="margin-top:0">Sources</h3><p style="color:var(--muted);margin:0">Joining a restock community is worth it — there are a ton to choose from, so do your own research on which fits you best. Join servers yourself — never forward another server's pings.</p><h4 style="margin:16px 0 2px;font-size:16px">Recommended news</h4><div id="sourcesNews"></div><h4 style="margin:18px 0 2px;font-size:16px">Recommended alert services</h4><div id="sourcesRec"></div><p style="color:var(--muted);margin:14px 0 0;font-size:13px;font-weight:700">More services out there</p><div id="sourcesFull"></div><p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">Named for awareness only — no links, no endorsement. Check any community's current terms yourself before joining.</p><h4 style="margin:18px 0 2px;font-size:16px">Recommended pages to follow</h4><div id="sourcesFollow"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">Grading</h3><p style="color:var(--muted);margin-top:0">The close-up’s grading ladder uses these numbers: raw price plus the all-in grading cost is the break-even, and the grade ratios estimate what a 9 or a 10 might fetch. Estimates only — ratios, not sold comps — and every verdict in the close-up is labelled (est.).</p><div class="two"><div class="field"><label>Grading fee per card ($)</label><input type="number" id="setGradeFee" min="0" step="1"></div><div class="field"><label>Shipping both ways ($)</label><input type="number" id="setGradeShip" min="0" step="1"></div></div><div class="two" style="margin-top:10px"><div class="field"><label>Grade 10 ≈ × raw price</label><input type="number" id="setGradeR10" min="0" step="0.1"></div><div class="field"><label>Grade 9 ≈ × raw price</label><input type="number" id="setGradeR9" min="0" step="0.1"></div></div><div class="field" style="margin-top:10px;max-width:340px"><label>Grading rungs show at or above raw ($)</label><input type="number" id="setGradeFloor" min="0" step="1"></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Below that raw value the close-up shows sleeve / toploader hints only, and grading rungs appear only for copies you own.</p><h4 style="margin:14px 0 6px">Estimate history</h4><p style="color:var(--muted);font-size:13px;margin:0" id="estHistLine">Checking…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn danger" id="clearEstHistBtn">Clear estimate history</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Clearing resets the Slabratory’s estimate track record to zero returns — from then on it counts only returns recorded after the clear — and offers Undo right after. Your slabs keep their own per-slab “Est. → got” lines, and submissions and sold results stay exactly as they are.</p></div>
-<div class="hero-card"><h3 style="margin-top:0">Companion — PiP</h3><label class="toggle"><input type="checkbox" id="setCompanion" checked><span><b>PiP companion</b><small>PiP is this app's own little companion: he works the scanner, files cards (only when you confirm), keeps session totals, and answers collection questions from your data — all on this device. Off = no PiP anywhere and no companion network calls.</small></span></label>
-<label class="toggle" style="margin-top:10px"><input type="checkbox" id="setRipPip" checked><span><b>RiP w/ PiP</b><small>Digital packs with your companion</small></span></label>
-<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Digital-only packs and binders for you and your companion. Real packs you rip credit your digital binder with the same pulls and trigger a matched digital pack for your companion; each side also gets one “Today’s pack” a day in the section. The companion in RiP w/ PiP follows your companion setting above — PiP by default, or Mai when Mai is your tested companion presence. Off hides the whole section (drawer, Home card, everywhere) and keeps all digital data safe for when you turn it back on.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small danger" id="dgResetBtn">Reset digital binders</button></div>
-<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Resetting clears the digital copies, Today’s pack state, banked matched packs, scanned-pack groups, any battle in progress, battle history, and the pack, trade and shared-opening logs for both sides — digital only. Your real collection is never touched, and Undo is offered right after.</p>
-<div class="two" style="margin-top:12px"><div class="field"><label>Who's in the companion?</label><select id="setCompanionPresence"><option value="pip">PiP — just PiP</option></select></div><div class="field"><label>PiP's chattiness</label><select id="setPipChat"><option value="quiet">Quiet — facts only</option><option value="helpful">Helpful — flags &amp; light reactions</option><option value="entertainer">Entertainer — full pack energy</option></select></div></div>
-<p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="pipPresenceNote">PiP is the companion — he runs the scanner, the filing and the counts, all on this device.</p>
-<label class="toggle" style="margin-top:10px"><input type="checkbox" id="setPipSpeak"><span><b>Spoken replies</b><small>PiP reads his replies aloud (device voice). Off by default.</small></span></label>
-<p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="pipPackLine">Persona pack: built-in — checking for the hosted pack…</p>
-<details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced — Optional: connect a smarter brain</summary>
+<div class="hero-card ref-anchor" id="pipSetupCard"><h3 style="margin-top:0">PiP setup — step 1: PiP’s brain</h3><p style="color:var(--muted);font-size:13.5px;margin:0">PiP works right now with his built-in brain — no setup needed, ever. This step is only if you want smarter answers: connect a brain below and PiP uses it when it answers; when it can’t, his built-in brain carries on.</p><p style="color:var(--muted);font-size:13.5px;margin:6px 0 0">PiP is your companion here. Pair your own mAI (My PC) and she joins you instead — ripping, trading, and battling as herself.</p><p id="pipSetupState" style="font-size:13.5px;font-weight:600;margin:8px 0 0"></p>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0">PiP works fully without this. Nothing here is needed.</p>
 <div class="bridge-presets" role="group" aria-label="Brain provider" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" data-bridge-provider="mypc" aria-pressed="true">My PC</button><button type="button" class="btn small" data-bridge-provider="local" aria-pressed="false">On this phone</button><button type="button" class="btn small" data-bridge-provider="gemini" aria-pressed="false">Gemini</button><button type="button" class="btn small" data-bridge-provider="openrouter" aria-pressed="false">OpenRouter</button><button type="button" class="btn small" data-bridge-provider="groq" aria-pressed="false">Groq</button><button type="button" class="btn small" data-bridge-provider="other" aria-pressed="false">Other</button></div>
 <div class="brain-steps" id="bridgeSteps" hidden></div>
@@ -2477,17 +2560,33 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="bridgePrivacyNote" hidden>Your collection summaries go to this provider. Photos never leave this device.</p>
 <p id="bridgeKeysNote" style="color:var(--muted);font-size:13px;margin:8px 0 0">Keys and tokens are stored only in this browser, sent only to the endpoint above, and left out of backups and exports. The brain only ever receives compact collection summaries — totals, top sets, recent adds — never photos or your full collection.</p>
 <p class="brain-pack-line" id="promptPackLine">Prompt pack: checking…</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="bridgeQrBtn">Scan pairing QR</button><button type="button" class="btn primary" id="bridgeTestBtn">Test connection</button><span id="bridgeTestLine" role="status" style="font-size:13px;color:var(--muted);align-self:center;min-width:0;overflow-wrap:anywhere"></span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="bridgeQrBtn">Scan pairing QR</button><button type="button" class="btn primary" id="bridgeTestBtn">Test connection</button><span id="bridgeTestLine" role="status" style="font-size:13px;color:var(--muted);align-self:center;min-width:0;overflow-wrap:anywhere"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><button type="button" class="btn" id="pipSampleBtn">Hear a sample</button><span id="pipSampleLine" role="status" style="font-size:13px;color:var(--muted);min-width:0;overflow-wrap:anywhere"></span></div>
 <div id="bridgeQrView" hidden style="margin-top:10px"><video id="bridgeQrVideo" playsinline muted></video><p style="font-size:13px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere" id="bridgeQrStatus" role="status">Point the camera at the pairing QR code.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn small" id="bridgeQrPhotoBtn">Use a photo</button><button type="button" class="btn small" id="bridgeQrCancel">Cancel</button></div><input type="file" id="bridgeQrFile" accept="image/*" hidden></div>
 <div class="muse-card-slot" style="margin-top:12px"></div>
-</details></div>
+</div>
+<div class="hero-card"><h3 style="margin-top:0">collXion defaults</h3><div class="field" style="max-width:340px"><label>Binder grid</label><select id="setGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option></select></div><p style="color:var(--muted);font-size:13px">collXion shows your sets as binder pages — that’s the one view. Sealed and Slabs are simple lists.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="setname">Set, then name</option><option value="value">Position value high → low</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="gradevalue">Grade, then value</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Scan</h3><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced</summary><label class="toggle" style="margin-top:8px"><input type="checkbox" id="setAutoScan"><span><b>Auto capture</b><small>On by default. The scanner grabs the card by itself once it sits steady and sharp in the guide (brief countdown first). Tap-to-capture always works, auto or not.</small></span></label></details></div>
+<div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collXion on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collXion</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
+<div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, scan photos, and saved price history. Your collection marks are never cleared.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Prices</h3><p style="color:var(--muted);margin:0">Price status, per-set detail, and refresh live in the Prices section — tap the price pill at the top of any screen, or open it here.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" data-goto="prices">Open Prices</button></div></div>
+<div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">Companion — PiP</h3><label class="toggle"><input type="checkbox" id="setCompanion" checked><span><b>PiP companion</b><small>PiP is this app's own little companion: he works the scanner, files cards (only when you confirm), keeps session totals, and answers collection questions from your data — all on this device. Off = no PiP anywhere and no companion network calls.</small></span></label>
+<label class="toggle" style="margin-top:10px"><input type="checkbox" id="setRipPip" checked><span><b>RiP w/ PiP</b><small>Digital packs with your companion</small></span></label>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Digital-only packs and binders for you and your companion. Real packs you rip credit your digital binder with the same pulls and trigger a matched digital pack for your companion; each side also gets one “Today’s pack” a day in the section. The companion in RiP w/ PiP follows your companion setting above — PiP by default, or Mai when Mai is your tested companion presence. Off hides the whole section (drawer, Home card, everywhere) and keeps all digital data safe for when you turn it back on.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small danger" id="dgResetBtn">Reset digital binders</button></div>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Resetting clears the digital copies, Today’s pack state, banked matched packs, scanned-pack groups, any battle in progress, battle history, and the pack, trade and shared-opening logs for both sides — digital only. Your real collection is never touched, and Undo is offered right after.</p>
+<div class="two" style="margin-top:12px"><div class="field"><label>Who's in the companion?</label><select id="setCompanionPresence"><option value="pip">PiP — just PiP</option></select></div><div class="field"><label>PiP's chattiness</label><select id="setPipChat"><option value="quiet">Quiet — facts only</option><option value="helpful">Helpful — flags &amp; light reactions</option><option value="entertainer">Entertainer — full pack energy</option></select></div></div>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0" id="pipPresenceNote">PiP is the companion — he runs the scanner, the filing and the counts, all on this device.</p>
+<label class="toggle" style="margin-top:10px"><input type="checkbox" id="setPipSpeak"><span><b>Spoken replies</b><small>PiP reads his replies aloud (device voice). Off by default.</small></span></label>
+<p style="color:var(--muted);font-size:13px;margin:10px 0 0" id="pipPackLine">Persona pack: built-in — checking for the hosted pack…</p>
+</div>
 <div class="hero-card"><h3 style="margin-top:0">What PiP remembers</h3><p style="color:var(--muted);margin:0;font-size:13.5px">PiP's memory lives on this device only — distilled facts, never raw chat transcripts. It's included in backups (sign-in keys never are).</p><div id="pipMemView" style="margin-top:10px;font-size:13.5px"></div>
 <div class="field" style="margin-top:10px;max-width:340px"><label>Your favorite game (PiP weighs it in his greetings)</label><select id="setPipFavGame"><option value="">No pick — PiP infers from your sets</option></select></div>
 <h4 style="margin:14px 0 6px">PiP storage</h4><div id="pipStorageView" style="font-size:13px;color:var(--muted)"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn small" id="pipForgetJokes">Forget jokes</button><button type="button" class="btn small" id="pipForgetRips">Forget rip history</button><button type="button" class="btn small danger" id="pipForgetAll">Reset PiP's memory</button></div></div>
-<div class="hero-card" id="protectionCard"><h3 style="margin-top:0">Protection guide</h3><p class="prot-rule"><b>Sleeve it</b> — any card at $2 or more, any foil, any hit: penny sleeve at minimum.</p><p class="prot-rule"><b>Toploader</b> — extras worth $10 or more go in a toploader (team bag if it travels or ships).</p><p class="prot-rule"><b>Binder copies</b> — penny sleeve or naked in the binder page; never a toploader in a binder.</p><div id="protectionLadder"></div><h4 style="margin:14px 0 6px">Cards to sleeve now</h4><div id="sleeveNowList" style="font-size:13.5px">Checking your collection…</div></div>
 <div class="hero-card" id="pingsCard" hidden><h3 style="margin-top:0">Notifications</h3><p style="color:var(--muted);margin:0">Squad pings carry only what the squad itself posts: local sightings, WTS/WTB matches, and test pings. Drop and restock alerts never ride these — join the free sources above for those. Card news is a separate opt-in: a batched digest of public headlines — set reveals, release announcements, market reporting — a few a day at most, and never restock alerts. The digest sender arrives with the next ping-service update; until then Card news shows as waiting for that update, honestly, like Matches did.</p><div id="pingsBody" style="margin-top:10px"></div></div>
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.1 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.2 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2537,6 +2636,11 @@ body.jb-on.full-binder.dock-on .setfit{bottom:calc(var(--jb-h) + var(--dock-h) +
 <dialog id="moveSetDialog"><div class="in"><h3 style="margin-top:0">Move to my set</h3><p style="color:var(--muted);margin:0;font-size:13.5px" id="moveSetNote">Pick one of your own sets — the card becomes part of that set, with its marks, extras, and price kept. Or create a new game + set below.</p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Your sets</label><select id="moveSetSel"></select></div><div class="field"><label>…or new game name</label><input type="text" id="moveSetGame" placeholder="e.g. My Little Pony"></div><div class="field"><label>…and its first set name</label><input type="text" id="moveSetName" placeholder="e.g. Enterplay"></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="moveSetGo">Move it</button><button class="btn" id="moveSetCancel">Cancel</button></div></div></dialog>
 <dialog id="customCardDialog"><div class="in"><h3 style="margin-top:0" id="customCardTitle">Add a card</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="ccName" placeholder="Card name"></div><div class="two"><div class="field"><label>Collector number</label><input type="text" id="ccNumber" placeholder="e.g. 12 or P-03"></div><div class="field"><label>Rarity (optional)</label><input type="text" id="ccRarity" placeholder="e.g. Rare"></div></div><div class="field"><label>Price ($) — yours to set</label><input type="number" id="ccPrice" min="0" step="0.01" value="0"></div></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="ccSave">Save card</button><button class="btn danger" id="ccDelete" style="display:none">Remove card</button><button class="btn" id="ccCancel">Cancel</button></div><div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px"><h4 style="margin:0 0 6px">Bulk add — paste a checklist</h4><p style="color:var(--muted);font-size:13px;margin:0 0 8px">One card per line: <b style="color:var(--ink)">Name | Number | Price</b> — the number and price are optional.</p><textarea id="ccBulk" rows="6" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="Twilight Sparkle | 1 | 2.50&#10;Pinkie Pie | 2 | 1.25&#10;Rainbow Dash | 3"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="ccBulkAdd">Add these cards</button></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0" id="ccBulkNote"></p></div></div></dialog>
 <dialog id="customSetDialog"><div class="in"><h3 style="margin-top:0">Your own game + set</h3><p style="color:var(--muted);margin:0;font-size:13.5px">For games the catalog doesn't carry. Name the game (e.g. My Little Pony) and a set inside it — you add the cards yourself, with your own prices. It gets its own binder, just like a catalog set.</p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Game name</label><input type="text" id="csGame" placeholder="e.g. My Little Pony"></div><div class="field"><label>Set name</label><input type="text" id="csName" placeholder="e.g. Enterplay"></div><div class="field"><label>Set code (optional)</label><input type="text" id="csCode" placeholder="e.g. MLP-EN"></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="csCreate">Create</button><button class="btn" id="csCancel">Cancel</button></div></div></dialog>
+
+<dialog id="pipSetupDialog"><div class="in">
+<div class="wiz-dots" id="wizDots" aria-hidden="true"></div>
+<div id="wizBody"></div>
+</div></dialog>
 
 <dialog id="cardDialog"><div class="in" id="cardDetailBody"></div></dialog>
 
@@ -3471,7 +3575,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},ripPip:true};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},menuGroups:{},pipSetupDone:false,pipSetupStep:"",pipSetupChoice:"",ripPip:true};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -5297,6 +5401,7 @@ function applyLoadedData(d){
   if(['all','owned','missing','hits'].indexOf(settings.binderFilter)===-1)settings.binderFilter='all'; // Push 1.9.0: persisted binder filter
  if(!settings.ysCatOpen||typeof settings.ysCatOpen!=='object'||Array.isArray(settings.ysCatOpen))settings.ysCatOpen={}; // Push 2.4.5: Home Your-sets category expansion, persisted per category
  if(!settings.hsecOpen||typeof settings.hsecOpen!=='object'||Array.isArray(settings.hsecOpen))settings.hsecOpen={}; // Push 2.4.5: Home section expansion, persisted per section
+  if(!settings.menuGroups||typeof settings.menuGroups!=='object'||Array.isArray(settings.menuGroups))settings.menuGroups={}; // Push 2.7.2: drawer group expansion, persisted per group
   cardFilter=settings.binderFilter;
   if(typeof d.itemSeq==='number'&&d.itemSeq>0)itemSeq=d.itemSeq;
   if(d.markedNeeds&&typeof d.markedNeeds==='object'&&!Array.isArray(d.markedNeeds)){try{markedNeeds=d.markedNeeds}catch(e){}}
@@ -5390,7 +5495,7 @@ function toggleItemCollected(id){const it=items.find(i=>i.id===id);if(!it||it.ki
 // exactly one step, so inside Collection a back steps Group -> Category ->
 // Game -> Home, and the Back button does the same thing the swipe does.
 let currentPanel='home';
-const panelDirty={tracker:true,sealed:true,slabs:true,scan:true,home:true,search:true,settings:true,trade:true,showday:true}; // Push 1.9.3: panels renderAll skipped while hidden re-render on show
+const panelDirty={tracker:true,sealed:true,slabs:true,scan:true,home:true,search:true,settings:true,trade:true,showday:true,sources:true,protection:true,prices:true}; // Push 1.9.3: panels renderAll skipped while hidden re-render on show
 let historyStack=[];
 function snapshot(){let p=currentPanel;if(p==='scan'){try{p=pipCamMode?'pip':'scan'}catch(e){p='scan'}}return {panel:p,game:nav.game,catId:nav.cat?nav.cat.id:null,group:nav.group?{id:nav.group.groupId,name:nav.group.name||'',abbr:nav.group.abbreviation||''}:null}}
 // ---------- Remember the current screen across a refresh ----------
@@ -5400,11 +5505,11 @@ function snapshot(){let p=currentPanel;if(p==='scan'){try{p=pipCamMode?'pip':'sc
 // keeps, with a sessionStorage copy as a fallback for webviews that
 // reload the page from its original address. A refresh therefore
 // re-opens the same screen instead of falling back to Home.
-const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','search','trade','showday','digital'];
+const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','search','trade','showday','digital','sources','protection','prices'];
 // Push 2.0.0: the Push 2 surfaces are LIVE — the old deep-link
 // names land on the real sections (Trade tab, the Sealed shelf's
 // rip tools, Settings' sources + pings cards).
-const PUSH2_LIVE={'trade':'trade','sale':'trade','wts':'trade','iso':'trade','market':'trade','local-market':'trade','show-day':'showday','sources':'settings','curated':'settings','curated-sources':'settings','pings':'settings','rip':'sealed','rip-session':'sealed','random-rip':'sealed'};
+const PUSH2_LIVE={'trade':'trade','sale':'trade','wts':'trade','iso':'trade','market':'trade','local-market':'trade','show-day':'showday','sources':'sources','curated':'sources','curated-sources':'sources','pings':'settings','protection':'protection','prices':'prices','rip':'sealed','rip-session':'sealed','random-rip':'sealed'};
 const PUSH2_PANELS=[];
 const PUSH2_NOTE='That section is coming in the next push — Push 1 is collXion + scanner.';
 function push2Note(){setTimeout(()=>toast(PUSH2_NOTE),60)}
@@ -5522,7 +5627,7 @@ function pushHistory(){
 // entry (name==='slabs' bypasses the dirty check below) — queuing
 // a card from a close-up never marks the panel dirty, so a
 // dirty-only render used to greet you with the stale empty bench.
-function showPanel(name){hideToast();if(name==='settings'){try{pipRenderMemView()}catch(e){}try{dgSyncSettingsUI()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderSources()}catch(e){}try{renderPingsCard()}catch(e){}try{renderEstHistLine()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}try{dgRenderRipCard()}catch(e){}}if(name==='digital'&&typeof settings!=='undefined'&&settings.ripPip===false)name='home';if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(name==='slabs'||name==='digital'||panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade();else if(name==='showday')renderShowDay();else if(name==='digital')renderDigital()}catch(e){}}try{maybeShowPriceFailNotice()}catch(e){} // Push 2.5.6: landing on Home / a binder with prices still outstanding offers the once-per-session calm notice here (it no-ops on other panels and after it has fired)
+function showPanel(name){hideToast();if(name==='settings'){try{bridgeRenderFields()}catch(e){}try{pipRenderMemView()}catch(e){}try{dgSyncSettingsUI()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderSources()}catch(e){}try{renderPingsCard()}catch(e){}try{renderEstHistLine()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}try{dgRenderRipCard()}catch(e){}try{renderUpcSettings()}catch(e){}}if(name==='sources'){try{renderSources()}catch(e){}}if(name==='protection'){try{renderProtection()}catch(e){}}if(name==='prices'){try{renderPricesPanel()}catch(e){}}if(name==='slabs'){try{renderEstHistLine()}catch(e){}}if(name==='pip'){try{bridgeRenderFields()}catch(e){}}if(name==='home'){try{renderHomeHub()}catch(e){}try{syncPipSetupCard()}catch(e){}}if(name==='digital'&&typeof settings!=='undefined'&&settings.ripPip===false)name='home';if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(name==='slabs'||name==='digital'||panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade();else if(name==='showday')renderShowDay();else if(name==='digital')renderDigital()}catch(e){}}try{maybeShowPriceFailNotice()}catch(e){} // Push 2.5.6: landing on Home / a binder with prices still outstanding offers the once-per-session calm notice here (it no-ops on other panels and after it has fired)
 if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
 const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
 function applyState(s){
@@ -5710,8 +5815,6 @@ function closeMenu(){
  if(ab)ab.addEventListener('click',()=>{closeMenu();openAddMenu()});
  // Push 2.6.1: Sources lives in Settings (right under Prices) —
  // this drawer entry jumps straight to the card from anywhere.
- const sb=document.getElementById('menuSourcesBtn');
- if(sb)sb.addEventListener('click',()=>{closeMenu();navigateTo('settings');setTimeout(()=>{const c=document.getElementById('sourcesCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},120)});
  const ib2=document.getElementById('menuInstallBtn');
  if(ib2)ib2.addEventListener('click',()=>{closeMenu();const t=document.getElementById('installBtn2');if(t)t.click()});
  document.addEventListener('click',e=>{
@@ -7240,7 +7343,7 @@ function renderCardDetail(){
  const detailSrc=p.imageUrl||sibImg;
  body.innerHTML=`
  <button type="button" class="menu-fab" id="detailMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open section menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
- <nav class="detail-menu pop-menu" id="detailMenu" aria-label="More" hidden><button type="button" class="pop-item" data-dgoto="settings">Settings</button><button type="button" class="pop-item" id="detailInstallBtn">Install app</button><button type="button" class="pop-item" id="detailAddBtn">Add / Remove sets</button><div class="pop-status">${esc(menuBackupText())}</div></nav>
+ <nav class="detail-menu pop-menu" id="detailMenu" aria-label="More" hidden><button type="button" class="pop-item" data-dgoto="home">Home</button><button type="button" class="pop-item" data-dgoto="tracker">collXion</button><button type="button" class="pop-item" data-dgoto="slabs">Slabratory</button><button type="button" class="pop-item" data-dgoto="sealed">Sealed</button><button type="button" class="pop-item" data-dgoto="protection">Protection guide</button><button type="button" class="pop-item" data-dgoto="sources">Sources</button><button type="button" class="pop-item" data-dgoto="prices">Prices</button><button type="button" class="pop-item" data-dgoto="pipbrain">PiP brain</button><button type="button" class="pop-item" data-dgoto="settings">Settings</button><button type="button" class="pop-item" id="detailInstallBtn">Install app</button><button type="button" class="pop-item" id="detailAddBtn">Add / Remove sets</button><div class="pop-status">${esc(menuBackupText())}</div></nav>
  <div class="detail-stage${enterCls}" id="detailStage">
  ${detailSrc?`<img class="card-detail-img" src="${esc(detailSrc)}" alt="${esc(cleanDisplayName(p.name))}" draggable="false"${sibImg&&detailSrc!==sibImg?` data-sib="${esc(sibImg)}"`:''} onerror="pocketImgErr(this)" style="width:100%;max-height:58vh;object-fit:contain;background:var(--card2);border-radius:10px;display:block"><div class="pocket-empty pocket-fallback" style="aspect-ratio:63/88;max-height:58vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`:`<div class="pocket-empty" style="aspect-ratio:63/88;max-height:58vh"><span class="pocket-num">${esc(p.number||'—')}</span></div>`}
  ${multi?`<button type="button" class="detail-nav prev" data-dnav="-1" aria-label="Previous card in this set" ${detailStepMode==='all'&&idx<=0?'disabled':''}>‹</button><button type="button" class="detail-nav next" data-dnav="1" aria-label="Next card in this set" ${detailStepMode==='all'&&idx>=detailList.length-1?'disabled':''}>›</button>`:''}
@@ -7268,7 +7371,7 @@ function renderCardDetail(){
  const dmb=body.querySelector('#detailMenuBtn'),dmn=body.querySelector('#detailMenu');
  if(dmb&&dmn){
   dmb.onclick=e=>{e.stopPropagation();const opening=dmn.hidden;dmn.hidden=!opening;dmb.setAttribute('aria-expanded',String(opening))};
-  dmn.querySelectorAll('[data-dgoto]').forEach(b=>b.onclick=()=>{const d=document.getElementById('cardDialog');if(d&&d.open)d.close();navigateTo(b.dataset.dgoto)});
+  dmn.querySelectorAll('[data-dgoto]').forEach(b=>b.onclick=()=>{const d=document.getElementById('cardDialog');if(d&&d.open)d.close();if(b.dataset.dgoto==='pipbrain'){try{openPipBrain()}catch(e){navigateTo('pip')}}else navigateTo(b.dataset.dgoto)});
   const dab=body.querySelector('#detailAddBtn');if(dab)dab.onclick=()=>{dmn.hidden=true;dmb.setAttribute('aria-expanded','false');openAddMenu()};
   const dib=body.querySelector('#detailInstallBtn');if(dib)dib.onclick=()=>{dmn.hidden=true;dmb.setAttribute('aria-expanded','false');const t=document.getElementById('installBtn2');if(t)t.click()};
  }
@@ -12066,7 +12169,7 @@ function markPricesFresh(){
  try{sessionStorage.setItem(PRICES_AT_KEY,String(pricesPulledAt))}catch(e){}
  try{localStorage.setItem(PRICES_AT_KEY,String(pricesPulledAt))}catch(e){}
 }
-function setPriceStatus(labelText,noteText){
+function setPriceStatus(labelText,noteText){try{if(typeof renderPricesPanel==='function')renderPricesPanel()}catch(e){}
  const label=document.getElementById('lastRefresh'),note=document.getElementById('refreshNote');
  if(label&&labelText!=null)label.textContent=labelText;
  if(note&&noteText!=null)note.textContent=noteText;
@@ -13017,7 +13120,7 @@ function renderHunt(){
 // those renderers already maintain, and re-applies the open
 // states. It runs at the end of renderHomeExtras() and
 // updateStats(), the two funnels every Home update passes through.
-const HSEC_DEFAULTS={total:true,hunt:true,slab:false,movers:false,cont:false,sets:false,showday:false,trade:false,news:false,digital:false};
+const HSEC_DEFAULTS={total:true,hunt:true,slab:false,movers:false,cont:false,sets:false,showday:false,trade:false,news:false,digital:false,hub:true};
 function hsecIsOpen(key){
  const m=(typeof settings!=='undefined'&&settings&&settings.hsecOpen&&typeof settings.hsecOpen==='object'&&!Array.isArray(settings.hsecOpen))?settings.hsecOpen:{};
  return m[key]===undefined?!!HSEC_DEFAULTS[key]:!!m[key];
@@ -15982,7 +16085,7 @@ function sdHeadHTML(){
  // only its Show day chip was removed. RiP w/ PiP and Slabratory
  // stay drawer-only here too, as before.
  const views=[['home','Home'],['check','Check'],['want','Wants'],['sell','Sells'],['log','Log']];
- return '<div class="sd-head"><h2 class="sd-title">Show day</h2><button type="button" class="btn sd-exit" id="sdExitBtn">Exit show day</button></div>'
+ return '<div class="sd-head"><button type="button" class="btn back-btn" data-back>← Back</button><h2 class="sd-title">Show day</h2><button type="button" class="btn sd-exit" id="sdExitBtn">Exit show day</button></div>'
   +'<p class="sd-dayline">'+esc(sdDateLabel())+' · '+esc(sdAsOfNote())+'</p>'
   +'<nav class="sd-nav" aria-label="Show day views">'+views.map(v=>'<button type="button" data-sdview="'+v[0]+'"'+(sdView===v[0]?' class="on" aria-current="page"':'')+'>'+v[1]+'</button>').join('')+'</nav>';
 }
@@ -15993,6 +16096,7 @@ function sdTotalsHTML(){
 }
 function renderShowDay(){
  const body=document.getElementById('showDayBody');if(!body)return;
+ body.classList.toggle('sd-home',sdView==='home');
  let h=sdHeadHTML();
  if(sdView==='home')h+=sdViewHomeHTML();
  else if(sdView==='check')h+=sdViewCheckHTML();
@@ -16000,6 +16104,7 @@ function renderShowDay(){
  else if(sdView==='sell')h+=sdViewSellHTML();
  else if(sdView==='log')h+=sdViewLogHTML();
  body.innerHTML=h;
+ body.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>goBack());
  wireShowDay(body);
 }
 function sdViewHomeHTML(){
@@ -16510,7 +16615,7 @@ function closeRandomRip(){if(rrTimer){clearTimeout(rrTimer);rrTimer=null}const d
 function renderProtection(){
  const lad=document.getElementById('protectionLadder');if(!lad)return;
  const g=gradeSettings();
- lad.innerHTML='<p class="prot-rule" style="margin-top:10px"><b>Grading ladder (your Settings numbers):</b> all-in cost is raw + '+money(g.fee)+' fee + '+money(g.ship)+' shipping — that’s the break-even. A 10 ≈ ×'+g.r10+' raw · a 9 ≈ ×'+g.r9+' raw (est.). Rungs show at '+money(g.floor)+'+ raw; below that, sleeve and keep it raw.</p>';
+ lad.innerHTML='<p class="prot-rule" style="margin-top:10px"><b>Grading ladder (your Slabratory numbers):</b> all-in cost is raw + '+money(g.fee)+' fee + '+money(g.ship)+' shipping — that’s the break-even. A 10 ≈ ×'+g.r10+' raw · a 9 ≈ ×'+g.r9+' raw (est.). Rungs show at '+money(g.floor)+'+ raw; below that, sleeve and keep it raw.</p>';
  renderSources();
  const box=document.getElementById('sleeveNowList');if(!box)return;
  const rows=[];
@@ -18327,6 +18432,336 @@ try{if(typeof showDay!=='undefined'&&showDay.active&&currentPanel!=='showday')na
 // or the newer copy, otherwise seed it from this browser's save.
 initDataFile();
 </script>
+
+<script>
+// ---------- Push 2.7.2 — navigation rework: Prices section, drawer
+// groups, Home sections hub, PiP setup (Settings-top card + guided
+// first-use flow with a per-session Home reminder) ----------
+function renderPricesPanel(){
+ const box=document.getElementById('pricesDetail');if(!box)return;
+ const lr=document.getElementById('lastRefresh'),st=document.getElementById('pricesStatusLine');
+ if(st&&lr)st.textContent=lr.textContent;
+ let rows=[];
+ try{
+  const sets=trackedSetList();
+  rows=sets.map(s=>{
+   const key=String(s.catId)+':'+String(s.groupId),pc=productCache[key];
+   const failed=(typeof priceFailKeys!=='undefined')&&priceFailKeys.indexOf(key)>-1;
+   const stat=failed?'Didn\u2019t refresh last time \u2014 last good prices kept; it retries on its own.':(pc&&pc.status==='ready'?'Loaded \u2014 the prices on screen are this set\u2019s latest.':(pc&&pc.status==='loading'?'Loading\u2026':'Not loaded yet \u2014 open the set and its prices pull.'));
+   return '<div class="src-row"><div class="src-main"><span class="src-name">'+esc(s.name)+'</span><span class="src-sub">'+esc(stat)+'</span></div></div>';
+  });
+ }catch(e){}
+ box.innerHTML=rows.length?rows.join(''):'<p style="color:var(--muted);margin:0;font-size:13.5px">No sets tracked yet \u2014 add a set from collXion and its prices show up here once they pull.</p>';
+}
+function openPipBrain(){
+ navigateTo('settings');
+ setTimeout(()=>{const c=document.getElementById('pipSetupCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},180);
+}
+function openDuelBattle(){
+ try{if(typeof dgOn==='function'&&!dgOn()){toast('RiP w/ PiP is off \u2014 turn it on in Settings to battle.');return}}catch(e){}
+ try{dgView='packs'}catch(e){}
+ navigateTo('digital');
+ try{dgOpenBattleSetup(null)}catch(e){}
+}
+function navAct(act){
+ if(act==='scan')openClassicScan();
+ else if(act==='pipcam')openCompanionCamera();
+ else if(act==='pipbrain')openPipBrain();
+ else if(act==='pipabout')navigateTo('pip');
+ else if(act==='xwant')openXchangeView('want');
+ else if(act==='xsell')openXchangeView('have');
+ else if(act==='xsold')openXchangeView('sold');
+ else if(act==='duel')openDuelBattle();
+}
+// ----- Drawer groups (persisted in settings.menuGroups) -----
+const MG_DEFAULTS={collect:true,trade:false,grade:false,play:false,pip:false,learn:false,app:false};
+function menuGroupOpen(k){const m=(typeof settings!=='undefined'&&settings&&settings.menuGroups&&typeof settings.menuGroups==='object'&&!Array.isArray(settings.menuGroups))?settings.menuGroups:{};return m[k]===undefined?!!MG_DEFAULTS[k]:!!m[k]}
+function applyMenuGroups(){
+ document.querySelectorAll('#mainMenu [data-mgroup-items]').forEach(box=>{
+  const k=box.getAttribute('data-mgroup-items'),open=menuGroupOpen(k);
+  box.hidden=!open;
+  const head=document.querySelector('#mainMenu [data-mgroup-toggle="'+k+'"]');
+  if(head){head.setAttribute('aria-expanded',open?'true':'false');const ch=head.querySelector('.mg-chev');if(ch)ch.textContent=open?'\u25BE':'\u25B8'}
+ });
+}
+(function(){
+ const origSync=syncMenu;
+ syncMenu=function(){origSync();try{applyMenuGroups();const on=document.querySelector('#mainMenu .pop-item.on');if(on){const box=on.closest?on.closest('[data-mgroup-items]'):null;if(box&&box.hidden){box.hidden=false;const head=document.querySelector('#mainMenu [data-mgroup-toggle="'+box.getAttribute('data-mgroup-items')+'"]');if(head){head.setAttribute('aria-expanded','true');const ch=head.querySelector('.mg-chev');if(ch)ch.textContent='\u25BE'}}}}catch(e){}};
+ document.querySelectorAll('#mainMenu [data-mgroup-toggle]').forEach(h=>h.addEventListener('click',()=>{
+  const k=h.getAttribute('data-mgroup-toggle'),open=!menuGroupOpen(k);
+  if(!settings.menuGroups||typeof settings.menuGroups!=='object'||Array.isArray(settings.menuGroups))settings.menuGroups={};
+  settings.menuGroups[k]=open;saveState();applyMenuGroups();
+ }));
+ const mm=document.getElementById('mainMenu');
+ if(mm)mm.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-act]'):null;if(!b)return;closeMenu();navAct(b.getAttribute('data-act'))});
+ const gb=document.getElementById('pipBrainGoBtn');if(gb)gb.onclick=()=>openPipBrain();
+ const lr=document.getElementById('lastRefresh');
+ if(lr){const go=()=>navigateTo('prices');lr.addEventListener('click',go);lr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
+})();
+// ----- Home sections hub -----
+const HUB_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">PATHS</svg>';
+const HUB_TILES=[
+ {k:'tracker',name:'collXion',sub:'Your sets & binders',paths:'<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16"/>'},
+ {k:'scan',name:'Scan',sub:'Camera card scanner',paths:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>'},
+ {k:'pip',name:'PiP',sub:'Companion camera & chat',paths:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.2-3.2 3-3.6.2 1.9-.9 3.3-3 3.6Z"/><path d="M9.2 16.2c.9.8 1.8 1.1 2.8 1.1s1.9-.3 2.8-1.1"/>'},
+ {k:'search',name:'Search',sub:'Do I own it?',paths:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'},
+ {k:'trade',name:'Xchange',sub:'Want \u00B7 sell \u00B7 sold lists',paths:'<path d="M4 7h13l-3.5-3.5M20 17H7l3.5 3.5"/>'},
+ {k:'slabs',name:'Slabratory',sub:'Grade candidates & trophy shelf',paths:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8.5 20c1-1.8 2.2-2.7 3.5-2.7s2.5.9 3.5 2.7"/>'},
+ {k:'sealed',name:'Sealed',sub:'Your sealed stock shelf',paths:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'},
+ {k:'showday',name:'Show day',sub:'Card-show companion mode',paths:'<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="8" cy="8" r="1.6"/>'},
+ {k:'digital',name:'RiP w/ PiP',sub:'Digital packs & binders',dg:true,paths:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M9 16.5c.8.7 1.8 1 3 1s2.2-.3 3-1"/>'},
+ {k:'duel',name:'Duel / Battle',sub:'Pack battles in RiP w/ PiP',dg:true,paths:'<path d="M5 19L19 5M19 5h-6.5M19 5v6.5M19 19L5 5M5 5h6.5M5 5v6.5"/>'},
+ {k:'sources',name:'Sources',sub:'News \u00B7 alerts \u00B7 pages',paths:'<path d="M5 11a8 8 0 0 1 8 8M5 4a15 15 0 0 1 15 15"/><circle cx="5.5" cy="18.5" r="1.4"/>'},
+ {k:'protection',name:'Protection guide',sub:'Sleeve, toploader & grading rules',paths:'<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>'},
+ {k:'pipbrain',name:'PiP brain',sub:'Set up PiP\u2019s brain',paths:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/>'},
+ {k:'prices',name:'Prices',sub:'Status & per-set detail',paths:'<circle cx="12" cy="12" r="8.5"/><path d="M12 6.5v11M15 9c-.7-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 2.9 6 1.6 6 3.6 0 1.3-1.3 2.2-3 2.2-1.3 0-2.3-.5-3-1.5"/>'},
+ {k:'settings',name:'Settings',sub:'Preferences only',paths:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/>'}
+];
+function hubSub(t){
+ try{
+  if(t.k==='sealed'){const n=items.filter(i=>i.kind==='sealed').reduce((s,i)=>s+(+i.c||0)+(+i.t||0),0);return n?(n+' product'+(n===1?'':'s')+' on the shelf'):t.sub}
+  if(t.k==='slabs'){return slabs.length?(slabs.length+' slab'+(slabs.length===1?'':'s')+' on the trophy shelf'):t.sub}
+  if(t.k==='tracker'){const n=trackedSetList().length;return n?(n+' set'+(n===1?'':'s')+' tracked'):t.sub}
+  if(t.k==='pipbrain')return 'Active brain: '+pipSetupBrainLabel();
+  if(t.k==='prices'){const el=document.getElementById('lastRefresh');return el?el.textContent:t.sub}
+  if(t.k==='digital'){const w=(typeof dgWaitingCount==='function')?dgWaitingCount():0;return w?(w+' pack'+(w===1?'':'s')+' waiting'):t.sub}
+ }catch(e){}
+ return t.sub;
+}
+function renderHomeHub(){
+ const grid=document.getElementById('homeHub');if(!grid)return;
+ let dg=true;try{dg=dgOn()}catch(e){}
+ grid.innerHTML=HUB_TILES.filter(t=>!t.dg||dg).map(t=>'<button type="button" class="hub-tile" data-hub="'+t.k+'"><span class="hub-ic">'+HUB_ICON.replace('PATHS',t.paths)+'</span><span class="hub-main"><span class="hub-name">'+esc(t.name)+'</span><span class="hub-sub">'+esc(hubSub(t))+'</span></span></button>').join('');
+}
+function hubGo(k){
+ if(k==='tracker')navigateTo('tracker');
+ else if(k==='scan')openClassicScan();
+ else if(k==='pip')openCompanionCamera();
+ else if(k==='search')navigateTo('search');
+ else if(k==='trade')navigateTo('trade');
+ else if(k==='slabs')navigateTo('slabs');
+ else if(k==='sealed')navigateTo('sealed');
+ else if(k==='showday'){try{sdEnter()}catch(e){navigateTo('showday')}}
+ else if(k==='digital')navigateTo('digital');
+ else if(k==='duel')openDuelBattle();
+ else if(k==='sources')navigateTo('sources');
+ else if(k==='protection')navigateTo('protection');
+ else if(k==='pipbrain')openPipBrain();
+ else if(k==='prices')navigateTo('prices');
+ else if(k==='settings')navigateTo('settings');
+}
+(function(){const hub=document.getElementById('homeHub');if(hub)hub.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-hub]'):null;if(b)hubGo(b.getAttribute('data-hub'))});})();
+// ----- PiP setup: states, reminder card, guided flow -----
+let wizSessionLater=false,wizTestAttempted=false;
+function pipSetupBrainLabel(){
+ try{
+  if(settings.bridgeTestedOk)return brainName();
+  if(brainProvider()==='local'&&settings.localCachedTier)return 'On this phone';
+ }catch(e){}
+ return 'Built-in brain';
+}
+function pipSetupConfigured(){
+ try{
+  if(settings.bridgeTestedOk)return true;
+  if(settings.localCachedTier)return true;
+  if(brainProvider()!=='mypc'&&String(settings.bridgeKey||'').trim())return true;
+  if(String(settings.bridgeUrl||'').trim()&&String(settings.bridgeToken||'').trim())return true;
+ }catch(e){}
+ return false;
+}
+function pipSetupFinished(){try{return !!settings.pipSetupDone}catch(e){return false}}
+function pipSetupIsFresh(){
+ try{return !items.length&&!slabs.length&&!scans.length&&!(typeof userCatalog!=='undefined'&&userCatalog&&(userCatalog.games.length||userCatalog.cats.length||userCatalog.groups.length))}catch(e){return false}
+}
+function syncPipSetupCard(){
+ const card=document.getElementById('pipSetupHomeCard');
+ if(card)card.hidden=!!(pipSetupFinished()||wizSessionLater);
+ const st=document.getElementById('pipSetupState');
+ if(st)st.textContent=pipSetupFinished()?('PiP is set up \u2014 active brain: '+pipSetupBrainLabel()+'. Change it any time below.'):('Setup isn\u2019t finished yet \u2014 PiP runs on his built-in brain until you finish. Your progress is saved; resume any time from Home or here.');
+}
+function wizStep(){return settings.pipSetupStep||'choose'}
+function wizChoice(){
+ if(settings.pipSetupChoice)return settings.pipSetupChoice;
+ try{const pv=brainProvider();if(pv==='local')return 'local';if(pv==='gemini')return 'gemini';if(pv==='mypc'&&String(settings.bridgeUrl||'').trim())return 'mypc'}catch(e){}
+ return 'builtin';
+}
+function wizSet(step,choice){
+ if(step)settings.pipSetupStep=step;
+ if(choice)settings.pipSetupChoice=choice;
+ saveState();
+}
+function wizProviderFor(choice){
+ const want=choice==='local'?'local':choice==='gemini'?'gemini':choice==='mypc'?'mypc':null;
+ if(!want)return;
+ try{const chip=document.querySelector('[data-bridge-provider="'+want+'"]');if(chip&&brainProvider()!==want)chip.click()}catch(e){}
+}
+function wizOpen(step){
+ const d=document.getElementById('pipSetupDialog');if(!d)return;
+ if(step)wizSet(step,null);
+ wizRender();
+ if(!d.open)d.showModal();
+ try{localDetectDevice().then(()=>{if(d.open&&wizStep()==='choose')wizRender()}).catch(()=>{})}catch(e){}
+}
+function wizClose(){const d=document.getElementById('pipSetupDialog');if(d&&d.open)d.close()}
+function wizSkip(){wizClose();syncPipSetupCard();toast('Setup saved for later \u2014 PiP works with his built-in brain.')}
+function wizDotsHTML(){
+ const idx=wizStep()==='choose'?0:wizStep()==='setup'?1:2;
+ return [0,1,2].map(i=>'<span class="'+(i<=idx?'on':'')+'"></span>').join('');
+}
+function wizFoot(back){
+ return '<div class="wiz-foot">'+(back?'<button type="button" class="btn" data-wiz="back">Back</button>':'')+'<button type="button" class="btn" data-wiz="skip">Skip for now</button><span style="flex:1"></span><span style="color:var(--muted);font-size:12.5px">PiP works with his built-in brain either way</span></div>';
+}
+function wizRender(){
+ const body=document.getElementById('wizBody'),dots=document.getElementById('wizDots');if(!body)return;
+ if(dots)dots.innerHTML=wizDotsHTML();
+ const step=wizStep(),choice=wizChoice();
+ if(step==='choose'){
+  let d=null;try{d=localDetect}catch(e){}
+  const rec=(()=>{try{return localRecommended()}catch(e){return null}})();
+  const noGpu=d&&!d.webgpu;
+  const card=(k,name,sub,badge,why,dis)=>'<button type="button" class="wiz-choice" data-wiz-choice="'+k+'"'+(dis?' disabled':'')+'><span class="wc-main"><span class="wc-name">'+name+'</span><span class="wc-sub">'+sub+'</span>'+(why?'<span class="wc-why">'+why+'</span>':'')+'</span>'+(badge?'<span class="wiz-badge">'+badge+'</span>':'')+'</button>';
+  body.innerHTML='<h3 style="margin:0 0 6px">Set up PiP\u2019s brain</h3>'
+   +'<p style="color:var(--muted);margin:0 0 12px;font-size:14px">Hi, I\u2019m PiP \u2014 I work the scanner, file your cards, and keep the counts. Pick the brain I think with:</p>'
+   +card('builtin','Built-in brain','Works right now, no setup. PiP answers from your collection, on this device.','Works right now','','')
+   +card('local','On this phone','Smarter answers, runs entirely on your phone. One download (about 0.7\u20133.2 GB).',rec?'Recommended for this phone':'',noGpu?'This browser can\u2019t run on-phone models (no WebGPU) \u2014 the built-in brain still works.':'',noGpu)
+   +card('gemini','Gemini','Smartest answers. Needs a free Google key \u2014 about two minutes to get one.','Smartest','','')
+   +card('mypc','My PC','For advanced setups \u2014 PiP thinks on your own PC over your network.','','','')
+   +wizFoot(false);
+ } else if(step==='setup'){
+  if(choice==='local'){
+   let d=null;try{d=localDetect}catch(e){}
+   const rec=(()=>{try{return localRecommended()}catch(e){return null}})();
+   const tier=(()=>{try{return LOCAL_TIERS[localTierKey()]}catch(e){return null}})();
+   body.innerHTML='<h3 style="margin:0 0 6px">On this phone</h3>'
+    +'<p style="color:var(--muted);margin:0;font-size:14px">'+(d?esc(localDetectSummary()):'Checking this phone\u2026')+'</p>'
+    +(tier?'<p style="font-size:14px;margin:8px 0 0">Pick: <b>'+esc(tier.label)+'</b> \u00B7 '+esc(tier.size)+' download'+(rec&&LOCAL_TIERS[rec]?' \u00B7 recommended for this phone':'')+'. Change size any time in PiP setup (Settings, step 1).</p>':'')
+    +'<div class="wiz-foot"><button type="button" class="btn primary" data-wiz="local-download">Download model</button></div>'
+    +'<p class="wiz-status" id="wizStatus" role="status"></p>'
+    +'<div class="wiz-foot"><button type="button" class="btn" data-wiz="back">Back</button><button type="button" class="btn" data-wiz="skip">Skip for now</button><span style="flex:1"></span><button type="button" class="btn primary" data-wiz="to-test">Continue</button></div>';
+  } else if(choice==='gemini'){
+   body.innerHTML='<h3 style="margin:0 0 6px">Gemini \u2014 free key</h3>'
+    +'<p style="color:var(--muted);margin:0;font-size:14px">1. Tap the button to open Google AI Studio and create a free key.<br>2. Copy it and paste it here.<br>3. Continue \u2014 the next step says hi to PiP to check it.</p>'
+    +'<div class="wiz-foot"><a class="btn primary" href="'+esc(BRIDGE_PRESETS.gemini.keyUrl)+'" target="_blank" rel="noopener">Get a free key</a></div>'
+    +'<div class="field" style="margin-top:12px"><label>API key</label><input type="password" id="wizKey" placeholder="Paste your key" autocomplete="off" value="'+esc(settings.bridgeKey||'')+'"></div>'
+    +'<p class="wiz-status" id="wizStatus" role="status"></p>'
+    +'<div class="wiz-foot"><button type="button" class="btn" data-wiz="back">Back</button><button type="button" class="btn" data-wiz="skip">Skip for now</button><span style="flex:1"></span><button type="button" class="btn primary" data-wiz="to-test">Continue</button></div>';
+  } else if(choice==='mypc'){
+   body.innerHTML='<h3 style="margin:0 0 6px">My PC \u2014 advanced</h3>'
+    +'<p style="color:var(--muted);margin:0;font-size:14px">Run the bridge on your PC, then type its endpoint and pairing token here (or finish pairing later in PiP setup, Settings step 1).</p>'
+    +'<div class="field" style="margin-top:12px"><label>Endpoint URL</label><input type="text" id="wizUrl" placeholder="http://100.x.x.x:8799" autocomplete="off" value="'+esc(settings.bridgeUrl||'')+'"></div>'
+    +'<div class="field" style="margin-top:8px"><label>Pairing token</label><input type="password" id="wizToken" placeholder="Paste the token from the mAI app" autocomplete="off" value="'+esc(settings.bridgeToken||'')+'"></div>'
+    +'<p class="wiz-status" id="wizStatus" role="status"></p>'
+    +'<div class="wiz-foot"><button type="button" class="btn" data-wiz="back">Back</button><button type="button" class="btn" data-wiz="skip">Skip for now</button><span style="flex:1"></span><button type="button" class="btn primary" data-wiz="to-test">Continue</button></div>';
+  } else {
+   wizSet('test',null);wizRender();return;
+  }
+ } else if(step==='test'){
+  body.innerHTML='<h3 style="margin:0 0 6px">Say hi to PiP</h3>'
+   +'<p style="color:var(--muted);margin:0;font-size:14px">One quick check with the brain you picked \u2014 a real reply means it works.</p>'
+   +'<div class="wiz-foot"><button type="button" class="btn primary" data-wiz="test">Say hi to PiP</button></div>'
+   +'<div class="wiz-out" id="wizTestOut"></div>'
+   +'<p class="wiz-status" id="wizStatus" role="status"></p>'
+   +'<div class="wiz-foot"><button type="button" class="btn" data-wiz="back">Back</button><button type="button" class="btn" data-wiz="skip">Skip for now</button><span style="flex:1"></span><button type="button" class="btn primary" data-wiz="to-done">Continue</button></div>';
+ } else {
+  body.innerHTML='<h3 style="margin:0 0 6px">PiP is ready</h3>'
+   +'<p style="color:var(--muted);margin:0;font-size:14px">Active brain: <b style="color:var(--ink)">'+esc(pipSetupBrainLabel())+'</b>. You can change it any time in PiP setup (Settings, step 1). Tap Save &amp; finish and the setup reminders stop for good.</p>'
+   +'<div class="wiz-foot"><button type="button" class="btn" data-wiz="back">Back</button><span style="flex:1"></span><button type="button" class="btn primary" data-wiz="finish">Save &amp; finish</button></div>';
+ }
+ body.querySelectorAll('[data-wiz-choice]').forEach(b=>b.onclick=()=>{
+  const k=b.getAttribute('data-wiz-choice');
+  wizSet(k==='builtin'?'test':'setup',k);wizTestAttempted=false;
+  if(k!=='builtin')wizProviderFor(k);
+  wizRender();
+ });
+ body.querySelectorAll('[data-wiz]').forEach(b=>b.onclick=()=>wizAction(b.getAttribute('data-wiz')));
+}
+function wizSaveFields(){
+ const choice=wizChoice();
+ try{
+  if(choice==='gemini'){const f=document.getElementById('wizKey');if(f){settings.bridgeKey=f.value.trim();bridgeFieldEdited()}}
+  if(choice==='mypc'){const u=document.getElementById('wizUrl'),t=document.getElementById('wizToken');if(u)settings.bridgeUrl=u.value.trim();if(t)settings.bridgeToken=t.value.trim();if(u||t)bridgeFieldEdited()}
+ }catch(e){}
+}
+async function wizAction(act){
+ if(act==='skip'){wizSkip();return}
+ if(act==='back'){const s=wizStep();wizSet(s==='setup'?'choose':s==='test'?'setup':'test',null);if(wizStep()==='setup'&&wizChoice()==='builtin')wizSet('choose',null);wizRender();return}
+ if(act==='to-test'){wizSaveFields();wizSet('test',null);wizRender();return}
+ if(act==='to-done'){wizSet('done',null);wizRender();return}
+ if(act==='finish'){
+  settings.pipSetupDone=true;settings.pipSetupStep='done';saveState();
+  wizClose();syncPipSetupCard();try{renderHomeHub()}catch(e){}
+  toast('PiP is ready \u2014 setup finished.');
+  return;
+ }
+ if(act==='local-download'){
+  const st=document.getElementById('wizStatus');
+  try{await localDownload()}catch(e){}
+  const line=document.getElementById('bridgeTestLine');
+  if(st)st.textContent=line?line.textContent:'';
+  return;
+ }
+ if(act==='test'){
+  const out=document.getElementById('wizTestOut'),st=document.getElementById('wizStatus'),choice=wizChoice();
+  wizTestAttempted=true;
+  if(choice==='builtin'){
+   let txt='';try{const r=pipRespond('Hi PiP');txt=r&&r.text?r.text:''}catch(e){}
+   if(out)out.textContent=txt?('PiP: '+txt):'PiP is on his built-in brain and ready.';
+   if(st)st.textContent='Built-in brain answered \u2014 no setup needed.';
+   return;
+  }
+  if(st)st.textContent='Checking\u2026';
+  if(choice==='local'&&!localModelReady()){if(out)out.textContent='';if(st)st.textContent='Download the model first (previous step) \u2014 or go back and pick the built-in brain.';return}
+  try{await bridgeTest()}catch(e){}
+  const line=document.getElementById('bridgeTestLine');
+  if(st)st.textContent=line?line.textContent:'';
+  if(out)out.textContent=settings.bridgeTestedOk?'That brain answered \u2014 PiP can use it.':'That brain didn\u2019t answer yet \u2014 PiP still works on his built-in brain.';
+  return;
+ }
+}
+(function(){
+ const rb=document.getElementById('pipSetupResumeBtn');if(rb)rb.onclick=()=>wizOpen(wizStep()==='done'?'choose':wizStep());
+ const lb=document.getElementById('pipSetupLaterBtn');if(lb)lb.onclick=()=>{wizSessionLater=true;syncPipSetupCard()};
+ const dlg=document.getElementById('pipSetupDialog');if(dlg)dlg.addEventListener('close',()=>syncPipSetupCard());
+ try{
+  if(pipSetupConfigured()&&!settings.pipSetupDone){settings.pipSetupDone=true;saveState()}
+  syncPipSetupCard();
+  if(pipSetupIsFresh()&&!pipSetupFinished()&&!settings.pipSetupStep)setTimeout(()=>{try{wizOpen('choose')}catch(e){}},1000);
+ }catch(e){}
+ try{renderHomeHub()}catch(e){}
+ try{window.__nav272={panels:()=>NAV_PANELS.slice(),hub:()=>HUB_TILES.map(t=>t.k),groups:()=>Object.keys(MG_DEFAULTS)}}catch(e){}
+ try{window.__pipSetup={finished:pipSetupFinished,configured:pipSetupConfigured,fresh:pipSetupIsFresh,open:wizOpen,state:()=>({step:settings.pipSetupStep||'',choice:settings.pipSetupChoice||'',done:!!settings.pipSetupDone})}}catch(e){}
+})();
+// ----- Push 2.7.2 — companion presence clarity -----
+function dgRenderPresence(){
+ const el=document.getElementById('dgPresence');if(!el)return;
+ let mai=false;try{mai=dgIsMai()}catch(e){}
+ if(mai){el.innerHTML='<p class="dg-presence">You\u2019re ripping with <b>Mai</b>.</p>'}
+ else{
+  el.innerHTML='<p class="dg-presence">You\u2019re ripping with <b>PiP</b>.</p><button type="button" class="dg-presence-link" id="dgPresenceMaiBtn">Want to rip with Mai? Pair your mAI in PiP setup.</button>';
+  const b=document.getElementById('dgPresenceMaiBtn');if(b)b.onclick=()=>openPipBrain();
+ }
+}
+function pipHearSample(){
+ const st=document.getElementById('pipSampleLine');
+ if(!('speechSynthesis' in window)){if(st)st.textContent='This browser can\u2019t speak out loud \u2014 spoken replies aren\u2019t available here.';return}
+ try{
+  const u=new SpeechSynthesisUtterance('Hi, I\u2019m PiP \u2014 nice pull! Let\u2019s see what\u2019s in the next pack.');
+  u.rate=1.02;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+  if(st)st.textContent=settings.pipSpeak?'Speaking now \u2014 that\u2019s the voice used for rip reveals, trade offers, and battle calls.':'Speaking now. Spoken replies are off at the moment \u2014 turn on \u201CSpeak replies\u201D in the Companion card below and PiP uses this voice while you rip.';
+ }catch(e){if(st)st.textContent='Speech didn\u2019t start \u2014 this browser blocked it.'}
+}
+(function(){
+ const origRender=renderDigital;
+ renderDigital=function(){origRender();try{dgRenderPresence()}catch(e){}};
+ const sb=document.getElementById('pipSampleBtn');if(sb)sb.onclick=pipHearSample;
+ try{dgRenderPresence()}catch(e){}
+ try{window.__nav272.sample=pipHearSample;window.__nav272.presence=dgRenderPresence}catch(e){}
+})();
+
+</script>
+
 <script>
 // ---------- Install as an app (PWA) ----------
 // The web app manifest (manifest.json, beside this page) + icons make
