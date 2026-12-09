@@ -2419,11 +2419,24 @@ body.no-companion #scanBrainBar{display:none!important}
    compact chips, and the row scrolls sideways inside itself if
    the five chips ever outgrow the screen — every chip stays
    reachable, nothing drops to a second line. */
-.scan-toolbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.scan-toolbar::-webkit-scrollbar{display:none}
-.scan-chip{flex:0 0 auto}
+/* ============ Push 2.7.9 — chip row: nothing hidden ============
+   The 2.7.8 row kept one line but scrolled sideways, so at rest
+   "Auto capture" was cut at the right edge and "Scan settings"
+   sat off-screen — a hidden feature is a failed feature. The
+   row no longer scrolls at all: it is a no-wrap flex row and
+   each of the five chips flexes to an equal share of the row
+   (flex:1 1 0, min-width:0), so the five boxes always sum to
+   exactly the row's visible width at 360px, 412px, and
+   unfolded widths alike. Compact type/padding plus short
+   labels — "Auto: On", "Just: On", "Settings" (the sheet it
+   opens is still titled "Scan settings", and the full names
+   live on in the sheet) — keep every label whole inside its
+   box with zero truncation, and every chip is a full 40px
+   tall tap target. */
+.scan-toolbar{flex-wrap:nowrap;overflow:visible;gap:4px}
+.scan-chip{flex:1 1 0;min-width:0;min-height:40px;padding:5px 3px;font-size:11px;line-height:1.15;text-align:center}
 .scan-chip:disabled{opacity:.5;cursor:default}
-@media(max-width:520px){.scan-chip{font-size:11.5px;padding:4px 8px;min-height:30px}}
+.scan-modebar .scan-chip{flex:0 1 auto;padding:5px 10px;font-size:12px;min-height:32px}
 /* (2) The camera status strip (#scanStatus + ready pill) no
    longer floats over the viewfinder: it sits in flow BELOW the
    viewfinder, inside the camera card, so a long status (e.g.
@@ -2507,7 +2520,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 </div>
 <div class="cam-top"><div class="cam-status" id="scanStatus" role="status">Getting the reader ready…</div><span class="ready-pill" id="scanReady" role="status">Getting ready…</span></div>
 <div class="scan-modebar"><div class="scan-seg" id="scanModeSeg" role="group" aria-label="Scan mode"><button type="button" data-scanmode="card" class="on" aria-pressed="true">Card</button><button type="button" data-scanmode="page" aria-pressed="false">Page</button><button type="button" data-scanmode="sealed" aria-pressed="false">Sealed</button></div><button class="scan-chip" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button></div>
-<div class="scan-toolbar" role="group" aria-label="Scanner toggles"><button class="scan-chip" id="pipCamBtn" type="button">PiP: Off</button><button class="scan-chip" id="justScanBtn" type="button" disabled title="Turn PiP on to use Just scan">Just scan: Off</button><button class="scan-chip" id="doubleBtn" type="button">✓ Double-Check</button><button class="scan-chip" id="autoBtn" type="button">Auto capture: On</button><button class="scan-chip" id="scanPrefsBtn" type="button">Scan settings</button></div>
+<div class="scan-toolbar" role="group" aria-label="Scanner toggles"><button class="scan-chip" id="pipCamBtn" type="button">PiP: Off</button><button class="scan-chip" id="justScanBtn" type="button" disabled title="Turn PiP on to use Just scan">Just: Off</button><button class="scan-chip" id="doubleBtn" type="button" title="Double-Check — re-reads every scan photo in the tray and re-matches it">✓ Double</button><button class="scan-chip" id="autoBtn" type="button">Auto: On</button><button class="scan-chip" id="scanPrefsBtn" type="button" aria-label="Open Scan settings" title="Open Scan settings">Settings</button></div>
 <div id="pipBar" hidden><span class="pip-chip" id="pipBarChip" data-mood="idle"></span><div class="pip-bar-main"><div class="pip-bar-line"><b id="pipBarName">PiP</b><span id="pipBarPresence"></span></div><div class="pip-caption" id="pipCaption" role="status">PiP's here — show me a card.</div></div><div class="pip-bar-side"><span class="pip-sess" id="pipSessTotals"></span><button type="button" class="cam-clear" id="pipEndBtn">End session</button></div></div>
 <div id="ripStrip" hidden><span class="rs-txt" id="ripStripTxt" role="status"></span><button type="button" class="btn small" id="ripStripBack">Back to rip session</button></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
@@ -2687,7 +2700,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 
 
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.8 build · 2026-12-09</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.9 build · 2026-12-09</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -5569,7 +5582,7 @@ function applySettingsToUI(){
   const sac=document.getElementById('setAutoCreate');if(sac)sac.checked=!!settings.autoCreate;
   const ssg=document.getElementById('setSameGuard');if(ssg)ssg.checked=!!settings.sameGuard;
   const sas=document.getElementById('setAutoScan');if(sas)sas.checked=settings.autoScan===true;
-  const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan===true?'Auto capture: On':'Auto capture: Off';
+  const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan===true?'Auto: On':'Auto: Off';
   const gf=document.getElementById('setGradeFee');if(gf)gf.value=numOr(settings.gradeFee,25);
   const gs=document.getElementById('setGradeShip');if(gs)gs.value=numOr(settings.gradeShip,20);
   const gr10=document.getElementById('setGradeR10');if(gr10)gr10.value=numOr(settings.gradeRatio10,2.5);
@@ -11806,7 +11819,7 @@ document.getElementById('clearSessionBtn').onclick=()=>{if(!scans.length){scanSt
 // settings.autoScan===false). Both controls (the camera-bar button
 // and the Scan settings → Advanced checkbox) write through here, so
 // they can never disagree, and the write is saved immediately.
-function applyAutoScan(v){settings.autoScan=!!v;const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan?'Auto capture: On':'Auto capture: Off';const sas=document.getElementById('setAutoScan');if(sas)sas.checked=settings.autoScan;saveState()}
+function applyAutoScan(v){settings.autoScan=!!v;const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan?'Auto: On':'Auto: Off';const sas=document.getElementById('setAutoScan');if(sas)sas.checked=settings.autoScan;saveState()}
 document.getElementById('autoBtn').onclick=()=>{applyAutoScan(settings.autoScan!==true);autoPrevSig=null;autoStable=0;autoArmed=true;scanStatus(settings.autoScan?'Auto capture on — fill the guide, hold steady, and it grabs the card by itself.':'Auto capture off — tap the camera view for each card.')};
 document.getElementById('cancelScanBtn').onclick=()=>{const sels=[...document.querySelectorAll('[data-sel]')].filter(c=>c.checked).map(c=>+c.dataset.sel);scans=scans.filter((_,i)=>!sels.includes(i));renderScans()};
 document.getElementById('fileBtn').onclick=()=>{
@@ -14036,7 +14049,7 @@ function pipChromeSync(){
  // Push 2.7.8: the Just scan chip is ALWAYS in the chip row.
  // With PiP off it reads disabled (Just scan only quiets PiP);
  // it never hides again.
- if(jsb){jsb.hidden=false;jsb.disabled=!pipCamMode;jsb.title=pipCamMode?'':'Turn PiP on to use Just scan';jsb.textContent=settings.justScan===true?'Just scan: On':'Just scan: Off'}
+ if(jsb){jsb.hidden=false;jsb.disabled=!pipCamMode;jsb.title=pipCamMode?'Just scan — quiet mode: PiP hides while you scan':'Turn PiP on to use Just scan';jsb.textContent=settings.justScan===true?'Just: On':'Just: Off'}
 }
 function pipSetCamMode(on){
  pipCamMode=!!on&&settings.companionOn!==false;
@@ -19570,27 +19583,72 @@ function pipGuessLine(s){
 /* ---------- Scanner eyes (Phase B, DINOv2-small) ---------- */
 var eyesState='idle'; // idle | loading | warming | ready | off | error
 let eyesSession=null,eyesPackVec=null,eyesPackPids=null,eyesPca=null,eyesNames=null,eyesPidMap=null,eyesDlPromise=null,eyesAllPromise=null;
-/* Push 2.7.8: cache honesty. The eyes assets ride the service
-   worker's dedicated runtime cache (sw.js, 'mai-collector-eyes'),
-   which survives shell-version bumps. On load we PROBE Cache
-   Storage first: if every eyes file is already cached, this is
-   a warm start — state 'warming', no download percentage is
-   ever shown, and Ready reports the warm time. Download
-   progress appears only when bytes genuinely come off the
-   network. */
+/* Push 2.7.9: cache honesty, root-caused. The 2.7.8 design made
+   the SERVICE WORKER the only writer of the dedicated eyes cache,
+   and the page merely PROBED that cache to decide warmth. Live,
+   the first eyes download had happened under the PREVIOUS
+   service worker: those bytes rode the old shell cache (the
+   2.7.7 worker had no eyes cache), the new worker's activate
+   wiped that cache, the dedicated cache was still empty, and
+   the ONNX runtime — loaded from the jsdelivr CDN — had never
+   been cached by the old worker at all. So on the deployed
+   site the probe missed and a reload honestly re-downloaded,
+   percentages and all. The local harness passed because its
+   first download already ran under the new worker — it never
+   simulated a worker-version update between download and
+   reload. This push removes the worker from the critical path:
+   - The page itself reads AND writes the dedicated eyes cache
+     (Cache Storage is page-accessible): every eyes file is read
+     cache-first and written through on download, so the bytes
+     sit in 'mai-collector-eyes-v1' no matter which worker was
+     controlling when they arrived, and a shell bump (which only
+     ever deletes OTHER caches) cannot strand them.
+   - Warmth is decided by the load itself, not a probe: phase 1
+     tries to read every core file from Cache Storage with the
+     network untouched; only a file that truly misses goes to
+     the network, and only then does the chip show progress —
+     measured over the missing bytes only. A complete cache can
+     never render a percentage.
+   - The ONNX runtime is vendored same-origin (assets/ort/,
+     onnxruntime-web 1.19.2: ort.min.js + the SIMD-threaded
+     wasm pair) and warmed into the same eyes cache, so nothing
+     eyes-related is fetched from a CDN again. Session creation
+     is wasm-only: the WebGPU path would need the 21MB JSEP
+     pair from the CDN — the exact refetch class this push
+     removes — and wasm was always the fallback that ran.
+   - sw.js additionally migrates any eyes/ort entries stranded
+     in an old cache into the dedicated cache at activate, and
+     serves eyes/ort cache-first from it (any-cache fallback
+     included), so even a pre-2.7.9 download is rescued. */
 let eyesFromCache=false,eyesWarmMs=null;
+const EYES_CACHE_NAME='mai-collector-eyes-v1';
+const EYES_FILES=[['dinov2-small-quantized.onnx',24451943],['pack.bin',7220928],['pca.json',2165782],['names.json',1040653],['pack_meta.json',290]];
+const EYES_TOTAL=EYES_FILES.reduce((a,f)=>a+f[1],0);
+const EYES_ORT_FILES=['ort.min.js','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm'];
+function eyesAbs(path){try{return new URL(path,document.baseURI).href}catch(e){return path}}
+async function eyesCacheOpen(){try{return ('caches' in window)?await caches.open(EYES_CACHE_NAME):null}catch(e){return null}}
+async function eyesCacheHit(absUrl){
+ try{
+  const c=await eyesCacheOpen();
+  if(c){const hit=await c.match(absUrl,{ignoreSearch:true});if(hit)return hit}
+  if('caches' in window){const any=await caches.match(absUrl,{ignoreSearch:true});if(any)return any}
+ }catch(e){}
+ return null;
+}
+async function eyesCacheStore(absUrl,buf){
+ try{const c=await eyesCacheOpen();if(!c)return;const ct=/\.wasm$/.test(absUrl)?'application/wasm':(/\.m?js$/.test(absUrl)?'text/javascript':(/\.json$/.test(absUrl)?'application/json':'application/octet-stream'));await c.put(absUrl,new Response(buf,{headers:{'Content-Type':ct}}))}catch(e){/* quota — eyes still work this session */}
+}
 async function eyesCacheProbe(){
  try{
-  if(!('caches' in window))return false;
-  for(let i=0;i<EYES_FILES.length;i++){
-   const hit=await caches.match('assets/scanner-eyes/'+EYES_FILES[i][0]);
-   if(!hit)return false;
-  }
+  const paths=EYES_FILES.map(f=>'assets/scanner-eyes/'+f[0]).concat(EYES_ORT_FILES.map(f=>'assets/ort/'+f));
+  for(let i=0;i<paths.length;i++){if(!await eyesCacheHit(eyesAbs(paths[i])))return false}
   return true;
  }catch(e){return false}
 }
-const EYES_FILES=[['dinov2-small-quantized.onnx',24451943],['pack.bin',7220928],['pca.json',2165782],['names.json',1040653],['pack_meta.json',290]];
-const EYES_TOTAL=EYES_FILES.reduce((a,f)=>a+f[1],0);
+async function eyesReadCached(name){
+ const hit=await eyesCacheHit(eyesAbs('assets/scanner-eyes/'+name));
+ return hit?await hit.arrayBuffer():null;
+}
 /* Per-game packs (Push 2.7.7): same DINOv2 model + shared PCA,
    one lazy pack per game beside the Pokémon pack. The scanner
    searches every downloaded pack; OCR game evidence orders the
@@ -19618,23 +19676,38 @@ function syncEyesChip(prog){
  else{txt.textContent='Not downloaded yet';if(btn){btn.hidden=false;btn.textContent='Download (32 MB)'}}
 }
 async function eyesFetchFile(name,onBytes){
+ const abs=eyesAbs('assets/scanner-eyes/'+name);
+ const hit=await eyesCacheHit(abs);
+ if(hit){const buf=await hit.arrayBuffer();if(onBytes)onBytes(buf.byteLength);return buf}
  const res=await fetch('assets/scanner-eyes/'+name);
  if(!res.ok)throw new Error('eyes '+name+' HTTP '+res.status);
- if(!res.body||!res.body.getReader)return res.arrayBuffer();
- const reader=res.body.getReader();const chunks=[];let got=0;
- for(;;){const r=await reader.read();if(r.done)break;chunks.push(r.value);got+=r.value.length;if(onBytes)onBytes(got)}
- const buf=new Uint8Array(got);let off=0;chunks.forEach(c=>{buf.set(c,off);off+=c.length});
- return buf.buffer;
+ let buf;
+ if(!res.body||!res.body.getReader){buf=await res.arrayBuffer();if(onBytes)onBytes(buf.byteLength)}
+ else{const reader=res.body.getReader();const chunks=[];let got=0;for(;;){const r=await reader.read();if(r.done)break;chunks.push(r.value);got+=r.value.length;if(onBytes)onBytes(got)}const u=new Uint8Array(got);let off=0;chunks.forEach(c=>{u.set(c,off);off+=c.length});buf=u.buffer}
+ eyesCacheStore(abs,buf);
+ return buf;
 }
 async function eyesLoadOrt(){
  if(window.ort)return;
  await new Promise((res,rej)=>{
   const sc=document.createElement('script');
-  sc.src='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js';
+  sc.src='assets/ort/ort.min.js';
   sc.onload=res;sc.onerror=function(){rej(new Error('ORT load failed'))};
   document.head.appendChild(sc);
  });
- if(window.ort&&ort.env&&ort.env.wasm){ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/';try{ort.env.wasm.numThreads=1}catch(e){}}
+ if(window.ort&&ort.env&&ort.env.wasm){ort.env.wasm.wasmPaths=eyesAbs('assets/ort/');try{ort.env.wasm.numThreads=1}catch(e){}}
+ // The runtime script itself joins the eyes cache, so a shell
+ // bump can never strand it either (the read above may already
+ // have found it in some cache — then this is a no-op).
+ try{const abs=eyesAbs('assets/ort/ort.min.js');if(!await eyesCacheHit(abs)){const r=await fetch('assets/ort/ort.min.js');if(r&&r.ok)eyesCacheStore(abs,await r.arrayBuffer())}}catch(e){}
+}
+/* Best-effort: the ORT wasm pair joins the eyes cache. Never
+   touches the chip state — warming the runtime must not be
+   able to resurrect a download percentage on a warm entry. */
+async function eyesWarmOrt(){
+ for(let i=0;i<EYES_ORT_FILES.length;i++){
+  try{const abs=eyesAbs('assets/ort/'+EYES_ORT_FILES[i]);if(await eyesCacheHit(abs))continue;const r=await fetch('assets/ort/'+EYES_ORT_FILES[i]);if(r&&r.ok)eyesCacheStore(abs,await r.arrayBuffer())}catch(e){}
+ }
 }
 function eyesEnsure(){
  if(eyesState==='ready')return Promise.resolve(true);
@@ -19642,20 +19715,31 @@ function eyesEnsure(){
  if(!eyesSupported()){eyesState='error';syncEyesChip();return Promise.resolve(false)}
  eyesDlPromise=(async()=>{
   const t0=performance.now();
-  // Push 2.7.8: warmth is decided by the CACHE, not by the
-  // settings flag — a wiped cache re-downloads honestly (with
-  // real progress), a served cache never shows a percentage.
-  const cached=await eyesCacheProbe();
-  eyesFromCache=cached;eyesWarmMs=null;
-  eyesState=cached?'warming':'loading';syncEyesChip(cached?null:0);
+  eyesFromCache=false;eyesWarmMs=null;
   try{
-   await eyesLoadOrt();
-   let doneBytes=0;const bufs={};
+   // Phase 1 — cache only, network untouched. If every core
+   // file is already in Cache Storage (the dedicated eyes
+   // cache, or any cache an older worker left behind), this is
+   // a warm start and no percentage can ever render.
+   const bufs={};let allCached=true;
    for(let fi=0;fi<EYES_FILES.length;fi++){
-    const name=EYES_FILES[fi][0],size=EYES_FILES[fi][1];
-    bufs[name]=await eyesFetchFile(name,g=>syncEyesChip(Math.min(0.99,(doneBytes+g)/EYES_TOTAL)));
-    doneBytes+=size;syncEyesChip(Math.min(0.99,doneBytes/EYES_TOTAL));
+    const b=await eyesReadCached(EYES_FILES[fi][0]);
+    if(b)bufs[EYES_FILES[fi][0]]=b;else{allCached=false;break}
    }
+   if(allCached){eyesFromCache=true;eyesState='warming';syncEyesChip()}
+   else{
+    // Phase 2 — only the files that missed go to the network,
+    // and progress is measured over the missing bytes only.
+    eyesState='loading';syncEyesChip(0);
+    const missing=EYES_FILES.filter(f=>!bufs[f[0]]);
+    const missTotal=missing.reduce((a,f)=>a+f[1],0);let missDone=0;
+    for(let mi=0;mi<missing.length;mi++){
+     const name=missing[mi][0];
+     bufs[name]=await eyesFetchFile(name,g=>syncEyesChip(Math.min(0.99,(missDone+g)/missTotal)));
+     missDone+=missing[mi][1];syncEyesChip(Math.min(0.99,missDone/missTotal));
+    }
+   }
+   await eyesLoadOrt();
    const meta=JSON.parse(new TextDecoder().decode(bufs['pack_meta.json']));
    const n=meta.rows,buf=bufs['pack.bin'];
    const q=new Int8Array(buf,0,n*256);
@@ -19667,12 +19751,12 @@ function eyesEnsure(){
    eyesPca=JSON.parse(new TextDecoder().decode(bufs['pca.json']));
    eyesNames=JSON.parse(new TextDecoder().decode(bufs['names.json']));
    eyesPacks['pokemon']={vec:vec,pids:pids,names:eyesNames,catId:3,short:'Pokémon'};
-   try{eyesSession=await ort.InferenceSession.create(bufs['dinov2-small-quantized.onnx'],{executionProviders:['webgpu','wasm']})}
-   catch(e){eyesSession=await ort.InferenceSession.create(bufs['dinov2-small-quantized.onnx'],{executionProviders:['wasm']})}
+   eyesSession=await ort.InferenceSession.create(bufs['dinov2-small-quantized.onnx'],{executionProviders:['wasm']});
    eyesState='ready';
    if(eyesFromCache)eyesWarmMs=Math.round(performance.now()-t0);
    if(settings.eyes!=='ready'){settings.eyes='ready';saveState()}
    syncEyesChip();
+   eyesWarmOrt();
    // The other games' packs land in the background, one by one;
    // each is live in the search the moment it arrives, and a
    // failed pack never blocks the games that did land.
@@ -19874,7 +19958,7 @@ window.__nav276={
  eyesEnsureAll:()=>eyesEnsureAll(),
  eyesPacksReady:()=>eyesReadyGames().map(g=>g.game),
  eyesHarness:(u)=>eyesRunHarness(u),
- version:'2.7.8'
+ version:'2.7.9'
 };
 try{syncScanModeSeg()}catch(e){}
 try{syncScanPrefsLine()}catch(e){}
