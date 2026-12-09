@@ -15,7 +15,7 @@
    imported at the bottom of this file (guarded, so a failed import
    can never take the offline shell down with it) and background
    pings surface through onBackgroundMessage. */
-var CACHE = 'mai-collector-shell-v97'; // Push 2.7.12 shell bump.
+var CACHE = 'mai-collector-shell-v98'; // Push 2.7.13 shell bump.
 /* Push 2.7.8: the scanner-eyes assets (model + per-game packs,
    ~35MB) and the ONNX runtime live in their OWN runtime cache,
    deliberately separate from the shell cache above. Before this

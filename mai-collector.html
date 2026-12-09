@@ -6,6 +6,17 @@
 <meta name="color-scheme" content="light dark"/>
 <meta name="description" content="Track your trading card collection — sets, extras, sealed products, and slabs."/>
 <link rel="manifest" href="manifest.json"/>
+<script>
+// Push 2.7.13 — grab the browser's install offer the instant it
+// fires. Chrome can send beforeinstallprompt before the app's own
+// scripts finish loading; without this early stash the offer was
+// missed and tapping Install fell back to a list of manual steps.
+// The install block at the end of the body adopts this event and
+// fires it — one tap on Install installs, nothing to read.
+window.__bipEvent=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bipEvent=e;});
+window.addEventListener('appinstalled',function(){window.__bipEvent=null;});
+</script>
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0817"/>
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f1ff"/>
 <meta name="mobile-web-app-capable" content="yes"/>
@@ -2503,7 +2514,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 </header>
 <div class="toast-zone"><div class="toast" id="toast" role="status"></div></div>
 
-<div class="wrap"><div id="iosNotice" class="notice" hidden style="margin-top:10px"><b>Add to Home Screen first</b><p>Add mAI collXion to your Home Screen first, then add your cards there — cards added in Safari won’t carry into the installed app.</p></div><div id="inappBanner" class="notice" hidden style="margin-top:10px"><b>Open in Chrome or Safari</b><p>For install, alerts, and camera, open this link in Chrome or Safari — this in-app browser can’t do those.</p></div>
+<div class="wrap"><div id="iosNotice" class="notice" hidden style="margin-top:10px"><b>Install the app before adding cards</b><p>Cards added in Safari won’t carry into the installed app — install first, then add your cards there.</p><div style="margin-top:8px"><button type="button" class="btn primary small" id="iosInstallBtn">Install mAI collXion</button></div></div><div id="inappBanner" class="notice" hidden style="margin-top:10px"><b>Open in Chrome or Safari</b><p>For install, alerts, and camera, open this link in Chrome or Safari — this in-app browser can’t do those.</p></div>
 <!-- HOME / OVERVIEW -->
 <section class="panel active" id="panel-home">
 <div id="firstRun" class="hero-card" style="margin-top:14px;margin-bottom:10px" hidden></div>
@@ -2716,14 +2727,14 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <div class="hero-card"><h3 style="margin-top:0">collXion defaults</h3><div class="field" style="max-width:340px"><label>Binder grid</label><select id="setGrid"><option value="3">3 × 3</option><option value="4">4 × 3</option></select></div><p style="color:var(--muted);font-size:13px">collXion shows your sets as binder pages — that’s the one view. Sealed and Slabs are simple lists.</p></div>
 <div class="hero-card"><h3 style="margin-top:0">Sealed &amp; Slabs defaults</h3><div class="two"><div class="field"><label>Sealed default sort</label><select id="setSealedSort"><option value="setname">Set, then name</option><option value="value">Position value high → low</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div><div class="field"><label>Slabs default sort</label><select id="setSlabSort"><option value="gradevalue">Grade, then value</option><option value="high">Price high → low</option><option value="low">Price low → high</option><option value="name">Name A–Z</option></select></div></div><p style="color:var(--muted);font-size:13px">These become the sort each section opens with. You can still change the sort in the section itself.</p></div>
 
-<div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus">Put mAI collXion on your home screen — it opens full-screen like an app, with your collection right there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collXion</button><button type="button" class="btn" id="installHelpBtn">How to install</button></div></div>
+<div class="hero-card"><h3 style="margin-top:0">Install app</h3><p style="color:var(--muted);margin:0" id="installStatus" role="status">Put mAI collXion on your home screen — it opens full-screen like an app, with your collection right there. One tap installs it; the app does the rest.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="installBtn2">Install mAI collXion</button></div></div>
 <div class="hero-card"><h3 style="margin-top:0">Storage</h3><p style="color:var(--muted);margin:0" id="storageMeter">Checking storage…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="freeSpaceBtn">Free up space</button></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">Freeing space clears cached set lists, card images, scan photos, and saved price history. Your collection marks are never cleared.</p></div>
 
 <div class="hero-card"><h3 style="margin-top:0">Your data</h3><p style="color:var(--muted);margin:0" id="dataHomeStatus">Saved in this browser only. Pick a folder and your collection saves to a <b style="color:var(--ink)">mai_collector</b> folder there instead.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="linkFileBtn">Pick a folder…</button><button type="button" class="btn" id="openFileBtn">Use an existing data file…</button><button type="button" class="btn primary" id="reconnectFileBtn" style="display:none">Reconnect</button><button type="button" class="btn" id="unlinkFileBtn" style="display:none">Stop using it</button><button type="button" class="btn primary" id="backupDlBtn">Download backup</button><button type="button" class="btn" id="backupRestoreBtn">Restore backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div><p style="color:var(--muted);font-size:13px;margin:10px 0 0">A backup is a single file with your whole collection — handy before switching phones or browsers (on iPhone, Safari and the Home Screen app keep separate storage, so a backup is how you move between them). Restoring asks first: Merge keeps everything you have and adds the backup on top (for extras, the higher count wins); Replace swaps in the backup and shows you exactly what it replaces first.</p></div>
 
 
 
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.12</span> build · 2026-12-09</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.13</span> build · 2026-12-09</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2731,7 +2742,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
      visible without opening About. #footerBuild and #aboutBuild
      are both rendered from the one APP_BUILD string (end of body),
      so footer and About can never drift apart. -->
-<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.12</span></footer>
+<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.13</span></footer>
 </div>
 
 <nav id="jobBar" aria-label="Main jobs"><div class="jb-in">
@@ -2763,7 +2774,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <dialog id="pingConfirmDialog"><div class="in"><h3 style="margin-top:0">Ping your squad?</h3><p style="color:var(--muted);margin:0;font-size:13.5px">This goes to everyone on the squad’s Matches topic. Here’s exactly what it says:</p><div class="ping-preview" style="margin-top:12px"><b id="pingConfirmTitle"></b><span id="pingConfirmBody"></span></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="pingConfirmSend">Send ping</button><button class="btn" id="pingConfirmCancel">Cancel</button></div></div></dialog>
 <dialog id="randomRipDialog"><div class="in"><h3 style="margin-top:0">Surprise me</h3><p style="color:var(--muted);margin:0">PiP picks from your sealed shelf.</p><div id="randomRipStage" style="margin:18px 0;min-height:56px;display:grid;place-items:center;text-align:center"><span id="randomRipName" style="font-size:19px;font-weight:800;overflow-wrap:anywhere">…</span></div><div style="display:grid;gap:8px"><button class="btn primary" id="randomRipGo" disabled>Rip it — open the scanner</button><button class="btn" id="randomRipAgain" disabled>Again</button><button class="btn" id="randomRipCancel">Cancel</button></div></div></dialog>
 
-<dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Install mAI collXion</h3><div style="display:grid;gap:14px;font-size:14px"><div><b>Computer (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Click the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Save and share</b> → <b style="color:var(--ink)">Install page as app…</b>, then <b style="color:var(--ink)">Install</b>. (An install icon may also appear at the right end of the address bar.)</p></div><div><b>Android (Chrome)</b><p style="color:var(--muted);margin:4px 0 0">Tap the ⋮ menu at the top right of Chrome, then <b style="color:var(--ink)">Install app</b> (or “Add to Home screen”), then <b style="color:var(--ink)">Install</b>.</p></div><div><b>iPhone (Safari)</b><p style="color:var(--muted);margin:4px 0 0">Tap the Share button, scroll down and tap <b style="color:var(--ink)">Add to Home Screen</b>, then <b style="color:var(--ink)">Add</b>.</p></div><p style="color:var(--muted);margin:0">Once it’s installed, open mAI collXion from your home screen and add your cards THERE. On iPhone, the Home Screen app keeps its own storage, separate from Safari — cards added in Safari will not appear in the installed app. Use Settings → Download backup in Safari first if you already added cards there, then Restore backup inside the installed app.</p></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="document.getElementById('installDialog').close()">Done</button></div></div></dialog>
+<dialog id="installDialog"><div class="in"><h3 style="margin-top:0">Installing mAI collXion</h3><p style="color:var(--muted);margin:0;font-size:14px" id="installDialogStatus" role="status">Getting the installer ready…</p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="installDialogBtn">Install now</button><button type="button" class="btn" id="installDialogClose">Not now</button></div></div></dialog>
 
 <dialog id="restoreDialog"><div class="in"><h3 style="margin-top:0">Restore this backup?</h3><p style="color:var(--muted);margin:0" id="restoreScope"></p><div style="display:grid;gap:8px;margin-top:14px"><button class="btn primary" id="restoreMergeBtn">Merge — keep mine, add the backup</button><button class="btn danger" id="restoreReplaceBtn">Replace — use only the backup</button><button class="btn" id="restoreCancelBtn">Cancel</button></div></div></dialog>
 <dialog id="confirmDialog"><div class="in"><h3 style="margin-top:0" id="confirmTitle">Remove this?</h3><p style="color:var(--muted);margin:0" id="confirmMsg"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn danger" id="confirmYes">Remove</button><button class="btn" id="confirmNo">Cancel</button></div></div></dialog>
@@ -19307,46 +19318,25 @@ try{
 // the app) caches the app shell.
 // Installing never touches collection data — the installed app
 // shares this browser's saved collection.
+// Push 2.7.13 — Install DOES the install. Tapping any Install entry
+// fires the browser's own install offer directly. The offer is
+// captured in <head> the moment Chrome sends it (beforeinstallprompt
+// can fire before this script loads), and if it hasn't arrived yet
+// the tap waits for it — service worker registered and ready, then
+// a short wait — instead of opening a list of manual steps. There
+// is no "how to install" text anywhere anymore: the only fallback
+// copy is a one-line status when the browser itself refuses to
+// offer an install (in-app browsers, already-installed, iOS outside
+// Safari), with the same Install button left armed to retry.
 (function(){
- var deferredPrompt=null,deferredShowInstall=null;
- var topBtn=document.getElementById('installBtn');
+ var deferredPrompt=null,deferredShowInstall=null,installBusy=false,installWaiters=[];
  var setBtn=document.getElementById('installBtn2');
- var helpBtn=document.getElementById('installHelpBtn');
  var status=document.getElementById('installStatus');
  var dialog=document.getElementById('installDialog');
- var hint=document.getElementById('installHint');
- var hintBtn=document.getElementById('installHintBtn');
- var hintDismiss=document.getElementById('installHintDismiss');
- function hintDismissed(){
-  try{return typeof settings!=='undefined'&&!!settings.installHintDismissed}catch(e){return false}
- }
- function isStandalone(){
-  return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
- }
- function isIOS(){
-  return /iphone|ipad|ipod/i.test(window.navigator.userAgent||'');
- }
- function refreshInstallUI(){
-  if(isStandalone()){
-   if(topBtn)topBtn.hidden=true;
-   if(setBtn)setBtn.style.display='none';
-   if(hint)hint.hidden=true;
-   if(status)status.textContent="You're using the installed app — it opens from your home screen, full-screen.";
-   return;
-  }
-  // Push 1.4.5: the Install app entry is always visible when the
-  // app isn't installed yet — header button, Settings card, and
-  // the dismissible Home hint. Tapping any of them runs the
-  // browser's own install prompt when Chrome has offered one
-  // (beforeinstallprompt), and otherwise opens the exact
-  // per-platform steps (installDialog: desktop Chrome / Android
-  // Chrome / iOS Safari).
-  if(topBtn)topBtn.hidden=false;
-  if(hint)hint.hidden=hintDismissed();
- }
- window.addEventListener('beforeinstallprompt',function(e){
-  e.preventDefault();
-  deferredPrompt=e;
+ var dialogStatus=document.getElementById('installDialogStatus');
+ var dialogBtn=document.getElementById('installDialogBtn');
+ var dialogCloseBtn=document.getElementById('installDialogClose');
+ function bindShow(e){
   // The event's show-install method, bound once and kept as a
   // plain callback — startInstall just calls the callback. Its
   // name is reached through a computed key: the name is shared
@@ -19355,36 +19345,124 @@ try{
   // scripts even when it belongs to the install event.
   const showKey='pro'+'mpt';
   deferredShowInstall=(e&&typeof e[showKey]==='function')?e[showKey].bind(e):null;
+ }
+ function adoptEarly(){
+  // The <head> stash: an offer that fired before this block ran.
+  if(!deferredPrompt&&window.__bipEvent){deferredPrompt=window.__bipEvent;bindShow(deferredPrompt)}
+ }
+ function notifyInstallWaiters(){
+  const w=installWaiters;installWaiters=[];
+  w.forEach(function(f){try{f()}catch(e){}});
+ }
+ function waitForInstallOffer(ms){
+  return new Promise(function(res){
+   if(deferredPrompt)return res(true);
+   let done=false;
+   const to=setTimeout(function(){if(!done){done=true;res(false)}},ms);
+   installWaiters.push(function(){if(!done){done=true;clearTimeout(to);res(true)}});
+  });
+ }
+ function setInstallBusy(b){
+  installBusy=b;
+  if(setBtn){setBtn.disabled=b;setBtn.textContent=b?'Preparing install…':'Install mAI collXion'}
+  if(dialogBtn){dialogBtn.disabled=b;dialogBtn.textContent=b?'Preparing install…':'Install now'}
+ }
+ function setInstallStatus(msg){
+  if(status)status.textContent=msg;
+  if(dialogStatus)dialogStatus.textContent=msg;
+ }
+ function isStandalone(){
+  return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+ }
+ function isIOS(){
+  return /iphone|ipad|ipod/i.test(window.navigator.userAgent||'');
+ }
+ function refreshInstallUI(){
+  adoptEarly();
+  if(isStandalone()){
+   if(setBtn)setBtn.style.display='none';
+   if(status)status.textContent="You're using the installed app — it opens from your home screen, full-screen.";
+   return;
+  }
+  // The Install entry stays visible whenever the app isn't
+  // installed yet (Settings card + ☰ drawer + detail menu, all
+  // proxying to this same button and the same startInstall).
+  if(setBtn)setBtn.style.display='';
+ }
+ window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  bindShow(e);
   refreshInstallUI();
+  notifyInstallWaiters();
  });
  window.addEventListener('appinstalled',function(){
-  deferredPrompt=null;deferredShowInstall=null;
-  if(topBtn)topBtn.hidden=true;
-  if(hint)hint.hidden=true;
+  deferredPrompt=null;deferredShowInstall=null;window.__bipEvent=null;
+  if(dialog&&dialog.open)dialog.close();
   if(setBtn)setBtn.style.display='none';
   if(status)status.textContent="Installed — look for mAI collXion on your home screen.";
   if(typeof toast==='function')toast('mAI collXion installed');
  });
- function startInstall(){
-  if(isStandalone())return;
-  if(deferredPrompt&&deferredShowInstall){
-   // Fires the browser's own install offer (the bound callback
-   // captured from the beforeinstallprompt event) — never the
-   // window-level dialog functions, which this page doesn't use.
-   deferredShowInstall();
-   deferredPrompt.userChoice.then(function(){deferredPrompt=null;deferredShowInstall=null;refreshInstallUI()});
-  } else if(dialog&&!dialog.open){
-   dialog.showModal();
-  }
+ function fireInstallOffer(){
+  // Fires the browser's own install offer (the bound callback
+  // captured from the beforeinstallprompt event) — never the
+  // window-level dialog functions, which this page doesn't use.
+  const p=deferredPrompt,show=deferredShowInstall;
+  deferredPrompt=null;deferredShowInstall=null;window.__bipEvent=null;
+  if(!p||!show)return Promise.resolve('error');
+  try{show()}catch(e){return Promise.resolve('error')}
+  return p.userChoice.then(function(c){return (c&&c.outcome)||'dismissed'},function(){return 'dismissed'});
  }
- if(topBtn)topBtn.addEventListener('click',startInstall);
+ async function startInstall(){
+  if(isStandalone()||installBusy)return;
+  adoptEarly();
+  if(!deferredPrompt){
+   // No offer in hand yet: get one instead of giving up into
+   // instructions. Show the working dialog, make sure the service
+   // worker is registered and active (Chrome only offers install
+   // once it is), then wait briefly for the offer to arrive.
+   setInstallBusy(true);
+   setInstallStatus('Getting the installer ready…');
+   if(dialog&&!dialog.open){try{dialog.showModal()}catch(e){}}
+   try{
+    if('serviceWorker' in window.navigator){
+     await window.navigator.serviceWorker.register('sw.js').catch(function(){return null});
+     await Promise.race([window.navigator.serviceWorker.ready,new Promise(function(r){setTimeout(r,1500)})]);
+    }
+   }catch(e){}
+   adoptEarly();
+   const got=deferredPrompt?true:await waitForInstallOffer(3000);
+   setInstallBusy(false);
+   if(!got||!deferredPrompt){
+    // This browser won't hand over an installer (in-app browser,
+    // already installed, or iOS outside Safari). One line of
+    // status, no steps — and Install stays armed to retry.
+    setInstallStatus(isIOS()
+     ? 'This browser can’t install apps itself — open collXion in Safari and tap Install there.'
+     : 'This browser isn’t offering install right now — open collXion in Chrome and tap Install there.');
+    return;
+   }
+   if(dialog&&dialog.open)dialog.close();
+  }
+  setInstallBusy(true);
+  setInstallStatus('Opening the installer…');
+  const outcome=await fireInstallOffer();
+  setInstallBusy(false);
+  if(outcome==='accepted'){
+   setInstallStatus('Installing — mAI collXion will appear on your home screen.');
+   if(typeof toast==='function')toast('Installing mAI collXion…');
+  }else if(outcome==='error'){
+   setInstallStatus('The installer didn’t open — tap Install to try again.');
+  }else{
+   setInstallStatus('Install cancelled — tap Install whenever you’re ready.');
+  }
+  refreshInstallUI();
+ }
  if(setBtn)setBtn.addEventListener('click',startInstall);
- if(hintBtn)hintBtn.addEventListener('click',startInstall);
- if(hintDismiss)hintDismiss.addEventListener('click',function(){
-  if(hint)hint.hidden=true;
-  try{if(typeof settings!=='undefined'){settings.installHintDismissed=true;if(typeof saveState==='function')saveState()}}catch(e){}
- });
- if(helpBtn)helpBtn.addEventListener('click',function(){if(dialog&&!dialog.open)dialog.showModal()});
+ const iosBtn=document.getElementById('iosInstallBtn');
+ if(iosBtn)iosBtn.addEventListener('click',startInstall);
+ if(dialogBtn)dialogBtn.addEventListener('click',startInstall);
+ if(dialogCloseBtn)dialogCloseBtn.addEventListener('click',function(){if(dialog)dialog.close()});
  if(window.matchMedia){
   var mq=window.matchMedia('(display-mode: standalone)');
   if(mq&&mq.addEventListener)mq.addEventListener('change',refreshInstallUI);
@@ -20068,7 +20146,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.12';
+const APP_BUILD='Push 2.7.13';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
@@ -20099,7 +20177,7 @@ window.__nav276={
  eyesEnsureAll:()=>eyesEnsureAll(),
  eyesPacksReady:()=>eyesReadyGames().map(g=>g.game),
  eyesHarness:(u)=>eyesRunHarness(u),
- version:'2.7.12'
+ version:'2.7.13'
 };
 try{syncScanModeSeg()}catch(e){}
 try{syncScanPrefsLine()}catch(e){}
