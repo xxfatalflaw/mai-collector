@@ -2411,6 +2411,7 @@ body.jb-on:has(#panel-showday.active) .wrap,body.jb-on:has(#panel-digital.active
 <div class="hsec" data-hsec="digital" id="hsecDigital"><button type="button" class="hsec-head" data-hsec-toggle="digital" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">RiP w/ PiP</span><span class="hsec-sum" id="hsecSum-digital"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="digital" hidden><div class="hsum-rows"><button type="button" class="hsum-row" id="homeDigitalBtn" aria-label="RiP w/ PiP — open the Digital section"><span class="hsum-main"><span class="hsum-name">Digital binders</span><span class="hsum-sub" id="homeDigitalSub">Digital packs for you and your companion</span></span><span class="hsum-val" id="homeDigitalVal"></span><span class="arrow" aria-hidden="true">›</span></button></div><p class="dg-note" id="homeDigitalDetail" style="margin:8px 2px 0"></p></div></div>
 <div class="hsec" data-hsec="news"><button type="button" class="hsec-head" data-hsec-toggle="news" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Card news &amp; releases</span><span class="hsec-sum" id="hsecSum-news"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="news" hidden><div class="hero-card" id="homeNewsBody"></div></div></div>
 <div class="hero-card" id="pipSetupHomeCard" hidden style="margin-bottom:10px"><h3 style="margin-top:0">Finish setting up PiP’s brain</h3><p style="color:var(--muted);margin:0">PiP works right now with his built-in brain. Finish setup to connect a smarter one — or pick the built-in brain in the flow and tap Save &amp; finish to be done. Your progress is saved, so Resume picks up where you left off.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pipSetupResumeBtn">Resume setup</button><button type="button" class="btn" id="pipSetupLaterBtn">Later</button></div></div>
+<div class="hero-card" id="battleResumeCard" hidden style="margin-bottom:10px"><h3 style="margin-top:0">Pack battle in progress</h3><p style="color:var(--muted);margin:0" id="battleResumeSub">A battle is waiting exactly where you left it.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="battleResumeBtn">Resume the battle</button></div></div>
 <div class="hsec" data-hsec="hub"><button type="button" class="hsec-head" data-hsec-toggle="hub" aria-expanded="true"><span class="hsec-main"><span class="hsec-title">Sections</span><span class="hsec-sum" id="hsecSum-hub">Every part of the app, one tap away</span></span><span class="hsec-chev" aria-hidden="true">▾</span></button><div class="hsec-body" data-hsec-body="hub"><div class="hub-grid" id="homeHub"></div></div></div>
 <button type="button" class="search-entry" id="homeSearchEntry" aria-label="Open search — do I own it?"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Do I own it? Search every card…</span></button>
 </section>
@@ -2609,7 +2610,7 @@ body.jb-on:has(#panel-showday.active) .wrap,body.jb-on:has(#panel-digital.active
 
 
 
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.3 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.4 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -5594,6 +5595,17 @@ window.addEventListener('popstate',function(e){
   try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(err){}
   return;
  }
+ // Push 2.7.4: a browser/Android back from a sub-page (Show day
+ // Check / Wants / Sells / Log, a RiP pack stage, a live battle
+ // stage, a digital close-up, a set picker) steps to the parent
+ // section, exactly like the in-app Back. The popped entry is
+ // replaced with a fresh one for the parent, so the next back is
+ // trapped the same way instead of leaving the app.
+ if(typeof subPageBack==='function'&&subPageBack()){
+  try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(err){}
+  persistNav();
+  return;
+ }
  const st=e.state;
  if(st&&st.maiNavStack&&st.maiNavStack.length){
   historyStack=JSON.parse(JSON.stringify(st.maiNavStack));
@@ -5677,22 +5689,61 @@ function applyState(s){
  if(effPanel==='scan'){try{pipSetCamMode(s.panel==='pip')}catch(e){}}
  if(s.push2)push2Note();
 }
-function navigateTo(name){showPanel(name);pushHistory()}
+function navigateTo(name){
+ // Push 2.7.4 — Home is the front door, and every top-level section
+ // is ONE Back press from it: navigating to a section RESETS the
+ // back stack to [Home, this section] instead of appending, so Back
+ // (in-app button or browser/Android gesture) lands on Home
+ // directly and never walks through unrelated screens visited
+ // earlier. Sub-page entries (an opened set, a search-opened card)
+ // still pushHistory() on top of this, so their Back steps to the
+ // parent section first. Going Home itself is goHome().
+ if(name==='home'){goHome();return}
+ showPanel(name);
+ const homeSnap={panel:'home',game:null,catId:null,group:null};
+ const cur=snapshot();
+ historyStack=(cur.panel==='home'&&!cur.game&&cur.catId==null&&!cur.group)?[homeSnap]:[homeSnap,cur];
+ if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(cur))}catch(e){}}
+ persistNav();
+}
 function showTab(name){navigateTo(name)}
 function goHome(){
  showPanel('home');historyStack=[snapshot()];
  if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
+// Push 2.7.4 — sub-page Back: screens layered INSIDE a section step
+// back to that section's own home view, not to app Home. Returns true
+// when it handled the step. (The binder's step back to the sets tree
+// is the goBack override below; an open dialog closes before this
+// runs; Duel / Battle SETUP is a top-level screen, so it is NOT a
+// sub-page here — its Back goes to app Home like every section.)
+function subPageBack(){
+ try{
+  if(currentPanel==='showday'&&typeof sdView!=='undefined'&&sdView!=='home'){sdView='home';renderShowDay();return true}
+  if(currentPanel==='digital'){
+   if(typeof dgTileDetail!=='undefined'&&dgTileDetail){dgTileDetail=null;renderDigital();return true}
+   if(typeof dgStage!=='undefined'&&dgStage){dgLeaveStage();return true}
+   if(typeof dgPicker!=='undefined'&&dgPicker){dgPicker=null;renderDigital();return true}
+   if(typeof dgAskTogether!=='undefined'&&dgAskTogether){dgAskTogether=false;renderDigital();return true}
+   if(typeof digitalState!=='undefined'&&digitalState.battle&&!digitalState.battle.done&&typeof dgBattleAway!=='undefined'&&!dgBattleAway&&dgView==='packs'){dgBattleAway=true;renderDigital();return true}
+  }
+ }catch(e){}
+ return false;
+}
 function goBack(){
  const openDlg=document.querySelector('dialog[open]');if(openDlg){openDlg.close();return}
- if(historyStack.length>1){
-  // Let the browser pop the matching real entry; popstate applies the
-  // previous screen (one step). Fall back to the in-memory stack if
-  // history is unavailable (e.g. a webview that blocks history writes).
+ // Push 2.7.4: a sub-page steps to its parent section first.
+ if(subPageBack())return;
+ if(historyStack.length>2){
+  // A pushed sub-page entry beyond [Home, section] (an opened set,
+  // a search-opened card): let the browser pop the matching real
+  // entry; popstate applies the parent. Fall back to the in-memory
+  // stack if history is unavailable (a webview that blocks writes).
   if(historyArmed){try{history.back();return}catch(e){}}
   historyStack.pop();applyState(historyStack[historyStack.length-1]);return;
  }
+ // Push 2.7.4: from any top-level section, ONE press lands on Home.
  if(currentPanel!=='home'){goHome()}
  // Already Home: a back does nothing — it must never close the app.
 }
@@ -17374,6 +17425,7 @@ function dgLineFor(side,card,wasNew){
 // ---------- RiP w/ PiP — view state ----------
 let dgView='packs';
 let dgStage=null; // {mode:'solo'|'together'|'matched', side, catId, groupId, setName, seed(s), dCards, cCards, dRev:Set, cRev:Set, turn, bankedId, notes, lastLine, done, summary}
+let dgBattleAway=false; // Push 2.7.4: Back from a live battle stage steps to the RiP packs overview (battle state untouched in digitalState.battle, resumable from there or from Home's resume card) instead of leaving the section
 let dgPicker=null; // {for:'david'|'comp'|'together'|'matched', bankedId}
 let dgAskTogether=false; // Push 2.5.1: David tapped solo-open while the companion's Today's pack is also waiting — ask first
 let dgBinderSel={david:null,comp:null};
@@ -17688,6 +17740,7 @@ async function dgBattleStart(){
  const b={id:digitalState.seq++,at:Date.now(),date:dgTodayStr(),cat:s.cat,packsPer:s.cat==='duel'?1:s.packs,mode:'classic',dPacks:dPacks,cPacks:cPacks,pack:0,slot:0,turn:'david',dCodeRev:!dPacks[0].codeCard,cCodeRev:!cPacks[0].codeCard,dRev:dgRevInit(dPacks[0]),cRev:dgRevInit(cPacks[0]),dSlots:0,cSlots:0,dTotal:0,cTotal:0,cur:{dSlots:0,cSlots:0,dTotal:0,cTotal:0},packResults:[],done:false,winner:null,lastLine:'',setLabel:setNames.join(' · ')};
  R.dGroups.forEach(g=>{g.battleId=b.id});
  digitalState.battle=b;
+ dgBattleAway=false;
  dgBattleSetup=null;
  dgBattleSettle();
  saveState();
@@ -17771,9 +17824,11 @@ function dgBattleFinish(){
  keys.forEach(k=>{try{dgMilestoneCheck(k)}catch(e){}});
  try{dgMaybeCompProposal()}catch(e){}
  b.lastLine=calc.winner==='draw'?('Dead level — slots '+calc.dSlots+'–'+calc.cSlots+' and the totals are level too. A draw.'):(calc.winner==='david'?('You take it, David — slots '+calc.dSlots+'–'+calc.cSlots+', '+money(calc.dTotal)+' to '+money(calc.cTotal)+'.'):(dgCompName()+' takes it — slots '+calc.dSlots+'–'+calc.cSlots+', '+money(calc.dTotal)+' to '+money(calc.cTotal)+'. Rematch?'));
+ dgBattleAway=false;
  saveState();
+ try{syncBattleResumeCard()}catch(e){}
 }
-function dgBattleClose(){digitalState.battle=null;saveState();renderDigital()}
+function dgBattleClose(){digitalState.battle=null;dgBattleAway=false;saveState();renderDigital();try{syncBattleResumeCard()}catch(e){}}
 function dgBattlePromptReady(){
  if(!dgOn()||digitalState.battle)return false;
  if(!digitalState.scanGroups.some(g=>!g.used&&g.cards&&g.cards.length))return false;
@@ -17861,6 +17916,18 @@ function dgBattleStageHTML(){
  if(!b.done)h+='<p class="dg-note" style="margin:10px 0 0">You can leave and come back — this battle picks up right where it stopped.</p>';
  return h+'</div>';
 }
+// Push 2.7.4 — the packs overview's stand-in while a battle is
+// stepped away from (Back from the battle stage, or arriving from
+// Home's resume flow before resuming): the battle itself is never
+// touched, only hidden behind this resume card.
+function dgBattleAwayHTML(){
+ const b=digitalState.battle;if(!b)return '';
+ const comp=dgCompName();
+ const title=(b.cat==='battle'?'Battle':'Duel')+(b.setLabel?' — '+esc(b.setLabel):'');
+ return '<div class="hero-card" id="dgBattleBox"><h3 style="margin-top:0">'+title+' in progress</h3>'
+  +'<p class="dg-note" style="margin:0">Pack '+Math.min((b.pack||0)+1,b.packsPer||1)+' of '+(b.packsPer||1)+' · slots '+b.dSlots+'–'+b.cSlots+' · '+(b.turn==='comp'?(esc(comp)+'’s reveal next'):'your reveal next')+'. The battle is exactly where you left it.</p>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" data-dg-act="battle-resume">Resume the battle</button></div></div>';
+}
 function dgBattleHistoryHTML(){
  const log=(digitalState.battleLog||[]).slice(-6).reverse();
  if(!log.length)return '';
@@ -17947,6 +18014,7 @@ function dgPickerHTML(){
 function dgPacksHTML(){
  const comp=dgCompName();let h='';
  if(dgStage){h+=dgStageHTML()}
+ else if(digitalState.battle&&dgBattleAway&&!digitalState.battle.done){h+=dgBattleAwayHTML()}
  else if(digitalState.battle){h+=dgBattleStageHTML()}
  else if(dgBattleSetup){h+=dgBattleSetupHTML()}
  else if(dgAskTogether){
@@ -18193,7 +18261,7 @@ function renderDigital(){
  // own — David taps only his own cards.
  if(dgBattleTimer){clearTimeout(dgBattleTimer);dgBattleTimer=null}
  const bt=digitalState.battle;
- if(bt&&!bt.done&&bt.turn==='comp'&&dgView==='packs'){
+ if(bt&&!bt.done&&bt.turn==='comp'&&dgView==='packs'&&!dgBattleAway){
   const bid=bt.id;
   dgBattleTimer=setTimeout(()=>{dgBattleTimer=null;const cur=digitalState.battle;if(cur&&cur.id===bid&&!cur.done&&cur.turn==='comp')dgBattleReveal('comp')},900);
  }
@@ -18235,6 +18303,7 @@ function dgAction(act,btn){
  else if(act==='battle-reveal'){const b=digitalState.battle;if(b&&!b.done)dgBattleReveal(b.turn)}
  else if(act==='battle-skip')dgBattleSkip();
  else if(act==='battle-close')dgBattleClose();
+ else if(act==='battle-resume'){dgBattleAway=false;renderDigital()}
  else if(act==='open-david'){ // Push 2.5.1: both Today's packs waiting → offer Open together before the solo picker
   if(!dgTodayUsed('david')&&!dgTodayUsed('comp')){dgAskTogether=true;dgPicker=null;renderDigital()}
   else dgStartPicker('david');
@@ -18407,49 +18476,41 @@ restorePriceStatus(); // if prices were already pulled this session (and are on 
 // categories list when the + Add menu opens, a category's groups when
 // that category is expanded (in the menu or in your own tree), and a
 // set's cards when the set is opened (then cached, see loadProducts).
-// After a refresh / reload, re-open the screen the user was on (from the
-// URL hash, falling back to the session copy) instead of always Home —
-// and rebuild the back-stack one level at a time (Home → section →
-// Game → Category → Group), so the first back step from a restored set
-// goes to its Category, not straight Home.
+// Push 2.7.4 — Home is the front door: a fresh launch or reload
+// ALWAYS lands on app Home, whatever screen or mode was open when
+// the app was last closed. The old restore (re-open the last screen
+// from the URL hash / session copy) is gone: Show day staying ON, a
+// binder left open, and a battle in progress all survive as DATA —
+// Home's Show-day card ("Show day is ON — tap to jump back in"),
+// the Continue card, and the battle-resume card point back in —
+// but none of them picks the landing screen. Hash routes still
+// work DURING a session (the popstate / hashchange handlers above
+// are untouched); only the launch landing is pinned to Home. The
+// Collection tree's expansion state still restores — it is not a
+// landing screen.
 (function(){
- let restored=null;
  try{
   const sn=storedNavState();
   if(sn&&sn.tree)treeOpen={games:sn.tree.games||{},cats:sn.tree.cats||{}}; // tree expansion survives a reload too
-  restored=decodeNavHash()||sn;
- }catch(e){restored=null}
+ }catch(e){}
  const homeSnap={panel:'home',game:null,catId:null,group:null};
- if(restored&&(restored.panel!=='home'||restored.game||restored.catId!=null)){
-  applyState(restored);
-  const stack=[homeSnap];
-  if(restored.panel&&restored.panel!=='home'&&restored.panel!=='tracker')stack.push({panel:restored.panel,game:null,catId:null,group:null});
-  if(restored.panel==='tracker'||restored.game||restored.catId!=null){
-   if(restored.game)stack.push({panel:'tracker',game:restored.game,catId:null,group:null});
-   if(restored.catId!=null)stack.push({panel:'tracker',game:restored.game,catId:restored.catId,group:null});
-  }
-  const cur=snapshot();
-  if(JSON.stringify(stack[stack.length-1])!==JSON.stringify(cur))stack.push(cur);
-  historyStack=stack;
- } else {
-  historyStack=[snapshot()];
-  if(restored&&restored.push2)push2Note(); // a Push 2 deep link (#trade, #pings, #sale, …) lands on Home with the quiet note
- }
- // Arm real browser history: a guard entry underneath, then the current
- // screen as the first real app entry. From here on, a browser/system
- // back swipe steps back inside the app (popstate) and the guard keeps a
+ historyStack=[homeSnap];
+ // Arm real browser history: a guard entry underneath, then Home as
+ // the first real app entry. From here on, a browser/system back
+ // swipe steps back inside the app (popstate) and the guard keeps a
  // back swipe on Home from closing the app / leaving the preview.
  try{
   history.replaceState({maiGuard:true},'','#'+encodeNavState(homeSnap));
-  history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()));
+  history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(homeSnap));
   historyArmed=true;
  }catch(e){historyArmed=false}
  persistNav();
 })();
-// Push 2.2.0: Show-day mode persists until exited — a reload
-// mid-show lands back inside the mode, whatever screen the nav
-// restore above picked.
-try{if(typeof showDay!=='undefined'&&showDay.active&&currentPanel!=='showday')navigateTo('showday')}catch(e){}
+// Push 2.7.4: the Push 2.2.0 reload hijack (a reload mid-show landed
+// back inside Show day) is REMOVED — Show day ON now surfaces on
+// Home via sdHomeLine's "tap to jump back in" card, and entering it
+// is always the user's tap (sdEnter). The mode itself still
+// persists until "Exit show day" (sdExit) turns it off.
 // Phone-folder data file: recover the linked file (if any) and make
 // it the home — read it first, adopt it when it holds the collection
 // or the newer copy, otherwise seed it from this browser's save.
@@ -18812,6 +18873,67 @@ function pipHearSample(){
    pingsInSettings:()=>!!document.querySelector('#panel-settings #pingsCard'),
    pingsInNotif:()=>!!document.querySelector('#panel-notifications #pingsCard'),
    pricesPointerInSettings:()=>Array.from(document.querySelectorAll('#panel-settings .hero-card h3')).some(h=>h.textContent.trim()==='Prices')
+  };
+ }catch(e){}
+})();
+</script>
+
+<script>
+// ---------- Push 2.7.4 — entry + Back: Home is the front door ----------
+// The launch/Back semantics live in the main script (navigateTo
+// resets the stack to [Home, section], goBack/subPageBack step
+// sub-pages to their parent and top-level sections to Home in one
+// press, the launch IIFE always lands Home, and the Show day
+// reload hijack is gone). This block owns the one new surface the
+// sweep requires: a mid-battle left in progress is offered as a
+// resume card ON HOME — never as an auto-landing inside the
+// battle. The card follows the live battle state (shown only
+// while a battle exists and isn't done), and its button is the
+// explicit tap that re-enters the battle.
+function syncBattleResumeCard(){
+ const card=document.getElementById('battleResumeCard');if(!card)return;
+ let b=null;try{b=(typeof digitalState!=='undefined'&&digitalState)?digitalState.battle:null}catch(e){}
+ const live=!!(b&&!b.done);
+ card.hidden=!live;
+ if(live){
+  const sub=document.getElementById('battleResumeSub');
+  if(sub){
+   const comp=(typeof dgCompName==='function')?dgCompName():'PiP';
+   sub.textContent=((b.cat==='battle')?'Battle':'Duel')+(b.setLabel?(' · '+b.setLabel):'')+' · pack '+Math.min((b.pack||0)+1,b.packsPer||1)+' of '+(b.packsPer||1)+' · slots '+b.dSlots+'–'+b.cSlots+' · '+(b.turn==='comp'?(comp+'’s reveal next'):'your reveal next')+'. Resume picks it up exactly where it stopped.';
+  }
+ }
+}
+(function(){
+ const rb=document.getElementById('battleResumeBtn');
+ if(rb)rb.onclick=()=>{
+  try{dgBattleAway=false;dgView='packs'}catch(e){}
+  navigateTo('digital');
+  try{renderDigital()}catch(e){}
+  const el=document.getElementById('dgBattleBox');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ // The card re-syncs whenever Home renders and whenever the
+ // digital panel renders (battle start / finish / close all flow
+ // through renderDigital; start also flows through navigateTo).
+ const origRHE=renderHomeExtras;
+ renderHomeExtras=function(){origRHE();try{syncBattleResumeCard()}catch(e){}};
+ const origRD=renderDigital;
+ renderDigital=function(){origRD();try{syncBattleResumeCard()}catch(e){}};
+ try{syncBattleResumeCard()}catch(e){}
+ // Harness seam (Push 2.7.4 verification): landing panel, the
+ // back stack's panels, Show day mode/view, and the battle-away
+ // state — enough to prove the entry + Back rules without
+ // driving the UI by hand.
+ try{
+  window.__nav274={
+   panel:()=>currentPanel,
+   stack:()=>historyStack.map(s=>s.panel),
+   goBack:()=>goBack(),
+   goHome:()=>goHome(),
+   navigateTo:(n)=>navigateTo(n),
+   showDay:()=>({active:!!(typeof showDay!=='undefined'&&showDay.active),view:(typeof sdView!=='undefined'?sdView:null)}),
+   battleAway:()=>(typeof dgBattleAway!=='undefined'?dgBattleAway:null),
+   battleLive:()=>{try{return !!(digitalState.battle&&!digitalState.battle.done)}catch(e){return false}},
+   resumeCard:()=>{const c=document.getElementById('battleResumeCard');return c?!c.hidden:false}
   };
  }catch(e){}
 })();
