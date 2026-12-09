@@ -1698,6 +1698,13 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 2px)}
 #jobBar .jb-in{grid-template-columns:.95fr 1.35fr 1.15fr .8fr .95fr 1fr}
 body.no-companion #jobBar .jb-in{grid-template-columns:.95fr 1.35fr 1.15fr .95fr 1fr}
 .trade-views{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.xtra-views{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.xtra-sec-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin:18px 0 6px}
+.xtra-sec-head .xs-name{font-weight:800;font-family:Outfit;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.xtra-sec-head .xs-sub{color:var(--muted);font-size:12.5px;font-weight:700;white-space:nowrap}
+.xtra-stepper{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.xtra-stepper button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer;line-height:1}
+.xtra-count{font-weight:800;white-space:nowrap;min-width:30px;text-align:center}
 .trade-list{display:grid;gap:6px}
 .trow2{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:9px 11px;min-width:0}
 .trow2 .tr-main{flex:1 1 auto;min-width:0;display:grid;gap:2px}
@@ -2508,8 +2515,8 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <body>
 <button type="button" class="menu-fab" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Open the More menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block"><rect x="0" y="0" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="5.5" width="20" height="3" rx="1.5" fill="#fff"/><rect x="0" y="11" width="20" height="3" rx="1.5" fill="#fff"/></svg></button>
 <nav class="menu pop-menu" id="mainMenu" aria-label="More" hidden>
-<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="collect" aria-expanded="true"><span>Collect</span><span class="mg-chev" aria-hidden="true">▾</span></button><div class="menu-group-items" data-mgroup-items="collect"><button type="button" class="pop-item" data-goto="home">Home</button><button type="button" class="pop-item" data-goto="tracker">collXion</button><button type="button" class="pop-item" id="menuAddBtn">Sets</button><button type="button" class="pop-item" data-act="scan">Scan a card</button><button type="button" class="pop-item" data-goto="search">Search — do I own it?</button></div></div>
-<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="trade" aria-expanded="false"><span>Trade &amp; shows</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="trade" hidden><button type="button" class="pop-item" data-goto="trade">Xchange</button><button type="button" class="pop-item" data-goto="showday">Show day</button><button type="button" class="pop-item" data-act="xwant">Want list</button><button type="button" class="pop-item" data-act="xsell">Sell list</button><button type="button" class="pop-item" data-act="xsold">Sold today</button></div></div>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="collect" aria-expanded="true"><span>Collect</span><span class="mg-chev" aria-hidden="true">▾</span></button><div class="menu-group-items" data-mgroup-items="collect"><button type="button" class="pop-item" data-goto="home">Home</button><button type="button" class="pop-item" data-goto="tracker">collXion</button><button type="button" class="pop-item" data-goto="xtra">Xtra — overflow</button><button type="button" class="pop-item" id="menuAddBtn">Sets</button><button type="button" class="pop-item" data-act="scan">Scan a card</button><button type="button" class="pop-item" data-goto="search">Search — do I own it?</button></div></div>
+<div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="trade" aria-expanded="false"><span>Shows</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="trade" hidden><button type="button" class="pop-item" data-goto="showday">Show day</button></div></div>
 <div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="grade" aria-expanded="false"><span>Grade &amp; protect</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="grade" hidden><button type="button" class="pop-item" data-goto="slabs">Slabratory</button><button type="button" class="pop-item" data-goto="sealed">Sealed</button><button type="button" class="pop-item" data-goto="protection">Protection guide</button></div></div>
 <div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="play" aria-expanded="false"><span>Play</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="play" hidden><button type="button" class="pop-item" data-goto="digital" id="menuDigitalBtn">RiP w/ PiP</button><button type="button" class="pop-item" data-act="duel" id="menuDuelBtn">Duel / Battle</button></div></div>
 <div class="menu-group"><button type="button" class="menu-group-head" data-mgroup-toggle="pip" aria-expanded="false"><span>PiP</span><span class="mg-chev" aria-hidden="true">▸</span></button><div class="menu-group-items" data-mgroup-items="pip" hidden><button type="button" class="pop-item" data-act="pipcam">PiP — Companion Camera</button><button type="button" class="pop-item" data-act="pipbrain">PiP brain</button><button type="button" class="pop-item" data-act="pipabout">PiP chat, companion &amp; memory</button></div></div>
@@ -2540,7 +2547,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <div class="hsec" data-hsec="cont" hidden><button type="button" class="hsec-head" data-hsec-toggle="cont" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Continue</span><span class="hsec-sum" id="hsecSum-cont"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="cont" hidden><button type="button" id="continueStrip" class="notice continue-card" hidden aria-label="Continue where you left off"></button></div></div>
 <div class="hsec" data-hsec="sets"><button type="button" class="hsec-head" data-hsec-toggle="sets" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Your sets</span><span class="hsec-sum" id="hsecSum-sets"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="sets" hidden><div class="hero-card" id="homeYourSets"></div></div></div>
 <div class="hsec" data-hsec="showday"><button type="button" class="hsec-head" data-hsec-toggle="showday" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Show day</span><span class="hsec-sum" id="hsecSum-showday"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="showday" hidden><button type="button" class="hero-card homerow" id="homeShowDayBtn" aria-label="Show day — open the card-show companion mode"><span style="flex:1 1 auto;min-width:0;text-align:left"><b>Show day</b><span style="display:block;color:var(--muted);font-size:12.5px" id="homeShowDaySub">Card-show mode — big type, fast answers, one-handed</span></span><span class="arrow" aria-hidden="true">›</span></button></div></div>
-<div class="hsec" data-hsec="trade"><div class="hsec-head hsec-head-split"><button type="button" class="hsec-mainbtn" id="homeTradeHead" aria-label="Xchange — open the Set list"><span class="hsec-main"><span class="hsec-title">Xchange</span><span class="hsec-sum" id="hsecSum-trade"></span></span></button><button type="button" class="hsec-chevbtn" data-hsec-toggle="trade" aria-expanded="false" aria-label="Fold or unfold the Xchange card"><span class="hsec-chev" aria-hidden="true">▸</span></button></div><div class="hsec-body" data-hsec-body="trade" hidden><div class="hsum-rows"><button type="button" class="hsum-row" data-xgo="want" aria-label="Want list — open the Xchange Want view"><span class="hsum-main"><span class="hsum-name">Want list</span><span class="hsum-sub" id="homeXWantSub"></span></span><span class="hsum-val" id="homeXWantVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xgo="have" aria-label="Sell list — open the Xchange Have view"><span class="hsum-main"><span class="hsum-name">Sell list</span><span class="hsum-sub" id="homeXSellSub"></span></span><span class="hsum-val" id="homeXSellVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xgo="sold" aria-label="Sold today — open the Xchange Sold view"><span class="hsum-main"><span class="hsum-name">Sold today</span><span class="hsum-sub" id="homeXSoldSub"></span></span><span class="hsum-val" id="homeXSoldVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xgo="log" aria-label="Show log — open the Show day log"><span class="hsum-main"><span class="hsum-name">Show log</span><span class="hsum-sub" id="homeXLogSub"></span></span><span class="hsum-val" id="homeXLogVal"></span><span class="arrow" aria-hidden="true">›</span></button></div></div></div>
+<div class="hsec" data-hsec="xtra"><div class="hsec-head hsec-head-split"><button type="button" class="hsec-mainbtn" id="homeXtraHead" aria-label="Xtra — open the overflow Bulk Box and Hits Binder"><span class="hsec-main"><span class="hsec-title">Xtra</span><span class="hsec-sum" id="hsecSum-xtra"></span></span></button><button type="button" class="hsec-chevbtn" data-hsec-toggle="xtra" aria-expanded="false" aria-label="Fold or unfold the Xtra card"><span class="hsec-chev" aria-hidden="true">▸</span></button></div><div class="hsec-body" data-hsec-body="xtra" hidden><div class="hsum-rows"><button type="button" class="hsum-row" data-xtrago="bulk" aria-label="Bulk Box — open Xtra on the Bulk Box"><span class="hsum-main"><span class="hsum-name">Bulk Box</span><span class="hsum-sub" id="homeXtraBulkSub"></span></span><span class="hsum-val" id="homeXtraBulkVal"></span><span class="arrow" aria-hidden="true">›</span></button><button type="button" class="hsum-row" data-xtrago="hits" aria-label="Hits Binder — open Xtra on the Hits Binder"><span class="hsum-main"><span class="hsum-name">Hits Binder</span><span class="hsum-sub" id="homeXtraHitsSub"></span></span><span class="hsum-val" id="homeXtraHitsVal"></span><span class="arrow" aria-hidden="true">›</span></button></div></div></div>
 <div class="hsec" data-hsec="digital" id="hsecDigital"><button type="button" class="hsec-head" data-hsec-toggle="digital" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">RiP w/ PiP</span><span class="hsec-sum" id="hsecSum-digital"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="digital" hidden><div class="hsum-rows"><button type="button" class="hsum-row" id="homeDigitalBtn" aria-label="RiP w/ PiP — open the Digital section"><span class="hsum-main"><span class="hsum-name">Digital binders</span><span class="hsum-sub" id="homeDigitalSub">Digital packs for you and your companion</span></span><span class="hsum-val" id="homeDigitalVal"></span><span class="arrow" aria-hidden="true">›</span></button></div><p class="dg-note" id="homeDigitalDetail" style="margin:8px 2px 0"></p></div></div>
 <div class="hsec" data-hsec="news"><button type="button" class="hsec-head" data-hsec-toggle="news" aria-expanded="false"><span class="hsec-main"><span class="hsec-title">Card news &amp; releases</span><span class="hsec-sum" id="hsecSum-news"></span></span><span class="hsec-chev" aria-hidden="true">▸</span></button><div class="hsec-body" data-hsec-body="news" hidden><div class="hero-card" id="homeNewsBody"></div></div></div>
 <div class="hero-card" id="pipSetupHomeCard" hidden style="margin-bottom:10px"><h3 style="margin-top:0">Finish setting up PiP’s brain</h3><p style="color:var(--muted);margin:0">PiP works right now with his built-in brain. Finish setup to connect a smarter one — or pick the built-in brain in the flow and tap Save &amp; finish to be done. Your progress is saved, so Resume picks up where you left off.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="pipSetupResumeBtn">Resume setup</button><button type="button" class="btn" id="pipSetupLaterBtn">Later</button></div></div>
@@ -2637,7 +2644,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 <!-- SEALED -->
 <section class="panel" id="panel-sealed">
-<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip on" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div>
+<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip on" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="xtra">Xtra</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div>
 <div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Sealed</h2><p>Your sealed stock shelf, grouped by game and set with position values. Counts toward value, not completion. Add sealed here directly — no need to open the binder first.</p><p style="font-size:13px" id="sealedCovLine">Barcode coverage: checking the sealed catalog…</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="scanSealedBtn">Scan sealed</button><button class="btn" id="ripSessionBtn">Rip session</button><button class="btn" id="randomRipBtn">Surprise me</button><button class="btn primary" id="addSealedBtn">+ Add sealed</button></div></div>
 <div id="ripBox"></div>
 <div id="dgRipCard"></div>
@@ -2648,7 +2655,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 <!-- SLABS -->
 <section class="panel" id="panel-slabs">
-<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip on" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div>
+<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip on" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="xtra">Xtra</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div>
 <div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Slabratory</h2><p>Grade candidates wait on the bench, submissions track their trip to the grading company, and finished slabs live on the trophy shelf. Slabs are trophies — they never count toward set completion.</p></div><button class="btn primary" id="addSlabBtn">+ Add a slab</button></div>
 <div id="slabSummaryBox"></div>
 <div id="slabQueueBox"></div>
@@ -2672,6 +2679,13 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <button type="button" class="chip" data-tview="match">Match a friend</button>
 </div>
 <div id="tradeBody"></div>
+</section>
+
+<!-- XTRA — overflow for extra copies: Bulk Box (true bulk) + Hits Binder (hits) -->
+<section class="panel" id="panel-xtra">
+<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip" data-collsec="binder">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button><button type="button" class="chip on" data-collsec="xtra">Xtra</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div>
+<div class="section-head"><button class="btn back-btn" data-back>← Back</button><div><h2>Xtra</h2><p>Overflow for extra copies. Cheap extras live in the Bulk Box; hits — $2 or more, foil, or a top rarity — live in the Hits Binder. Extra copies land here on their own when you scan or file a card you already own.</p></div></div>
+<div id="xtraBody"></div>
 </section>
 
 <!-- DIGITAL — RiP w/ PiP (Push 2.5.0) -->
@@ -2771,7 +2785,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 <dialog id="addDialog"><div class="in"><h3 style="margin-top:0">Add to collXion</h3><p style="color:var(--muted);font-size:13px;margin-top:0">The full tcgcsv catalog, loaded now on demand — nothing is preloaded. Tap a set to add it; tap an added set to open it. The ⋯ on any row holds Remove, and on a category Add all / Remove all. Your list saves on this phone — to your linked data file, or in this browser until you link one in Settings; everyone starts with the same empty collXion.</p><input type="text" id="addSearch" placeholder="Search categories and sets…" aria-label="Search the catalog" style="width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px"><div class="add-sort" role="group" aria-label="Set order"><span class="add-sort-label">Sort sets</span><button type="button" data-addsort="setorder" class="on" aria-pressed="true">Set order</button><button type="button" data-addsort="az" aria-pressed="false">A–Z</button><button type="button" data-addsort="oldest" aria-pressed="false">Oldest first</button></div><div id="addBody" style="display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:10px;padding-right:16px"></div><div class="add-toast" id="addToast" role="status" hidden></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="document.getElementById('addDialog').close()">Done</button></div></div></dialog>
 
-<dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><p style="color:var(--muted);font-size:12.5px;margin:0" id="itemPriceNote" hidden>Market price comes from the catalog and Refresh prices — it isn’t edited here. What you paid goes in Paid below; it never changes the market price.</p><div id="itemPaidWrap" hidden><div class="two"><div class="field"><label>Paid $ (each, optional)</label><input type="number" id="itemPaid" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Paid date (optional)</label><input type="date" id="itemPaidDate"></div></div><div class="field" style="margin-top:10px"><label>Store (optional)</label><input type="text" id="itemPaidStore" placeholder="Where you bought it"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Paid is per item. The shelf tile shows it with the position gain or loss against market.</p></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Marking cards to sell or trade lives in the Xchange tab.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
+<dialog id="itemDialog"><div class="in"><h3 style="margin-top:0" id="itemDialogTitle">Add an item</h3><div style="display:grid;gap:10px"><div class="field"><label>Name</label><input type="text" id="itemName" placeholder="Card or product name"></div><div class="two"><div class="field"><label>Type</label><select id="itemKind"><option value="single">Single</option><option value="sealed">Sealed</option></select></div><div class="field"><label>Sealed type</label><select id="itemSub"><option value="box">Box / Case</option><option value="pack">Pack</option></select></div></div><div class="field"><label>Price ($)</label><input type="number" id="itemPrice" min="0" step="0.01" value="0"></div><p style="color:var(--muted);font-size:12.5px;margin:0" id="itemPriceNote" hidden>Market price comes from the catalog and Refresh prices — it isn’t edited here. What you paid goes in Paid below; it never changes the market price.</p><div id="itemPaidWrap" hidden><div class="two"><div class="field"><label>Paid $ (each, optional)</label><input type="number" id="itemPaid" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Paid date (optional)</label><input type="date" id="itemPaidDate"></div></div><div class="field" style="margin-top:10px"><label>Store (optional)</label><input type="text" id="itemPaidStore" placeholder="Where you bought it"></div><p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Paid is per item. The shelf tile shows it with the position gain or loss against market.</p></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="itemCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="itemTrade" value="0" min="0"></div></div><p style="color:var(--muted);font-size:12.5px;margin:0">Extras are copies beyond your collection copy. Cards: Collected is yes/no — a quantity above 1 folds the extra copies into Extras. Sealed: both are quantities, and Extras stay part of Collected. Extra copies of cards live in Xtra — cheap bulk in the Bulk Box, hits in the Hits Binder.</p></div><p style="color:var(--muted);font-size:12.5px;margin:10px 0 0" id="itemMatchNote" hidden></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveItemBtn">Save item</button><button class="btn" id="byHandBtn" style="display:none">Not in the catalog — add by hand</button><button class="btn" id="toMySetBtn" style="display:none">Add to my set…</button><button class="btn danger" id="deleteItemBtn" style="display:none">Remove item</button><button class="btn" onclick="document.getElementById('itemDialog').close()">Cancel</button></div></div></dialog>
 
 <dialog id="slabDialog"><div class="in"><h3 style="margin-top:0" id="slabDialogTitle">Add a slab</h3><div style="display:grid;gap:10px"><div class="field"><label>Find it in the card index (optional — links the art and raw price)</label><input type="text" id="slabSearch" placeholder="Search card name…" autocomplete="off"><div id="slabPicks" style="display:grid;gap:6px;margin-top:6px"></div><p style="color:var(--muted);font-size:12px;margin:4px 0 0" id="slabLinkNote" hidden></p></div><div class="field"><label>Card name</label><input type="text" id="slabCard" placeholder="Type the card name"></div><div class="two"><div class="field"><label>Company</label><input type="text" id="slabCompany" value="PSA" list="slabCompanies"><datalist id="slabCompanies"><option value="PSA"></option><option value="CGC"></option><option value="BGS"></option><option value="SGC"></option><option value="TAG"></option><option value="Other"></option></datalist></div><div class="field"><label>Grade</label><input type="text" id="slabGrade" value="10"></div></div><div class="field"><label>Cert # (optional)</label><input type="text" id="slabCert" placeholder="e.g. 81234567"></div><div class="field"><label>Value ($) — yours to set; blank uses the grading-ratio estimate (est.)</label><input type="number" id="slabPrice" min="0" step="0.01" placeholder="0.00"></div><div class="two"><div class="field"><label>Collected qty</label><input type="number" id="slabCollected" value="1" min="0"></div><div class="field"><label>Extras qty</label><input type="number" id="slabTrade" value="0" min="0"></div></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="saveSlabBtn">Save slab</button><button class="btn danger" id="deleteSlabBtn" style="display:none">Remove slab</button><button class="btn" onclick="document.getElementById('slabDialog').close()">Cancel</button></div></div></dialog>
 
@@ -5665,7 +5679,7 @@ function toggleItemCollected(id){const it=items.find(i=>i.id===id);if(!it||it.ki
 // exactly one step, so inside Collection a back steps Group -> Category ->
 // Game -> Home, and the Back button does the same thing the swipe does.
 let currentPanel='home';
-const panelDirty={tracker:true,sealed:true,slabs:true,scan:true,home:true,search:true,settings:true,trade:true,showday:true,sources:true,protection:true,prices:true,notifications:true}; // Push 1.9.3: panels renderAll skipped while hidden re-render on show
+const panelDirty={tracker:true,sealed:true,slabs:true,scan:true,home:true,search:true,settings:true,trade:true,xtra:true,showday:true,sources:true,protection:true,prices:true,notifications:true}; // Push 1.9.3: panels renderAll skipped while hidden re-render on show
 let historyStack=[];
 function snapshot(){let p=currentPanel;if(p==='scan'){try{p=pipCamMode?'pip':'scan'}catch(e){p='scan'}}return {panel:p,game:nav.game,catId:nav.cat?nav.cat.id:null,group:nav.group?{id:nav.group.groupId,name:nav.group.name||'',abbr:nav.group.abbreviation||''}:null}}
 // ---------- Remember the current screen across a refresh ----------
@@ -5675,11 +5689,11 @@ function snapshot(){let p=currentPanel;if(p==='scan'){try{p=pipCamMode?'pip':'sc
 // keeps, with a sessionStorage copy as a fallback for webviews that
 // reload the page from its original address. A refresh therefore
 // re-opens the same screen instead of falling back to Home.
-const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','search','trade','showday','digital','sources','protection','prices','notifications'];
+const NAV_PANELS=['home','tracker','scan','pip','sealed','slabs','settings','search','trade','xtra','showday','digital','sources','protection','prices','notifications'];
 // Push 2.0.0: the Push 2 surfaces are LIVE — the old deep-link
 // names land on the real sections (Trade tab, the Sealed shelf's
 // rip tools, Settings' sources + pings cards).
-const PUSH2_LIVE={'trade':'trade','sale':'trade','wts':'trade','iso':'trade','market':'trade','local-market':'trade','show-day':'showday','sources':'sources','curated':'sources','curated-sources':'sources','pings':'notifications','protection':'protection','prices':'prices','rip':'sealed','rip-session':'sealed','random-rip':'sealed'};
+const PUSH2_LIVE={'trade':'trade','sale':'trade','wts':'trade','iso':'trade','market':'trade','local-market':'trade','xtra':'xtra','overflow':'xtra','show-day':'showday','sources':'sources','curated':'sources','curated-sources':'sources','pings':'notifications','protection':'protection','prices':'prices','rip':'sealed','rip-session':'sealed','random-rip':'sealed'};
 const PUSH2_PANELS=[];
 const PUSH2_NOTE='That section is coming in the next push — Push 1 is collXion + scanner.';
 function push2Note(){setTimeout(()=>toast(PUSH2_NOTE),60)}
@@ -5808,7 +5822,7 @@ function pushHistory(){
 // entry (name==='slabs' bypasses the dirty check below) — queuing
 // a card from a close-up never marks the panel dirty, so a
 // dirty-only render used to greet you with the stale empty bench.
-function showPanel(name){hideToast();if(name==='settings'){try{bridgeRenderFields()}catch(e){}try{pipRenderMemView()}catch(e){}try{dgSyncSettingsUI()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderSources()}catch(e){}try{renderEstHistLine()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}try{dgRenderRipCard()}catch(e){}try{renderUpcSettings()}catch(e){}}if(name==='sources'){try{renderSources()}catch(e){}}if(name==='protection'){try{renderProtection()}catch(e){}}if(name==='prices'){try{renderPricesPanel()}catch(e){}}if(name==='notifications'){try{renderPingsCard()}catch(e){}}if(name==='slabs'){try{renderEstHistLine()}catch(e){}}if(name==='pip'){try{bridgeRenderFields()}catch(e){}try{pipRenderMemView()}catch(e){}try{pipRenderStorage()}catch(e){}try{dgSyncSettingsUI()}catch(e){}}if(name==='home'){try{renderHomeHub()}catch(e){}try{syncPipSetupCard()}catch(e){}}if(name==='digital'&&typeof settings!=='undefined'&&settings.ripPip===false)name='home';if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(name==='slabs'||name==='digital'||panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='trade')renderTrade();else if(name==='showday')renderShowDay();else if(name==='digital')renderDigital()}catch(e){}}try{maybeShowPriceFailNotice()}catch(e){} // Push 2.5.6: landing on Home / a binder with prices still outstanding offers the once-per-session calm notice here (it no-ops on other panels and after it has fired)
+function showPanel(name){hideToast();if(name==='trade'){name='home';setTimeout(()=>toast('Xchange is on the shelf for now — your want, sell, and sold marks are all saved. Extra copies live in Xtra now.'),80)}if(name==='settings'){try{bridgeRenderFields()}catch(e){}try{pipRenderMemView()}catch(e){}try{dgSyncSettingsUI()}catch(e){}try{renderUpcSettings()}catch(e){}try{renderProtection()}catch(e){}try{renderSources()}catch(e){}try{renderEstHistLine()}catch(e){}}if(name==='sealed'){try{loadSealedData()}catch(e){}try{renderRipBox()}catch(e){}try{dgRenderRipCard()}catch(e){}try{renderUpcSettings()}catch(e){}}if(name==='sources'){try{renderSources()}catch(e){}}if(name==='protection'){try{renderProtection()}catch(e){}}if(name==='prices'){try{renderPricesPanel()}catch(e){}}if(name==='notifications'){try{renderPingsCard()}catch(e){}}if(name==='slabs'){try{renderEstHistLine()}catch(e){}}if(name==='pip'){try{bridgeRenderFields()}catch(e){}try{pipRenderMemView()}catch(e){}try{pipRenderStorage()}catch(e){}try{dgSyncSettingsUI()}catch(e){}}if(name==='home'){try{renderHomeHub()}catch(e){}try{syncPipSetupCard()}catch(e){}}if(name==='digital'&&typeof settings!=='undefined'&&settings.ripPip===false)name='home';if(PUSH2_PANELS.indexOf(name)>-1){name='home';push2Note()}currentPanel=name;if(name!=='tracker')document.body.classList.remove('binder-fit');document.body.classList.toggle('in-set',name==='tracker'&&!!nav.group);if(name!=='tracker'&&document.body.classList.contains('full-binder'))exitFullBinder();if(name==='tracker'&&!isBookMode()&&document.querySelector('#trackerBody .book'))renderTracker();document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));window.scrollTo({top:0,behavior:'smooth'});persistNav();syncMenu();syncJobBar();if(name==='slabs'||name==='digital'||panelDirty[name]){panelDirty[name]=false;try{if(name==='tracker')renderTracker();else if(name==='sealed'){renderSealed();renderRipBox()}else if(name==='slabs'){renderSlabs();renderResearch()}else if(name==='scan')renderScans();else if(name==='home')renderHomeExtras();else if(name==='xtra')renderXtra();else if(name==='trade')renderTrade();else if(name==='showday')renderShowDay();else if(name==='digital')renderDigital()}catch(e){}}try{maybeShowPriceFailNotice()}catch(e){} // Push 2.5.6: landing on Home / a binder with prices still outstanding offers the once-per-session calm notice here (it no-ops on other panels and after it has fired)
 if(name==='search'){try{maybeRerunSearch()}catch(e){} // Push 1.9.4: retained results re-run on return to Search — statuses (collected / un-marked) are never the stale copy from before
 const gi=document.getElementById('globalSearch');if(gi)setTimeout(()=>{try{gi.focus()}catch(e){}},80)}if(name==='scan'){try{preloadScanner('open');ensureCamera()}catch(e){}}}
 function applyState(s){
@@ -5952,7 +5966,7 @@ function syncJobBar(){
  // fit) clears the bar under both gesture and 3-button nav.
  if(!hide){const jh=jbClearancePx(bar);if(jh>0)document.documentElement.style.setProperty('--jb-h',jh+'px');}
  let pipOn=false;try{pipOn=!!pipCamMode}catch(e){}
- const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed')?'tracker':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
+ const active=currentPanel==='home'?'home':(currentPanel==='tracker'||currentPanel==='sealed'||currentPanel==='xtra')?'tracker':currentPanel==='search'?'search':currentPanel==='scan'?(pipOn?'pip':'scan'):currentPanel==='pip'?'pip':'';
  bar.querySelectorAll('[data-jb]').forEach(b=>{
   const on=b.dataset.jb===active;
   b.classList.toggle('on',on);
@@ -7576,7 +7590,7 @@ function renderCardDetail(){
  ${has?'':`<p style="margin:8px 0 0"><span class="detail-miss-banner">Missing</span></p>`}
  <p style="margin:6px 0 0;font-size:13.5px">${has?`${owned.c>0?`In your collection`:`Not in your collection`} · <b>${owned.t} extra${owned.t===1?'':'s'} beyond your collection copy</b> · owned value <b>${money(copies*p.marketPrice)}</b>`:`Not in your collection yet — this copy is missing.`}</p>
  ${thisCopyHTML(p,owned,setName)}
- ${has&&p.number?`<p style="color:var(--muted);font-size:12px;margin:8px 0 0">Extras are copies beyond your collection copy. Marking cards to sell or trade lives in the Xchange tab.</p>`:''}
+ ${has&&p.number?`<p style="color:var(--muted);font-size:12px;margin:8px 0 0">Extras are copies beyond your collection copy — they live in Xtra: cheap bulk in the Bulk Box, hits in the Hits Binder.</p>`:''}
  ${detailStepperHTML(idx,missList,missPos)}`;
  detailDir=0;
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');setProductQty(p,parts[1],+parts[2]);renderCardDetail()});
@@ -8076,11 +8090,11 @@ function wireTreeTap(body){
  },{passive:true});
 }
 function wireCollTabs(root){
- root.querySelectorAll('[data-collsec]').forEach(b=>b.onclick=()=>{const sec=b.dataset.collsec;if(sec==='sealed')showTab('sealed');else if(sec==='slabs')showTab('slabs');else if(sec==='digital')showTab('digital');else showTab('tracker')});
+ root.querySelectorAll('[data-collsec]').forEach(b=>b.onclick=()=>{const sec=b.dataset.collsec;if(sec==='sealed')showTab('sealed');else if(sec==='slabs')showTab('slabs');else if(sec==='xtra')showTab('xtra');else if(sec==='digital')showTab('digital');else showTab('tracker')});
 }
-document.querySelectorAll('#panel-sealed [data-collsec], #panel-slabs [data-collsec]').forEach(b=>b.addEventListener('click',()=>{const sec=b.dataset.collsec;if(sec==='sealed')showTab('sealed');else if(sec==='slabs')showTab('slabs');else if(sec==='digital')showTab('digital');else showTab('tracker')}));
+document.querySelectorAll('#panel-sealed [data-collsec], #panel-slabs [data-collsec], #panel-xtra [data-collsec]').forEach(b=>b.addEventListener('click',()=>{const sec=b.dataset.collsec;if(sec==='sealed')showTab('sealed');else if(sec==='slabs')showTab('slabs');else if(sec==='xtra')showTab('xtra');else if(sec==='digital')showTab('digital');else showTab('tracker')}));
 function renderTrackerTree(body){
- let html=`${migBannerHTML()}${manualBannerHTML()}<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip on">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div><div class="section-head"><div><h2>Game</h2><p>Your games, categories, and sets — tap one to open it. Build the list with + Add; it saves in this browser only.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" data-addlink>+ Add</button><button class="btn" data-scanlink>📷 Scan a card</button></div></div>`;
+ let html=`${migBannerHTML()}${manualBannerHTML()}<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip on">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="xtra">Xtra</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div><div class="section-head"><div><h2>Game</h2><p>Your games, categories, and sets — tap one to open it. Build the list with + Add; it saves in this browser only.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" data-addlink>+ Add</button><button class="btn" data-scanlink>📷 Scan a card</button></div></div>`;
  if(!GAMES.length){
   // First-run empty state: nobody gets default games any more, so the
   // Collection explains itself and puts the + Add button front and centre.
@@ -9301,7 +9315,7 @@ function sealedTileHTML(it){
   +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn small" data-edit-item="'+it.id+'">Edit</button><button class="btn small danger" data-del-item="'+it.id+'">Remove</button></div>'
   +'</div>'
   +'<span class="tile-menu-wrap"><button type="button" class="btn small" data-smenu="'+it.id+'" aria-haspopup="menu" aria-label="More actions for '+esc(cleanDisplayName(it.name))+'">⋯</button>'
-  +'<span class="tile-menu pop-menu" id="smenu-'+it.id+'" role="menu" hidden><button type="button" class="pop-item" data-rip="'+it.id+'">Rip one</button><button type="button" class="pop-item" data-tradego="1">Mark for sale — Xchange tab</button></span></span>'
+  +'<span class="tile-menu pop-menu" id="smenu-'+it.id+'" role="menu" hidden><button type="button" class="pop-item" data-rip="'+it.id+'">Rip one</button></span></span>'
   +'</article>';
 }
 function renderSealed(){
@@ -9353,7 +9367,6 @@ function renderSealed(){
   m.hidden=!opening;
  });
  body.querySelectorAll('[data-rip]').forEach(b=>b.onclick=()=>{const m=document.getElementById('smenu-'+b.dataset.rip);if(m)m.hidden=true;openRipDialog(+b.dataset.rip)});
- body.querySelectorAll('[data-tradego]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tile-menu').forEach(m=>{m.hidden=true});navigateTo('trade')});
  document.getElementById('sealedTotal').textContent="Owned value: "+money(tot);
 }
 // ---------- Rip one (Push 2 readiness hook, live decrement) ----------
@@ -13564,7 +13577,7 @@ function renderHunt(){
 // those renderers already maintain, and re-applies the open
 // states. It runs at the end of renderHomeExtras() and
 // updateStats(), the two funnels every Home update passes through.
-const HSEC_DEFAULTS={total:true,hunt:true,slab:false,movers:false,cont:false,sets:false,showday:false,trade:false,news:false,digital:false,hub:true};
+const HSEC_DEFAULTS={total:true,hunt:true,slab:false,movers:false,cont:false,sets:false,showday:false,xtra:false,news:false,digital:false,hub:true};
 function hsecIsOpen(key){
  const m=(typeof settings!=='undefined'&&settings&&settings.hsecOpen&&typeof settings.hsecOpen==='object'&&!Array.isArray(settings.hsecOpen))?settings.hsecOpen:{};
  return m[key]===undefined?!!HSEC_DEFAULTS[key]:!!m[key];
@@ -13663,8 +13676,7 @@ function renderHomeExtras(){
  renderHunt();
  try{renderMovers()}catch(e){}
  try{sdHomeLine()}catch(e){}
- try{tradeHomeLine()}catch(e){}
- try{renderHomeTradeCard()}catch(e){}
+ try{renderHomeXtra()}catch(e){}
  try{renderNewsCard()}catch(e){}
  try{dgHomeLine()}catch(e){} // Push 2.5.0: RiP w/ PiP Home card follows the same funnel
  const cs=document.getElementById('continueStrip');
@@ -16730,7 +16742,7 @@ function sdViewWantHTML(){
  // count, $ to finish, and the top want by price.
  let top=null;rows.forEach(r=>{if(r.got)return;if(!top||(+r.market||0)>(+top.market||0))top=r});
  const card='<div class="sd-sumcard"><span class="sd-sum-label">My want list</span><span class="sd-sum-main">'+rows.length+' wanted · '+money(p22WantTotal(rows))+' to finish'+(top?(' · Top want: '+esc(cleanDisplayName(top.name))+' '+money(top.market)):'')+'</span></div>';
- if(!rows.length)return card+'<div class="notice"><b>Nothing on your want list yet</b><p>Check a card and tap “Add to wants”, or mark WTB in the Xchange tab — both write the same list.</p></div>';
+ if(!rows.length)return card+'<div class="notice"><b>Nothing on your want list yet</b><p>Check a card in its set and tap “Add to wants” — it lands on this list.</p></div>';
  const groups=p22GroupWants(rows);
  let h=card+'<p style="font-size:19px;font-weight:800;margin:0 0 6px">Total to finish wants: '+money(p22WantTotal(rows))+'</p><p class="sd-note" style="margin:0 0 6px">Cheapest set to finish first. Tap a card to check it.</p>';
  groups.forEach((g,gi)=>{
@@ -16748,7 +16760,7 @@ function sdViewSellHTML(){
  // count, total ask, sold today.
  let h='<div class="sd-sumcard"><span class="sd-sum-label">My sell list</span><span class="sd-sum-main">'+rows.length+' marked for sale · '+money(p24AskTotal(rows))+' total ask · sold today '+money(st.total)+'</span></div>'
   +'<p style="font-size:19px;font-weight:800;margin:0 0 10px">Sold today: '+money(st.total)+' ('+st.count+')</p>';
- if(!rows.length)return h+'<div class="notice"><b>Nothing marked for sale yet</b><p>Mark printings WTS in the Xchange tab and they show up here with their ask prices.</p></div>';
+ if(!rows.length)return h+'<div class="notice"><b>Nothing marked for sale yet</b><p>Cards you mark for sale show up here with their ask prices.</p></div>';
  h+='<div class="sd-list">'+rows.map(r=>{
   const key=r.key;
   let row='<button type="button" class="sd-row" data-sdsell="'+esc(key)+'"><span class="sd-r-main"><span class="sd-r-name">'+esc(cleanDisplayName(r.name))+(r.number?' <span class="sd-r-num">#'+esc(r.number)+'</span>':'')+'</span><span class="sd-r-meta">'+esc(r.setName||'')+(r.subType?' · '+esc(shortPrinting(r.subType||'Normal')):'')+' · market '+money(sdLiveMarket({productId:r.productId,subType:r.subType||'',market:r.market}))+'</span></span><span class="sd-r-vals"><span class="sd-r-price">'+money(r.ask>0?r.ask:r.market)+'</span><span class="sd-r-ask">ask'+(r.qty>1?' · × '+r.qty:'')+'</span></span></button>';
@@ -16756,7 +16768,7 @@ function sdViewSellHTML(){
    row+='<div class="sd-confirm"><span class="sd-cf-txt">Mark sold — the count comes off your extras first.</span><div class="sd-field"><label for="sdSellPrice">Sold price $ (each)</label><input type="number" id="sdSellPrice" min="0" step="0.01" inputmode="decimal" value="'+(r.ask>0?r.ask:(r.market||''))+'"></div><div class="sd-field"><label for="sdSellQty">Qty</label><input type="number" id="sdSellQty" min="1" step="1" inputmode="numeric" value="'+Math.max(1,r.qty||1)+'"></div><div class="sd-actions"><button type="button" class="btn primary" id="sdSellConfirm">Confirm sale</button><button type="button" class="btn" id="sdSellCancel">Cancel</button></div></div>';
   }
   return row;
- }).join('')+'</div><p class="sd-note">Sales settle exactly like the Xchange tab: extras first, the collection copy only with a confirm, and every sale carries an Undo in the Show log.</p>';
+ }).join('')+'</div><p class="sd-note">Sales settle the same way everywhere: extras first, the collection copy only with a confirm, and every sale carries an Undo in the Show log.</p>';
  return h;
 }
 function sdDoSell(){
@@ -16947,11 +16959,111 @@ function clearEstHistory(){
  // Push 2.4.7: the Xchange card head opens the Set list; its rows
  // open the matching Xchange views (the Show log row opens Show
  // day on its Log tab); the Slabratory card rows open Slabratory.
- const th=document.getElementById('homeTradeHead');if(th)th.onclick=()=>openXchangeView('setlist');
- document.querySelectorAll('[data-xgo]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.xgo;if(v==='log')openShowLog();else openXchangeView(v)}));
+ // Xtra card: the head opens Xtra on All extras; its two rows open
+ // it on the Bulk Box / Hits Binder view.
+ const xh=document.getElementById('homeXtraHead');if(xh)xh.onclick=()=>{xtraView='all';panelDirty.xtra=true;navigateTo('xtra')};
+ document.querySelectorAll('[data-xtrago]').forEach(b=>b.addEventListener('click',()=>{xtraView=b.dataset.xtrago==='hits'?'hits':'bulk';panelDirty.xtra=true;navigateTo('xtra')}));
  document.querySelectorAll('[data-slabgo]').forEach(b=>b.addEventListener('click',()=>navigateTo('slabs')));
  const cb=document.getElementById('clearEstHistBtn');if(cb)cb.onclick=()=>clearEstHistory();
 })();
+// ---------- Xtra: overflow for extra copies ----------
+// Extra copies of singles (item.t — everything past the collection
+// copy) live in two homes: cheap extras in the Bulk Box, hits in
+// the Hits Binder. The split reuses the app's one hit rule
+// (isHitCard): market price $2+, a foil printing, or a top rarity
+// is a hit; everything else carrying extras is true bulk. Xtra is
+// a view over items — nothing new is stored, and every filing path
+// (scan tray, page filing, PiP confirm, Mark mode) already lands
+// extras here because they all increment item.t. Sealed extras
+// stay on the Sealed shelf; Xtra covers cards only. Xchange is on
+// the shelf: its panel, marks, and logs are untouched, only its
+// entry points are gone and 'trade' navigation lands on Home.
+let xtraView='all';
+function xtraProductFor(it){
+ if(!it||it.productId==null||it.catId==null||it.groupId==null)return null;
+ const pc=productCache[String(it.catId)+':'+String(it.groupId)];
+ if(!pc||!pc.products)return null;
+ return pc.products.find(p=>String(p.productId)===String(it.productId)&&String(p.subType||'')===String(it.subType||''))||pc.products.find(p=>String(p.productId)===String(it.productId))||null;
+}
+function xtraIsHit(it){
+ const p=xtraProductFor(it);
+ if(p)return isHitCard(p);
+ if((+it.price||0)>=2)return true;
+ if(/holo|reverse|foil/i.test(String(it.subType||'')))return true;
+ return false;
+}
+function xtraEntries(){
+ const out=[];
+ items.forEach(it=>{
+  if(!it||it.kind==='sealed'||!(+it.t>0))return;
+  const p=xtraProductFor(it);
+  out.push({it:it,p:p,hit:xtraIsHit(it),price:p?(+p.marketPrice||0):(+it.price||0),setName:itemSetName(it)||'',number:p?(p.number||extractCardNumber(it.name)||''):(extractCardNumber(it.name)||''),img:p?(p.imageUrl||''):''});
+ });
+ return out;
+}
+function xtraTotals(){
+ const es=xtraEntries();
+ const bulk=es.filter(e=>!e.hit),hits=es.filter(e=>e.hit);
+ const sum=arr=>({n:arr.reduce((s,e)=>s+(+e.it.t||0),0),v:Math.round(arr.reduce((s,e)=>s+e.price*(+e.it.t||0),0)*100)/100});
+ return {bulk:bulk,hits:hits,bulkT:sum(bulk),hitsT:sum(hits)};
+}
+function renderHomeXtra(){
+ const t=xtraTotals();
+ const total=t.bulkT.n+t.hitsT.n;
+ const sum=document.getElementById('hsecSum-xtra');
+ if(sum)sum.textContent=total?(total+' extra cop'+(total===1?'y':'ies')+' · '+money(t.bulkT.v+t.hitsT.v)):'No extras yet';
+ const set=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt};
+ set('homeXtraBulkSub',t.bulkT.n?(t.bulkT.n+' cheap extra'+(t.bulkT.n===1?'':'s')+' in the box'):'No bulk yet — cheap extras land here');
+ set('homeXtraBulkVal',t.bulkT.n?money(t.bulkT.v):'');
+ set('homeXtraHitsSub',t.hitsT.n?(t.hitsT.n+' hit extra'+(t.hitsT.n===1?'':'s')+' in the binder'):'No hit extras yet');
+ set('homeXtraHitsVal',t.hitsT.n?money(t.hitsT.v):'');
+}
+function xtraRowHTML(e){
+ const it=e.it;
+ const meta=[e.number?('#'+e.number):'',e.setName,shortPrinting(it.subType||'')].filter(Boolean).join(' · ');
+ return '<div class="bench-row">'+artOrPh(e.img,cleanDisplayName(it.name),'bench-art','bench-art-ph')
+ +'<div class="bench-main"><div class="bench-name">'+esc(cleanDisplayName(it.name))+'</div>'
+ +'<div class="bench-meta">'+esc(meta||'Extra copies')+'</div>'
+ +'<div class="bench-meta">'+money(e.price)+' each · '+money(e.price*(+it.t||0))+' for the stack</div>'
+ +(e.p?'<div class="bench-actions"><button type="button" class="btn small" data-xtra-open="'+it.id+'">Open card</button></div>':'')
+ +'</div>'
+ +'<div class="xtra-stepper"><button type="button" data-xtra-dec="'+it.id+'" aria-label="One fewer extra of '+esc(cleanDisplayName(it.name))+'">−</button><span class="xtra-count">×'+(+it.t||0)+'</span><button type="button" data-xtra-inc="'+it.id+'" aria-label="One more extra of '+esc(cleanDisplayName(it.name))+'">+</button></div></div>';
+}
+function renderXtra(){
+ const body=document.getElementById('xtraBody');if(!body)return;
+ const t=xtraTotals();
+ let h='<div class="xtra-views" role="group" aria-label="Xtra views">'
+ +'<button type="button" class="chip'+(xtraView==='all'?' on':'')+'" data-xview="all">All extras</button>'
+ +'<button type="button" class="chip'+(xtraView==='bulk'?' on':'')+'" data-xview="bulk">Bulk Box</button>'
+ +'<button type="button" class="chip'+(xtraView==='hits'?' on':'')+'" data-xview="hits">Hits Binder</button></div>';
+ const sec=(key,title,rows,tot,emptyTitle,emptyBody)=>{
+  if(xtraView!=='all'&&xtraView!==key)return '';
+  let s='<div class="xtra-sec-head"><span class="xs-name">'+title+'</span><span class="xs-sub">'+tot.n+' extra'+(tot.n===1?'':'s')+' · '+money(tot.v)+'</span></div>';
+  if(!rows.length)s+='<div class="notice"><b>'+emptyTitle+'</b><p>'+emptyBody+'</p></div>';
+  else s+='<div class="bench-list">'+rows.map(xtraRowHTML).join('')+'</div>';
+  return s;
+ };
+ const hitsSorted=t.hits.slice().sort((a,b)=>(b.price*(+b.it.t||0))-(a.price*(+a.it.t||0))||String(a.it.name).localeCompare(String(b.it.name)));
+ const bulkSorted=t.bulk.slice().sort((a,b)=>String(a.it.name).localeCompare(String(b.it.name))||(b.price-a.price));
+ h+=sec('bulk','Bulk Box — true bulk',bulkSorted,t.bulkT,'No bulk yet','Extra copies of cheap cards land here when you scan or file a card you already own.');
+ h+=sec('hits','Hits Binder — overflow hits',hitsSorted,t.hitsT,'No hit extras yet','Extra copies of hits — $2 or more, foil, or a top rarity — land here when you scan or file a card you already own.');
+ body.innerHTML=h;
+ body.querySelectorAll('[data-xview]').forEach(b=>b.onclick=()=>{xtraView=b.dataset.xview;renderXtra()});
+ body.querySelectorAll('[data-xtra-inc]').forEach(b=>b.onclick=()=>xtraBump(+b.dataset.xtraInc,1));
+ body.querySelectorAll('[data-xtra-dec]').forEach(b=>b.onclick=()=>xtraBump(+b.dataset.xtraDec,-1));
+ body.querySelectorAll('[data-xtra-open]').forEach(b=>b.onclick=()=>{
+  const e=xtraEntries().find(x=>x.it.id===+b.dataset.xtraOpen);
+  if(e&&e.p)openSearchCard(e.it.catId,e.it.groupId,e.p.productId,e.p.subType||'',undefined);
+ });
+ try{renderHomeXtra()}catch(e){}
+}
+function xtraBump(id,d){
+ const it=items.find(i=>i.id===id);if(!it)return;
+ it.t=Math.max(0,(+it.t||0)+d);
+ saveState();
+ panelDirty.home=true;
+ renderXtra();
+}
 // ================= Push 2.0.0 — Rip Session + Random Rip =================
 let ripSetupOpen=false,ripPlan={},ripSession=null;
 function ripShelfItems(){return items.filter(i=>i.kind==='sealed'&&(i.c||0)>0&&!/code card/i.test(i.name||''))}
@@ -17322,11 +17434,12 @@ function renderVisiblePanel(){
  else if(currentPanel==='slabs'){renderSlabs();renderResearch()}
  else if(currentPanel==='scan')renderScans();
  else if(currentPanel==='home')renderHomeExtras();
+ else if(currentPanel==='xtra')renderXtra();
  else if(currentPanel==='trade')renderTrade();
  else if(currentPanel==='showday')renderShowDay();
  else if(currentPanel==='digital')renderDigital();
  panelDirty[currentPanel]=false;
- ['tracker','sealed','slabs','scan','home','trade','showday','digital'].forEach(p=>{if(p!==currentPanel)panelDirty[p]=true});
+ ['tracker','sealed','slabs','scan','home','trade','xtra','showday','digital'].forEach(p=>{if(p!==currentPanel)panelDirty[p]=true});
 }
 // ================= Push 2.5.0 — RiP w/ PiP (Digital packs & binders) =================
 // A digital-only world beside the real collection: two digital
@@ -18979,7 +19092,7 @@ const HUB_TILES=[
  {k:'scan',name:'Scan',sub:'Camera card scanner',paths:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>'},
  {k:'pip',name:'PiP',sub:'Companion camera & chat',paths:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.2-3.2 3-3.6.2 1.9-.9 3.3-3 3.6Z"/><path d="M9.2 16.2c.9.8 1.8 1.1 2.8 1.1s1.9-.3 2.8-1.1"/>'},
  {k:'search',name:'Search',sub:'Do I own it?',paths:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'},
- {k:'trade',name:'Xchange',sub:'Want \u00B7 sell \u00B7 sold lists',paths:'<path d="M4 7h13l-3.5-3.5M20 17H7l3.5 3.5"/>'},
+ {k:'xtra',name:'Xtra',sub:'Overflow \u00B7 bulk box & hits binder',paths:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.7l9 5"/>'},
  {k:'slabs',name:'Slabratory',sub:'Grade candidates & trophy shelf',paths:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8.5 20c1-1.8 2.2-2.7 3.5-2.7s2.5.9 3.5 2.7"/>'},
  {k:'sealed',name:'Sealed',sub:'Your sealed stock shelf',paths:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'},
  {k:'showday',name:'Show day',sub:'Card-show companion mode',paths:'<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="8" cy="8" r="1.6"/>'},
@@ -18994,6 +19107,7 @@ const HUB_TILES=[
 ];
 function hubSub(t){
  try{
+  if(t.k==='xtra'){try{const xt=xtraTotals();const n=xt.bulkT.n+xt.hitsT.n;if(n)return n+' extra'+(n===1?'':'s')+' · '+xt.bulkT.n+' bulk · '+xt.hitsT.n+' hit'+(xt.hitsT.n===1?'':'s')}catch(e){}}
   if(t.k==='sealed'){const n=items.filter(i=>i.kind==='sealed').reduce((s,i)=>s+(+i.c||0)+(+i.t||0),0);return n?(n+' product'+(n===1?'':'s')+' on the shelf'):t.sub}
   if(t.k==='slabs'){return slabs.length?(slabs.length+' slab'+(slabs.length===1?'':'s')+' on the trophy shelf'):t.sub}
   if(t.k==='tracker'){const n=trackedSetList().length;return n?(n+' set'+(n===1?'':'s')+' tracked'):t.sub}
@@ -19014,6 +19128,7 @@ function hubGo(k){
  else if(k==='scan')openClassicScan();
  else if(k==='pip')openCompanionCamera();
  else if(k==='search')navigateTo('search');
+ else if(k==='xtra')navigateTo('xtra');
  else if(k==='trade')navigateTo('trade');
  else if(k==='slabs')navigateTo('slabs');
  else if(k==='sealed')navigateTo('sealed');
@@ -20215,7 +20330,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.14';
+const APP_BUILD='Push 2.7.15';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
