@@ -2610,7 +2610,7 @@ body.jb-on:has(#panel-showday.active) .wrap,body.jb-on:has(#panel-digital.active
 
 
 
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.4 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)">Push 2.7.5 build · 2026-12-08</b> — tell David this stamp if something looks wrong.</p><div class="muse-card-slot" style="margin-bottom:10px"></div><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -3599,7 +3599,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},menuGroups:{},pipSetupDone:false,pipSetupStep:"",pipSetupChoice:"",ripPip:true};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,autoV191:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},menuGroups:{},pipSetupDone:false,pipSetupStep:"",pipSetupChoice:"",ripPip:true};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -11652,7 +11652,13 @@ document.getElementById('clearSessionBtn').onclick=()=>{if(!scans.length){scanSt
  lsp.addEventListener('click',()=>setScanListOpen(!scanListOpen));
  lsp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setScanListOpen(!scanListOpen)}});
 })();
-document.getElementById('autoBtn').onclick=()=>{settings.autoScan=settings.autoScan===false?true:false;document.getElementById('autoBtn').textContent=settings.autoScan?'Auto capture: On':'Auto capture: Off';const sas=document.getElementById('setAutoScan');if(sas)sas.checked=settings.autoScan;autoPrevSig=null;autoStable=0;autoArmed=true;saveState();scanStatus(settings.autoScan?'Auto capture on — fill the guide, hold steady, and it grabs the card by itself.':'Auto capture off — tap the camera view for each card.')};
+// Push 2.7.5: ONE writer for Auto capture — settings.autoScan is the
+// single source of truth the scanner reads (the frame loop checks
+// settings.autoScan===false). Both controls (the camera-bar button
+// and the Scan settings → Advanced checkbox) write through here, so
+// they can never disagree, and the write is saved immediately.
+function applyAutoScan(v){settings.autoScan=!!v;const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan?'Auto capture: On':'Auto capture: Off';const sas=document.getElementById('setAutoScan');if(sas)sas.checked=settings.autoScan;saveState()}
+document.getElementById('autoBtn').onclick=()=>{applyAutoScan(settings.autoScan!==true);autoPrevSig=null;autoStable=0;autoArmed=true;scanStatus(settings.autoScan?'Auto capture on — fill the guide, hold steady, and it grabs the card by itself.':'Auto capture off — tap the camera view for each card.')};
 document.getElementById('cancelScanBtn').onclick=()=>{const sels=[...document.querySelectorAll('[data-sel]')].filter(c=>c.checked).map(c=>+c.dataset.sel);scans=scans.filter((_,i)=>!sels.includes(i));renderScans()};
 document.getElementById('fileBtn').onclick=()=>{
  const sels=new Set([...document.querySelectorAll('[data-sel]')].filter(c=>c.checked).map(c=>+c.dataset.sel));
@@ -12010,7 +12016,7 @@ document.getElementById('setSealedSort').onchange=e=>{settings.sealedSort=e.targ
 document.getElementById('setSlabSort').onchange=e=>{settings.slabSort=e.target.value;document.getElementById('slabSort').value=e.target.value;saveState();renderSlabs()};
 document.getElementById('setAutoCreate').onchange=e=>{settings.autoCreate=e.target.checked;saveState()};
 document.getElementById('setSameGuard').onchange=e=>{settings.sameGuard=e.target.checked;saveState()};
-document.getElementById('setAutoScan').onchange=e=>{settings.autoScan=e.target.checked;const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan?'Auto capture: On':'Auto capture: Off';saveState()};
+document.getElementById('setAutoScan').onchange=e=>{applyAutoScan(e.target.checked)};
 document.getElementById('setGradeFee').onchange=e=>{settings.gradeFee=Math.max(0,parseFloat(e.target.value)||0);e.target.value=settings.gradeFee;saveState()};
 document.getElementById('setGradeShip').onchange=e=>{settings.gradeShip=Math.max(0,parseFloat(e.target.value)||0);e.target.value=settings.gradeShip;saveState()};
 document.getElementById('setGradeR10').onchange=e=>{const v=parseFloat(e.target.value);settings.gradeRatio10=(isNaN(v)||v<=0)?2.5:Math.round(v*100)/100;e.target.value=settings.gradeRatio10;saveState()};
@@ -16078,7 +16084,7 @@ function sdLastCheckLine(){
 function sdLastCheckCardHTML(){
  return '<div class="sd-sumcard"><span class="sd-sum-label">Check a card</span><span class="sd-sum-main" id="sdLastCheckMain">'+esc(sdLastCheckLine())+'</span></div>';
 }
-function sdExit(){showDay.active=false;saveState();goHome()}
+function sdExit(){showDay.active=false;saveState();try{panelDirty.home=true}catch(e){}goHome();try{sdHomeLine();if(typeof syncHomeSections==='function')syncHomeSections()}catch(e){}} // Push 2.7.5: exiting re-renders Home NOW — panelDirty.home forces showPanel to run renderHomeExtras (the stale-card bug was Home rendering from cache, so the "Show day is ON" card survived until a reload), and sdHomeLine + the section-summary mirror are re-applied after landing as a belt-and-braces.
 function sdFindProductEntry(productId,subType){
  if(productId==null)return null;
  const keys=Object.keys(productCache);
@@ -16829,7 +16835,18 @@ function renderPingsCard(){
  card.hidden=false;
  const store=pushStore();
  const face=p2PingCardState({publicEdition:PUBLIC_EDITION,hasSW:'serviceWorker' in navigator,hasPush:'PushManager' in window,hasNotif:'Notification' in window,permission:('Notification' in window)?Notification.permission:'default',hasToken:!!store.token});
- if(face==='unsupported'){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Push needs the installed app on this device — install mAI collXion, open it from your home screen, and these switches wake up. Nothing is subscribed from a regular browser tab.</p>';return}
+ if(face==='unsupported'){
+  // Push 2.7.5: in a regular browser tab the topics stay VISIBLE —
+  // rendered disabled under the explanation, checked from this
+  // device's saved picks — so what exists is never hidden. In the
+  // installed app this branch never runs and the switches work.
+  const wantU=pingWantOf(store);
+  bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Push needs the installed app on this device — install mAI collXion, open it from your home screen, and these switches wake up. Nothing is subscribed from a regular browser tab.</p>'
+   +'<p style="color:var(--muted);font-size:13px;margin:10px 0 0">These switches wake up in the installed app — here is what you can pick there:</p>'
+   +PING_TOPICS.map(t=>'<label class="toggle tier-off" style="margin-top:8px"><input type="checkbox" data-pingtopic="'+t[0]+'" disabled'+(wantU[t[0]]?' checked':'')+'><span><b>'+esc(t[2]||(t[0][0].toUpperCase()+t[0].slice(1)))+'</b><small>'+esc(t[1])+'</small></span></label>').join('')
+   +'<p class="ping-summary" id="pingStatus" role="status">Not turned on for this device yet.</p>';
+  return;
+ }
  if(face==='denied'){bodyEl.innerHTML='<p style="margin:0;font-size:13.5px">Notifications are blocked in your browser settings. Allow notifications for this site there, then come back here and turn a topic on.</p>';return}
  const on=face==='on';
  const states=pingStatesOf(store),want=pingWantOf(store);
@@ -18448,7 +18465,7 @@ try{window.__digital={state:()=>digitalState,drawPack:dgDrawPack,buckets:dgBucke
  // revoke, and the live rip context, for the build harness.
  isBasicEnergyName:dgIsBasicEnergyName,energyVerdict:dgEnergyVerdict,revokeCredit:dgRevokeCredit,ripCtx:()=>dgRipCtx,revokeRip:dgRevokeRip}}catch(e){}
 function renderAll(){renderVisiblePanel();updateStats();saveState()}
-loadState();try{migrateGeminiModelDefault()}catch(e){}try{if(!settings.autoV191){settings.autoScan=true;settings.autoV191=true;saveState()}}catch(e){}applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
+loadState();try{migrateGeminiModelDefault()}catch(e){}try{if(!settings.autoV191){settings.autoV191=true;if(!lastSavedAt)settings.autoScan=true;saveState()}}catch(e){} /* Push 2.7.5: autoV191 now lives in the settings defaults, so applyLoadedData restores it and this one-time defaulting runs ONCE — and only for a true first run (no stored payload). Before 2.7.5 the flag was missing from the defaults, load dropped it every time, and this line forced Auto capture back ON on every reload, wiping a saved OFF. */ applySettingsToUI();try{pipApplySettings()}catch(e){} // Push 1.12.0: companion state (job bar, camera chrome, no-companion class) is correct from the first paint, not only after visiting Settings
 primeAllCustomSets(); // custom sets are local data — their product lists exist from the first paint, so Home search and totals see them with no set opened
 try{takeDailySnapshot()}catch(e){}
 try{recordPriceHist(items.filter(i=>i&&i.productId!=null).map(i=>({productId:i.productId,subType:i.subType||'',marketPrice:i.price||0})))}catch(e){} // Push 1.8.0: day-one point for every owned printing, from its stored price
@@ -18937,6 +18954,34 @@ function syncBattleResumeCard(){
   };
  }catch(e){}
 })();
+</script>
+
+<script>
+// ---------- Push 2.7.5 — final-inspection fixes ----------
+// (1) Auto capture persists: settings.autoV191 joined the settings
+// defaults so the one-time defaulting flag survives load, the
+// migration only forces ON for a true first run, and both Scan
+// controls write settings.autoScan through applyAutoScan().
+// (2) On-this-phone tiers verified against the 2.6.1 spec —
+// LOCAL_TIERS already reads exactly: S = Llama-3.2-1B q4f16
+// (~0.7 GB), M = Qwen3-4B q4f16 (~2.3 GB), M fp32 = Qwen3-4B
+// q4f32 (~3.2 GB), with Detected line, diagnostics gating
+// (greyed + reason), Recommended badge, and Check my phone.
+// (3) sdExit() marks Home dirty and re-applies the Show-day line
+// on landing, so the Home card flips to its OFF form at once.
+// (4) The Notifications card's unsupported (browser-tab) face now
+// renders its topic toggles disabled under the explanation.
+// Harness seam for all four:
+try{
+ window.__nav275={
+  autoScan:()=>({setting:(typeof settings!=='undefined'?settings.autoScan:null),flag:(typeof settings!=='undefined'?settings.autoV191:null),btn:(document.getElementById('autoBtn')||{}).textContent||'',box:(()=>{const b=document.getElementById('setAutoScan');return b?!!b.checked:null})(),stored:(()=>{try{const d=JSON.parse(localStorage.getItem('mai-collector-v1')||'null');return d&&d.settings?d.settings.autoScan:null}catch(e){return null}})()}),
+  tiers:()=>Object.keys(LOCAL_TIERS).map(k=>({key:k,label:LOCAL_TIERS[k].label,id:LOCAL_TIERS[k].id,size:LOCAL_TIERS[k].size})),
+  tierCardsText:()=>Array.from(document.querySelectorAll('#localTierCards .toggle')).map(el=>el.textContent.replace(/\s+/g,' ').trim()),
+  showDayHome:()=>({active:!!(typeof showDay!=='undefined'&&showDay.active),sub:(document.getElementById('homeShowDaySub')||{}).textContent||'',sum:(document.getElementById('hsecSum-showday')||{}).textContent||''}),
+  exitShowDay:()=>{try{sdExit()}catch(e){}},
+  notif:()=>{try{renderPingsCard()}catch(e){}const store=pushStore();return {face:p2PingCardState({publicEdition:PUBLIC_EDITION,hasSW:'serviceWorker' in navigator,hasPush:'PushManager' in window,hasNotif:'Notification' in window,permission:('Notification' in window)?Notification.permission:'default',hasToken:!!store.token}),toggles:Array.from(document.querySelectorAll('#pingsBody [data-pingtopic]')).map(cb=>({topic:cb.getAttribute('data-pingtopic'),disabled:!!cb.disabled,checked:!!cb.checked})),bodyText:(document.getElementById('pingsBody')||{}).textContent||''}}
+ };
+}catch(e){}
 </script>
 
 <script>
