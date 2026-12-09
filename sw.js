@@ -15,7 +15,16 @@
    imported at the bottom of this file (guarded, so a failed import
    can never take the offline shell down with it) and background
    pings surface through onBackgroundMessage. */
-var CACHE = 'mai-collector-shell-v94'; // Push 2.7.6/2.7.7: scanner-eyes assets are NOT precached — they download lazily on first Scan and ride the same-origin runtime cache below.
+var CACHE = 'mai-collector-shell-v95'; // Push 2.7.8 shell bump.
+/* Push 2.7.8: the scanner-eyes assets (model + per-game packs,
+   ~35MB) and the ONNX runtime live in their OWN runtime cache,
+   deliberately separate from the shell cache above. Before this
+   push they rode the shell cache, so every shell-version bump
+   wiped them at activate and the eyes "re-downloaded" after any
+   update — and even a plain reload could re-show download
+   progress. This cache's name only changes when the eyes assets
+   themselves change, and activate never deletes it. */
+var EYES_CACHE = 'mai-collector-eyes-v1';
 var SHELL = [
   './',
   './index.html',
@@ -77,7 +86,9 @@ self.addEventListener('activate', function (event) {
       return Promise.all(keys.map(function (key) {
         // Push 1.9.3: the activation wipe is scoped to THIS app's
         // own caches — other apps sharing the origin keep theirs.
-        return (key === CACHE || key.indexOf('mai-collector') !== 0) ? null : caches.delete(key);
+        // Push 2.7.8: the eyes runtime cache is kept across shell
+        // bumps — wiping it was the re-download defect.
+        return (key === CACHE || key === EYES_CACHE || key.indexOf('mai-collector') !== 0) ? null : caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -130,6 +141,33 @@ self.addEventListener('fetch', function (event) {
             caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
           }
           return res;
+        });
+      })
+    );
+    return;
+  }
+
+  // Push 2.7.8: scanner-eyes assets (same-origin, under
+  // assets/scanner-eyes/) and the ONNX runtime (jsdelivr) are
+  // cache-first from the dedicated EYES_CACHE: a reload serves
+  // them straight from cache — no network, no download progress
+  // — and only a genuine first download (or an EYES_CACHE name
+  // bump, which is how changed eyes assets ship) goes to the
+  // network and populates the cache.
+  var isEyesAsset = (url.origin === self.location.origin && url.pathname.indexOf('/assets/scanner-eyes/') > -1) ||
+    (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('onnxruntime-web') > -1);
+  if (isEyesAsset) {
+    event.respondWith(
+      caches.open(EYES_CACHE).then(function (cache) {
+        return cache.match(req).then(function (hit) {
+          if (hit) return hit;
+          return fetch(req).then(function (res) {
+            if (res && (res.ok || res.type === 'opaque')) {
+              var copy = res.clone();
+              cache.put(req, copy).catch(function () { /* quota — eyes still work this session */ });
+            }
+            return res;
+          });
         });
       })
     );
