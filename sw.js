@@ -15,7 +15,7 @@
    imported at the bottom of this file (guarded, so a failed import
    can never take the offline shell down with it) and background
    pings surface through onBackgroundMessage. */
-var CACHE = 'mai-collector-shell-v95'; // Push 2.7.8 shell bump.
+var CACHE = 'mai-collector-shell-v96'; // Push 2.7.9 shell bump.
 /* Push 2.7.8: the scanner-eyes assets (model + per-game packs,
    ~35MB) and the ONNX runtime live in their OWN runtime cache,
    deliberately separate from the shell cache above. Before this
@@ -82,14 +82,43 @@ self.addEventListener('install', function (event) {
 
 self.addEventListener('activate', function (event) {
   event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (key) {
-        // Push 1.9.3: the activation wipe is scoped to THIS app's
-        // own caches — other apps sharing the origin keep theirs.
-        // Push 2.7.8: the eyes runtime cache is kept across shell
-        // bumps — wiping it was the re-download defect.
-        return (key === CACHE || key === EYES_CACHE || key.indexOf('mai-collector') !== 0) ? null : caches.delete(key);
-      }));
+    // Push 2.7.9: BEFORE any old cache is deleted, rescue every
+    // eyes / ONNX-runtime entry stranded in an older cache into
+    // the dedicated eyes cache. The 2.7.7-era worker had no eyes
+    // cache, so a user's downloaded eyes rode the old shell
+    // cache — the 2.7.8 activate wiped that cache and the eyes
+    // "re-downloaded" after the update, percentages and all.
+    // Migration runs first, deletion second, so a shell-version
+    // bump can never cost the user the ~35MB eyes download.
+    caches.open(EYES_CACHE).then(function (eyes) {
+      return caches.keys().then(function (keys) {
+        return Promise.all(keys.map(function (key) {
+          if (key === EYES_CACHE) return null;
+          return caches.open(key).then(function (old) {
+            return old.keys().then(function (reqs) {
+              return Promise.all(reqs.map(function (req) {
+                var u = req.url;
+                var isEyes = u.indexOf('/assets/scanner-eyes/') > -1 || u.indexOf('/assets/ort/') > -1 || u.indexOf('onnxruntime-web') > -1;
+                if (!isEyes) return null;
+                return eyes.match(req).then(function (hit) {
+                  if (hit) return null;
+                  return old.match(req).then(function (res) { return res ? eyes.put(req, res) : null; });
+                });
+              }));
+            });
+          }).catch(function () { return null; });
+        }));
+      });
+    }).then(function () {
+      return caches.keys().then(function (keys) {
+        return Promise.all(keys.map(function (key) {
+          // Push 1.9.3: the activation wipe is scoped to THIS app's
+          // own caches — other apps sharing the origin keep theirs.
+          // Push 2.7.8: the eyes runtime cache is kept across shell
+          // bumps — wiping it was the re-download defect.
+          return (key === CACHE || key === EYES_CACHE || key.indexOf('mai-collector') !== 0) ? null : caches.delete(key);
+        }));
+      });
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -154,19 +183,32 @@ self.addEventListener('fetch', function (event) {
   // — and only a genuine first download (or an EYES_CACHE name
   // bump, which is how changed eyes assets ship) goes to the
   // network and populates the cache.
-  var isEyesAsset = (url.origin === self.location.origin && url.pathname.indexOf('/assets/scanner-eyes/') > -1) ||
+  // Push 2.7.9: the ONNX runtime is vendored same-origin under
+  // assets/ort/ and rides the same eyes cache; and on a miss in
+  // the dedicated cache the worker falls back to ANY existing
+  // cache (an older worker may have stored the bytes under the
+  // shell cache) — serving the hit and copying it into
+  // EYES_CACHE — before ever touching the network.
+  var isEyesAsset = (url.origin === self.location.origin && (url.pathname.indexOf('/assets/scanner-eyes/') > -1 || url.pathname.indexOf('/assets/ort/') > -1)) ||
     (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('onnxruntime-web') > -1);
   if (isEyesAsset) {
     event.respondWith(
       caches.open(EYES_CACHE).then(function (cache) {
         return cache.match(req).then(function (hit) {
           if (hit) return hit;
-          return fetch(req).then(function (res) {
-            if (res && (res.ok || res.type === 'opaque')) {
-              var copy = res.clone();
-              cache.put(req, copy).catch(function () { /* quota — eyes still work this session */ });
+          return caches.match(req).then(function (anyHit) {
+            if (anyHit) {
+              var rescued = anyHit.clone();
+              cache.put(req, rescued).catch(function () { /* quota — served anyway */ });
+              return anyHit;
             }
-            return res;
+            return fetch(req).then(function (res) {
+              if (res && (res.ok || res.type === 'opaque')) {
+                var copy = res.clone();
+                cache.put(req, copy).catch(function () { /* quota — eyes still work this session */ });
+              }
+              return res;
+            });
           });
         });
       })
