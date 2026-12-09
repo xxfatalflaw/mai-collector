@@ -755,8 +755,19 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
    guide frame is the OCR crop region: the photo is cropped to it
    before reading, and its border turns green when auto capture sees
    a steady, sharp card inside it. */
-.frame{max-height:82%}
-#guideFrame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
+/* Push 2.7.14 — the guide is sized by sizeGuideFrame() (JS, below):
+   it sets BOTH width and height from the true 63:88 card ratio,
+   exactly like sizePageGuide() does for the page grid. The old
+   height-only clamps (.frame{max-height:82%} and the 100%−148px
+   cap that used to sit on #guideFrame) shrank the height while
+   the width stayed put, so on David's phone the "card" guide
+   rendered ~1:1 SQUARE (measured 541×513 in his 2026-12-09
+   screenshot) — and because the reader crops to the guide's
+   on-screen box, every scan was a square chunk holding halves
+   of two neighbouring cards plus background, which is why the
+   matches were nowhere near the card in front of the camera.
+   No height-only clamp may ever sit on this element again. */
+#guideFrame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;max-width:calc(100% - 20px)}
 .frame.aligned{border-color:#4ade80;border-style:solid}
 #autoCount{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-family:Outfit,sans-serif;font-size:84px;font-weight:800;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.65);pointer-events:none}
 #autoCount[hidden]{display:none}
@@ -1229,9 +1240,12 @@ body.no-companion #pipBar,body.no-companion #pipDock{display:none!important}
 /* The camera-status pill sizes to its text — no line clamp, so
    "Camera blocked — …" never clips a third line. */
 .cam-status{display:block;-webkit-line-clamp:unset;overflow:visible;min-width:0}
-/* The guide (and the hint text inside it) stays clear of the
-   control row at the bottom of the camera view. */
-#guideFrame{max-height:min(82%,calc(100% - 148px))}
+/* The guide stays clear of the control row at the bottom of the
+   camera view because sizeGuideFrame() (Push 2.7.14) reserves
+   that space when it computes the guide's size — NOT via a
+   max-height here: a height-only clamp is what squashed the
+   guide square and wrecked the scan crop (see the 2.7.14 note
+   at #guideFrame's main rule). */
 .cam-hint{max-width:100%;padding:0}
 /* Bottom job bar: every label fits whole at 360px — smaller type
    and tighter spacing, never an ellipsis. */
@@ -2549,7 +2563,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 <!-- SCAN -->
 <section class="panel" id="panel-scan">
-<div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="frame" id="guideFrame"><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with a card and hold it steady — it captures itself when the frame turns green, or tap the view to capture right away.</span></div></div><div id="pageGuide" aria-hidden="true"></div><div id="sealedGuide" aria-hidden="true" hidden><div class="sg-line"></div><div class="sg-hint"><b>Sealed scanner</b><br>Line the barcode up inside this frame — it reads itself when it settles. Tap the view for a still shot, or use “Use a photo” for a box-front picture instead.</div></div><div id="autoCount" aria-hidden="true" hidden></div>
+<div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="frame" id="guideFrame"><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with ONE card, edge to edge — it captures itself when the frame turns green, or tap the view to capture right away.</span></div></div><div id="pageGuide" aria-hidden="true"></div><div id="sealedGuide" aria-hidden="true" hidden><div class="sg-line"></div><div class="sg-hint"><b>Sealed scanner</b><br>Line the barcode up inside this frame — it reads itself when it settles. Tap the view for a still shot, or use “Use a photo” for a box-front picture instead.</div></div><div id="autoCount" aria-hidden="true" hidden></div>
 <div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button></div>
 </div>
 <div class="cam-top"><div class="cam-status" id="scanStatus" role="status">Getting the reader ready…</div><span class="ready-pill" id="scanReady" role="status">Getting ready…</span></div>
@@ -10173,18 +10187,49 @@ function preloadScanner(reason){
 // whether auto capture is on, counting down, or off.
 let autoTimer=null,autoPrevSig=null,autoStable=0,autoLastSig=null,autoArmed=true,autoCounting=false,autoCountEnd=0,autoNoCardAt=0;
 const autoCanvas=document.createElement('canvas');autoCanvas.width=40;autoCanvas.height=56;
-function guideVideoRect(video){
+/* Push 2.7.14 — sizeGuideFrame(): the single-card guide gets the
+   same explicit two-dimension sizing sizePageGuide() has always
+   given the page grid. Width AND height are set in px from the
+   true card ratio (63:88): the width is capped by the view's
+   width, the height by the view's height minus the bottom
+   control row and breathing room — and when the height cap
+   bites, the WIDTH is recomputed from it, so the box can never
+   be squashed square the way the old CSS height-only clamps
+   squashed it (David's 2026-12-09 screenshots: a ~1:1 guide,
+   a square crop, and matches from the wrong game entirely). */
+function sizeGuideFrame(){
+ const gf=document.getElementById('guideFrame'),view=document.getElementById('cameraView');
+ if(!gf||!view||!view.clientWidth||!view.clientHeight)return;
+ const maxH=Math.max(150,view.clientHeight-158);
+ const maxW=Math.min(264,Math.max(120,view.clientWidth-28));
+ let w=maxW,h=Math.round(w*88/63);
+ if(h>maxH){h=Math.round(maxH);w=Math.round(h*63/88)}
+ gf.style.width=w+'px';gf.style.height=h+'px';
+}
+/* The source rect the reader actually crops to: centred on the
+   guide, WIDTH taken from the guide, HEIGHT derived from that
+   width at the true 63:88 ratio — never the guide's rendered
+   height. Even if a future style change distorts the box again,
+   the crop (and therefore the OCR strips and the eyes' embed)
+   stays exactly one card-shaped card. */
+function guideCardRect(video){
  const W=video.videoWidth||640,H=video.videoHeight||480;
  const fr=document.getElementById('guideFrame');
- if(!fr||!video.clientWidth)return {sx:0,sy:0,sw:W,sh:H};
+ if(!fr||!video.clientWidth||!fr.clientWidth)return {sx:0,sy:0,sw:W,sh:H};
  const vr=video.getBoundingClientRect(),gr=fr.getBoundingClientRect();
  const scale=Math.max(video.clientWidth/W,video.clientHeight/H);
  const offX=(video.clientWidth-W*scale)/2,offY=(video.clientHeight-H*scale)/2;
- let sx=(gr.left-vr.left-offX)/scale,sy=(gr.top-vr.top-offY)/scale;
- let sw=gr.width/scale,sh=gr.height/scale;
- sx=Math.max(0,sx);sy=Math.max(0,sy);sw=Math.min(W-sx,sw);sh=Math.min(H-sy,sh);
+ let sw=gr.width/scale,sh=sw*88/63;
+ if(sw>W){sw=W;sh=sw*88/63}
+ if(sh>H){sh=H;sw=sh*63/88}
+ const cx=(gr.left+gr.width/2-vr.left-offX)/scale,cy=(gr.top+gr.height/2-vr.top-offY)/scale;
+ let sx=cx-sw/2,sy=cy-sh/2;
+ sx=Math.min(Math.max(0,sx),Math.max(0,W-sw));sy=Math.min(Math.max(0,sy),Math.max(0,H-sh));
  if(sw<40||sh<40)return {sx:0,sy:0,sw:W,sh:H};
  return {sx:sx,sy:sy,sw:sw,sh:sh};
+}
+function guideVideoRect(video){
+ return guideCardRect(video);
 }
 function autoSample(){
  const video=document.getElementById('scanVideo');
@@ -10289,10 +10334,11 @@ async function startCamera(){
    }
   }catch(e){/* focus hints are best-effort — the sharper stream still helps */}
   view.classList.add('live');document.getElementById('cameraBtn').textContent='Stop camera';
+  try{requestAnimationFrame(sizeGuideFrame)}catch(e){}
   scanPerf.cameraMs=Math.round(performance.now()-camT0);
   startAutoScan();
   preloadScanner('camera');
-  scanStatus('Camera on in '+(scanPerf.cameraMs/1000).toFixed(1)+'s. '+(settings.autoScan?'Fill the guide with a card and hold it steady — it captures itself. Tap the view to capture right away.':'Hold a card in the guide, then tap anywhere on the camera view to capture it.'));
+  scanStatus('Camera on in '+(scanPerf.cameraMs/1000).toFixed(1)+'s. '+(settings.autoScan?'Fill the guide with ONE card, edge to edge, and hold it steady — it captures itself. Tap the view to capture right away.':'Hold ONE card in the guide, edge to edge, then tap anywhere on the camera view to capture it.'));
   renderScanTiming();
  }catch(e){scanStatus('Camera blocked — allow camera permission for this site in your browser settings, then tap Start camera. Or use “Use a photo” to pick an image, or “Add by name” — matching and filing work the same.')}
 }
@@ -10325,11 +10371,11 @@ function captureCardCanvas(){
  const src=document.createElement('canvas');src.width=W;src.height=H;
  src.getContext('2d').drawImage(video,0,0,W,H);
  if(!frameEl||!video.clientWidth)return src;
- const vr=video.getBoundingClientRect(),fr=frameEl.getBoundingClientRect();
- const scale=Math.max(video.clientWidth/W,video.clientHeight/H);
- const offX=(video.clientWidth-W*scale)/2,offY=(video.clientHeight-H*scale)/2;
- let sx=(fr.left-vr.left-offX)/scale,sy=(fr.top-vr.top-offY)/scale;
- let sw=fr.width/scale,sh=fr.height/scale;
+ // Push 2.7.14: crop via guideCardRect — the true 63:88 card
+ // rect centred on the guide, not the guide's rendered box.
+ const gr2=guideCardRect(video);
+ let sx=gr2.sx,sy=gr2.sy,sw=gr2.sw,sh=gr2.sh;
+ if(sw>=W&&sh>=H)return src;
  const mx=sw*0.05,my=sh*0.05;
  sx=Math.max(0,sx-mx);sy=Math.max(0,sy-my);sw=Math.min(W-sx,sw+2*mx);sh=Math.min(H-sy,sh+2*my);
  if(sw<40||sh<40)return src;
@@ -11035,7 +11081,7 @@ function startPocketRetake(idx){
  const p=pagePockets[idx];if(!p||pageScanBusy)return;
  pageRetakeIdx=idx;
  document.getElementById('pageGuide').style.display='none';
- document.getElementById('guideFrame').style.display='';
+ document.getElementById('guideFrame').style.display='';sizeGuideFrame();
  document.getElementById('retakeCancelBtn').hidden=false;
  scanStatus('Retaking pocket '+(idx+1)+': fill the guide with just that one card, hold it steady, then tap the camera view.');
  const cv=document.getElementById('cameraView');if(cv)cv.scrollIntoView({behavior:'smooth',block:'start'});
@@ -11099,15 +11145,16 @@ function setPageMode(on){
   if(hint)hint.innerHTML='<b style="font-size:13px">Scan a page</b><br><span style="font-size:12px">Line the whole binder page up inside the grid — every pocket is read and matched, then you review the page before anything files.</span>';
   scanStatus(scanStream?'Page mode: line the whole binder page up inside the grid, hold steady, and tap the camera view to capture the page.':'Page mode: start the camera, line the whole binder page up inside the grid, then tap the view to capture it — or use “Use a photo” to pick an image of the page.');
  }else{
-  pg.style.display='none';gf.style.display='';
-  if(hint)hint.innerHTML='<b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with a card and hold it steady — it captures itself when the frame turns green, or tap the view to capture right away.</span>';
+  pg.style.display='none';gf.style.display='';sizeGuideFrame();
+  if(hint)hint.innerHTML='<b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with ONE card, edge to edge — it captures itself when the frame turns green, or tap the view to capture right away.</span>';
   scanStatus('Single-card mode — fill the guide with one card.');
  }
 }
 /* Push 2.7.6: the Page mode toggle is the segmented control's Page segment (wired in the 2.7.6 block). */
 document.getElementById('pageGridBtn').onclick=()=>{pageCols=pageCols===3?4:3;pageRows=3;document.getElementById('pageGridBtn').textContent='Grid: '+pageCols+' × '+pageRows;sizePageGuide();scanStatus('Page grid: '+pageCols+' × '+pageRows+'. The new layout applies to the next page you capture.')};
 document.getElementById('retakeCancelBtn').onclick=()=>{endPocketRetake();renderPageReview();scanStatus('Retake cancelled — the pocket keeps its earlier photo.')};
-window.addEventListener('resize',()=>{if(pageMode)sizePageGuide()});
+window.addEventListener('resize',()=>{if(pageMode)sizePageGuide();else sizeGuideFrame()});
+window.addEventListener('orientationchange',()=>{setTimeout(()=>{if(pageMode)sizePageGuide();else sizeGuideFrame()},60)});
 
 // Tap-anywhere capture: no shutter button. Tapping the camera view
 // captures; tapping a control stays that control's tap.
@@ -11736,7 +11783,7 @@ function setSealedMode(on){
  try{syncScanModeSeg()}catch(e){} // Push 2.7.6: mode lives on the segmented control
  const panel=document.getElementById('sealedPanel');if(panel)panel.hidden=!on;
  const guide=document.getElementById('sealedGuide');if(guide)guide.hidden=!on;
- const gf=document.getElementById('guideFrame');if(gf)gf.style.display=on?'none':'';
+ const gf=document.getElementById('guideFrame');if(gf){gf.style.display=on?'none':'';if(!on)sizeGuideFrame()}
  const lsp=document.getElementById('latestScanPanel');if(lsp)lsp.style.display=on?'none':'';
  const slw=document.getElementById('scanListWrap');if(slw&&on)slw.hidden=true;
  if(on){
@@ -19768,21 +19815,43 @@ function fuseScanDecision(vis,ev){
  const vTop=vis.top[0];
  const visInfo={cos:Math.round(vis.cos*1000)/1000,margin:Math.round(vis.margin*1000)/1000};
  const visPass=vis.cos>=0.65&&vis.margin>=0.12&&!vis.patternAmbiguous;
+ /* Push 2.7.14 — two honesty floors on the eyes, both learned
+    from David's 2026-12-09 scans (a Pokémon card settled as a
+    Gundam "A Miracle", and a "closest matches" list of Zaku
+    cards for a card the reader never actually read):
+    (1) A vision neighbour below cos 0.50 is not a candidate at
+    all — the old fallthrough merged the eyes' top-5 into the
+    pick list at ANY score, so a junk crop (the square-guide
+    crop held halves of two cards) presented random cross-game
+    cards as "closest matches". Below the floor the scan is
+    honestly unread and the user rescans, instead of picking
+    from noise.
+    (2) A printed collector number the OCR actually read is a
+    veto on a vision settle: if the number on the card and the
+    vision winner's number are both known and differ, the
+    vision verdict demotes to best-guess picks — the printed
+    number is on the card, the embedding is an opinion. */
+ const visCands=vis.top.filter(t=>t.score>=0.5).map(t=>t.match);
+ const normNum=function(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'')};
  if(visPass){
   if(ocrD.match&&String(ocrD.match.productId)!==String(vTop.match.productId)){
    return {match:null,via:null,name:'',candidates:mergeScanCands(vis.top.map(t=>t.match),[ocrD.match]),readText:ocrD.readText||'',gate:'guess',vision:visInfo,evidence:ocrD.evidence};
+  }
+  const evN=normNum(ev&&ev.number),mN=normNum(vTop.match&&vTop.match.number);
+  if(evN&&mN&&evN!==mN){
+   return {match:null,via:null,name:'',candidates:mergeScanCands(vis.top.map(t=>t.match),ocrD.candidates||[]),readText:ocrD.readText||'',gate:'guess',vision:visInfo,evidence:ocrD.evidence};
   }
   const m=vTop.match;
   return {match:m,via:'vision',name:m.name,candidates:null,readText:ocrD.readText||'',gate:'matched',vision:visInfo,evidence:ocrD.evidence};
  }
  if(ocrD.match){
   if(vis.cos>=0.65&&String(vTop.match.productId)!==String(ocrD.match.productId)){
-   return {match:null,via:null,name:'',candidates:mergeScanCands([ocrD.match],vis.top.map(t=>t.match)),readText:ocrD.readText||'',gate:'guess',vision:visInfo,evidence:ocrD.evidence};
+   return {match:null,via:null,name:'',candidates:mergeScanCands([ocrD.match],visCands),readText:ocrD.readText||'',gate:'guess',vision:visInfo,evidence:ocrD.evidence};
   }
   ocrD.vision=visInfo;
   return ocrD;
  }
- const cands=mergeScanCands(vis.top.map(t=>t.match),ocrD.candidates||[]);
+ const cands=mergeScanCands(visCands,ocrD.candidates||[]);
  return {match:null,via:null,name:'',candidates:cands.length?cands:null,readText:ocrD.readText||'',gate:cands.length?'guess':'unread',vision:visInfo,evidence:ocrD.evidence};
 }
 /* PiP's below-gate line: best-guess wording, closest card named
@@ -20076,7 +20145,7 @@ function eyesOnScanOpen(){
  eyesEnsure();
 }
 const _showPanel276=showPanel;
-showPanel=function(name){_showPanel276(name);if(name==='scan')try{eyesOnScanOpen()}catch(e){}};
+showPanel=function(name){_showPanel276(name);if(name==='scan'){try{eyesOnScanOpen()}catch(e){}try{requestAnimationFrame(()=>{sizeGuideFrame();requestAnimationFrame(sizeGuideFrame)})}catch(e){}}};
 
 /* ---------- Harness: gate cases (a)–(g) ---------- */
 async function gateCases276(){
@@ -20146,7 +20215,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.13';
+const APP_BUILD='Push 2.7.14';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
