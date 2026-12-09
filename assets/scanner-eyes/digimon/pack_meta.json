@@ -1,0 +1,11 @@
+{
+ "kind": "dino",
+ "game": "digimon",
+ "rows": 9225,
+ "dim": 256,
+ "pca": "shared (pokemon spike)",
+ "coverage_pct": 96.2,
+ "total_pids": 9592,
+ "pack_bytes": 2435400,
+ "sha256": "0954e460349e3cf1d38f3e3a00086a5e25110531f0248cbbcc9c8caf90aa0488"
+}

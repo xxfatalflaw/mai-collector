@@ -1,0 +1,11 @@
+{
+ "kind": "dino",
+ "game": "gundam",
+ "rows": 2196,
+ "dim": 256,
+ "pca": "shared (pokemon spike)",
+ "coverage_pct": 99.8,
+ "total_pids": 2201,
+ "pack_bytes": 579744,
+ "sha256": "13f0da0e2aa5986e1cd53b176927a9b6e9bd59f5fd390f0e85742c0cb12296fe"
+}

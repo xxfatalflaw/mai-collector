@@ -1,0 +1,11 @@
+{
+ "kind": "dino",
+ "game": "dragonball",
+ "rows": 4364,
+ "dim": 256,
+ "pca": "shared (pokemon spike)",
+ "coverage_pct": 99.8,
+ "total_pids": 4374,
+ "pack_bytes": 1152096,
+ "sha256": "26eac86b7c1ea5032c43907bbdc1cee255eebd38e9bcc3d7e4a4776f41e338bb"
+}
