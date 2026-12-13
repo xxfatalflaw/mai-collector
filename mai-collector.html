@@ -260,6 +260,9 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 68px)
    (Push 1.1 verification catch). */
 .toast button{pointer-events:auto}
 .pocket-art img{width:100%;height:100%;object-fit:contain;border-radius:5px;background:var(--card);display:block;-webkit-user-drag:none;user-select:none}
+/* Push 2.7.27: long-press is OUR gesture (hold = card info) — never the browser image menu */
+.pocket,.pocket-art,.pocket-art img,.card-detail-img,.book-cover-art{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pocket img,.card-detail-img,.book-cover-art{-webkit-user-drag:none}
 .pocket-art img.img-hide{display:none}
 /* Push 1.4.11: the close-up NEVER mutes a missing card — full
    colour, full brightness; missing there is the banner + lines. */
@@ -4733,7 +4736,7 @@ function slabArtFor(o){
  return '';
 }
 function artOrPh(src,name,cls,phCls){
- if(src)return '<img class="'+cls+'" src="'+esc(src)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
+ if(src)return '<img class="'+cls+'" src="'+esc(src)+'" alt="" loading="lazy" draggable="false" onerror="this.style.display=\'none\'">';
  const ini=(cleanDisplayName(name||'')||'?').split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase()||'?';
  return '<span class="'+phCls+'" aria-hidden="true">'+esc(ini)+'</span>';
 }
@@ -20494,7 +20497,26 @@ try{
   // page so its scope covers the app; it has a fetch handler and
   // claims clients on activate, so the page is controlled on the
   // next navigation at the latest.
-  try{window.navigator.serviceWorker.register('sw.js').catch(function(){/* offline shell unavailable in this browser/host — the app still works online */})}catch(e){/* same — registration refused here */}
+  // Push 2.7.27: updates must actually land. updateViaCache:'none'
+  // bypasses the HTTP cache for sw.js (GitHub Pages serves it with
+  // max-age, which stranded David on 2.7.25); reg.update() on load
+  // and on return-to-foreground catches a push published while the
+  // app sat open/resumed; controllerchange reloads ONCE so the new
+  // shell's gestures replace the old page without a manual close.
+  try{
+   var swReloaded=false;
+   window.navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(swReloaded)return; swReloaded=true;
+    try{if(sessionStorage.getItem('mai-sw-reloaded'))return;sessionStorage.setItem('mai-sw-reloaded','1')}catch(e){}
+    window.location.reload();
+   });
+   window.navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+    if(!reg)return;
+    var check=function(){try{reg.update()}catch(e){}};
+    check();
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
+   }).catch(function(){/* offline shell unavailable in this browser/host — the app still works online */});
+  }catch(e){/* same — registration refused here */}
  }
 })();
 </script>
@@ -21184,7 +21206,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.26';
+const APP_BUILD='Push 2.7.27';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
@@ -21221,6 +21243,21 @@ try{syncScanModeSeg()}catch(e){}
 try{syncScanPrefsLine()}catch(e){}
 try{syncScanBrainBar()}catch(e){}
 try{syncEyesChip()}catch(e){}
+</script>
+<script>
+/* Push 2.7.27 — hold is collXion's gesture. Suppress the browser's
+   long-press image menu (Copy/Download/Share image) on card art,
+   pockets and the detail image; our hold handler still fires. */
+(function(){
+ document.addEventListener('contextmenu',function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest('.pocket,.pocket-art,.card-detail-img,.book-cover-art,img'))e.preventDefault();
+ },true);
+ document.addEventListener('dragstart',function(e){
+  var t=e.target;
+  if(t&&t.tagName==='IMG')e.preventDefault();
+ },true);
+})();
 </script>
 </body>
 </html>
