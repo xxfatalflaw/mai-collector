@@ -1436,7 +1436,7 @@ body.mark-mode .pocket-art{box-shadow:none}
 .pocket-check{display:none}
 .pocket.partial,.binder-wrap[data-cols="3"] .pocket.partial,.binder-wrap[data-cols="4"] .pocket.partial{border:2px solid #e0a100}
 .pocket-stack .pocket-art{box-shadow:3px -3px 0 -1px var(--card2),3px -3px 0 0 var(--line),6px -6px 0 -2px var(--card2),6px -6px 0 -1px var(--line)}
-.pocket-stackbadge{position:absolute;top:5px;right:5px;z-index:3;background:rgba(12,8,24,.9);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:1px 6px;font-size:9.5px;font-weight:800;line-height:1.5;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
+.pocket-stackbadge{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(12,8,24,.9);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:1px 6px;font-size:9.5px;font-weight:800;line-height:1.5;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
 .pocket-stackbadge .sb-own{color:#2fbf71}
 .variant-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
 .variant-sym{flex:0 0 auto;min-width:34px;text-align:center;font-weight:800;font-size:12px;border:1px solid var(--accent);border-radius:8px;padding:5px 4px}
@@ -7514,7 +7514,7 @@ function filterBinderSide(list,side){
 // Front/cover-screen variant stacks (David 2026-12-13 15:23 EST):
 // open binder (book mode) is perfect and unchanged — base left,
 // mirror right. On the front screen variants STACK into one pocket
-// per collector number, corner badge shows variant symbols + owned
+// per collector number, bottom-center badge (above card number) shows variant symbols + owned
 // count (N·RH 1/2; xN when more than 3). Gestures on a stack:
 // press once = add/remove menu with every variant, press and hold
 // = card info (close-up), double tap = quick toggle of the base
@@ -21153,7 +21153,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.24';
+const APP_BUILD='Push 2.7.25';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
