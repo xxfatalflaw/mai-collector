@@ -3674,7 +3674,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,autoV191:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",binderLayout:"david",binderSkipFront:true,collectionView:"shelf",shelfLayout:"auto",binderColors:{},maiBinderDefaultsV1:false,tradeBinder:{pockets:{}},topLoaderBinder:{pockets:{}},companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,brainTestSecs:"",localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},menuGroups:{},pipSetupDone:false,pipSetupStep:"",pipSetupChoice:"",ripPip:true};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,autoV191:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",binderLayout:"david",binderSkipFront:true,binderSide:"all",collectionView:"shelf",shelfLayout:"auto",binderColors:{},maiBinderDefaultsV1:false,tradeBinder:{pockets:{}},topLoaderBinder:{pockets:{}},companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,brainTestSecs:"",localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},menuGroups:{},pipSetupDone:false,pipSetupStep:"",pipSetupChoice:"",ripPip:true};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -5499,7 +5499,8 @@ function applyLoadedData(d){
   if(['setorder','az','oldest'].indexOf(settings.addSetSort)===-1)settings.addSetSort='setorder'; // Push 1.8.1: Add-sheet set order
   if(['all','owned','missing','hits'].indexOf(settings.binderFilter)===-1)settings.binderFilter='all'; // Push 1.9.0: persisted binder filter
   if(['standard','david'].indexOf(settings.binderLayout)===-1)settings.binderLayout='david'; // Mai default: mirror layout
-  settings.binderSkipFront=settings.binderSkipFront!==false; // Mai default: open to first spread
+  settings.binderSkipFront=settings.binderSkipFront!==false;
+  if(['all','base','mirror'].indexOf(settings.binderSide)===-1)settings.binderSide='all'; // Mai default: open to first spread
   if(['shelf','list'].indexOf(settings.collectionView)===-1)settings.collectionView='shelf'; // bookshelf menu default
   if(['auto','single','double'].indexOf(settings.shelfLayout)===-1)settings.shelfLayout='auto'; // shelf rows: auto=double on Fold inner, single on cover
   if(!settings.binderColors||typeof settings.binderColors!=='object'||Array.isArray(settings.binderColors))settings.binderColors={};
@@ -7473,10 +7474,20 @@ function setBinderLocationHTML(p){
  const t=setBinderLocationText(p);
  return t?'<p class="route-line"><b>Set binder:</b> '+esc(t)+'</p>':'';
 }
+// Base / Mirror filter (David 2026-12-13 09:20 EST): All shows
+// the full spread layout; Base set shows only left-page base
+// pockets plus secrets (single, they live with the base set);
+// Mirror shows only right-page pockets (reverse holos and
+// second EX copies). Front page shows in All only.
+function filterBinderSide(list,side){
+ if(side!=='base'&&side!=='mirror')return list;
+ return (list||[]).filter(p=>{if(!p||p.__front)return false;
+  return side==='base'?(p.__side==='base'||p.__side==='secret'):(p.__side==='reverse'||p.__secondCopy===true)});
+}
 function binderHTML(singles){
  buildSiblingArt(singles);
  const cols=settings.grid===4?4:3;const perPage=cols*3;
- if(typeof settings!=='undefined'&&settings.binderLayout==='david')singles=davidLayoutList(singles,cols,settings.binderSkipFront===true);
+ if(typeof settings!=='undefined'&&settings.binderLayout==='david'){singles=davidLayoutList(singles,cols,settings.binderSkipFront===true);singles=filterBinderSide(singles,settings.binderSide)}
  const pages=Math.max(1,Math.ceil(singles.length/perPage));
  if(binderPage>=pages)binderPage=pages-1;if(binderPage<0)binderPage=0;
  // Estimate the rendered pocket width with the same maths the CSS
@@ -8925,7 +8936,7 @@ function renderTracker(){
    // the ONE counting rule — Hits counts isHitCard printings.
    {const fc={all:allSingles.length,owned:0,missing:0,hits:0};
     allSingles.forEach(p=>{const o=findOwned(p);if(o&&copiesOf(o)>0)fc.owned++;else fc.missing++;if(isHitCard(p))fc.hits++});
-    filtersRow=`<div class="binder-filters" role="group" aria-label="Filter binder cards">${[['all','All'],['owned','Owned'],['missing','Missing'],['hits','Hits']].map(([v,l])=>`<button type="button" class="chip bfilter${cardFilter===v?' on':''}" data-bfilter="${v}" aria-pressed="${cardFilter===v}">${l}<span class="bf-n">${fc[v]}</span></button>`).join('')}</div>`;}
+    filtersRow=(settings.binderLayout==='david'?`<div class="binder-filters" role="group" aria-label="Base or mirror">${[['all','All'],['base','Base set'],['mirror','Mirror']].map(([v,l])=>`<button type="button" class="chip bfilter${settings.binderSide===v?' on':''}" data-bside="${v}" aria-pressed="${settings.binderSide===v}">${l}</button>`).join('')}</div>`:'')+`<div class="binder-filters" role="group" aria-label="Filter binder cards">${[['all','All'],['owned','Owned'],['missing','Missing'],['hits','Hits']].map(([v,l])=>`<button type="button" class="chip bfilter${cardFilter===v?' on':''}" data-bfilter="${v}" aria-pressed="${cardFilter===v}">${l}<span class="bf-n">${fc[v]}</span></button>`).join('')}</div>`;}
    binderSetProgress={owned:prog.owned,total:prog.total!=null?prog.total:allSingles.length}; // Push 1.4.4: full-set completion — the bottom bar's missing buttons disable when the set is complete (Push 1.5.0: from setProgress, the one counting rule)
    binderViewCtx={singles:shown.slice(),catId:nav.cat.id,groupId:nav.group.groupId,setName:nav.group.name||''}; // Push 1.16.0: the share-page image renders exactly this view (same list, same order, same page)
    inner=`
@@ -9007,12 +9018,13 @@ function renderTracker(){
   const blc=body.querySelector('#binderLayoutChip');if(blc)blc.onclick=()=>{settings.binderLayout=settings.binderLayout==='david'?'standard':'david';binderPage=0;binderHighlightPocket=0;saveState();renderTracker()};
   const bsf=body.querySelector('#binderSkipFrontChip');if(bsf)bsf.onclick=()=>{settings.binderSkipFront=settings.binderSkipFront!==true;binderPage=0;binderHighlightPocket=0;saveState();renderTracker()};
   body.querySelectorAll('[data-bfilter]').forEach(b=>b.onclick=()=>setBinderFilter(b.dataset.bfilter)); // Push 1.9.0 filters row
+  body.querySelectorAll('[data-bside]').forEach(b=>b.onclick=()=>{settings.binderSide=b.dataset.bside;binderPage=0;binderHighlightPocket=0;saveState();renderTracker()}); // Base/Mirror filter
   fitBinderArt(); // Push 1.9.0: lock the art boxes to the measured wrap (63:88) for this exact viewport
   const fbx=body.querySelector('[data-fbexit]');if(fbx)fbx.onclick=()=>exitFullBinder();
   const fj=body.querySelector('#fbPageJump');if(fj)fj.onchange=()=>{const pages=Math.max(1,parseInt(fj.dataset.pages||'1',10)||1);let v=parseInt(fj.value,10);if(isNaN(v))v=0;flipBinderTo(Math.min(Math.max(0,v),pages-1))};
   if(pc&&pc.status==='ready'){wireProductControls(body,pc.products)}
   wireItemControls(body);
-  const jumpToSetPocket=(pocket,pageIndex)=>{binderHighlightPocket=+pocket||0;groupSearch='';searchOpen=false;cardFilter='all';cardRarity='all';cardSort='number';if(settings.binderFilter!=='all'){settings.binderFilter='all';saveState()}binderPage=+pageIndex||0;renderTracker();const el=document.querySelector('[data-binder-pocket="'+binderHighlightPocket+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'})};
+  const jumpToSetPocket=(pocket,pageIndex)=>{settings.binderSide='all';binderHighlightPocket=+pocket||0;groupSearch='';searchOpen=false;cardFilter='all';cardRarity='all';cardSort='number';if(settings.binderFilter!=='all'){settings.binderFilter='all';saveState()}binderPage=+pageIndex||0;renderTracker();const el=document.querySelector('[data-binder-pocket="'+binderHighlightPocket+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'})};
   body.querySelectorAll('[data-set-loc]').forEach(b=>b.onclick=()=>jumpToSetPocket(+b.dataset.setLoc,+b.dataset.setLocPage));
   const gs=body.querySelector('#groupSearch');
   if(gs){gs.addEventListener('input',()=>{groupSearch=gs.value;binderPage=0;const pos=gs.selectionStart;renderTracker();const n=document.getElementById('groupSearch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});gs.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const first=body.querySelector('[data-set-loc]');if(first)jumpToSetPocket(+first.dataset.setLoc,+first.dataset.setLocPage)})}
