@@ -10751,7 +10751,7 @@ function preloadScanner(reason){
 // held in place never scans twice — it has to move away or be
 // swapped before auto capture re-arms. Tap-to-capture always works,
 // whether auto capture is on, counting down, or off.
-let autoTimer=null,autoPrevSig=null,autoStable=0,autoLastSig=null,autoArmed=true,autoCounting=false,autoCountEnd=0,autoNoCardAt=0;
+let autoTimer=null,autoPrevSig=null,autoStable=0,autoLastSig=null,autoArmed=true,autoCounting=false,autoCountEnd=0,autoNoCardAt=0,autoFocusDone=false;
 const autoCanvas=document.createElement('canvas');autoCanvas.width=40;autoCanvas.height=56;
 /* Push 2.7.14 — sizeGuideFrame(): the single-card guide gets the
    same explicit two-dimension sizing sizePageGuide() has always
@@ -10773,7 +10773,7 @@ const autoCanvas=document.createElement('canvas');autoCanvas.width=40;autoCanvas
 // always true 63:88. Crop (guideCardRect) derives from the
 // guide rect, so crop matches guide at every size.
 function guideSize(viewW,viewH){
- const reserve=viewH<450?96:132;
+ const reserve=viewH<450?64:76; // Push 2.7.30: controls overlay the view; 132px reserve shrank guide+crop
  const maxH=Math.max(150,viewH-reserve);
  const maxW=Math.max(120,Math.min(viewW-24,Math.round(viewW*0.82)));
  let w=maxW,h=Math.round(w*88/63);
@@ -10858,7 +10858,7 @@ function autoTick(){
  // swap and never re-armed on a plain lift-away.
  if(autoLastSig&&sigDist(sig,autoLastSig)>=5)autoArmed=true;
  if(!present){
-  autoStable=0;autoPrevSig=sig;autoCounting=false;setCountdown(null);
+  autoStable=0;autoPrevSig=sig;autoCounting=false;autoFocusDone=false;setCountdown(null);
   if(frame)frame.classList.remove('aligned');
   if(!autoNoCardAt)autoNoCardAt=Date.now();
   if(autoLastSig&&sigDist(sig,autoLastSig)>=5){autoLastSig=null;autoArmed=true}
@@ -10867,6 +10867,8 @@ function autoTick(){
  }
  autoNoCardAt=0;
  const stable=!!autoPrevSig&&sigDist(sig,autoPrevSig)<2.5;
+ // Push 2.7.30: one focus trigger per present episode.
+ if(stable&&!autoFocusDone){autoFocusDone=true;try{const tr=scanStream&&scanStream.getVideoTracks()[0];const caps=tr&&tr.getCapabilities?tr.getCapabilities():null;if(tr&&caps&&caps.focusMode&&caps.focusMode.indexOf('single-shot')>=0)tr.applyConstraints({advanced:[{focusMode:'single-shot',pointsOfInterest:[{x:0.5,y:0.45}]}]}).catch(()=>{})}catch(e){}}
  autoStable=stable?autoStable+1:0;
  autoPrevSig=sig;
  if(frame)frame.classList.toggle('aligned',stable&&sharp);
@@ -10882,7 +10884,7 @@ function autoTick(){
   return;
  }
  if(stable&&sharp&&autoStable>=2){
-  autoCounting=true;autoCountEnd=Date.now()+900;setCountdown(3);
+  autoCounting=true;autoCountEnd=Date.now()+600;setCountdown(3); // Push 2.7.30 faster auto capture
   scanStatus('Card steady and sharp — auto capture in 3… hold it right there. (Tap any time to capture now.)');
  }
 }
@@ -10963,6 +10965,28 @@ function captureCardCanvas(){
  out.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,out.width,out.height);
  return out;
 }
+// Push 2.7.30: burst capture — three guide crops ~110ms apart, the
+// sharpest (gradient energy) is the scan frame. A single frame during
+// focus hunt or hand shake was the scanner's coin flip.
+function frameSharpness(canvas){
+ try{
+  const c=document.createElement('canvas');c.width=80;c.height=112;
+  const ctx=c.getContext('2d');ctx.drawImage(canvas,0,0,80,112);
+  const d=ctx.getImageData(0,0,80,112).data;let g=0,n=0;
+  for(let y=1;y<111;y++)for(let x=1;x<79;x++){const i=(y*80+x)*4;g+=Math.abs(d[i]-d[i+4])+Math.abs(d[i]-d[i+320]);n+=2}
+  return n?g/n:0;
+ }catch(e){return 0}
+}
+async function captureBurstCard(){
+ let best=captureCardCanvas(),bestScore=frameSharpness(best);
+ for(let i=0;i<2;i++){
+  await new Promise(r=>setTimeout(r,110));
+  if(!scanStream)break;
+  const f=captureCardCanvas(),sc=frameSharpness(f);
+  if(sc>bestScore){best=f;bestScore=sc}
+ }
+ return best;
+}
 function captureFullCanvas(){
  const video=document.getElementById('scanVideo');
  const W=video.videoWidth||640,H=video.videoHeight||480;
@@ -10971,12 +10995,18 @@ function captureFullCanvas(){
  return src;
 }
 function ocrPrep(src,sx,sy,sw,sh,targetW,invert){
+ // Push 2.7.30: quiet-zone padding + gentler contrast. Strips cropped
+ // tight to the text edge and contrast(1.5) were starving Tesseract —
+ // thin name strokes and the tiny collector number vanished into
+ // glare/holo. Pad 28px white, contrast 1.28, smooth upscale.
+ const PAD=28;
  const out=document.createElement('canvas');
- out.width=targetW;out.height=Math.max(1,Math.round(sh*(targetW/sw)));
+ out.width=targetW+2*PAD;out.height=Math.max(1,Math.round(sh*(targetW/sw)))+2*PAD;
  const ctx=out.getContext('2d');
  ctx.fillStyle='#fff';ctx.fillRect(0,0,out.width,out.height);
- try{ctx.filter='grayscale(1) contrast(1.5) brightness(1.05)'}catch(e){}
- ctx.drawImage(src,sx,sy,sw,sh,0,0,out.width,out.height);
+ ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high'}catch(e){}
+ try{ctx.filter='grayscale(1) contrast(1.28) brightness(1.03)'}catch(e){}
+ ctx.drawImage(src,sx,sy,sw,sh,PAD,PAD,targetW,out.height-2*PAD);
  try{ctx.filter='none'}catch(e){}
  if(invert){
   try{
@@ -11007,8 +11037,13 @@ function getOcrPool(){
  const localOpts={workerPath:'assets/ocr/worker.min.js',corePath:'assets/ocr/',langPath:'assets/ocr/',gzip:true,cacheMethod:'none',logger:function(){}};
  const oem=(window.Tesseract.OEM&&window.Tesseract.OEM.LSTM_ONLY)||'1';
  const mk=async()=>{
-  try{return await withTimeout(window.Tesseract.createWorker('eng',oem,localOpts),25000,'local OCR worker timeout')}
-  catch(e){try{return await withTimeout(window.Tesseract.createWorker('eng'),25000,'CDN OCR worker timeout')}catch(e2){return null}}
+  let w=null;
+  try{w=await withTimeout(window.Tesseract.createWorker('eng',oem,localOpts),25000,'local OCR worker timeout')}
+  catch(e){try{w=await withTimeout(window.Tesseract.createWorker('eng'),25000,'CDN OCR worker timeout')}catch(e2){return null}}
+  // Push 2.7.30: strips are uniform text blocks — PSM 6 stops the
+  // reader inventing columns out of card art.
+  try{if(w&&w.setParameters)await w.setParameters({tessedit_pageseg_mode:'6'})}catch(e){}
+  return w;
  };
  ocrPoolReady=(async()=>{
   const ws=await Promise.all([mk(),mk()]);
@@ -11044,6 +11079,16 @@ async function ocrText(canvas,slot){
 // there, "Heracross 130" really does mean collector number 130.
 function ocrExtractNumber(text,strip){
  if(!text)return null;
+ // Push 2.7.30: fraction repair (Larvesta 028/159 case). The tiny
+ // bottom-left number reads as 028-159 / 0281159 / O28/159 / 028|159.
+ // Bottom strip only; a repaired fraction still faces every
+ // name-agreement gate before it can settle.
+ if(strip==='bottom'||strip==='number'){
+  const bt=String(text).toUpperCase().replace(/O(?=\d)/g,'0').replace(/(?<=\d)O/g,'0');
+  let fm=bt.match(/\b(\d{1,3})\s*[/\\|Il]\s*(\d{2,3})\b/)||bt.match(/\b(\d{2,3})\s*-\s*(\d{2,3})\b/);
+  if(!fm){const fused=bt.match(/\b(\d{3})1(\d{3})\b/)||bt.match(/\b(\d{3})(\d{3})\b/);if(fused)fm=fused}
+  if(fm)return fm[1]+'/'+fm[2];
+ }
  const any=extractCardNumber(text);
  if(any){
   // Push 2.7.6 (P0): a CODE number (EB01-018, BT32-001) is only
@@ -11136,8 +11181,18 @@ async function ocrCardEvidence(cardCanvas,opts){
  }
  await round([
   {strip:'bottom',slot:0,canvas:ocrPrep(cardCanvas,0,H*0.80,W,H*0.20,1050,false)},
-  {strip:'top',slot:1,canvas:ocrPrep(cardCanvas,0,0,W,H*0.16,1050,false)}
+  {strip:'top',slot:1,canvas:ocrPrep(cardCanvas,0,0,W*0.80,H*0.16,1050,false)}
  ]);
+ // Push 2.7.30: targeted round — the two things that decide a scan
+ // get their own enlarged crops before any inverted retry: the name
+ // (top-left, HP excluded so '80 HP' can't pose as a number) and the
+ // collector number (bottom-left quadrant at ~2x glyph size).
+ if(!decided()&&performance.now()-t0<BUDGET){
+  await round([
+   {strip:'number',slot:0,canvas:ocrPrep(cardCanvas,0,H*0.84,W*0.52,H*0.16,1050,false)},
+   {strip:'top',slot:1,canvas:ocrPrep(cardCanvas,W*0.02,H*0.015,W*0.76,H*0.115,1050,false)}
+  ]);
+ }
  let over=false;
  if(!light&&!decided()){
   const el=performance.now()-t0;
@@ -11265,7 +11320,7 @@ async function scanNow(photoCanvas){
    cardCanvas=downscaleForOcr(photoCanvas,1100);
   }else{
    fullCanvas=captureFullCanvas();
-   cardCanvas=downscaleForOcr(captureCardCanvas(),1100);
+   cardCanvas=downscaleForOcr(await captureBurstCard(),1100); // Push 2.7.30 burst sharpest-frame
   }
  }catch(e){
   pushScan('',null);
@@ -21264,7 +21319,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.29';
+const APP_BUILD='Push 2.7.30';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
