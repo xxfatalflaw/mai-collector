@@ -7159,7 +7159,7 @@ function pocketArtHTML(p,state){
  const stackOwn=stackVars?stackVars.filter(v=>variantOwned(v)).length:0;
  const chip=(state==='owned'?'':state==='partial'?'':`<span class="pocket-miss" aria-hidden="true">Missing</span>`)+(isHitCard(p)?`<span class="pocket-hit" aria-hidden="true">✦</span>`:``);
  const badge=(stackVars&&stackVars.length>1)?`<span class="pocket-stackbadge" aria-hidden="true">${stackVars.map(v=>v===selV?`<span class="sb-sel">${esc(variantSymbol(v))}</span>`:esc(variantSymbol(v))).join('\u00b7')} <span class="sb-own">${stackOwn}/${stackVars.length}</span></span>`:'';
- const gesture=stackVars?`data-stack="${esc(p.__stackKey)}" aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}, ${stackVars.length} variants, ${stackOwn} owned. Selected ${selV?esc(selV.__secondCopy?'2nd EX copy':shortPrinting(selV.subType||'Normal')):''}. Tap to cycle variants, double tap to add or remove the selected variant, hold for card info and all variants"`:`data-detail="${esc(productKey(p))}" aria-label="View ${esc(cleanDisplayName(p.name))}"`;
+ const gesture=stackVars?`data-stack="${esc(p.__stackKey)}" aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}, ${stackVars.length} variants, ${stackOwn} owned. Selected ${selV?esc(selV.__secondCopy?'2nd EX copy':shortPrinting(selV.subType||'Normal')):''}. Tap to cycle variants, double tap to add or remove the selected variant, hold for card info and all variants"`:`data-detail="${esc(productKey(p))}"${p.__secondCopy?' data-second="1"':''}${p.__side?` data-side="${esc(p.__side)}"`:''} aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}${p.__secondCopy?' 2nd EX copy':''}. Tap to select and show its binder location, double tap to add or remove, hold for card info and all variants"`;
  const selChip=(stackVars&&stackVars.length>1&&selV)?`<span class="pocket-sel" aria-hidden="true">${esc(variantSymbol(selV))}</span>`:'';
  return `<div class="pocket-art${selChip?' stack-selected':''}" ${gesture} role="button" tabindex="0">${img}${fallback}${chip}${selChip}${badge}</div>`;
 }
@@ -7506,6 +7506,27 @@ function setBinderLocationText(p){
   return mine.map(e=>e.location.label+(e.side?' ('+e.side+')':'')).join(' · ');
  }catch(e){return ''}
 }
+// Open-spread single tap (David 2026-12-13 15:55 EST, Push
+// 2.7.28): select/highlight the pocket and toast its PHYSICAL
+// binder location — page, row, slot only, side named — with no
+// collection state change. Side-aware so the base pocket and
+// its mirror / 2nd EX twin each report their own slot, even
+// under a Base/Mirror filter (filtered pocket numbers lie).
+function spreadPocketLocationText(p,side){
+ try{
+  if(!p||!p.number||typeof nav==='undefined'||!nav.cat||!nav.group)return '';
+  const pc=productCache[nav.cat.id+':'+nav.group.groupId];
+  if(!pc||!pc.products)return '';
+  const all=pc.products.filter(x=>isValidCardNumber(x.number));
+  const entries=setBinderLocations(all,currentSetBinderOpts());
+  let mine=entries.filter(e=>productKey(e.product)===productKey(p));
+  const want=side==='second'?'second EX copy':side==='base'?'base set':side==='reverse'?'reverse mirror':side==='secret'?'secret':'';
+  if(want){const sided=mine.filter(e=>e.side===want);if(sided.length)mine=sided}
+  if(!mine.length)return '';
+  const e=mine[0];
+  return e.location.label+(e.side?' ('+e.side+')':'');
+ }catch(e){return ''}
+}
 function setBinderLocationHTML(p){
  const t=setBinderLocationText(p);
  return t?'<p class="route-line"><b>Set binder:</b> '+esc(t)+'</p>':'';
@@ -7610,7 +7631,7 @@ function detailVariantsHTML(p){
  if(!p||!p.number)return '';
  const vars=variantMenuVariants({name:p.name,number:p.number,__variants:[p]});
  if(!vars||vars.length<2)return '';
- return `<div class="this-copy"><h4>All variants \u2014 add or remove</h4><p style="color:var(--muted);font-size:13px;margin:0 0 10px">Tap a pocket to cycle variants, double tap to add or remove the selected one. Every variant of this number is here \u2014 ball patterns, 2nd EX copy, all of them.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div></div>`;
+ return `<div class="this-copy"><h4>All variants \u2014 add or remove</h4><p style="color:var(--muted);font-size:13px;margin:0 0 10px">Front screen: tap a pocket to cycle variants, double tap to add or remove the selected one. Open binder: tap selects and shows the pocket location, double tap adds or removes that pocket, hold opens this. Every variant of this number is here \u2014 ball patterns, 2nd EX copy, all of them.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div></div>`;
 }
 function openVariantMenu(stack){variantMenuStack=stack;renderVariantMenu();const d=document.getElementById('variantDialog');if(d&&!d.open)d.showModal()}
 function renderVariantMenu(){
@@ -7854,13 +7875,38 @@ let lastPocketLongPress=0;
 function wireProductControls(body,products){
  body.querySelectorAll('[data-detail]').forEach(el=>{
   const inPocket=!!(el.closest&&el.closest('.pocket'));
-  el.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-lastPocketLongPress<600)return;const p=findProductByKey(products,el.dataset.detail);if(!p)return;if(markMode&&inPocket){markToggleCollected(p);return}openCardDetail(p)});
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const p=findProductByKey(products,el.dataset.detail);if(!p)return;if(markMode&&inPocket){markToggleCollected(p);return}openCardDetail(p)}});
+  // Open Fold spread (book mode) gestures (David 2026-12-13
+  // 15:55 EST, Push 2.7.28), matching the front screen: double
+  // press add/remove THIS pocket (mirror reverse, or the 2nd EX
+  // copy on the right), press and hold = menu/card info with
+  // add/remove for all variants, single press = Mai's pick —
+  // select/highlight the pocket + toast its physical page/row/
+  // slot, no state change. Mark mode is superseded on the
+  // spread (double press covers it, with undo), same as front
+  // stacks. Non-spread pockets keep tap = close-up / Mark cycle.
+  const spreadPocket=inPocket&&typeof isBookMode==='function'&&isBookMode();
+  const pocketProduct=()=>{const p=findProductByKey(products,el.dataset.detail);if(!p)return null;return el.dataset.second?Object.assign({},p,{__secondCopy:true,__copyNeeded:2,__side:'second'}):p};
+  let clickTimer=null,lpTimer=null;
+  el.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-lastPocketLongPress<600)return;const p=pocketProduct();if(!p)return;
+   if(spreadPocket){
+    if(clickTimer){clearTimeout(clickTimer);clickTimer=null;toggleStackVariant(p,p.__secondCopy?'2nd EX copy':shortPrinting(p.subType||'Normal'));return}
+    clickTimer=setTimeout(()=>{clickTimer=null;
+     const pocketEl=el.closest('.pocket');
+     body.querySelectorAll('.pocket.binder-found').forEach(x=>x.classList.remove('binder-found'));
+     if(pocketEl){pocketEl.classList.add('binder-found');binderHighlightPocket=parseInt(pocketEl.dataset.binderPocket,10)||0;binderHighlightKey=''}
+     const loc=spreadPocketLocationText(p,el.dataset.side||(p.__secondCopy?'second':''))||(pocketEl&&pocketEl.dataset.binderPocket?setPocketLocation(parseInt(pocketEl.dataset.binderPocket,10)||1,(typeof settings!=='undefined'&&settings.grid===4)?4:3).label:'');
+     toast(cleanDisplayName(p.name)+' '+(p.number||'')+(p.__secondCopy?' 2nd EX copy':'')+(loc?' \u2014 '+loc:'')+'. Double tap to add or remove, hold for card info.');
+    },280);
+    return;
+   }
+   if(markMode&&inPocket){markToggleCollected(p);return}openCardDetail(p)});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const p=pocketProduct();if(!p)return;if(markMode&&inPocket&&!spreadPocket){markToggleCollected(p);return}openCardDetail(p)}});
   if(inPocket){
-   // Long-press opens the close-up even in Mark mode — that is
-   // where Extras are adjusted.
-   let lpTimer=null;
-   el.addEventListener('pointerdown',()=>{lpTimer=setTimeout(()=>{lastPocketLongPress=Date.now();const p=findProductByKey(products,el.dataset.detail);if(p)openCardDetail(p)},550)},{passive:true});
+   // Long-press opens the close-up / card info menu even in
+   // Mark mode — that is where Extras and all variants adjust.
+   // It cancels any pending single-tap select so hold never
+   // also selects; the trailing click is swallowed above.
+   el.addEventListener('pointerdown',()=>{lpTimer=setTimeout(()=>{lastPocketLongPress=Date.now();if(clickTimer){clearTimeout(clickTimer);clickTimer=null}const p=pocketProduct();if(p)openCardDetail(p)},550)},{passive:true});
    ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(lpTimer)clearTimeout(lpTimer);lpTimer=null},{passive:true}));
   }
  });
@@ -8999,7 +9045,7 @@ function renderTracker(){
   // else, so the title gets the pill's old width and renders whole
   // at phone widths. Manual refresh is the ⋯ menu's "Refresh
   // prices" item and the as-of time is in the menu's header line.
-  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div><button type="button" class="chip mark-toggle${markMode?' on':''}" id="markModeBtn" aria-pressed="${markMode}" title="Mark mode — tap cycles missing → collected → +1 extra; long-press opens the card">Mark</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
+  headA=`<div class="set-row-a"><button type="button" class="btn set-back" data-setback aria-label="Back" title="Back">‹</button><div class="set-title">${esc(nav.group.name||(pc&&pc.status==='ready'?'Set':'Loading set…'))}${nav.group.abbreviation?` <span class="badge">${esc(nav.group.abbreviation)}</span>`:''}</div><button type="button" class="chip mark-toggle${markMode?' on':''}" id="markModeBtn" aria-pressed="${markMode}" title="Mark mode — front/single-page tap cycles missing → collected → +1 extra. Open binder: tap selects + location, double tap add/remove, hold card info">Mark</button><button type="button" class="btn set-iconbtn" id="setDotsBtn" aria-haspopup="menu" aria-expanded="${menuOpen?'true':'false'}" aria-label="More actions for this set" title="More actions">⋯</button></div>`;
   progLine=binderProgressLineHTML(); // Push 1.7.0: slim progress line under the header, inside the fit box
   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button></div>`;
   if(!pc||pc.status==='loading'){inner=`<div class="notice"><b>Loading the full set from tcgcsv…</b><p>Pulling every product in ${esc(nav.group.name||'this group')} so the binder shows owned and missing cards alike.</p><p id="loadSlowNote" hidden>Still loading — trying another route…</p></div>`;loadProducts();setTimeout(()=>{const n=document.getElementById('loadSlowNote');if(n&&nav.group)n.hidden=false},8000)}
@@ -21206,7 +21252,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.27';
+const APP_BUILD='Push 2.7.28';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
