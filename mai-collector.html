@@ -337,7 +337,7 @@ body.binder-fit:has(.toast.show) .setfit{height:calc(var(--app-h,100dvh) - 68px)
 .pocket>.pocket-add{height:40px;flex:0 0 40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pocket-blank{visibility:hidden}
 .pocket-blank-foot{height:40px;flex:0 0 40px}
-.binder-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:12px}
+.pocket-front .pocket-art{display:flex;align-items:center;justify-content:center;text-align:center;border-style:dashed}.pocket-front .front-label{font-size:11px;font-weight:800;color:var(--muted);padding:6px;line-height:1.35}.route-line{margin:8px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-size:13px}.route-line b{color:var(--ink)}.trade-pockets{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin:8px 0 14px}.trade-pocket{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card2);min-width:0}.trade-pocket .tp-num{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.04em}.trade-pocket .tp-name{font-weight:700;font-size:13px;line-height:1.25;margin:4px 0 2px}.trade-pocket .tp-meta{font-size:11.5px;color:var(--muted);line-height:1.35}.trade-pocket .tp-stack{font-size:12px;font-weight:800;margin-top:5px}.trade-pocket .tp-over{color:#e0a100}.trade-pocket .tp-loc{font-size:12px;font-weight:800;color:var(--ink);line-height:1.3}.trade-pocket.tp-hit{outline:3px solid var(--accent);outline-offset:1px}.binder-search{display:flex;gap:6px;align-items:center;margin:8px 0}.binder-search input{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);padding:0 12px;font-size:14px;min-width:0}.binder-search-result{margin:0 0 10px;padding:9px 11px;border:1px solid var(--accent);border-radius:10px;background:var(--card2);font-size:13px;line-height:1.45}.binder-search-result b{color:var(--ink)}.pocket.binder-found{outline:3px solid var(--accent);outline-offset:2px}.set-search-loc{margin:6px 0 0;padding:8px 10px;border:1px solid var(--accent);border-radius:10px;background:var(--card2);font-size:13px;line-height:1.5}.set-search-loc button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--ink);padding:3px 0;cursor:pointer;font:inherit}.shelf-wrap{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.12));border:1px solid var(--line);border-radius:14px;padding:14px 10px 0;overflow:hidden}.shelf{display:flex;flex-wrap:wrap;gap:18px 8px;align-items:flex-end;align-content:flex-start;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.shelf-double{max-height:456px;background:repeating-linear-gradient(180deg,transparent 0 210px,rgba(120,72,20,.55) 210px 218px,rgba(60,32,8,.85) 218px 228px)}.spine{flex:0 0 auto;scroll-snap-align:start}.shelf-single{max-height:228px;background:repeating-linear-gradient(180deg,transparent 0 210px,rgba(120,72,20,.55) 210px 218px,rgba(60,32,8,.85) 218px 228px)}.spine{position:relative;width:76px;height:210px;overflow:hidden;border-radius:7px 7px 3px 3px;border:1px solid rgba(0,0,0,.45);box-shadow:inset 4px 0 6px rgba(255,255,255,.22),inset -5px 0 7px rgba(0,0,0,.35),2px 3px 6px rgba(0,0,0,.4);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:30px 5px 9px;transition:transform .28s ease,box-shadow .28s ease;transform-origin:bottom center}.spine:hover,.spine:focus-visible{transform:translateY(-7px) rotate(-1.2deg);outline:2px solid var(--accent);outline-offset:2px}.spine.shelf-pulling{transform:translateY(-26px) rotate(-4deg) scale(1.06);box-shadow:0 18px 28px rgba(0,0,0,.55)}.spine-text{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;width:100%;text-align:center}.spine-code{font-size:9px;font-weight:800;letter-spacing:.1em;border:1px solid currentColor;border-radius:4px;padding:1px 5px;opacity:.85;white-space:nowrap}.spine-name{font-weight:800;line-height:1.18;overflow-wrap:normal;word-break:keep-all;hyphens:none}.spine-name span{display:block;overflow-wrap:normal;word-break:keep-all}.spine-era{font-weight:700;font-size:9px;letter-spacing:.05em;text-transform:uppercase;opacity:.78;line-height:1.25;overflow-wrap:normal;word-break:keep-all}.spine-era span{display:block}.spine-meta{margin-top:auto;font-size:10.5px;font-weight:800;background:rgba(0,0,0,.28);border-radius:999px;padding:2px 7px;white-space:nowrap}.spine-more{position:absolute;top:0;right:0;width:34px;height:34px;border:none;border-radius:50%;background:rgba(0,0,0,.3);color:#fff;cursor:pointer;font-size:13px;line-height:1;padding:0}.shelf-label{font-size:12px;font-weight:800;color:var(--muted);margin:10px 2px 6px}.shelf-era-label{font-size:13px;font-weight:800;color:var(--ink);margin:14px 2px 6px;letter-spacing:.02em}.shelf-era-label span{font-size:11px;font-weight:700;color:var(--muted)}@media (prefers-reduced-motion:reduce){.spine{transition:none}.spine:hover,.spine:focus-visible,.spine.shelf-pulling{transform:none}}.binder-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:12px}
 .binder-controls .btn{min-height:26px;padding:2px 8px;font-size:12px}
 .binder-controls .pill{padding:3px 8px;font-size:11.5px}
 .binder-jump{display:inline-flex;align-items:center;gap:4px;font-weight:700;white-space:nowrap}
@@ -2694,7 +2694,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 
 
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.18</span> build · 2026-12-09</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.19</span> build · 2026-12-13</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2702,7 +2702,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
      visible without opening About. #footerBuild and #aboutBuild
      are both rendered from the one APP_BUILD string (end of body),
      so footer and About can never drift apart. -->
-<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.18</span></footer>
+<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.19</span></footer>
 </div>
 
 <nav id="jobBar" aria-label="Main jobs"><div class="jb-in">
@@ -2878,7 +2878,7 @@ function addGroup(catId,gr){
   const info=catInfo(catId);
   userCatalog.cats.push({id:isNaN(+catId)?catId:+catId,name:info?info.name:''});
  }
- if(!isGroupAdded(catId,gr.groupId))userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''});
+ if(!isGroupAdded(catId,gr.groupId))userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||'',publishedOn:gr.publishedOn||''});
  if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(gr.groupId));
  afterCatalogChange();
 }
@@ -3663,7 +3663,7 @@ let treeOpen={games:{},cats:{}};
 // The game / category of the set currently open, so one back step out
 // of a set returns to the tree with exactly those rows expanded.
 let treeReturnGame=null,treeReturnCatId=null;
-let binderPage=0; let trackerView=null; let groupSearch="";
+let binderPage=0;let binderHighlightPocket=0; // set-binder search jump highlight (physical pocket #) let trackerView=null; let groupSearch="";
 let binderOpenHealKey=null; // Push 2.5.6: the set key whose open is still waiting for its first ready paint — see the cold-open heal in renderTracker
 let markMode=false; // Push 1.4.11: Mark mode — pocket taps toggle Collected instead of opening the close-up (session-only, default OFF)
 let searchOpen=false; // Push 1.4.11: the binder search row shows only when opened from the ⋯ menu (or while it holds text)
@@ -3674,7 +3674,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,autoV191:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,brainTestSecs:"",localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},menuGroups:{},pipSetupDone:false,pipSetupStep:"",pipSetupChoice:"",ripPip:true};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,autoV191:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",binderLayout:"david",binderSkipFront:true,collectionView:"shelf",shelfLayout:"auto",binderColors:{},maiBinderDefaultsV1:false,tradeBinder:{pockets:{}},topLoaderBinder:{pockets:{}},companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,brainTestSecs:"",localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},menuGroups:{},pipSetupDone:false,pipSetupStep:"",pipSetupChoice:"",ripPip:true};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -5498,6 +5498,14 @@ function applyLoadedData(d){
   if(typeof settings.gradeRatio10==='number')settings.gradeRatio10=Math.round(settings.gradeRatio10*100)/100;
   if(['setorder','az','oldest'].indexOf(settings.addSetSort)===-1)settings.addSetSort='setorder'; // Push 1.8.1: Add-sheet set order
   if(['all','owned','missing','hits'].indexOf(settings.binderFilter)===-1)settings.binderFilter='all'; // Push 1.9.0: persisted binder filter
+  if(['standard','david'].indexOf(settings.binderLayout)===-1)settings.binderLayout='david'; // Mai default: mirror layout
+  settings.binderSkipFront=settings.binderSkipFront!==false; // Mai default: open to first spread
+  if(['shelf','list'].indexOf(settings.collectionView)===-1)settings.collectionView='shelf'; // bookshelf menu default
+  if(['auto','single','double'].indexOf(settings.shelfLayout)===-1)settings.shelfLayout='auto'; // shelf rows: auto=double on Fold inner, single on cover
+  if(!settings.binderColors||typeof settings.binderColors!=='object'||Array.isArray(settings.binderColors))settings.binderColors={};
+  if(!settings.maiBinderDefaultsV1){settings.maiBinderDefaultsV1=true;settings.binderLayout='david';settings.binderSkipFront=true;settings.collectionView='shelf'} // one-time Mai defaults; choices after this stick
+  if(!settings.tradeBinder||typeof settings.tradeBinder!=='object'||!settings.tradeBinder.pockets||typeof settings.tradeBinder.pockets!=='object')settings.tradeBinder={pockets:{}}; // Trade binder pockets 2026-12-13
+  if(!settings.topLoaderBinder||typeof settings.topLoaderBinder!=='object'||!settings.topLoaderBinder.pockets||typeof settings.topLoaderBinder.pockets!=='object')settings.topLoaderBinder={pockets:{}}; // Top-loader binder pockets 2026-12-13
  if(!settings.ysCatOpen||typeof settings.ysCatOpen!=='object'||Array.isArray(settings.ysCatOpen))settings.ysCatOpen={}; // Push 2.4.5: Home Your-sets category expansion, persisted per category
  if(!settings.hsecOpen||typeof settings.hsecOpen!=='object'||Array.isArray(settings.hsecOpen))settings.hsecOpen={}; // Push 2.4.5: Home section expansion, persisted per section
   if(!settings.menuGroups||typeof settings.menuGroups!=='object'||Array.isArray(settings.menuGroups))settings.menuGroups={}; // Push 2.7.2: drawer group expansion, persisted per group
@@ -6406,6 +6414,7 @@ function applyLiveGroups(catId,groups){
  try{sessionStorage.setItem(GROUP_STORE_PREFIX+catId,JSON.stringify(groups))}catch(e){}
  try{localStorage.setItem(GROUP_LS_PREFIX+catId,JSON.stringify(groups))}catch(e){}
  if(nav.group&&!nav.group.name){const g=groups.find(x=>String(x.groupId)===String(nav.group.groupId));if(g)nav.group={groupId:g.groupId,name:g.name,abbreviation:g.abbreviation||''}}
+ try{let healed=false;userCatalog.groups.forEach(ug=>{if(String(ug.catId)===String(catId)&&!ug.publishedOn){const g=groups.find(x=>String(x.groupId)===String(ug.groupId));if(g&&g.publishedOn){ug.publishedOn=g.publishedOn;healed=true}}});if(healed)saveState()}catch(e){}
  if(currentPanel==='tracker')renderTracker();
  syncFolderTree(); // the downloaded category gets its folder + category.json in the background
 }
@@ -7157,8 +7166,10 @@ let binderTiny=false;
 // an unreadable sliver instead of dropping cleanly (it still shows
 // in the card detail view).
 let binderNoRar=false;
-function pocketHTML(p){
- const owned=findOwned(p);const has=owned&&copiesOf(owned)>0;
+function pocketHTML(p,pocketNo){
+ const foundCls=(typeof binderHighlightPocket!=='undefined'&&binderHighlightPocket&&pocketNo===binderHighlightPocket)?' binder-found':'';
+ if(p&&p.__front)return `<div class="pocket pocket-front" aria-label="${esc(p.__front)}"><div class="pocket-art"><span class="front-label">${esc(p.__front)}</span></div><div class="pocket-info"><span class="pocket-num">Front page</span></div></div>`;
+ const owned=findOwned(p);const copyNeeded=(p&&p.__copyNeeded)||1;const has=owned&&copiesOf(owned)>=copyNeeded; // David layout: right-side EX needs a 2nd copy (c=1,t>=1)
  const rar=p.rarity?((binderTiny||binderNoRar)?'':(binderNarrow?shortRarity(p.rarity):p.rarity)):'';
  const ncls=(binderNarrow?' pocket-narrow':'')+(binderTiny?' pocket-tiny':'');
  // Owned and missing pockets share ONE fixed layout (the .pocket grid:
@@ -7175,7 +7186,7 @@ function pocketHTML(p){
  // Push 1.9.0 calm strip: number · price ONLY, on its own line
  // UNDER the art. Name, rarity and printing moved to the
  // close-up — nothing else competes with the art in the pocket.
- const lineHTML=`<div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}</span><span class="pocket-price">${priceLabel(p.marketPrice)}</span></div>`;
+ const lineHTML=`<div class="pocket-line"><span class="pocket-num">${esc(p.number||'')}</span>${(typeof settings!=='undefined'&&settings.binderLayout==='david'&&rar)?`<span class="pocket-rar">${esc(rar)}</span>`:''}${p.__secondCopy?`<span class="pocket-rar">2nd copy</span>`:''}<span class="pocket-price">${priceLabel(p.marketPrice)}</span></div>`;
  // Push 1.4.3: the pocket-info is ONLY this one line now, rendered
  // as a translucent strip over the art's bottom edge (see CSS) —
  // the card name no longer takes a stacked line under the art; it
@@ -7186,9 +7197,9 @@ function pocketHTML(p){
  // happens via Mark mode (tap toggles) or the close-up.
  // Push 1.7.0: pockets with extras carry a "+N" badge so the
  // Mark-mode tap-cycle's extra steps are visible at a glance.
- const xbadge=(has&&owned.t>0)?`<span class="pocket-extra" aria-hidden="true">+${owned.t}</span>`:'';
- if(has)return `<div class="pocket owned${ncls}">${pocketArtHTML(p,'owned')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
- return `<div class="pocket missing${ncls}">${pocketArtHTML(p,'missing')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
+ const xbadge=(has&&owned.t>0&&!(p.__secondCopy&&owned.t===1))?`<span class="pocket-extra" aria-hidden="true">+${owned.t}</span>`:'';
+ if(has)return `<div class="pocket owned${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'owned')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
+ return `<div class="pocket missing${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'missing')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
 }
 // Invisible skeleton pocket with the exact fixed dimensions of a real
 // one (art + info lines + footer block). The last binder page is padded
@@ -7209,7 +7220,7 @@ function pagePocketsHTML(singles,pageIdx,cols){
  const perPage=cols*3;
  const slice=singles.slice(pageIdx*perPage,pageIdx*perPage+perPage);
  while(slice.length<perPage)slice.push(null); // pad a short last page to a full page of fixed-size pockets
- return slice.map(p=>p?pocketHTML(p):blankPocketHTML()).join('');
+ return slice.map((p,j)=>p?pocketHTML(p,pageIdx*perPage+j+1):blankPocketHTML()).join('');
 }
 // Push 1.4.4: set-level completion for the bottom bar's missing
 // buttons — renderTracker parks the FULL set's owned/total here
@@ -7250,7 +7261,7 @@ function binderControlsHTML(pages,singles){
  else{label=`Page ${binderPage+1} of ${pages}`;prevDis=binderPage===0;nextDis=binderPage>=pages-1}
  let owned=0,total=0;
  if(binderSetProgress&&binderSetProgress.total>0){owned=binderSetProgress.owned;total=binderSetProgress.total}
- else if(singles){total=singles.length;owned=singles.filter(p=>{const o=findOwned(p);return o&&copiesOf(o)>0}).length}
+ else if(singles){const real=singles.filter(p=>p&&!p.__front);total=real.length;owned=real.filter(p=>{const o=findOwned(p);return o&&copiesOf(o)>=((p&&p.__copyNeeded)||1)}).length}
  const setComplete=total>0&&owned>=total;
  const missDis=setComplete?' disabled':'';
  const leftZone=`<button type="button" class="btn bn-missbtn" id="firstMissingBtn"${missDis}>First missing</button>`;
@@ -7334,9 +7345,138 @@ function bookHTML(singles,pages,cols){
  return `<div class="binder-wrap book-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="book"><div class="book-page book-left">${bookPageHTML(singles,leftIdx,cols,pages)}</div><div class="book-spine" aria-hidden="true"></div><div class="book-page book-right">${bookPageHTML(singles,rightIdx,cols,pages)}</div></div></div>
  ${binderControlsHTML(pages,singles)}`;
 }
+// David's binder layout (2026-12-13, corrected 07:35 EST): its
+// OWN view, not just skip-first-page. Front page = ETB sleeves /
+// deck dividers / artwork. Inside spreads: LEFT page is the
+// regular base set in set order — one slot per collector number,
+// regular holos and EXs in their normal slots. RIGHT page is the
+// mirror: reverse holos in the mirrored pocket (columns flipped
+// across the spine), and where a slot is an EX (no reverse holo
+// version exists) a SECOND copy of that EX goes on the right
+// too — David collects two of each EX so every slot on both
+// pages is filled, no empty mirror slot where an EX sits.
+// The right-side EX pocket is a clone marked __secondCopy with
+// __copyNeeded=2: pocketHTML only shows it owned when copiesOf
+// >= 2 (collection copy + one extra), so owning one EX fills
+// the left and the right still reads Missing until the second
+// copy lands. Mark-mode tap on it adds the extra copy, which
+// is exactly that second EX. Returns a flat pocket list
+// [front?, L1,R1,L2,R2...] so existing pagination, book spreads
+// (cover|front, then L|R), page jumper, scrubber and
+// owned/missing outlines keep working. Portrait walks
+// front -> left -> right.
+function isReversePrinting(p){return /reverse/i.test(String((p&&p.subType)||''))}
+function isExPrinting(p){
+ if(!p)return false;
+ const rar=String(p.rarity||'');
+ if(/double rare/i.test(rar))return true; // SV-era ex
+ return /\bex\b/i.test(String(p.name||''))||/\bEX\b/.test(String(p.name||''));
+}
+function davidLayoutList(singles,cols,skipFront){
+ const perPage=cols*3;
+ const byNum=new Map();const order=[];
+ (singles||[]).forEach(p=>{const k=String(p.number||p.productId||'');if(!byNum.has(k)){byNum.set(k,{left:[],right:[]});order.push(k)}const g=byNum.get(k);(isReversePrinting(p)?g.right:g.left).push(p)});
+ const slots=order.map(k=>{
+  const g=byNum.get(k);
+  const sm=String(k).match(/^0*(\d+)\s*\/\s*0*(\d+)$/);const secret=!!(sm&&+sm[1]>+sm[2]);
+  // One base-set slot per number: prefer the regular printing —
+  // Holofoil for Rare/Double Rare (EX) slots, Normal otherwise.
+  const pref=p=>{const st=String(p.subType||'');const rare=/rare/i.test(String(p.rarity||''))||isExPrinting(p);
+   if(rare)return /holofoil/i.test(st)?0:1;
+   return /^normal$/i.test(st)?0:(/holofoil/i.test(st)?1:2)};
+  const left=g.left.slice().sort((a,b)=>pref(a)-pref(b))[0]||null;
+  let right=secret?null:(g.right[0]||null);
+  if(!right&&left&&!secret&&isExPrinting(left))right=Object.assign({},left,{__secondCopy:true,__copyNeeded:2,__side:'second'});
+  const single=secret?(left||g.right[0]||null):null;
+  return {left:left?Object.assign({},left,{__side:secret?'secret':'base'}):null,
+   right:right?(right.__secondCopy?right:Object.assign({},right,{__side:'reverse'})):null,
+   secret:secret,single:single?Object.assign({},single,{__side:'secret'}):null};
+ });
+ const out=[];
+ if(!skipFront){const labels=['ETB sleeve','Deck divider','Artwork','ETB sleeve','Set art','Deck divider','Artwork','ETB sleeve','Deck divider'];for(let i=0;i<perPage;i++)out.push({__front:labels[i%labels.length]})}
+ const mainSlots=slots.filter(sl=>!sl.secret),secretSlots=slots.filter(sl=>sl.secret);
+ for(let i=0;i<mainSlots.length;i+=perPage){
+  const chunk=mainSlots.slice(i,i+perPage);
+  for(let j=0;j<perPage;j++)out.push(chunk[j]?chunk[j].left:null);
+  // right page mirrored across the spine: reverse columns per row
+  for(let r=0;r<3;r++)for(let c=cols-1;c>=0;c--){const sl=chunk[r*cols+c];out.push(sl?sl.right:null)}
+ }
+ // Secrets single (David 2026-12-13): one copy only, no mirror,
+ // no second EX — they follow the main spreads on their own pages.
+ secretSlots.forEach(sl=>out.push(sl.single));
+ return out;
+}
+// Set-binder physical location + search (David 2026-12-13 08:07
+// EST): "We should use the search in regular collection mode
+// too" — searching a card in its set binder tells Page, Row,
+// Slot in the PHYSICAL binder (full set in set-number order;
+// search/filter/sort ignored), honoring David's layout when on
+// (front page unless skipped, base left, reverse mirror right,
+// second main EX, secrets single) and the normal flat layout
+// when off. Page/row/slot only, no position names. Cols follows
+// the app grid so the jump lands on the displayed page (3x3
+// reuses the pocketLocation math: 9 pockets a page).
+function setPocketLocation(pocket,cols){
+ cols=cols===4?4:3;const perPage=cols*3;
+ const n=Math.max(1,Math.floor(+pocket)||1);
+ const page=Math.ceil(n/perPage);
+ const slotInPage=((n-1)%perPage)+1;
+ const row=Math.ceil(slotInPage/cols);
+ const slot=((slotInPage-1)%cols)+1;
+ return {pocket:n,page:page,pageIndex:page-1,slotInPage:slotInPage,row:row,slot:slot,
+  label:'Page '+page+', Row '+row+', Slot '+slot,
+  full:'Page '+page+', Row '+row+', Slot '+slot+' (Pocket #'+n+')'};
+}
+function setBinderSideLabel(p){
+ if(!p)return '';
+ if(p.__secondCopy)return 'second EX copy';
+ if(p.__side==='base')return 'base set';
+ if(p.__side==='reverse')return 'reverse mirror';
+ if(p.__side==='secret')return 'secret';
+ return '';
+}
+function setBinderLocations(singles,opts){
+ opts=opts||{};const cols=opts.cols===4?4:3;
+ const list=opts.layout==='david'?davidLayoutList(singles||[],cols,opts.skipFront===true):(singles||[]).slice();
+ const out=[];
+ list.forEach((p,i)=>{if(!p||p.__front)return;
+  out.push({product:p,pocket:i+1,pageIndex:Math.floor(i/(cols*3)),location:setPocketLocation(i+1,cols),side:setBinderSideLabel(p)})});
+ return out;
+}
+function setBinderSearch(singles,query,opts){
+ const q=binderSearchNorm(query);if(!q)return [];
+ return setBinderLocations(singles,opts).filter(e=>{
+  const p=e.product;
+  const hay=binderSearchNorm([p.name,p.number,p.subType,p.rarity,e.side].join(' '));
+  return hay.indexOf(q)>-1;
+ });
+}
+function currentSetBinderOpts(){
+ return {cols:(typeof settings!=='undefined'&&settings.grid===4)?4:3,
+  layout:(typeof settings!=='undefined'&&settings.binderLayout==='david')?'david':'standard',
+  skipFront:typeof settings!=='undefined'&&settings.binderSkipFront===true};
+}
+function setBinderLocationText(p){
+ try{
+  if(!p||!p.number||typeof nav==='undefined'||!nav.cat||!nav.group)return '';
+  const pc=productCache[nav.cat.id+':'+nav.group.groupId];
+  if(!pc||!pc.products)return '';
+  const all=pc.products.filter(x=>isValidCardNumber(x.number));
+  const entries=setBinderLocations(all,currentSetBinderOpts());
+  let mine=entries.filter(e=>productKey(e.product)===productKey(p));
+  if(!mine.length)mine=entries.filter(e=>String(e.product.number||'')===String(p.number||''));
+  if(!mine.length)return '';
+  return mine.map(e=>e.location.label+(e.side?' ('+e.side+')':'')).join(' · ');
+ }catch(e){return ''}
+}
+function setBinderLocationHTML(p){
+ const t=setBinderLocationText(p);
+ return t?'<p class="route-line"><b>Set binder:</b> '+esc(t)+'</p>':'';
+}
 function binderHTML(singles){
  buildSiblingArt(singles);
  const cols=settings.grid===4?4:3;const perPage=cols*3;
+ if(typeof settings!=='undefined'&&settings.binderLayout==='david')singles=davidLayoutList(singles,cols,settings.binderSkipFront===true);
  const pages=Math.max(1,Math.ceil(singles.length/perPage));
  if(binderPage>=pages)binderPage=pages-1;if(binderPage<0)binderPage=0;
  // Estimate the rendered pocket width with the same maths the CSS
@@ -7505,7 +7645,7 @@ function renderCardDetail(){
  ${has?'':`<p style="margin:8px 0 0"><span class="detail-miss-banner">Missing</span></p>`}
  <p style="margin:6px 0 0;font-size:13.5px">${has?`${owned.c>0?`In your collection`:`Not in your collection`} · <b>${owned.t} extra${owned.t===1?'':'s'} beyond your collection copy</b> · owned value <b>${money(copies*p.marketPrice)}</b>`:`Not in your collection yet — this copy is missing.`}</p>
  ${thisCopyHTML(p,owned,setName)}
- ${has&&p.number?`<p style="color:var(--muted);font-size:12px;margin:8px 0 0">Extras are copies beyond your collection copy — they live in Xtra: cheap bulk in the Bulk Box, hits in the Hits Binder.</p>`:''}
+ ${setBinderLocationHTML(p)}${routeSuggestionHTML(p,owned)}
  ${detailStepperHTML(idx,missList,missPos)}`;
  detailDir=0;
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');setProductQty(p,parts[1],+parts[2]);renderCardDetail()});
@@ -7635,6 +7775,223 @@ function wireProductControls(body,products){
 // sets' names / dates; a set's cards load on open, as before.
 function treeGameOpen(g){return treeOpen.games[g.name]!==undefined?treeOpen.games[g.name]:nav.game===g.name}
 function treeCatOpen(c){return treeOpen.cats[c.id]!==undefined?treeOpen.cats[c.id]:(nav.cat&&String(nav.cat.id)===String(c.id))}
+// Bookshelf collection menu (David 2026-12-13 08:12 EST, voice
+// call, "done deal"): the collection menu is an actual
+// bookshelf. Binders stand on shelves in their chosen colors,
+// set name on the spine, tap to pull a binder off the shelf
+// and open it. Binder color is a per-set OPTION picked from
+// the set's menu (default plain/neutral) — not a standard,
+// not everyone's binders are the same colors. David/Mai's own
+// shelf (purple Delta Reign, pink Journey Together, white
+// Prismatic, light-blue Chaos Rising, dark-blue Phantasmal
+// Flames + Paradox Rift, orange Ascended, yellow 30th, black
+// Pitch Black + Black Bolt, dark-green Perfect Order, red
+// Destined Rivals, white White Flare) is just presets he can
+// pick. Set order stays on the shelf; completion rides the
+// spine; trade + top-loader binders get their own shelf; list
+// view remains as a fallback toggle. Swipe is VERTICAL
+// (David 2026-12-13 08:17 EST): shelf rows wrap and stack,
+// swipe up/down through the bookcase; 1 row = one shelf row
+// tall, 2 rows = double-stacked, both vertical scroll.
+// Era-divided shelves + binder size (David 2026-12-13 08:19
+// EST): each era (Mega Evolution, Scarlet & Violet, Sword &
+// Shield, ...) gets its own labeled shelf section, sets in
+// release order within the era, vertical swipe through eras,
+// newest era first. Each spine carries BOTH set name and era
+// (David 08:20 EST) plus set code under the era when the
+// metadata has one (PRE, ME01, SV08.5), completion at foot.
+// tap target 64 wide, name 14px, completion badge readable):
+// 9 binders per shelf row on Fold inner (~728px), 5 on cover
+// (~412px) — shelfBindersPerRow() math, asserted in tests.
+function binderColorPresets(){
+ return [
+  {name:'Plain',hex:null},
+  {name:'Purple',hex:'#7c3aed'},{name:'Pink',hex:'#ec4899'},
+  {name:'White',hex:'#f8fafc'},{name:'Light blue',hex:'#38bdf8'},
+  {name:'Dark blue',hex:'#1e3a8a'},{name:'Orange',hex:'#f97316'},
+  {name:'Yellow',hex:'#eab308'},{name:'Black',hex:'#111827'},
+  {name:'Dark green',hex:'#166534'},{name:'Red',hex:'#dc2626'},
+  {name:'Teal',hex:'#14b8a6'},{name:'Brown',hex:'#92400e'},
+  {name:'Gray',hex:'#6b7280'}];
+}
+function binderColorKey(catId,groupId){return String(catId)+':'+String(groupId)}
+function binderColorFor(catId,groupId){
+ const colors=(typeof settings!=='undefined'&&settings.binderColors&&typeof settings.binderColors==='object')?settings.binderColors:{};
+ const hex=colors[binderColorKey(catId,groupId)];
+ return (typeof hex==='string'&&/^#[0-9a-fA-F]{6}$/.test(hex))?hex:null;
+}
+function setBinderColor(catId,groupId,hex){
+ if(typeof settings==='undefined')return;
+ if(!settings.binderColors||typeof settings.binderColors!=='object')settings.binderColors={};
+ const k=binderColorKey(catId,groupId);
+ if(hex&&/^#[0-9a-fA-F]{6}$/.test(hex))settings.binderColors[k]=hex.toLowerCase();
+ else delete settings.binderColors[k];
+ saveState();
+}
+function binderSpineTextColor(hex){
+ if(!hex)return 'var(--ink)';
+ const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+ const lum=(0.2126*r+0.7152*g+0.0722*b)/255;
+ return lum>0.62?'#1c1033':'#ffffff';
+}
+// Horizontal spine text (David 2026-12-13 08:31 EST): names
+// never cut mid-word. Two-word sets stack one word over the
+// other; a long single word shrinks its font to fit the spine.
+function spineNameHTML(name){
+ const words=String(name||'Set').trim().split(/\s+/).filter(Boolean);
+ const longest=words.reduce((m,w)=>Math.max(m,w.length),0);
+ let fs=longest<=6?15:longest<=8?13.5:longest<=10?12:longest<=12?10.5:9.5;
+ if(words.length>=5)fs=Math.min(fs,11);else if(words.length===4)fs=Math.min(fs,12.5);
+ return '<span class="spine-name" style="font-size:'+fs+'px">'+words.map(w=>'<span>'+esc(w)+'</span>').join('')+'</span>';
+}
+function spineEraHTML(era){
+ return '<span class="spine-era">'+String(era||'').trim().split(/\s+/).filter(Boolean).map(w=>'<span>'+esc(w)+'</span>').join('')+'</span>';
+}
+function shelfSpineHTML(catId,gr,pr){
+ pr=pr||{owned:0,total:null,pct:0};
+ const hex=binderColorFor(catId,gr.groupId);
+ const bg=hex||'var(--card2)';
+ const fg=binderSpineTextColor(hex);
+ const counts=pr.total!=null?(pr.owned+'/'+pr.total+' · '+pr.pct+'%'):'';
+ const name=gr.name||'Set';
+ const code=String(gr.abbreviation||'').trim();
+ return '<div class="spine" role="button" tabindex="0" data-shelf-set data-m-kind="set" data-m-added="1" data-m-cat="'+esc(String(catId))+'" data-m-group="'+esc(String(gr.groupId))+'" data-m-name="'+esc(name)+'" style="background:'+bg+';color:'+fg+'" aria-label="'+esc(name)+(counts?' — '+counts+' collected':'')+' — tap to pull this binder off the shelf and open it">'
+  +'<button type="button" class="spine-more" data-shelf-more aria-label="Actions for '+esc(name)+'">⋯</button>'
+  +'<span class="spine-text">'+spineNameHTML(name)+spineEraHTML(shelfEraForSet(catId,gr))
+  +(code?'<span class="spine-code">'+esc(code)+'</span>':'')+'</span>'
+  +(counts?'<span class="spine-meta">'+esc(counts)+'</span>':'')
+  +'</div>';
+}
+function shelfLayoutEffective(){
+ const v=(typeof settings!=='undefined'&&settings.shelfLayout)||'auto';
+ if(v==='single'||v==='double')return v;
+ // auto: double-stacked on Fold inner screen, single row on cover/narrow
+ return (typeof window!=='undefined'&&Math.min(window.innerWidth||0,window.innerHeight||0)>=560)?'double':'single';
+}
+function shelfClass(){return 'shelf shelf-'+shelfLayoutEffective()}
+// Spine 76px wide (widened 2026-12-13 for horizontal names) +
+// 8px gap = 84px pitch. Usable shelf width = viewport - 54:
+// Fold inner 728 -> 674 -> 8 per row; cover 412 -> 358 -> 4.
+function shelfBindersPerRow(viewportWidth){
+ const avail=(+viewportWidth||0)-54;
+ return Math.max(1,Math.floor((avail+8)/84));
+}
+// Era for a set (David 2026-12-13 08:19 EST: shelves divided by
+// era, like Scarlet & Violet and Mega Evolution). Pokemon eras
+// come from the set's release date (publishedOn, the metadata
+// already on every group), name/abbreviation cues only when a
+// set has no date yet. Promo-named sets get their own shelf at
+// the bottom. Other games: the category is the shelf label.
+function shelfEraForSet(catId,gr){
+ const name=String((gr&&gr.name)||'');
+ if(/promo|pre-?release|release event/i.test(name))return 'Promos & specials';
+ const isPokemon=String(catId)==='3'||String(catId)==='85';
+ if(!isPokemon){
+  const ci=(typeof catInfo==='function')?catInfo(catId):null;
+  return ci?(ci.display||ci.name):'Sets';
+ }
+ const d=(typeof groupReleaseDate==='function')?groupReleaseDate(gr):'';
+ if(d){
+  if(d>='2025-09-01')return 'Mega Evolution';
+  if(d>='2023-03-01')return 'Scarlet & Violet';
+  if(d>='2020-02-01')return 'Sword & Shield';
+  if(d>='2017-02-01')return 'Sun & Moon';
+  if(d>='2014-02-01')return 'XY';
+  if(d>='2011-04-01')return 'Black & White';
+  if(d>='2010-02-01')return 'HeartGold & SoulSilver';
+  if(d>='2009-02-01')return 'Platinum';
+  if(d>='2007-05-01')return 'Diamond & Pearl';
+  if(d>='2003-06-01')return 'EX';
+  if(d>='2000-02-01')return 'Neo & e-Card';
+  return 'Original';
+ }
+ const ab=String((gr&&gr.abbreviation)||'').toUpperCase();
+ if(/^ME\d/.test(ab)||/mega evolution/i.test(name))return 'Mega Evolution';
+ if(/^SV/.test(ab)||/scarlet|violet/i.test(name))return 'Scarlet & Violet';
+ if(/^SWSH/.test(ab)||/sword|shield/i.test(name))return 'Sword & Shield';
+ if(/^SM/.test(ab)||/sun|moon/i.test(name))return 'Sun & Moon';
+ if(/^XY/.test(ab))return 'XY';
+ if(/^BW/.test(ab)||/black|white/i.test(name))return 'Black & White';
+ return 'Other sets';
+}
+function shelfEraSections(catId,sorted){
+ // Newest era first (current sets on top), sets keep the given
+ // release order inside their era; promos/specials last.
+ const order=['Mega Evolution','Scarlet & Violet','Sword & Shield','Sun & Moon','XY','Black & White','HeartGold & SoulSilver','Platinum','Diamond & Pearl','EX','Neo & e-Card','Original','Other sets','Promos & specials'];
+ const byEra={};const seen=[];
+ (sorted||[]).forEach(gr=>{
+  const era=shelfEraForSet(catId,gr);
+  if(!byEra[era]){byEra[era]=[];seen.push(era)}
+  byEra[era].push(gr);
+ });
+ seen.sort((a,b)=>{
+  const ia=order.indexOf(a),ib=order.indexOf(b);
+  return (ia<0?50:ia)-(ib<0?50:ib);
+ });
+ return seen.map(era=>({era:era,sets:byEra[era]}));
+}
+function shelfHTML(catId,sorted){
+ return shelfEraSections(catId,sorted).map(sec=>
+  '<div class="shelf-era-label">'+esc(sec.era)+' <span>'+sec.sets.length+(sec.sets.length===1?' set':' sets')+'</span></div>'
+  +'<div class="shelf-wrap"><div class="'+shelfClass()+'" role="list" aria-label="'+esc(sec.era)+' binder shelf">'
+  +sec.sets.map(gr=>shelfSpineHTML(catId,gr,setProgress(catId,gr.groupId))).join('')
+  +'</div></div>').join('');
+}
+function extrasShelfHTML(tradePockets,topPockets){
+ const spine=(kind,name,sub,hex)=>'<div class="spine" role="button" tabindex="0" data-shelf-xtra="'+kind+'" style="background:'+hex+';color:'+binderSpineTextColor(hex)+'" aria-label="'+esc(name)+' — tap to pull this binder off the shelf and open it">'
+  +'<span class="spine-text">'+spineNameHTML(name)+spineEraHTML('Extras')+'</span><span class="spine-meta">'+esc(sub)+'</span></div>';
+ return '<div class="shelf-label">Extras shelf</div><div class="shelf-wrap"><div class="shelf shelf-single" role="list" aria-label="Extras binder shelf">'
+  +spine('trade','Trade binder',(tradePockets||0)+' pockets','#0f766e')
+  +spine('toploader','Top-loader binder',(topPockets||0)+' slots','#7c2d12')
+  +'</div></div>';
+}
+function binderColorMenuItems(anchor,catId,groupId,name){
+ const cur=binderColorFor(catId,groupId);
+ const items=binderColorPresets().map(p=>({label:(p.hex===cur||(!p.hex&&!cur)?'✓ ':'')+p.name+' binder',run:()=>{setBinderColor(catId,groupId,p.hex);renderTracker()}}));
+ items.push({label:'Custom color…',run:()=>{
+  const v=window.prompt('Binder color for '+(name||'this set')+' — hex like #7c3aed',cur||'#7c3aed');
+  if(v==null)return;
+  if(/^#[0-9a-fA-F]{6}$/.test(v.trim())){setBinderColor(catId,groupId,v.trim());renderTracker()}
+  else toast('That is not a hex color like #7c3aed.');
+ }});
+ return items;
+}
+function pullBinderOffShelf(el,openFn){
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!el||reduced){openFn();return}
+ el.classList.add('shelf-pulling');
+ setTimeout(openFn,300);
+}
+function wireShelf(body){
+ body.querySelectorAll('[data-collview]').forEach(b=>b.onclick=()=>{
+  settings.collectionView=b.dataset.collview==='list'?'list':'shelf';
+  saveState();renderTracker();
+ });
+ body.querySelectorAll('[data-shelflayout]').forEach(b=>b.onclick=()=>{settings.shelfLayout=b.dataset.shelflayout;saveState();renderTracker()});
+ body.querySelectorAll('[data-shelf-set]').forEach(el=>{
+  const open=()=>pullBinderOffShelf(el,()=>openTrackedSet(el.dataset.mCat,el.dataset.mGroup));
+  el.addEventListener('click',e=>{
+   if(e.target.closest&&e.target.closest('[data-shelf-more]'))return;
+   open();
+  });
+  el.addEventListener('keydown',e=>{
+   if(e.key!=='Enter'&&e.key!==' ')return;
+   if(e.target.closest&&e.target.closest('[data-shelf-more]'))return;
+   e.preventDefault();open();
+  });
+ });
+ body.querySelectorAll('[data-shelf-more]').forEach(b=>b.onclick=e=>{
+  e.stopPropagation();
+  const el=b.closest('[data-shelf-set]');if(!el)return;
+  openActionMenu(b,actionItemsFor(el));
+ });
+ body.querySelectorAll('[data-shelf-xtra]').forEach(el=>{
+  const open=()=>pullBinderOffShelf(el,()=>{xtraView=el.dataset.shelfXtra;showTab('xtra')});
+  el.addEventListener('click',open);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+ });
+}
+
 function trackedGroupsHTML(catId){
  // ONLY the tracked sets render — added via + Add, or holding cards.
  // Names / dates come from the category's full groups list when it's
@@ -7647,11 +8004,12 @@ function trackedGroupsHTML(catId){
   const full=gc&&gc.status==='ready'?gc.groups.find(x=>String(x.groupId)===gid):null;
   if(full)return full;
   const ug=userCatalog.groups.find(x=>String(x.catId)===String(catId)&&String(x.groupId)===gid);
-  if(ug)return{groupId:ug.groupId,name:ug.name||'',abbreviation:ug.abbreviation||''};
+  if(ug)return{groupId:ug.groupId,name:ug.name||'',abbreviation:ug.abbreviation||'',publishedOn:ug.publishedOn||'',isSupplemental:ug.isSupplemental};
   const pc=productCache[catId+':'+gid];
   return{groupId:isNaN(+gid)?gid:+gid,name:(pc&&pc.groupName)||('Set '+gid),abbreviation:''};
  });
- const sorted=sortGroupList(list,'new');
+ const sorted=sortGroupList(list,'old'); // David 2026-12-13: own sets in set (release) order
+ if(typeof settings!=='undefined'&&settings.collectionView!=='list')return shelfHTML(catId,sorted); // bookshelf menu; list is the fallback toggle
  return sorted.map(gr=>{const pr=setProgress(catId,gr.groupId);return `<div class="trow tgroup set-row banner-row" data-banner data-m-kind="set" data-m-cat="${esc(String(catId))}" data-m-group="${esc(String(gr.groupId))}" data-m-name="${esc(gr.name||'Set')}" data-m-added="1" tabindex="0" role="button" aria-label="${esc(gr.name||'Set')} — tap to open the set"><span class="tg-main"><span class="tg-name">${esc(gr.name||'Set')}</span><span class="tg-sub">${gr.abbreviation?esc(gr.abbreviation)+' · ':''}${groupReleaseDate(gr)?groupReleaseDate(gr):''}</span></span>${setProgressHTML(catId,gr.groupId,pr)}<span class="banner-more" role="button" tabindex="0" aria-label="Actions for ${esc(gr.name||'Set')}">⋯</span></div>`}).join('');
 }
 // ---------- Row action popup (Push 1.4.11) ----------
@@ -7714,7 +8072,7 @@ async function treeAddAllSets(catIds,label){
   await loadGroupsFor(catId);
   const gc=groupCache[catId];if(!gc||gc.status!=='ready')continue;
   if(!isCatAdded(catId)){const info=catInfo(catId);userCatalog.cats.push({id:isNaN(+catId)?catId:+catId,name:info?info.name:''})}
-  gc.groups.filter(gr=>!isFutureGroup(gr)).forEach(gr=>{if(isGroupAdded(catId,gr.groupId))return;userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''});if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(gr.groupId));added++});
+  gc.groups.filter(gr=>!isFutureGroup(gr)).forEach(gr=>{if(isGroupAdded(catId,gr.groupId))return;userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||'',publishedOn:gr.publishedOn||''});if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(gr.groupId));added++});
  }
  if(added){afterCatalogChange();catalogUndoToast('Added '+added+' set'+(added===1?'':'s')+' of '+label+'.',snap)}
  else toast('Every released set of '+label+' is already tracked.');
@@ -7737,7 +8095,7 @@ async function sheetGameAddAll(catIds,label){
   await loadGroupsFor(catId);
   const gc=groupCache[catId];if(!gc||gc.status!=='ready')continue;
   if(!isCatAdded(catId)){const info=catInfo(catId);userCatalog.cats.push({id:isNaN(+catId)?catId:+catId,name:info?info.name:''})}
-  gc.groups.filter(gr=>!isFutureGroup(gr)).forEach(gr=>{if(isGroupAdded(catId,gr.groupId))return;userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''});if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(gr.groupId));added++});
+  gc.groups.filter(gr=>!isFutureGroup(gr)).forEach(gr=>{if(isGroupAdded(catId,gr.groupId))return;userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||'',publishedOn:gr.publishedOn||''});if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(gr.groupId));added++});
  }
  afterCatalogChange();
  addMenuToast(added?('Added '+added+' set'+(added===1?'':'s')+' of '+label+'.'):('Every released set of '+label+' is already tracked.'),added?snap:null);
@@ -7820,6 +8178,7 @@ function actionItemsFor(btn){
    else items.push({label:'Add set',run:()=>addMenuAddSet(catId,groupId)});
   } else {
    items.push({label:'Open set',run:()=>openTrackedSet(catId,groupId)});
+   items.push({label:'Binder color…',run:()=>{closeActionMenu(false);openActionMenu(btn,binderColorMenuItems(btn,catId,groupId,name))}});
    items.push({label:'Remove set',danger:true,run:()=>removeTrackedSet(catId,groupId,name)});
   }
   return items;
@@ -8009,7 +8368,7 @@ function wireCollTabs(root){
 }
 document.querySelectorAll('#panel-sealed [data-collsec], #panel-slabs [data-collsec], #panel-xtra [data-collsec]').forEach(b=>b.addEventListener('click',()=>{const sec=b.dataset.collsec;if(sec==='sealed')showTab('sealed');else if(sec==='slabs')showTab('slabs');else if(sec==='xtra')showTab('xtra');else if(sec==='digital')showTab('digital');else showTab('tracker')}));
 function renderTrackerTree(body){
- let html=`${migBannerHTML()}${manualBannerHTML()}<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip on">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="xtra">Xtra</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div><div class="section-head"><div><h2>Game</h2><p>Your games, categories, and sets — tap one to open it. Build the list with + Add; it saves in this browser only.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" data-addlink>+ Add</button><button class="btn" data-scanlink>📷 Scan a card</button></div></div>`;
+ let html=`${migBannerHTML()}${manualBannerHTML()}<div class="colltabs" role="tablist" aria-label="collXion sections"><button type="button" class="chip on">Binder</button><button type="button" class="chip" data-collsec="sealed">Sealed</button><button type="button" class="chip" data-collsec="slabs">Slabratory</button><button type="button" class="chip" data-collsec="xtra">Xtra</button><button type="button" class="chip" data-collsec="digital">RiP w/ PiP</button></div><div class="section-head"><div><h2>Game</h2><p>Your games, categories, and sets — tap one to open it. Build the list with + Add; it saves in this browser only.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" data-addlink>+ Add</button><button class="btn" data-scanlink>📷 Scan a card</button></div></div><div class="colltabs" role="group" aria-label="Collection view"><button type="button" class="chip${settings.collectionView!=='list'?' on':''}" data-collview="shelf">Shelf</button><button type="button" class="chip${settings.collectionView==='list'?' on':''}" data-collview="list">List</button><span style="align-self:center;font-size:12px;color:var(--muted)">Shelf rows:</span><button type="button" class="chip${settings.shelfLayout==='auto'?' on':''}" data-shelflayout="auto">Auto</button><button type="button" class="chip${settings.shelfLayout==='single'?' on':''}" data-shelflayout="single">1 row</button><button type="button" class="chip${settings.shelfLayout==='double'?' on':''}" data-shelflayout="double">2 rows</button></div>`;
  if(!GAMES.length){
   // First-run empty state: nobody gets default games any more, so the
   // Collection explains itself and puts the + Add button front and centre.
@@ -8067,9 +8426,11 @@ function renderTrackerTree(body){
   html+=`</div>`;
  }
  html+=`</div>`;
+ if(settings.collectionView!=='list'){let tp=0,lp=0;try{const es=xtraEntries();tp=binderPocketSections('trade',es).reduce((s,x)=>s+x.rows.length,0);lp=binderPocketSections('toploader',es).reduce((s,x)=>s+x.rows.length,0)}catch(e){}html+=extrasShelfHTML(tp,lp)}
  body.innerHTML=html;
  wireTreeTap(body);
  wireCollTabs(body);
+ wireShelf(body);
  body.querySelectorAll('[data-addlink]').forEach(b=>b.onclick=()=>openAddMenu());
  body.querySelectorAll('[data-tgame]').forEach(b=>b.onclick=e=>{
   if(e&&e.target&&e.target.closest&&e.target.closest('[data-banner]'))return; // the banner's popup menu, never a toggle
@@ -8170,13 +8531,13 @@ function trackedSetInfos(catId){
  const list=[...trackedGroupIds(catId)].map(gid=>{
   let info=null;
   const ug=userCatalog.groups.find(x=>String(x.catId)===String(catId)&&String(x.groupId)===String(gid));
-  if(ug)info={groupId:ug.groupId,name:ug.name||'',abbreviation:ug.abbreviation||''};
+  if(ug)info={groupId:ug.groupId,name:ug.name||'',abbreviation:ug.abbreviation||'',publishedOn:ug.publishedOn||'',isSupplemental:ug.isSupplemental};
   else if(gc&&gc.status==='ready'){const gr=gc.groups.find(x=>String(x.groupId)===String(gid));if(gr)info={groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''}}
   if(!info){const pc=productCache[catId+':'+gid];info={groupId:isNaN(+gid)?gid:+gid,name:(pc&&pc.groupName)||('Set '+gid),abbreviation:''}}
   if(gc&&gc.status==='ready'){const gr=gc.groups.find(x=>String(x.groupId)===String(gid));if(gr&&gr.publishedOn)info.publishedOn=gr.publishedOn}
   return info;
  });
- return sortGroupList(list,addSetSortMode());
+ return sortGroupList(list,'old'); // David 2026-12-13: Your sets in set (release) order, not add-sheet sort
 }
 // The "mAI collection" section — the games / categories already
 // added, each expandable to its tracked sets, with the same Action
@@ -8271,7 +8632,7 @@ async function addAllSetsForCategory(catId){
  let added=0;
  gc.groups.filter(gr=>!isFutureGroup(gr)).forEach(gr=>{
   if(isGroupAdded(catId,gr.groupId))return;
-  userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||''});
+  userCatalog.groups.push({catId:isNaN(+catId)?catId:+catId,groupId:gr.groupId,name:gr.name||'',abbreviation:gr.abbreviation||'',publishedOn:gr.publishedOn||''});
   if(Array.isArray(userCatalog.removed))userCatalog.removed=userCatalog.removed.filter(k=>k!==String(catId)+':'+String(gr.groupId));
   added++;
  });
@@ -8522,13 +8883,21 @@ function renderTracker(){
    // this slim row under the header when opened from the ⋯ menu
    // (or while it holds text); the count and Missing only moved
    // into the ⋯ menu.
-   headB=(searchOpen||groupSearch)?`<div class="set-search-row"><input type="text" id="groupSearch" placeholder="Search this set…" value="${esc(groupSearch)}" aria-label="Search this set"><button type="button" class="btn" id="searchCloseBtn">Close</button></div>`:'';
+   headB='';
+   if(searchOpen||groupSearch){
+    headB=`<div class="set-search-row"><input type="text" id="groupSearch" placeholder="Search this set…" value="${esc(groupSearch)}" aria-label="Search this set"><button type="button" class="btn" id="searchCloseBtn">Close</button></div>`;
+    if(q){
+     const locHits=setBinderSearch(allSingles,groupSearch,currentSetBinderOpts());
+     headB+=locHits.length?`<div class="set-search-loc" data-set-search-loc>${locHits.slice(0,12).map(e=>`<button type="button" data-set-loc="${e.pocket}" data-set-loc-page="${e.pageIndex}"><b>${esc(cleanDisplayName(e.product.name))}</b> ${esc(e.product.number||'')} ${esc(shortPrinting(e.product.subType||''))} — ${esc(e.location.label)}${e.side?' ('+esc(e.side)+')':''}</button>`).join('')}${locHits.length>12?`<div>…and ${locHits.length-12} more</div>`:''}</div>`
+      :`<div class="set-search-loc" data-set-search-loc>No match in this set binder for “${esc(groupSearch.trim())}”.</div>`;
+    }
+   }
    // The full ⋯ menu (ready state): Set list and Filters join Add
    // item, and Add all / Remove all. Filters expands
    // its Sort / Show / Rarity / Dim-missing controls inline inside
    // the menu; the menu's own Add all / Remove all carry the same
    // IDs (and confirms) the Row B buttons used to.
-   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':((typeof priceFailCount!=='undefined'&&priceFailCount>0)?('↻ Refresh prices — '+priceFailCount+' set'+(priceFailCount===1?'':'s')+' didn’t update, tap to retry'):'↻ Refresh prices')}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button><button type="button" class="pop-item" id="printProxyBtn" role="menuitem">Print placeholders</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option><option value="hits" ${cardFilter==='hits'?'selected':''}>Hits</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
+   menuPanel=`<div class="set-menu pop-menu" id="setMenu" role="menu" aria-label="Set actions"${menuOpen?'':' hidden'}><div class="pop-head">${ownedCount}/${prog.total!=null?prog.total:allSingles.length} collected${prog.fromIndex?' · index count':''} · ${money(ownedVal)} · ${esc(binderMenuPriceLabel(pc,isCustomSet))}</div><button type="button" class="pop-item" id="searchSetBtn" role="menuitem">Search this set</button><button type="button" class="pop-item" data-grid="${settings.grid===4?3:4}" role="menuitem">Grid: ${settings.grid===4?'4×3':'3×3'}</button><button type="button" class="pop-item" id="binderLayoutChip" role="menuitemcheckbox" aria-checked="${settings.binderLayout==='david'}">${settings.binderLayout==='david'?'✓ ':''}David\u2019s layout (mirror)</button>${settings.binderLayout==='david'?`<button type="button" class="pop-item" id="binderSkipFrontChip" role="menuitemcheckbox" aria-checked="${settings.binderSkipFront===true}">${settings.binderSkipFront?'✓ ':''}Skip front page</button>`:``}<button type="button" class="pop-item" id="missingOnlyChip" role="menuitemcheckbox" aria-checked="${cardFilter==='missing'}">${cardFilter==='missing'?'✓ ':''}Missing only</button>${isCustomSet?'':`<button type="button" class="pop-item${(typeof refreshing!=='undefined'&&refreshing)?' refreshing':''}" id="refreshPricesBtn" role="menuitem">${(typeof refreshing!=='undefined'&&refreshing)?'Refreshing prices…':((typeof priceFailCount!=='undefined'&&priceFailCount>0)?('↻ Refresh prices — '+priceFailCount+' set'+(priceFailCount===1?'':'s')+' didn’t update, tap to retry'):'↻ Refresh prices')}</button>`}<button type="button" class="pop-item" id="addItemBtn" role="menuitem">${isCustomSet?'+ Add card':'+ Add item'}</button>${allSingles.length?`<button type="button" class="pop-item" id="setListBtn" role="menuitem">↓ Set list</button><button type="button" class="pop-item" id="printProxyBtn" role="menuitem">Print placeholders</button>`:''}<button type="button" class="pop-item" id="filtersBtn" role="menuitem" aria-haspopup="true" aria-expanded="${filtersOpen?'true':'false'}">Filters · ${shown.length}/${allSingles.length}<span class="sm-chev" aria-hidden="true">${filtersOpen?'▾':'▸'}</span></button><span class="filters-pop" id="filtersPop" role="group" aria-label="Sort and filter"${filtersOpen?'':' hidden'}><label>Sort <select class="mini-sel" id="cardSortSel"><option value="number" ${cardSort==='number'?'selected':''}>Set number</option><option value="name" ${cardSort==='name'?'selected':''}>Name A–Z</option><option value="high" ${cardSort==='high'?'selected':''}>Price high → low</option><option value="low" ${cardSort==='low'?'selected':''}>Price low → high</option><option value="rarity" ${cardSort==='rarity'?'selected':''}>Rarity</option></select></label><label>Show <select class="mini-sel" id="cardFilterSel"><option value="all" ${cardFilter==='all'?'selected':''}>All cards</option><option value="owned" ${cardFilter==='owned'?'selected':''}>Owned</option><option value="missing" ${cardFilter==='missing'?'selected':''}>Missing</option><option value="hits" ${cardFilter==='hits'?'selected':''}>Hits</option></select></label><label>Rarity <select class="mini-sel" id="cardRaritySel"><option value="all">All rarities</option>${rarities.map(r=>`<option value="${esc(r)}" ${cardRarity===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label></span><button type="button" class="pop-item" id="addAllBtn" role="menuitem">Add all</button><button type="button" class="pop-item danger" id="removeAllBtn" role="menuitem">Remove all</button></div>`;
    // Offline-first status bar: a set rendered from cache or from the
    // built-in index says so in one slim line — the binder itself is
    // fully usable either way, and the live list swaps in behind it.
@@ -8600,7 +8969,7 @@ function renderTracker(){
   const sbk=body.querySelector('[data-setback]');if(sbk)sbk.onclick=()=>goBack();
   const mmb=body.querySelector('#markModeBtn');if(mmb)mmb.onclick=()=>{markMode=!markMode;renderTracker()};
   const ssb=body.querySelector('#searchSetBtn');if(ssb)ssb.onclick=()=>{searchOpen=true;renderTracker();const n=document.getElementById('groupSearch');if(n){try{n.focus()}catch(e){}}};
-  const scb=body.querySelector('#searchCloseBtn');if(scb)scb.onclick=()=>{searchOpen=false;groupSearch='';binderPage=0;renderTracker()};
+  const scb=body.querySelector('#searchCloseBtn');if(scb)scb.onclick=()=>{searchOpen=false;groupSearch='';binderPage=0;binderHighlightPocket=0;renderTracker()};
   const fbtn=body.querySelector('#filtersBtn');if(fbtn)fbtn.onclick=()=>{filtersOpen=!filtersOpen;const pop=body.querySelector('#filtersPop');if(pop)pop.hidden=!filtersOpen;fbtn.setAttribute('aria-expanded',String(filtersOpen));const chv=fbtn.querySelector('.sm-chev');if(chv)chv.textContent=filtersOpen?'▾':'▸'};
   // ⋯ set-actions menu (Push 1.4.3): the button toggles the panel;
   // tapping any item except Filters closes it (the item's own
@@ -8635,14 +9004,18 @@ function renderTracker(){
   const fmb=body.querySelector('#firstMissingBtn');if(fmb)fmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}openCardDetail(shownDetailList[m[0]])};
   const nmb=body.querySelector('#nextMissingBtn');if(nmb)nmb.onclick=()=>{const m=missIdxs();if(!m.length){toast('No missing cards in the current view.');return}const per=missPer();const start=binderPage*per;const ahead=m.find(i=>i>=start);const t=ahead!==undefined?ahead:m[0];openCardDetail(shownDetailList[t])};
   const moc=body.querySelector('#missingOnlyChip');if(moc)moc.onclick=()=>setBinderFilter(cardFilter==='missing'?'all':'missing');
+  const blc=body.querySelector('#binderLayoutChip');if(blc)blc.onclick=()=>{settings.binderLayout=settings.binderLayout==='david'?'standard':'david';binderPage=0;binderHighlightPocket=0;saveState();renderTracker()};
+  const bsf=body.querySelector('#binderSkipFrontChip');if(bsf)bsf.onclick=()=>{settings.binderSkipFront=settings.binderSkipFront!==true;binderPage=0;binderHighlightPocket=0;saveState();renderTracker()};
   body.querySelectorAll('[data-bfilter]').forEach(b=>b.onclick=()=>setBinderFilter(b.dataset.bfilter)); // Push 1.9.0 filters row
   fitBinderArt(); // Push 1.9.0: lock the art boxes to the measured wrap (63:88) for this exact viewport
   const fbx=body.querySelector('[data-fbexit]');if(fbx)fbx.onclick=()=>exitFullBinder();
   const fj=body.querySelector('#fbPageJump');if(fj)fj.onchange=()=>{const pages=Math.max(1,parseInt(fj.dataset.pages||'1',10)||1);let v=parseInt(fj.value,10);if(isNaN(v))v=0;flipBinderTo(Math.min(Math.max(0,v),pages-1))};
   if(pc&&pc.status==='ready'){wireProductControls(body,pc.products)}
   wireItemControls(body);
+  const jumpToSetPocket=(pocket,pageIndex)=>{binderHighlightPocket=+pocket||0;groupSearch='';searchOpen=false;cardFilter='all';cardRarity='all';cardSort='number';if(settings.binderFilter!=='all'){settings.binderFilter='all';saveState()}binderPage=+pageIndex||0;renderTracker();const el=document.querySelector('[data-binder-pocket="'+binderHighlightPocket+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'})};
+  body.querySelectorAll('[data-set-loc]').forEach(b=>b.onclick=()=>jumpToSetPocket(+b.dataset.setLoc,+b.dataset.setLocPage));
   const gs=body.querySelector('#groupSearch');
-  if(gs){gs.addEventListener('input',()=>{groupSearch=gs.value;binderPage=0;const pos=gs.selectionStart;renderTracker();const n=document.getElementById('groupSearch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}})}
+  if(gs){gs.addEventListener('input',()=>{groupSearch=gs.value;binderPage=0;const pos=gs.selectionStart;renderTracker();const n=document.getElementById('groupSearch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});gs.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const first=body.querySelector('[data-set-loc]');if(first)jumpToSetPocket(+first.dataset.setLoc,+first.dataset.setLocPage)})}
   const csel=body.querySelector('#cardSortSel');if(csel)csel.onchange=()=>{cardSort=csel.value;binderPage=0;renderTracker()};
   const cfil=body.querySelector('#cardFilterSel');if(cfil)cfil.onchange=()=>setBinderFilter(cfil.value);
   const crar=body.querySelector('#cardRaritySel');if(crar)crar.onchange=()=>{cardRarity=crar.value;binderPage=0;renderTracker()};
@@ -8789,7 +9162,12 @@ function isBookMode(){
  // fit with height-bound art in both grids. Same at 915x412
  // (page ~440, art ~80 / ~64). Portrait / front screen unchanged:
  // width < 700 or portrait keeps the single page, no flip.
- return window.innerWidth>=700&&window.innerHeight>=560&&window.innerWidth>window.innerHeight;
+ // David 2026-12-13: open Fold = flip-book binder in EITHER
+ // orientation, no rotating to get it. Inner screen (short side
+ // >=560) is book mode portrait and landscape alike; wide
+ // landscape regular screens keep book mode; cover/narrow phones
+ // keep the single page.
+ return Math.min(window.innerWidth,window.innerHeight)>=560||(window.innerWidth>=700&&window.innerWidth>window.innerHeight);
 }
 // Inner-screen class (Push 1.1): short side >= 560 CSS px — an
 // unfolded Fold in either orientation, or a squarish inner panel.
@@ -9907,8 +10285,8 @@ function applyMatch(s){
 function ownedLineFor(s){
  if(!s.match)return '';
  const o=items.find(i=>i.productId!=null&&printingKeyOf(i.productId,i.subType)===printingKeyOf(s.match.productId,s.match.subType));
- if(!o)return 'Not in your collXion yet.';
- return `Already in collXion: ${o.c>0?'in your collection':'not in your collection'} · ${o.t} extra${o.t===1?'':'s'} — filing adds to those.`;
+ if(!o)return 'Not in your collXion yet. '+routeSuggestionText({marketPrice:s.match.price},null);
+ return `Already in collXion: ${o.c>0?'in your collection':'not in your collection'} · ${o.t} extra${o.t===1?'':'s'} — filing adds to those. `+routeSuggestionText({marketPrice:s.match.price},o);
 }
 // Push 1.11.0 (inspection fix): a printing the UI already shows
 // pre-selected IS picked — register it, so File never demands a
@@ -9931,8 +10309,24 @@ function scanNeedsPrinting(s){
  if(s.match.printings&&s.match.printings.length>1)return true;
  return false;
 }
+// A read like "- Co" or "hn p-" is not a card name (David's
+// Larvesta scans 2026-12-13). Plausible names have >=3 letters
+// and a vowel in a word of >=3 letters; junk becomes honestly
+// unread (empty name, readText kept for the list) instead of
+// being displayed as a best-guess name.
+function scanReadPlausible(name){
+ const t=String(name||'').trim();
+ const words=t.split(/[^A-Za-zÀ-ÿ']+/).filter(Boolean);
+ if(!words.length)return false;
+ const letters=words.join('').length;
+ if(letters<3)return false;
+ if(words.length>1&&words.some(w=>w.length===1))return false;
+ if(words.length>3&&words.some(w=>w.length<3))return false;
+ return words.some(w=>w.length>=3&&/[aeiouyà-ÿ]/i.test(w));
+}
 function pushScan(name,thumb,pre){
- const s={name:name||'',fc:1,ft:0,checked:false,thumb:thumb||null,match:null,dup:false,held:false,candidates:null,via:null,readText:'',gate:null,blockedId:null};
+ const s={name:(name&&scanReadPlausible(name))?name:'',fc:1,ft:0,checked:false,thumb:thumb||null,match:null,dup:false,held:false,candidates:null,via:null,readText:'',gate:null,blockedId:null};
+ if(name&&!s.name)s.readText=String(name).slice(0,60);
  if(pre){s.match=pre.match||null;s.candidates=pre.candidates||null;s.via=pre.via||null;s.readText=pre.readText||'';s.gate=pre.gate||null;s.blockedId=pre.blockedId||null;if(pre.match)s.name=pre.name||s.name}
  if(!s.gate)s.gate=s.match?'matched':(s.candidates&&s.candidates.length?'guess':'unread');
  else if(s.name)applyMatch(s);
@@ -10129,14 +10523,28 @@ const autoCanvas=document.createElement('canvas');autoCanvas.width=40;autoCanvas
    be squashed square the way the old CSS height-only clamps
    squashed it (David's 2026-12-09 screenshots: a ~1:1 guide,
    a square crop, and matches from the wrong game entirely). */
+// Guide size scales with the camera view (David 2026-12-13
+// 08:31 EST: scan area tiny on Fold inner screen). Root cause
+// was a hard 264px width cap from the cover-screen era: on the
+// 728px inner screen the guide stayed 264px, ~36% of the frame,
+// so the crop sent to reader/eyes was mostly table and the
+// name strip was unreadable. Now the guide takes up to 82% of
+// view width, height-capped by the view minus the control row,
+// always true 63:88. Crop (guideCardRect) derives from the
+// guide rect, so crop matches guide at every size.
+function guideSize(viewW,viewH){
+ const reserve=viewH<450?96:132;
+ const maxH=Math.max(150,viewH-reserve);
+ const maxW=Math.max(120,Math.min(viewW-24,Math.round(viewW*0.82)));
+ let w=maxW,h=Math.round(w*88/63);
+ if(h>maxH){h=Math.round(maxH);w=Math.round(h*63/88)}
+ return {w:w,h:h};
+}
 function sizeGuideFrame(){
  const gf=document.getElementById('guideFrame'),view=document.getElementById('cameraView');
  if(!gf||!view||!view.clientWidth||!view.clientHeight)return;
- const maxH=Math.max(150,view.clientHeight-158);
- const maxW=Math.min(264,Math.max(120,view.clientWidth-28));
- let w=maxW,h=Math.round(w*88/63);
- if(h>maxH){h=Math.round(maxH);w=Math.round(h*63/88)}
- gf.style.width=w+'px';gf.style.height=h+'px';
+ const g=guideSize(view.clientWidth,view.clientHeight);
+ gf.style.width=g.w+'px';gf.style.height=g.h+'px';
 }
 /* The source rect the reader actually crops to: centred on the
    guide, WIDTH taken from the guide, HEIGHT derived from that
@@ -17023,13 +17431,278 @@ function xtraRowHTML(e){
  +'</div>'
  +'<div class="xtra-stepper"><button type="button" data-xtra-dec="'+it.id+'" aria-label="One fewer extra of '+esc(cleanDisplayName(it.name))+'">−</button><span class="xtra-count">×'+(+it.t||0)+'</span><button type="button" data-xtra-inc="'+it.id+'" aria-label="One more extra of '+esc(cleanDisplayName(it.name))+'">+</button></div></div>';
 }
+// Trade + top-loader binders (David 2026-12-13 07:58 + 08:01 EST).
+// HYBRID pocket model (Mai recommendation, David deciding):
+// NO pre-assigned empty slots for every potential card. A pocket
+// auto-assigns (next open) only when a card first lands, and
+// David can manually edit/reassign that pocket number in the app
+// to match where he physically filed it, with a collision
+// warning if the target pocket is occupied. App pocket numbers
+// must match the physical binder.
+// Routing for copies beyond the set binder: $10+ top-loader
+// binder (ONE slot per card; further extras are backstock, not
+// extra pockets), $1-$10 trade binder (EXs/IRs/SIRs mixed, set
+// sections, duplicates stack to 4, copy 5+ overflow), under $1
+// bulk/sell box. The second main-set EX needed for David's
+// mirror layout is set-binder stock, NOT a trade/top-loader
+// extra: it is subtracted before routing, so a lone second EX
+// never claims a pocket. Secret rares are not duplicated, so a
+// secret EX has no set-binder need.
+function binderRouteForPrice(price){
+ const p=+price||0;
+ if(p>=10)return {key:'toploader',label:'Top-loader binder',line:'$10+ hit — top-loader binder'};
+ if(p>=1)return {key:'trade',label:'Trade binder',line:'$1–$10 — trade binder'};
+ return {key:'bulk',label:'Bulk / sell box',line:'Under $1 — bulk / sell box'};
+}
+function tradePocketKey(it){
+ if(!it)return '';
+ if(it.productId!=null)return String(it.catId)+':'+String(it.groupId)+':'+printingKeyOf(it.productId,it.subType);
+ return 'item:'+String(it.id);
+}
+function binderPocketState(kind){
+ const prop=kind==='toploader'?'topLoaderBinder':'tradeBinder';
+ if(typeof settings==='undefined')return {pockets:{}};
+ if(!settings[prop]||typeof settings[prop]!=='object')settings[prop]={pockets:{}};
+ if(!settings[prop].pockets||typeof settings[prop].pockets!=='object')settings[prop].pockets={};
+ return settings[prop];
+}
+function tradeBinderState(){return binderPocketState('trade')}
+function topLoaderBinderState(){return binderPocketState('toploader')}
+function isSecretNumber(num){
+ const m=String(num||'').match(/^0*(\d+)\s*\/\s*0*(\d+)$/);
+ return !!(m&&+m[1]>+m[2]);
+}
+// Extra copies the SET binder still needs: 1 for a main-set EX
+// (mirror second copy) once the collection copy is owned.
+function setBinderExNeed(it,prod){
+ if(!it||it.kind==='sealed'||!(+it.c>0))return 0;
+ const probe={name:(prod&&prod.name)||it.name||'',rarity:(prod&&prod.rarity)||it.rarity||''};
+ if(!isExPrinting(probe))return 0;
+ const num=(prod&&prod.number)||it.number||'';
+ if(isSecretNumber(num))return 0; // secrets single, never duplicated
+ return 1;
+}
+function binderEligibleExtras(it,prod){
+ const t=Math.max(0,+(it&&it.t)||0);
+ return Math.max(0,t-setBinderExNeed(it,prod));
+}
+function tradeStackOf(it,eligible){
+ const t=eligible!=null?Math.max(0,+eligible||0):Math.max(0,+(it&&it.t)||0);
+ return {total:t,inPocket:Math.min(4,t),overflow:Math.max(0,t-4)};
+}
+function topLoaderStackOf(it,eligible){
+ const t=eligible!=null?Math.max(0,+eligible||0):Math.max(0,+(it&&it.t)||0);
+ return {total:t,inPocket:Math.min(1,t),backstock:Math.max(0,t-1),overflow:Math.max(0,t-1)};
+}
+function assignBinderPocket(kind,it,meta){
+ const st=binderPocketState(kind);const k=tradePocketKey(it);
+ if(st.pockets[k])return st.pockets[k];
+ const used=new Set(Object.keys(st.pockets).map(x=>+st.pockets[x].pocket||0));
+ let n=1;while(used.has(n))n++; // next open; reserved pockets never auto-reused
+ const rec=Object.assign({},meta||{},{pocket:n,assignedAt:Date.now(),manual:false});
+ st.pockets[k]=rec;return rec;
+}
+function assignTradePocket(it,meta){return assignBinderPocket('trade',it,meta)}
+function assignTopLoaderPocket(it,meta){return assignBinderPocket('toploader',it,meta)}
+// Manual reassign to match the physical binder. Collision =
+// another card already holds that pocket in the same binder:
+// refuse and name the occupant, never silently swap/overwrite.
+function reassignBinderPocket(kind,it,newPocket,meta){
+ const n=Math.floor(+newPocket);
+ if(!it||!isFinite(n)||n<1)return {ok:false,error:'invalid',message:'Pocket must be a whole number, 1 or higher.'};
+ const st=binderPocketState(kind);const k=tradePocketKey(it);
+ const clashKey=Object.keys(st.pockets).find(x=>x!==k&&+st.pockets[x].pocket===n);
+ if(clashKey){
+  const occ=st.pockets[clashKey];
+  return {ok:false,error:'occupied',pocket:n,occupant:occ,message:'Pocket #'+n+' already holds '+(occ.name||'another card')+' — move that card first or pick an open pocket.'};
+ }
+ const rec=st.pockets[k]||Object.assign({},meta||{},{assignedAt:Date.now()});
+ rec.pocket=n;rec.manual=true;rec.reassignedAt=Date.now();
+ st.pockets[k]=rec;
+ return {ok:true,pocket:n,record:rec};
+}
+function syncBinderPockets(kind,entries){
+ let changed=false;
+ (entries||[]).forEach(e=>{
+  const it=e&&e.it;if(!it||it.kind==='sealed')return;
+  if(binderEligibleExtras(it,e.p)<=0)return; // incl. lone 2nd EX
+  if(binderRouteForPrice(e.price).key!==kind)return;
+  const k=tradePocketKey(it);
+  if(!binderPocketState(kind).pockets[k]){assignBinderPocket(kind,it,{name:it.name||'',number:e.number||'',setName:e.setName||'',subType:it.subType||'',catId:it.catId,groupId:it.groupId,productId:it.productId});changed=true}
+ });
+ return changed;
+}
+function syncTradeBinder(entries){return syncBinderPockets('trade',entries)}
+function syncTopLoaderBinder(entries){return syncBinderPockets('toploader',entries)}
+function binderPocketSections(kind,entries){
+ syncBinderPockets(kind,entries);
+ const st=binderPocketState(kind);const bySet=new Map();
+ (entries||[]).forEach(e=>{
+  const it=e&&e.it;if(!it||it.kind==='sealed')return;
+  const eligible=binderEligibleExtras(it,e.p);
+  if(eligible<=0)return; // set-binder 2nd EX / no true extra: no row
+  const rec=st.pockets[tradePocketKey(it)];if(!rec)return;
+  const route=binderRouteForPrice(e.price);
+  const setName=e.setName||rec.setName||'Other sets';
+  if(!bySet.has(setName))bySet.set(setName,[]);
+  bySet.get(setName).push({e:e,pocket:+rec.pocket||0,manual:rec.manual===true,eligible:eligible,
+   stack:kind==='toploader'?topLoaderStackOf(it,eligible):tradeStackOf(it,eligible),
+   route:route,reroute:route.key!==kind});
+ });
+ return Array.from(bySet.keys()).sort((a,b)=>String(a).localeCompare(String(b))).map(setName=>({
+  setName:setName,
+  rows:bySet.get(setName).sort((a,b)=>a.pocket-b.pocket)
+ }));
+}
+function tradeBinderSections(entries){return binderPocketSections('trade',entries)}
+function topLoaderBinderSections(entries){return binderPocketSections('toploader',entries)}
+function routeSuggestionText(p,owned){
+ const price=(p&&+p.marketPrice)||(owned&&+owned.price)||0;
+ const route=binderRouteForPrice(price);
+ const extras=owned?Math.max(0,+owned.t||0):0;
+ if(extras>0){
+  const need=setBinderExNeed(owned,p);
+  const covered=Math.min(extras,need);
+  const eligible=Math.max(0,extras-need);
+  const parts=[];
+  if(covered>0)parts.push(covered+' extra cop'+(covered===1?'y fills':'ies fill')+' the second-EX mirror slot in your set binder');
+  if(eligible>0){
+   let s=eligible+' extra cop'+(eligible===1?'y':'ies')+' beyond your set binder — '+route.line;
+   if(route.key==='trade'){
+    const rec=tradeBinderState().pockets[tradePocketKey(owned)];
+    const stack=tradeStackOf(owned,eligible);
+    s+=rec?(', '+pocketLocation(rec.pocket).full+', stack '+stack.inPocket+'/4'+(stack.overflow?(', '+stack.overflow+' overflow to bulk/sell box'):''))
+          :', pocket assigns in Xtra → Trade binder';
+   }
+   if(route.key==='toploader'){
+    const rec=topLoaderBinderState().pockets[tradePocketKey(owned)];
+    const stack=topLoaderStackOf(owned,eligible);
+    s+=rec?(', '+pocketLocation(rec.pocket).full+' (one displayed'+(stack.backstock?(', '+stack.backstock+' in backstock'):'')+')')
+          :', one pocket assigns in Xtra → Top-loader binder, extras in backstock';
+   }
+   parts.push(s);
+  }
+  return parts.join('; ')+'.';
+ }
+ if(owned&&+owned.c>0)return 'Set copy is in your set binder. Next extra copy: '+route.line+'.';
+ return 'First copy goes in your set binder. Extra copies: '+route.line+'.';
+}
+function routeSuggestionHTML(p,owned){
+ return '<p class="route-line"><b>Where it goes:</b> '+esc(routeSuggestionText(p,owned))+'</p>';
+}
+
+// Physical location (David 2026-12-13 08:04 EST): pockets are
+// sequential in a 9-pocket page. Search tells exactly where a
+// card lives: "Page 5, Row 3, Slot 3 (Pocket #45)" (David 08:06 EST: page, row, slot only).
+function pocketLocation(pocket){
+ const n=Math.max(1,Math.floor(+pocket)||1);
+ const page=Math.ceil(n/9);
+ const slotInPage=((n-1)%9)+1;
+ const row=Math.ceil(slotInPage/3);
+ const slot=((slotInPage-1)%3)+1;
+ return {pocket:n,page:page,slotInPage:slotInPage,row:row,slot:slot,
+  label:'Page '+page+', Row '+row+', Slot '+slot,
+  full:'Page '+page+', Row '+row+', Slot '+slot+' (Pocket #'+n+')'};
+}
+function binderSearchNorm(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+// Pure search over binderPocketSections output: matches name,
+// number, set, printing. Returns flat matches with location.
+function binderPocketSearch(sections,query){
+ const q=binderSearchNorm(query);
+ const out=[];
+ (sections||[]).forEach(sec=>(sec.rows||[]).forEach(r=>{
+  const it=r.e.it;
+  const hay=binderSearchNorm([it.name,r.e.number,sec.setName,it.subType].join(' '));
+  if(!q||hay.indexOf(q)>-1)out.push({setName:sec.setName,row:r,location:pocketLocation(r.pocket)});
+ }));
+ return out;
+}
+function renderBinderPockets(body,kind){
+ const top=kind==='toploader';
+ const entries=xtraEntries();
+ if(syncBinderPockets(kind,entries))saveState();
+ const sections=binderPocketSections(kind,entries);
+ let h='<div class="xtra-sec-head"><span class="xs-name">'+(top?'Top-loader binder — $10+ hits':'Trade binder — $1–$10 extras')+'</span><span class="xs-sub">set sections · '+(top?'one slot each · extras in backstock':'stack to 4 · 5+ overflow')+'</span></div>'
+  +'<p class="trade-note">No pre-assigned slots, no wasted open pockets — set sections stay, pockets auto-assign or you set them yourself to match the physical binder. Search a card to get its exact page, row and slot.</p>'
+  +'<div class="binder-search"><input type="search" data-binder-search="'+kind+'" placeholder="Search this binder — name, number, set…" aria-label="Search '+(top?'top-loader':'trade')+' binder"></div>'
+  +'<div class="binder-search-result" data-binder-search-result hidden></div>';
+ if(!sections.length)h+='<div class="notice"><b>No '+(top?'top-loader':'trade-binder')+' cards yet</b><p>Extra copies '+(top?'worth $10 or more':'worth $1–$10')+' land here with a pocket assigned automatically.</p></div>';
+ sections.forEach(sec=>{
+  h+='<div data-binder-section><div class="xtra-sec-head"><span class="xs-name">'+esc(sec.setName)+'</span><span class="xs-sub">'+sec.rows.length+' pocket'+(sec.rows.length===1?'':'s')+'</span></div><div class="trade-pockets">';
+  sec.rows.forEach(r=>{
+   const it=r.e.it;
+   const meta=[r.e.number?('#'+r.e.number):'',shortPrinting(it.subType||''),money(r.e.price)+' each'].filter(Boolean).join(' · ');
+   const stackLine=top
+    ?('Displayed 1'+(r.stack.backstock?' <span class="tp-over">+'+r.stack.backstock+' backstock</span>':''))
+    :('Stack '+r.stack.inPocket+'/4'+(r.stack.overflow?' <span class="tp-over">+'+r.stack.overflow+' overflow</span>':''));
+   const loc=pocketLocation(r.pocket);
+   h+='<div class="trade-pocket" data-binder-card data-search="'+esc(binderSearchNorm([it.name,r.e.number,sec.setName,it.subType].join(' ')))+'" data-location="'+esc(loc.full)+'" data-card-name="'+esc(cleanDisplayName(it.name))+'"><div class="tp-loc">'+esc(loc.label)+'</div><div class="tp-num">POCKET #'+r.pocket+(r.manual?' · set by you':'')+'</div>'
+    +artOrPh(r.e.img,cleanDisplayName(it.name),'bench-art','bench-art-ph')
+    +'<div class="tp-name">'+esc(cleanDisplayName(it.name))+'</div>'
+    +'<div class="tp-meta">'+esc(meta)+'</div>'
+    +'<div class="tp-stack">'+stackLine+'</div>'
+    +(r.reroute?'<div class="tp-meta tp-over">Price moved — move to '+esc(r.route.label.toLowerCase())+'</div>':'')
+    +'<div class="xtra-stepper"><button type="button" data-xtra-dec="'+it.id+'" aria-label="One fewer extra">−</button><span class="xtra-count">×'+(+it.t||0)+'</span><button type="button" data-xtra-inc="'+it.id+'" aria-label="One more extra">+</button></div>'
+    +'<div class="tp-meta"><label>Pocket <input type="number" min="1" step="1" value="'+r.pocket+'" data-pocket-input="'+it.id+'" style="width:64px" aria-label="Pocket number for '+esc(cleanDisplayName(it.name))+'"></label> '
+    +'<button type="button" class="btn small" data-pocket-set="'+kind+':'+it.id+'">Set pocket</button></div>'
+    +'<div class="tp-meta tp-over" data-pocket-warn="'+it.id+'" hidden></div>'
+    +(r.e.p?'<div class="bench-actions"><button type="button" class="btn small" data-xtra-open="'+it.id+'">Open card</button></div>':'')
+    +'</div>';
+  });
+  h+='</div></div>';
+ });
+ body.innerHTML=h;
+ const searchInput=body.querySelector('[data-binder-search]');
+ const searchResult=body.querySelector('[data-binder-search-result]');
+ if(searchInput)searchInput.oninput=()=>{
+  const q=binderSearchNorm(searchInput.value);
+  const cards=Array.from(body.querySelectorAll('[data-binder-card]'));
+  const hits=cards.filter(c=>!q||c.dataset.search.indexOf(q)>-1);
+  cards.forEach(c=>{const hit=!q||hits.indexOf(c)>-1;c.style.display=hit?'':'none';c.classList.toggle('tp-hit',!!q&&hit)});
+  body.querySelectorAll('[data-binder-section]').forEach(sec=>{
+   const any=Array.from(sec.querySelectorAll('[data-binder-card]')).some(c=>c.style.display!=='none');
+   sec.style.display=any?'':'none';
+  });
+  if(searchResult){
+   if(!q){searchResult.hidden=true;searchResult.innerHTML=''}
+   else if(!hits.length){searchResult.hidden=false;searchResult.innerHTML='No match in this binder for “'+esc(searchInput.value.trim())+'”.'}
+   else{searchResult.hidden=false;searchResult.innerHTML=hits.map(c=>'<b>'+esc(c.dataset.cardName)+'</b> — '+esc(c.dataset.location)).join('<br>')}
+  }
+ };
+ if(searchInput)searchInput.onkeydown=ev=>{
+  if(ev.key!=='Enter')return;
+  const first=body.querySelector('[data-binder-card].tp-hit');
+  if(first)first.scrollIntoView({behavior:'smooth',block:'center'});
+ };
+ body.querySelectorAll('[data-xtra-inc]').forEach(b=>b.onclick=()=>xtraBump(+b.dataset.xtraInc,1));
+ body.querySelectorAll('[data-xtra-dec]').forEach(b=>b.onclick=()=>xtraBump(+b.dataset.xtraDec,-1));
+ body.querySelectorAll('[data-pocket-set]').forEach(b=>b.onclick=()=>{
+  const parts=String(b.dataset.pocketSet).split(':');const k2=parts[0],id=+parts[1];
+  const e=xtraEntries().find(x=>x.it.id===id);if(!e)return;
+  const input=body.querySelector('[data-pocket-input="'+id+'"]');
+  const warn=body.querySelector('[data-pocket-warn="'+id+'"]');
+  const res=reassignBinderPocket(k2,e.it,input?input.value:'',{name:e.it.name||'',number:e.number||'',setName:e.setName||''});
+  if(!res.ok){if(warn){warn.hidden=false;warn.textContent=res.message}return}
+  saveState();renderXtra();
+ });
+ body.querySelectorAll('[data-xtra-open]').forEach(b=>b.onclick=()=>{
+  const e=xtraEntries().find(x=>x.it.id===+b.dataset.xtraOpen);
+  if(e&&e.p)openSearchCard(e.it.catId,e.it.groupId,e.p.productId,e.p.subType||'',undefined);
+ });
+}
+function renderTradeBinder(body){renderBinderPockets(body,'trade')}
+function renderTopLoaderBinder(body){renderBinderPockets(body,'toploader')}
+
+
 function renderXtra(){
  const body=document.getElementById('xtraBody');if(!body)return;
  const t=xtraTotals();
  let h='<div class="xtra-views" role="group" aria-label="Xtra views">'
  +'<button type="button" class="chip'+(xtraView==='all'?' on':'')+'" data-xview="all">All extras</button>'
  +'<button type="button" class="chip'+(xtraView==='bulk'?' on':'')+'" data-xview="bulk">Bulk Box</button>'
- +'<button type="button" class="chip'+(xtraView==='hits'?' on':'')+'" data-xview="hits">Hits Binder</button></div>';
+ +'<button type="button" class="chip'+(xtraView==='hits'?' on':'')+'" data-xview="hits">Hits Binder</button>'
+ +'<button type="button" class="chip'+(xtraView==='trade'?' on':'')+'" data-xview="trade">Trade binder</button>'
+ +'<button type="button" class="chip'+(xtraView==='toploader'?' on':'')+'" data-xview="toploader">Top-loader binder</button></div>';
  const sec=(key,title,rows,tot,emptyTitle,emptyBody)=>{
   if(xtraView!=='all'&&xtraView!==key)return '';
   let s='<div class="xtra-sec-head"><span class="xs-name">'+title+'</span><span class="xs-sub">'+tot.n+' extra'+(tot.n===1?'':'s')+' · '+money(tot.v)+'</span></div>';
@@ -17037,6 +17710,7 @@ function renderXtra(){
   else s+='<div class="bench-list">'+rows.map(xtraRowHTML).join('')+'</div>';
   return s;
  };
+ if(xtraView==='trade'||xtraView==='toploader'){const keep=h;if(xtraView==='trade')renderTradeBinder(body);else renderTopLoaderBinder(body);body.insertAdjacentHTML('afterbegin',keep);body.querySelectorAll('[data-xview]').forEach(b=>b.onclick=()=>{xtraView=b.dataset.xview;renderXtra()});try{renderHomeXtra()}catch(e){}return}
  const hitsSorted=t.hits.slice().sort((a,b)=>(b.price*(+b.it.t||0))-(a.price*(+a.it.t||0))||String(a.it.name).localeCompare(String(b.it.name)));
  const bulkSorted=t.bulk.slice().sort((a,b)=>String(a.it.name).localeCompare(String(b.it.name))||(b.price-a.price));
  h+=sec('bulk','Bulk Box — true bulk',bulkSorted,t.bulkT,'No bulk yet','Extra copies of cheap cards land here when you scan or file a card you already own.');
@@ -20321,7 +20995,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.18';
+const APP_BUILD='Push 2.7.19';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
