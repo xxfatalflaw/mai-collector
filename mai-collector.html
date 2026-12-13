@@ -794,8 +794,8 @@ body.scan-lock .scan-modebar,body.scan-lock .scan-toolbar{padding-top:4px;paddin
 body.scan-lock .scan-timing{padding:3px 10px}
 #guideFrame .cam-hint{padding:12px}
 .frame.aligned{border-color:#4ade80;border-style:solid}
-#autoCount{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-family:Outfit,sans-serif;font-size:84px;font-weight:800;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.65);pointer-events:none}
-#autoCount[hidden]{display:none}
+/* Push 2.7.33: no countdown overlay — capture is instant. */
+.cam-btn.capture{flex:1.6 1 0;font-size:15px;min-height:48px}
 .ready-pill{flex:0 0 auto;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;white-space:nowrap;border:1px solid rgba(255,255,255,.25);background:rgba(10,6,20,.78);color:#fbbf24}
 .ready-pill.ok{color:#4ade80}
 .ready-pill.bad{color:#f87171}
@@ -2611,8 +2611,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 <!-- SCAN -->
 <section class="panel" id="panel-scan">
-<div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="frame" id="guideFrame"><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with ONE card, edge to edge — it captures itself when the frame turns green, or tap the view to capture right away.</span></div></div><div id="pageGuide" aria-hidden="true"></div><div id="sealedGuide" aria-hidden="true" hidden><div class="sg-line"></div><div class="sg-hint"><b>Sealed scanner</b><br>Line the barcode up inside this frame — it reads itself when it settles. Tap the view for a still shot, or use “Use a photo” for a box-front picture instead.</div></div><div id="autoCount" aria-hidden="true" hidden></div>
-<div class="cam-controls"><button class="cam-btn primary" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button></div>
+<div class="camera"><div class="camera-view" id="cameraView" role="button" aria-label="Tap to capture a card"><video id="scanVideo" playsinline muted></video><div id="scanFlash" aria-hidden="true"></div><div class="frame" id="guideFrame"><div class="cam-hint" id="camHint"><b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with ONE card, edge to edge — tap anywhere or hit Capture. No countdown, no holding still.</span></div></div><div id="pageGuide" aria-hidden="true"></div><div id="sealedGuide" aria-hidden="true" hidden><div class="sg-line"></div><div class="sg-hint"><b>Sealed scanner</b><br>Line the barcode up inside this frame — it reads itself when it settles. Tap the view for a still shot, or use “Use a photo” for a box-front picture instead.</div></div><div class="cam-controls"><button class="cam-btn primary capture" id="captureBtn" type="button">Capture</button><button class="cam-btn" id="cameraBtn" type="button">Start camera</button><button class="cam-btn" id="photoBtn" type="button">Use a photo</button><button class="cam-btn" id="manualBtn" type="button">Add by name</button><button class="cam-btn" id="retakeCancelBtn" type="button" hidden>Cancel retake</button></div>
 </div>
 <div class="cam-top"><div class="cam-status" id="scanStatus" role="status">Getting the reader ready…</div><span class="ready-pill" id="scanReady" role="status">Getting ready…</span></div>
 <!-- Push 2.7.18: the previous scanned card lives directly under the scanner window — no scrolling past anything to reach it. Tapping it opens the session scan list as an overlay (scanListDialog). -->
@@ -2775,7 +2774,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <dialog id="confirmDialog"><div class="in"><h3 style="margin-top:0" id="confirmTitle">Remove this?</h3><p style="color:var(--muted);margin:0" id="confirmMsg"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn danger" id="confirmYes">Remove</button><button class="btn" id="confirmNo">Cancel</button></div></div></dialog>
 <dialog id="migDialog"><div class="in"><h3 style="margin-top:0">Review matched printings</h3><p style="color:var(--muted);margin:0;font-size:13.5px">Older marks were matched to exact printings using the price you had saved. Check each one — if a copy landed on the wrong printing, move it. Nothing here blocks the binder; close this and come back any time.</p><div class="mig-list" id="migBody"></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="migAllOk">All look right</button><button class="btn" id="migClose">Close</button></div></div></dialog>
 <dialog id="printDialog"><div class="in"><h3 style="margin-top:0">Print placeholders</h3><p style="color:var(--muted);font-size:13.5px;margin:0" id="printSetName">Binder placeholders at true card size (2.5″ × 3.5″), 9 per sheet, with cut guides.</p><p style="font-size:13.5px;margin:8px 0 0"><b>Print at Actual size / 100%</b> in your printer or PDF settings — “Fit to page” shrinks the placeholders below true card size and they won’t match your binder pockets.</p><div class="print-opts"><fieldset><legend>Cards</legend><label><input type="radio" name="printScope" value="missing" checked> Missing only</label><label><input type="radio" name="printScope" value="whole"> Whole set</label><label><input type="radio" name="printScope" value="hits"> Hits only</label><label><input type="radio" name="printScope" value="pick"> Pick cards…</label></fieldset></div><div class="print-pick" id="printPickPanel" hidden><div class="pick-poolrow" role="group" aria-label="Pick from"><span class="pp-label">Pick from</span><button type="button" class="pick-pool" data-pickpool="missing" aria-pressed="true">Missing</button><button type="button" class="pick-pool" data-pickpool="whole" aria-pressed="false">Whole set</button><button type="button" class="pick-pool" data-pickpool="hits" aria-pressed="false">Hits</button></div><div class="pick-tools"><button type="button" class="btn" id="pickAllBtn">Select all</button><button type="button" class="btn" id="pickNoneBtn">Select none</button><span class="pick-count" id="pickCount" role="status"></span></div><div class="pick-list" id="printPickList"></div></div><div class="print-opts" style="margin-top:10px"><fieldset><legend>Paper</legend><label><input type="radio" name="printPaper" value="letter" checked> Letter</label><label><input type="radio" name="printPaper" value="a4"> A4</label></fieldset><fieldset><legend>Order</legend><label><input type="radio" name="printOrder" value="stack" checked> Stack-cut</label><label><input type="radio" name="printOrder" value="simple"> Simple</label></fieldset></div><p class="print-info" id="printSheetInfo" role="status"></p><p class="print-cut" id="printCutHint"></p><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="printGoBtn">Download PDF</button><button type="button" class="btn" id="printCancelBtn">Cancel</button></div></div></dialog>
-<dialog id="scanPrefsDialog" class="sheet"><div class="in" id="scanPrefsCard"><h3 style="margin-top:0">Scan settings</h3><p style="color:var(--muted);font-size:13px;margin:0 0 10px">How the scanner files and captures — these live here, where scanning happens.</p><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="justScanBtn">Just: Off</button><button type="button" class="btn" id="doubleBtn">Double-Check — re-read scan photos</button></div><p style="color:var(--muted);font-size:13px;margin:8px 0 0"><b style="color:var(--ink)">Just scan</b> — quiet mode: the companion's chip, captions and narration hide; the guide, timing and filing work exactly as usual. <b style="color:var(--ink)">Double-Check</b> — re-reads every scan photo in the tray and re-matches it; only a confident re-read can change a match. <b style="color:var(--ink)">Grid</b> — in Page mode the page guide lays a 3 × 3 grid over the binder page so each pocket is framed in turn.</p><details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced</summary><label class="toggle" style="margin-top:8px"><input type="checkbox" id="setAutoScan"><span><b>Auto capture</b><small>On by default. The scanner grabs the card by itself once it sits steady and sharp in the guide (brief countdown first). Tap-to-capture always works, auto or not.</small></span></label></details><h4 style="margin:16px 0 6px">The camera-row toggles</h4><div style="display:grid;gap:7px;font-size:13.5px;color:var(--muted)"><p style="margin:0"><b style="color:var(--ink)">PiP</b> — PiP rides in the camera: captions, session totals, and confirm cards for every filing.</p><p style="margin:0"><b style="color:var(--ink)">Just scan</b> — quiet mode: PiP's chip, captions and narration hide; the guide, timing and filing work exactly as usual.</p><p style="margin:0"><b style="color:var(--ink)">Double-Check</b> — re-reads every scan photo in the tray and re-matches it; only a confident re-read can change a match.</p><p style="margin:0"><b style="color:var(--ink)">Auto capture</b> — the chip in the camera row shows its live state; the Advanced toggle above is the same switch.</p><p style="margin:0"><b style="color:var(--ink)">Card / Page / Sealed</b> — the mode control under the camera: one card, a whole binder page, or sealed-product barcodes.</p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="scanPrefsClose">Done</button></div></div></dialog>
+<dialog id="scanPrefsDialog" class="sheet"><div class="in" id="scanPrefsCard"><h3 style="margin-top:0">Scan settings</h3><p style="color:var(--muted);font-size:13px;margin:0 0 10px">How the scanner files and captures — these live here, where scanning happens.</p><label class="toggle"><input type="checkbox" id="setAutoCreate"><span><b>Auto-create groups I haven’t opened</b><small>File scans that match a set you haven’t opened yet, instead of holding them back.</small></span></label><label class="toggle" style="margin-top:10px"><input type="checkbox" id="setSameGuard" checked><span><b>Same-card guard</b><small>Flags a card scanned twice in a row as a possible duplicate.</small></span></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="justScanBtn">Just: Off</button><button type="button" class="btn" id="doubleBtn">Double-Check — re-read scan photos</button></div><p style="color:var(--muted);font-size:13px;margin:8px 0 0"><b style="color:var(--ink)">Just scan</b> — quiet mode: the companion's chip, captions and narration hide; the guide, timing and filing work exactly as usual. <b style="color:var(--ink)">Double-Check</b> — re-reads every scan photo in the tray and re-matches it; only a confident re-read can change a match. <b style="color:var(--ink)">Grid</b> — in Page mode the page guide lays a 3 × 3 grid over the binder page so each pocket is framed in turn.</p><details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Advanced</summary><label class="toggle" style="margin-top:8px"><input type="checkbox" id="setAutoScan"><span><b>Auto capture</b><small>On by default. The scanner grabs the card by itself the moment a sharp card is in the guide — no countdown. Tap anywhere or hit Capture any time, auto or not.</small></span></label></details><h4 style="margin:16px 0 6px">The camera-row toggles</h4><div style="display:grid;gap:7px;font-size:13.5px;color:var(--muted)"><p style="margin:0"><b style="color:var(--ink)">PiP</b> — PiP rides in the camera: captions, session totals, and confirm cards for every filing.</p><p style="margin:0"><b style="color:var(--ink)">Just scan</b> — quiet mode: PiP's chip, captions and narration hide; the guide, timing and filing work exactly as usual.</p><p style="margin:0"><b style="color:var(--ink)">Double-Check</b> — re-reads every scan photo in the tray and re-matches it; only a confident re-read can change a match.</p><p style="margin:0"><b style="color:var(--ink)">Auto capture</b> — the chip in the camera row shows its live state; the Advanced toggle above is the same switch.</p><p style="margin:0"><b style="color:var(--ink)">Card / Page / Sealed</b> — the mode control under the camera: one card, a whole binder page, or sealed-product barcodes.</p></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn primary" id="scanPrefsClose">Done</button></div></div></dialog>
 
 <dialog id="scanBrainDialog" class="sheet"><div class="in"><h3 style="margin-top:0">PiP’s brain</h3><p style="color:var(--muted);font-size:13.5px;margin:0">Brain changes how PiP talks and answers. Eyes make scanning faster and more accurate. Card identification always uses the scanner gate — no brain ever names a card.</p><p style="font-size:13.5px;margin:10px 0 0">Active brain: <b id="scanBrainActive">Built-in brain</b></p><div id="scanBrainList" style="display:grid;gap:8px;margin-top:12px"></div><div class="wiz-foot"><button type="button" class="btn primary" id="scanBrainTestBtn">Say hi to PiP</button><button type="button" class="btn" id="scanBrainSetupBtn">Open PiP setup</button></div><div class="wiz-out" id="scanBrainOut"></div><p class="wiz-status" id="scanBrainStatus" role="status"></p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" id="scanBrainClose">Close</button></div></div></dialog>
 
@@ -5716,66 +5715,34 @@ function persistNav(){
  // way it was left, not collapsed back to games only.
  try{sessionStorage.setItem(NAV_STORE_KEY,JSON.stringify(Object.assign({},s,{tree:{games:treeOpen.games,cats:treeOpen.cats}})))}catch(e){}
  if(!historyArmed)return;
- try{history.replaceState({maiNavStack:stackCopy()},'','#'+encodeNavState(s))}catch(e){}
+ try{history.replaceState({maiTrap:true,maiNavStack:stackCopy()},'','#'+encodeNavState(s))}catch(e){}
+}
+// Push 2.7.33 (David 18:52 EST: swipe back closes the whole app).
+// Old design pushed one browser entry per screen with a copy of the
+// stack; in-app back (set view, goHome, navigateTo resets) then
+// desynced browser entries from the in-app stack, so a swipe could
+// walk off the end and exit. New design: ONE sacrificial trap entry
+// sits on top of the launch entry forever. Every system back pops
+// the trap, we re-arm a fresh trap FIRST, then step exactly one
+// level in-app (dialog > menu > sub-page > set > section > Home).
+// The browser stack never grows and never empties — back can never
+// leave the app from an inner view, or from Home either.
+function armBackTrap(){
+ try{history.pushState({maiTrap:true,maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}
+}
+function nextBackStack(stack){
+ const s=(stack||[]).slice();
+ if(s.length>1)s.pop();
+ return s.length?s:[{panel:'home',game:null,catId:null,group:null}];
 }
 window.addEventListener('popstate',function(e){
- const openDlg=document.querySelector('dialog[open]');
- if(openDlg){ // a system back with a dialog open just closes the dialog
-  openDlg.close();
-  try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(err){}
-  return;
- }
- // Push 2.7.4: a browser/Android back from a sub-page (Show day
- // Check / Wants / Sells / Log, a RiP pack stage, a live battle
- // stage, a digital close-up, a set picker) steps to the parent
- // section, exactly like the in-app Back. The popped entry is
- // replaced with a fresh one for the parent, so the next back is
- // trapped the same way instead of leaving the app.
- if(typeof subPageBack==='function'&&subPageBack()){
-  try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(err){}
-  persistNav();
-  return;
- }
- const st=e.state;
- if(st&&st.maiNavStack&&st.maiNavStack.length){
-  historyStack=JSON.parse(JSON.stringify(st.maiNavStack));
-  applyState(historyStack[historyStack.length-1]);
-  return;
- }
- // A hash-only navigation (a deep link like #sealed, or the hash being
- // set on the open page) arrives here with NO app state — and used to
- // fall into the guard below, which slammed the app back to Home even
- // though the hash named a real section. Honor the hash instead: open
- // the screen it names and arm a proper app entry for it.
- let hs=null;try{hs=decodeNavHash()}catch(err){}
- if(hs&&hs.push2){
-  applyState(hs);
-  historyStack=[{panel:'home',game:null,catId:null,group:null}];
-  try{history.pushState({maiNavStack:stackCopy()},'','#home')}catch(err){}
-  persistNav();
-  return;
- }
- if(hs&&(hs.panel!=='home'||hs.game||hs.catId!=null)){
-  applyState(hs);
-  historyStack=[{panel:'home',game:null,catId:null,group:null}];
-  const cur=snapshot();
-  if(JSON.stringify(cur)!==JSON.stringify(historyStack[0]))historyStack.push(cur);
-  try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(err){}
-  persistNav();
-  return;
- }
- // Guard / foreign entry: the user swiped back past the first app screen.
- // Stay in the app — show Home and push a fresh entry so the next back
- // swipe is trapped the same way instead of closing the app.
- const homeSnap={panel:'home',game:null,catId:null,group:null};
- historyStack=[homeSnap];applyState(homeSnap);
- try{history.pushState({maiNavStack:[homeSnap]},'','#'+encodeNavState(homeSnap))}catch(err){}
- persistNav();
+ armBackTrap();
+ goBack();
 });
 window.addEventListener('hashchange',function(){
  let s=null;try{s=decodeNavHash()}catch(e){}
  if(!s)return;
- if(s.push2){applyState(s);try{history.replaceState({maiNavStack:stackCopy()},'','#home')}catch(e){}persistNav();return}
+ if(s.push2){applyState(s);try{history.replaceState({maiTrap:true,maiNavStack:stackCopy()},'','#home')}catch(e){}persistNav();return}
  if(encodeNavState(snapshot())===encodeNavState(s))return;
  // A hash that is already one of our screens is history traversal —
  // popstate handles it; pushing here would corrupt the back-stack.
@@ -5785,7 +5752,6 @@ window.addEventListener('hashchange',function(){
 function pushHistory(){
  const s=snapshot();const top=historyStack[historyStack.length-1];
  if(!top||JSON.stringify(top)!==JSON.stringify(s))historyStack.push(s);
- if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
 // Push 2.2.1: the Slabratory renders from current state on EVERY
@@ -5833,13 +5799,11 @@ function navigateTo(name){
  const homeSnap={panel:'home',game:null,catId:null,group:null};
  const cur=snapshot();
  historyStack=(cur.panel==='home'&&!cur.game&&cur.catId==null&&!cur.group)?[homeSnap]:[homeSnap,cur];
- if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(cur))}catch(e){}}
  persistNav();
 }
 function showTab(name){navigateTo(name)}
 function goHome(){
  showPanel('home');historyStack=[snapshot()];
- if(historyArmed){try{history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
  persistNav();
 }
 // Push 2.7.4 — sub-page Back: screens layered INSIDE a section step
@@ -5863,19 +5827,20 @@ function subPageBack(){
 }
 function goBack(){
  const openDlg=document.querySelector('dialog[open]');if(openDlg){openDlg.close();return}
- // Push 2.7.4: a sub-page steps to its parent section first.
+ const mainMenu=document.getElementById('mainMenu');
+ if(mainMenu&&!mainMenu.hidden){try{closeMenu()}catch(e){mainMenu.hidden=true}return}
+ const pop=document.querySelector('.pop-menu:not([hidden])');
+ if(pop){pop.hidden=true;if(pop.id==='setMenu')menuOpen=false;return}
  if(subPageBack())return;
- if(historyStack.length>2){
-  // A pushed sub-page entry beyond [Home, section] (an opened set,
-  // a search-opened card): let the browser pop the matching real
-  // entry; popstate applies the parent. Fall back to the in-memory
-  // stack if history is unavailable (a webview that blocks writes).
-  if(historyArmed){try{history.back();return}catch(e){}}
-  historyStack.pop();applyState(historyStack[historyStack.length-1]);return;
+ if(historyStack.length>1){
+  historyStack=nextBackStack(historyStack);
+  const target=historyStack[historyStack.length-1];
+  if(currentPanel==='scan'&&target.panel!=='scan'&&target.panel!=='pip'){try{if(scanStream)startCamera()}catch(e){}}
+  applyState(target);
+  return;
  }
- // Push 2.7.4: from any top-level section, ONE press lands on Home.
  if(currentPanel!=='home'){goHome()}
- // Already Home: a back does nothing — it must never close the app.
+ // Already Home: back does nothing — it must never close the app.
 }
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigateTo(b.dataset.goto)));
 // One back step out of an open set lands on the Collection tree with that
@@ -5884,12 +5849,13 @@ document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',(
 const baseGoBack=goBack;
 goBack=function(){
  const openDlg=document.querySelector('dialog[open]');if(openDlg){openDlg.close();return}
+ const pop=document.querySelector('.pop-menu:not([hidden])');
+ if(pop&&pop.id!=='mainMenu'){pop.hidden=true;if(pop.id==='setMenu')menuOpen=false;return}
  if(currentPanel==='tracker'&&nav.group){
   if(treeReturnGame)treeOpen.games[treeReturnGame]=true;
   if(treeReturnCatId!=null)treeOpen.cats[treeReturnCatId]=true;
   nav.group=null;
-  if(historyStack.length>1)historyStack.pop();
-  if(historyArmed){try{history.replaceState({maiNavStack:stackCopy()},'','#'+encodeNavState(snapshot()))}catch(e){}}
+  historyStack=nextBackStack(historyStack);
   renderTracker();persistNav();return;
  }
  baseGoBack();
@@ -10635,8 +10601,8 @@ function renderLatestScan(){
  const m=s.match;
  const imgSrc=(m&&m.imageUrl)||s.thumb||'';
  const gateLbl=s.gate==='guess'?' · Best guess — check it':s.gate==='unread'?' · Couldn’t read it':'';
- const meta=m?[m.number,m.rarity,matchSetName(m)].filter(Boolean).join(' · '):(s.gate==='guess'?'Best guess only — tap here to open the list and pick the right card.':'No set match yet — tap here to name it or pick its set.');
- panel.innerHTML=`${imgSrc?`<img src="${esc(imgSrc)}" alt="">`:''}<div class="ls-grow"><div class="ls-label">Latest scan${gateLbl}${s.checked?' · Double-checked':''}${s.dup?' · Possible duplicate':''}</div><div class="ls-name">${esc(cleanDisplayName(s.name)||'Unnamed scan')}</div><div class="ls-meta">${esc(meta)}</div></div>${m&&m.price?`<span class="ls-price">${money(m.price)}</span>`:''}${chev}`;
+ const meta=m?[m.number,m.rarity,matchSetName(m)].filter(Boolean).join(' · '):(s.gate==='guess'?'Best guess only — tap here to open the list and pick the right card.':'No honest match — tap here to pick the right card or name it, or tap Capture again.');
+ panel.innerHTML=`${imgSrc?`<img src="${esc(imgSrc)}" alt="">`:''}<div class="ls-grow"><div class="ls-label">Latest scan${gateLbl}${s.checked?' · Double-checked':''}${s.dup?' · Possible duplicate':''}</div><div class="ls-name">${esc(cleanDisplayName(s.name)||'Couldn’t read that card')}</div><div class="ls-meta">${esc(meta)}</div></div>${m&&m.price?`<span class="ls-price">${money(m.price)}</span>`:''}${chev}`;
 }
 function setScanListOpen(open){
  scanListOpen=!!open;
@@ -10773,19 +10739,35 @@ function preloadScanner(reason){
  })();
  return preloadPromise;
 }
-// ----- Auto capture (Push 1.9.1) -----
-// While the camera is live, a light check runs ~3× a second on a
-// tiny downscale of the GUIDE region only: a card is "present" when
-// the guide holds real texture (a printed card) rather than a flat
-// table, "sharp" when its edge energy is high (printed text/art,
-// not blur), and "ready" when the picture holds still between
-// samples (frame-diff). A present + sharp + steady card starts a
-// brief 3-2-1 countdown; if it stays steady to zero, scanNow()
-// fires by itself. Any wobble cancels the countdown. The same card
-// held in place never scans twice — it has to move away or be
-// swapped before auto capture re-arms. Tap-to-capture always works,
-// whether auto capture is on, counting down, or off.
-let autoTimer=null,autoPrevSig=null,autoStable=0,autoLastSig=null,autoArmed=true,autoCounting=false,autoCountEnd=0,autoNoCardAt=0,autoFocusDone=false;
+// ----- Instant capture (Push 2.7.33, David 18:51 EST) -----
+// "The count down and trying to hold still while scanning is
+// ridiculous for it to be wrong anyways." Countdown DELETED.
+// While the camera is live a light check runs ~7x a second on a
+// tiny downscale of the GUIDE region and every present-card frame
+// lands in a rolling buffer (last ~1.6s). Capture — tap anywhere,
+// the Capture button, or auto — is INSTANT and reads the SHARPEST
+// buffered frame, including frames from before the tap, so nobody
+// holds still for anything. Auto fires the moment a sharp card has
+// been present for two samples (~300ms, no countdown, no steady
+// requirement). The same card left in place never scans twice — it
+// has to move away or be swapped before auto re-arms. Honest
+// result gates downstream are unchanged: a bad read says so.
+let autoTimer=null,autoPrevSig=null,autoStable=0,autoLastSig=null,autoArmed=true,autoNoCardAt=0,autoFocusDone=false,autoPresentCount=0;
+let frameBuffer=[]; // [{canvas,score,at}] rolling sharpest-frame buffer
+function pickSharpestFrame(frames,now){
+ const fresh=(frames||[]).filter(f=>f&&f.canvas&&now-f.at<=1600);
+ if(!fresh.length)return null;
+ return fresh.reduce((a,b)=>b.score>a.score?b:a);
+}
+function bufferGuideFrame(){
+ if(scanBusy||!scanStream)return;
+ try{
+  const c=downscaleForOcr(captureCardCanvas(),1100);
+  frameBuffer.push({canvas:c,score:frameSharpness(c),at:Date.now()});
+  const cutoff=Date.now()-1600;
+  frameBuffer=frameBuffer.filter(f=>f.at>=cutoff).slice(-10);
+ }catch(e){}
+}
 const autoCanvas=document.createElement('canvas');autoCanvas.width=40;autoCanvas.height=56;
 /* Push 2.7.14 — sizeGuideFrame(): the single-card guide gets the
    same explicit two-dimension sizing sizePageGuide() has always
@@ -10874,15 +10856,9 @@ function autoSample(){
  return {blocks:blocks,mean:mean,sd:Math.sqrt(Math.max(0,sumSq/n-mean*mean)),sharp:gn?gsum/gn:0};
 }
 function sigDist(a,b){let s=0;for(let i=0;i<a.blocks.length;i++)s+=Math.abs(a.blocks[i]-b.blocks[i]);return s/a.blocks.length}
-function setCountdown(n){
- const el=document.getElementById('autoCount');if(!el)return;
- if(n==null){el.hidden=true;el.textContent=''}
- else{el.hidden=false;el.textContent=String(n)}
-}
 function autoTick(){
- if(sealedMode){if(autoCounting){autoCounting=false;setCountdown(null)}return} // Push 1.13.0: no card auto capture in sealed mode — the barcode loop does the watching there
- if(pageMode){if(autoCounting){autoCounting=false;setCountdown(null)}return} // Push 1.10.0: no auto capture in page mode — a page is captured on tap
- if(!scanStream||settings.autoScan===false){if(autoCounting){autoCounting=false;setCountdown(null)}return}
+ if(sealedMode||pageMode){frameBuffer=[];return} // barcode loop / page tap own those modes
+ if(!scanStream)return;
  if(currentPanel!=='scan'||scanBusy)return;
  if(document.querySelector('dialog[open]'))return;
  const ae=document.activeElement;
@@ -10891,44 +10867,35 @@ function autoTick(){
  const present=sig.sd>=14&&sig.mean>25&&sig.mean<235;
  const sharp=sig.sharp>=5.5;
  const frame=document.getElementById('guideFrame');
- // Push 1.9.3 re-arm rule: a ≥5 signature change (the card was
- // swapped) OR 1.5s with no card in the guide re-arms capture —
- // the old ≥10-only rule left auto capture dead after a subtle
- // swap and never re-armed on a plain lift-away.
  if(autoLastSig&&sigDist(sig,autoLastSig)>=5)autoArmed=true;
  if(!present){
-  autoStable=0;autoPrevSig=sig;autoCounting=false;autoFocusDone=false;setCountdown(null);
+  autoStable=0;autoPrevSig=sig;autoFocusDone=false;autoPresentCount=0;frameBuffer=[];
   if(frame)frame.classList.remove('aligned');
   if(!autoNoCardAt)autoNoCardAt=Date.now();
   if(autoLastSig&&sigDist(sig,autoLastSig)>=5){autoLastSig=null;autoArmed=true}
   if(Date.now()-autoNoCardAt>=1500){autoLastSig=null;autoArmed=true}
   return;
  }
- autoNoCardAt=0;
+ autoNoCardAt=0;autoPresentCount++;
+ // Card swapped mid-buffer: stale frames of the old card must never
+ // be picked as "sharpest" for the new one.
+ if(autoPrevSig&&sigDist(sig,autoPrevSig)>=8)frameBuffer=[];
  const stable=!!autoPrevSig&&sigDist(sig,autoPrevSig)<2.5;
- // Push 2.7.30: one focus trigger per present episode.
- if(stable&&!autoFocusDone){autoFocusDone=true;try{const tr=scanStream&&scanStream.getVideoTracks()[0];const caps=tr&&tr.getCapabilities?tr.getCapabilities():null;if(tr&&caps&&caps.focusMode&&caps.focusMode.indexOf('single-shot')>=0)tr.applyConstraints({advanced:[{focusMode:'single-shot',pointsOfInterest:[{x:0.5,y:0.45}]}]}).catch(()=>{})}catch(e){}}
+ if(!autoFocusDone){autoFocusDone=true;try{const tr=scanStream&&scanStream.getVideoTracks()[0];const caps=tr&&tr.getCapabilities?tr.getCapabilities():null;if(tr&&caps&&caps.focusMode&&caps.focusMode.indexOf('single-shot')>=0)tr.applyConstraints({advanced:[{focusMode:'single-shot',pointsOfInterest:[{x:0.5,y:0.45}]}]}).catch(()=>{})}catch(e){}}
  autoStable=stable?autoStable+1:0;
  autoPrevSig=sig;
- if(frame)frame.classList.toggle('aligned',stable&&sharp);
- if(!autoArmed)return;
- if(autoCounting){
-  if(!stable||!sharp){autoCounting=false;setCountdown(null);return}
-  const left=autoCountEnd-Date.now();
-  if(left<=0){
-   autoCounting=false;setCountdown(null);autoArmed=false;autoLastSig=sig;autoStable=0;
-   scanStatus('Auto capture — got it, reading…');
-   scanNow();
-  } else setCountdown(Math.max(1,Math.ceil(left/300)));
-  return;
- }
- if(stable&&sharp&&autoStable>=2){
-  autoCounting=true;autoCountEnd=Date.now()+600;setCountdown(3); // Push 2.7.30 faster auto capture
-  scanStatus('Card steady and sharp — auto capture in 3… hold it right there. (Tap any time to capture now.)');
+ bufferGuideFrame();
+ if(frame)frame.classList.toggle('aligned',sharp);
+ // Auto: instant the moment a sharp card is really there. No
+ // countdown, no hold-still, no steady requirement.
+ if(settings.autoScan!==false&&autoArmed&&sharp&&autoPresentCount>=2){
+  autoArmed=false;autoLastSig=sig;autoStable=0;
+  scanStatus('Got it — reading the sharpest frame…');
+  scanNow();
  }
 }
-function startAutoScan(){stopAutoScan();autoPrevSig=null;autoStable=0;autoLastSig=null;autoArmed=true;autoCounting=false;autoNoCardAt=0;autoTimer=setInterval(autoTick,300)}
-function stopAutoScan(){if(autoTimer){clearInterval(autoTimer);autoTimer=null}autoCounting=false;setCountdown(null)}
+function startAutoScan(){stopAutoScan();autoPrevSig=null;autoStable=0;autoLastSig=null;autoArmed=true;autoNoCardAt=0;autoPresentCount=0;frameBuffer=[];autoTimer=setInterval(autoTick,150)}
+function stopAutoScan(){if(autoTimer){clearInterval(autoTimer);autoTimer=null}frameBuffer=[];autoPresentCount=0}
 let cameraUserStopped=false;
 async function startCamera(){
  const view=document.getElementById('cameraView'),video=document.getElementById('scanVideo');
@@ -10959,7 +10926,7 @@ async function startCamera(){
   scanPerf.cameraMs=Math.round(performance.now()-camT0);
   startAutoScan();
   preloadScanner('camera');
-  scanStatus('Camera on in '+(scanPerf.cameraMs/1000).toFixed(1)+'s. '+(settings.autoScan?'Fill the guide with ONE card, edge to edge, and hold it steady — it captures itself. Tap the view to capture right away.':'Hold ONE card in the guide, edge to edge, then tap anywhere on the camera view to capture it.'));
+  scanStatus('Camera on in '+(scanPerf.cameraMs/1000).toFixed(1)+'s. Fill the guide with ONE card, edge to edge — '+(settings.autoScan?'it captures itself the moment the card is sharp. ':'')+'Tap anywhere or hit Capture for an instant shot. No countdown, no holding still.');
   renderScanTiming();
  }catch(e){scanStatus('Camera blocked — allow camera permission for this site in your browser settings, then tap Start camera. Or use “Use a photo” to pick an image, or “Add by name” — matching and filing work the same.')}
 }
@@ -10971,6 +10938,8 @@ function ensureCamera(){
  startCamera();
 }
 document.getElementById('cameraBtn').onclick=startCamera;
+// Push 2.7.33: big Capture button — instant, sharpest buffered frame.
+document.getElementById('captureBtn').onclick=()=>{if(sealedMode){if(scanStream)sealedTapCapture();else startCamera();return}if(scanStream)scanNow();else startCamera()};
 // ----- OCR evidence pipeline -----
 // The camera used to OCR the whole video frame in a single pass. The
 // frame is mostly card ART, giant power numbers and table, so junk
@@ -11004,9 +10973,6 @@ function captureCardCanvas(){
  out.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,out.width,out.height);
  return out;
 }
-// Push 2.7.30: burst capture — three guide crops ~110ms apart, the
-// sharpest (gradient energy) is the scan frame. A single frame during
-// focus hunt or hand shake was the scanner's coin flip.
 function frameSharpness(canvas){
  try{
   const c=document.createElement('canvas');c.width=80;c.height=112;
@@ -11016,15 +10982,15 @@ function frameSharpness(canvas){
   return n?g/n:0;
  }catch(e){return 0}
 }
+// Push 2.7.33: instant capture — the sharpest frame from the
+// rolling buffer (frames from BEFORE the tap included) plus the
+// frame right now. No burst delay, no holding still.
 async function captureBurstCard(){
- let best=captureCardCanvas(),bestScore=frameSharpness(best);
- for(let i=0;i<2;i++){
-  await new Promise(r=>setTimeout(r,110));
-  if(!scanStream)break;
-  const f=captureCardCanvas(),sc=frameSharpness(f);
-  if(sc>bestScore){best=f;bestScore=sc}
- }
- return best;
+ const nowFrame=downscaleForOcr(captureCardCanvas(),1100);
+ const candidates=frameBuffer.concat([{canvas:nowFrame,score:frameSharpness(nowFrame),at:Date.now()}]);
+ const best=pickSharpestFrame(candidates,Date.now());
+ frameBuffer=[];
+ return best?best.canvas:nowFrame;
 }
 function captureFullCanvas(){
  const video=document.getElementById('scanVideo');
@@ -11337,7 +11303,7 @@ async function scanNow(photoCanvas){
  try{
  if(!isPhoto){
  const video=document.getElementById('scanVideo');
- if(!scanStream||video.readyState<2){scanStatus('Start the camera first, hold the card up, then tap the camera view. No camera? “Use a photo” picks an image, and “Add by name” does the same matching.');return}
+ if(!scanStream||video.readyState<2){scanStatus('Start the camera first, then tap Capture. No camera? “Use a photo” picks an image, and “Add by name” does the same matching.');return}
  }
  scanStatus(scannerReady.ocr?'Reading the card — name and set number…':'Getting the reader ready, then reading the card…');
  // Kick off the current set's card list NOW so it loads while the
@@ -11422,8 +11388,8 @@ async function scanNow(photoCanvas){
  const secs=(scanPerf.lastTotalMs/1000).toFixed(1);
  const noText=evUsed&&!evUsed.number&&!(evUsed.lineCands&&evUsed.lineCands.length);
  const idxNote=idxReadyAtDecision?'':' (index still loading — rescan in a few seconds)';
- const slowNote=decision.overBudget?' That read ran long, so it stays a best guess — hold the card steady and cut the glare, then rescan for a settled match.':'';
- scanStatus((decision.match?(decision.via==='number'?`Matched by set number ${decision.match.number} · ${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)} · ${secs}s. Tap Latest scan below to review it, then file.`:`Matched ${decision.match.number?decision.match.number+' · ':''}${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)} · ${secs}s. Tap Latest scan below to review it, then file.`):(decision.candidates&&decision.candidates.length?`Couldn’t read it cleanly — tap Latest scan below to open the list; my best guesses are on the scan. Tap the right one, or add it by name.`+slowNote:(noText?(isPhoto?`Couldn’t read that — try again. No readable text in that photo: pick a photo where the card fills the frame, sharp and straight-on.`:`Couldn’t read that — try again. No readable text in that photo: fill the guide with the card, hold it steady, and let it capture (or tap to capture).`):`Couldn’t read a name or set number from that photo. Tap Latest scan below to open the list and type the card name on it, or remove and rescan with the card filling the guide.`)))+idxNote);
+ const slowNote=decision.overBudget?' That read ran long, so it stays a best guess — cut the glare and tap Capture again for a settled match.':'';
+ scanStatus((decision.match?(decision.via==='number'?`Matched by set number ${decision.match.number} · ${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)} · ${secs}s. Tap Latest scan below to review it, then file.`:`Matched ${decision.match.number?decision.match.number+' · ':''}${s.name}${matchSetName(decision.match)?' ('+matchSetName(decision.match)+')':''} — ${money(decision.match.price)} · ${secs}s. Tap Latest scan below to review it, then file.`):(decision.candidates&&decision.candidates.length?`Couldn’t read it cleanly — tap Latest scan below to open the list; my best guesses are on the scan. Tap the right one, or add it by name.`+slowNote:(noText?(isPhoto?`Couldn’t read that — try again. No readable text in that photo: pick a photo where the card fills the frame, sharp and straight-on.`:`Couldn’t read that — no readable text in that frame. Fill the guide edge to edge, cut the glare, tap Capture again.`):`Couldn’t read a name or set number from that photo. Tap Latest scan below to open the list and type the card name on it, or remove and rescan with the card filling the guide.`)))+idxNote);
  }finally{scanBusy=false}
 }
 // ================= Push 1.10.0 — BINDER-PAGE MULTI-SCAN =================
@@ -11636,7 +11602,7 @@ async function capturePage(photoCanvas){
   try{pipOnPageRead(got,unsure,empty)}catch(e){}
   document.getElementById('pageReview').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){
-  scanStatus(isPhoto?'That page photo couldn’t be read — pick a clearer photo of the whole page and try again.':'That page couldn’t be read — line the whole page up inside the guide, hold steady, and tap to try again.');
+  scanStatus(isPhoto?'That page photo couldn’t be read — pick a clearer photo of the whole page and try again.':'That page couldn’t be read — line the whole page up inside the guide and tap to try again.');
  }finally{pageScanBusy=false}
 }
 function pocketState(p){
@@ -11759,7 +11725,7 @@ function startPocketRetake(idx){
  document.getElementById('pageGuide').style.display='none';
  document.getElementById('guideFrame').style.display='';sizeGuideFrame();
  document.getElementById('retakeCancelBtn').hidden=false;
- scanStatus('Retaking pocket '+(idx+1)+': fill the guide with just that one card, hold it steady, then tap the camera view.');
+ scanStatus('Retaking pocket '+(idx+1)+': fill the guide with just that one card, then tap Capture.');
  const cv=document.getElementById('cameraView');if(cv)cv.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function endPocketRetake(){
@@ -11819,7 +11785,7 @@ function setPageMode(on){
  if(on){
   gf.style.display='none';pg.style.display='grid';sizePageGuide();
   if(hint)hint.innerHTML='<b style="font-size:13px">Scan a page</b><br><span style="font-size:12px">Line the whole binder page up inside the grid — every pocket is read and matched, then you review the page before anything files.</span>';
-  scanStatus(scanStream?'Page mode: line the whole binder page up inside the grid, hold steady, and tap the camera view to capture the page.':'Page mode: start the camera, line the whole binder page up inside the grid, then tap the view to capture it — or use “Use a photo” to pick an image of the page.');
+  scanStatus(scanStream?'Page mode: line the whole binder page up inside the grid and tap Capture.':'Page mode: start the camera, line the whole binder page up inside the grid, then tap the view to capture it — or use “Use a photo” to pick an image of the page.');
  }else{
   pg.style.display='none';gf.style.display='';sizeGuideFrame();
   if(hint)hint.innerHTML='<b style="font-size:13px">Scanner</b><br><span style="font-size:12px">Fill the guide with ONE card, edge to edge — it captures itself when the frame turns green, or tap the view to capture right away.</span>';
@@ -12597,7 +12563,7 @@ function applyScanDest(v){if(SCAN_DESTS[v])settings.scanDest=v;const mode=scanDe
 document.querySelectorAll('[data-scandest]').forEach(b=>b.onclick=()=>{applyScanDest(b.dataset.scandest);scanStatus(SCAN_DESTS[scanDestMode()].line)});try{applyScanDest()}catch(e){}
 function routeScanDestPocket(mode,it,m){if(!it||it.kind==='sealed')return;const meta={name:it.name||'',number:(m&&m.number)||'',setName:(m&&m.groupName)||'',subType:it.subType||'',catId:it.catId,groupId:it.groupId,productId:it.productId};if(mode==='trade')assignTradePocket(it,meta);else if(mode==='toploader')assignTopLoaderPocket(it,meta)}
 function applyAutoScan(v){settings.autoScan=!!v;const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan?'Auto: On':'Auto: Off';const sas=document.getElementById('setAutoScan');if(sas)sas.checked=settings.autoScan;saveState()}
-document.getElementById('autoBtn').onclick=()=>{applyAutoScan(settings.autoScan!==true);autoPrevSig=null;autoStable=0;autoArmed=true;scanStatus(settings.autoScan?'Auto capture on — fill the guide, hold steady, and it grabs the card by itself.':'Auto capture off — tap the camera view for each card.')};
+document.getElementById('autoBtn').onclick=()=>{applyAutoScan(settings.autoScan!==true);autoPrevSig=null;autoStable=0;autoArmed=true;autoPresentCount=0;scanStatus(settings.autoScan?'Auto capture on — it grabs the card the moment it is sharp in the guide. No countdown.':'Auto capture off — tap anywhere or hit Capture for each card. Instant, sharpest frame wins.')};
 document.getElementById('cancelScanBtn').onclick=()=>{const sels=[...document.querySelectorAll('[data-sel]')].filter(c=>c.checked).map(c=>+c.dataset.sel);scans=scans.filter((_,i)=>!sels.includes(i));renderScans()};
 document.getElementById('fileBtn').onclick=()=>{
  const sels=new Set([...document.querySelectorAll('[data-sel]')].filter(c=>c.checked).map(c=>+c.dataset.sel));
@@ -14542,7 +14508,7 @@ const PIP_PERSONA_BUILTIN={version:'pip-persona-1',banks:{
  ],
  unread:[
   "Couldn't read that one at all — no name, no number. Retake it closer and flatter?",
-  "That frame beat me. Fill the guide with the card and hold it steady, one more try.",
+  "That frame beat me. Fill the guide with the card, one more try.",
   "No readable text there. Even out the light and let me look again?",
   "I got nothing from that photo — straight-on and sharp is my love language.",
   "Blank read. Different angle, less glare, and I'll nail it."
@@ -20038,8 +20004,8 @@ restorePriceStatus(); // if prices were already pulled this session (and are on 
  // swipe steps back inside the app (popstate) and the guard keeps a
  // back swipe on Home from closing the app / leaving the preview.
  try{
-  history.replaceState({maiGuard:true},'','#'+encodeNavState(homeSnap));
-  history.pushState({maiNavStack:stackCopy()},'','#'+encodeNavState(homeSnap));
+  history.replaceState({maiTrap:false},'','#'+encodeNavState(homeSnap));
+  history.pushState({maiTrap:true,maiNavStack:stackCopy()},'','#'+encodeNavState(homeSnap));
   historyArmed=true;
  }catch(e){historyArmed=false}
  persistNav();
@@ -21393,7 +21359,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.32';
+const APP_BUILD='Push 2.7.33';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
