@@ -1434,6 +1434,14 @@ body.mark-mode .pocket-art{box-shadow:none}
 .pocket-hit{right:5px;bottom:5px;background:rgba(12,8,24,.55);color:#fbbf24;border:none;border-radius:999px;padding:0 4px;font-size:9px;line-height:1.5}
 .pocket-extra{top:6px;right:6px;bottom:auto;left:auto;background:rgba(12,8,24,.88);border:1px solid var(--accent);padding:0 5px;font-size:9.5px;line-height:1.5}
 .pocket-check{display:none}
+.pocket.partial,.binder-wrap[data-cols="3"] .pocket.partial,.binder-wrap[data-cols="4"] .pocket.partial{border:2px solid #e0a100}
+.pocket-stack .pocket-art{box-shadow:3px -3px 0 -1px var(--card2),3px -3px 0 0 var(--line),6px -6px 0 -2px var(--card2),6px -6px 0 -1px var(--line)}
+.pocket-stackbadge{position:absolute;top:5px;right:5px;z-index:3;background:rgba(12,8,24,.9);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:1px 6px;font-size:9.5px;font-weight:800;line-height:1.5;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
+.pocket-stackbadge .sb-own{color:#2fbf71}
+.variant-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.variant-sym{flex:0 0 auto;min-width:34px;text-align:center;font-weight:800;font-size:12px;border:1px solid var(--accent);border-radius:8px;padding:5px 4px}
+.variant-main{flex:1 1 auto;min-width:0}.variant-main b{display:block;font-size:14px}.variant-main small{color:var(--muted);font-size:12px}
+.variant-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 /* Filters row (Push 1.9.0): All · Owned · Missing · Hits chips
    pinned above the grid, inside the fit box, counts on chips.
    The choice persists in settings.binderFilter. */
@@ -2742,6 +2750,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <dialog id="customSetDialog"><div class="in"><h3 style="margin-top:0">Your own game + set</h3><p style="color:var(--muted);margin:0;font-size:13.5px">For games the catalog doesn't carry. Name the game (e.g. My Little Pony) and a set inside it — you add the cards yourself, with your own prices. It gets its own binder, just like a catalog set.</p><div style="display:grid;gap:10px;margin-top:12px"><div class="field"><label>Game name</label><input type="text" id="csGame" placeholder="e.g. My Little Pony"></div><div class="field"><label>Set name</label><input type="text" id="csName" placeholder="e.g. Enterplay"></div><div class="field"><label>Set code (optional)</label><input type="text" id="csCode" placeholder="e.g. MLP-EN"></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="csCreate">Create</button><button class="btn" id="csCancel">Cancel</button></div></div></dialog>
 
 <dialog id="cardDialog"><div class="in" id="cardDetailBody"></div></dialog>
+<dialog id="variantDialog" class="sheet"><div class="in" id="variantBody"></div></dialog>
 
 
 
@@ -7138,8 +7147,12 @@ function pocketArtHTML(p,state){
  // ONE small quiet "Missing" chip (never colour-only signalling,
  // readable mid-flip); owned is full colour with no chip. The
  // hit sparkle stays, smaller and borderless.
- const chip=(state==='owned'?'':`<span class="pocket-miss" aria-hidden="true">Missing</span>`)+(isHitCard(p)?`<span class="pocket-hit" aria-hidden="true">✦</span>`:``);
- return `<div class="pocket-art" data-detail="${esc(productKey(p))}" role="button" tabindex="0" aria-label="View ${esc(cleanDisplayName(p.name))}">${img}${fallback}${chip}</div>`;
+ const stackVars=(p&&p.__stack&&p.__variants)?p.__variants:null;
+ const stackOwn=stackVars?stackVars.filter(v=>variantOwned(v)).length:0;
+ const chip=(state==='owned'?'':state==='partial'?'':`<span class="pocket-miss" aria-hidden="true">Missing</span>`)+(isHitCard(p)?`<span class="pocket-hit" aria-hidden="true">✦</span>`:``);
+ const badge=(stackVars&&stackVars.length>1)?`<span class="pocket-stackbadge" aria-hidden="true">${esc(stackBadgeText(p))} <span class="sb-own">${stackOwn}/${stackVars.length}</span></span>`:'';
+ const gesture=stackVars?`data-stack="${esc(p.__stackKey)}" aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}, ${stackVars.length} variants, ${stackOwn} owned. Tap for variants, double tap to toggle base, hold for card info"`:`data-detail="${esc(productKey(p))}" aria-label="View ${esc(cleanDisplayName(p.name))}"`;
+ return `<div class="pocket-art" ${gesture} role="button" tabindex="0">${img}${fallback}${chip}${badge}</div>`;
 }
 // Narrow pockets can't fit "001/103 · Common" beside the price on
 // one line — the rarity ellipsised mid-word ("Com…") and names were
@@ -7168,7 +7181,7 @@ let binderTiny=false;
 // in the card detail view).
 let binderNoRar=false;
 function pocketHTML(p,pocketNo){
- const foundCls=(typeof binderHighlightPocket!=='undefined'&&binderHighlightPocket&&pocketNo===binderHighlightPocket)?' binder-found':'';
+ const foundCls=((typeof binderHighlightPocket!=='undefined'&&binderHighlightPocket&&pocketNo===binderHighlightPocket)||(typeof binderHighlightKey!=='undefined'&&binderHighlightKey&&p&&p.__stack&&p.__variants.some(v=>productKey(v)===binderHighlightKey)))?' binder-found':'';
  if(p&&p.__front)return `<div class="pocket pocket-front" aria-label="${esc(p.__front)}"><div class="pocket-art"><span class="front-label">${esc(p.__front)}</span></div><div class="pocket-info"><span class="pocket-num">Front page</span></div></div>`;
  const owned=findOwned(p);const copyNeeded=(p&&p.__copyNeeded)||1;const has=owned&&copiesOf(owned)>=copyNeeded; // David layout: right-side EX needs a 2nd copy (c=1,t>=1)
  const rar=p.rarity?((binderTiny||binderNoRar)?'':(binderNarrow?shortRarity(p.rarity):p.rarity)):'';
@@ -7199,8 +7212,10 @@ function pocketHTML(p,pocketNo){
  // Push 1.7.0: pockets with extras carry a "+N" badge so the
  // Mark-mode tap-cycle's extra steps are visible at a glance.
  const xbadge=(has&&owned.t>0&&!(p.__secondCopy&&owned.t===1))?`<span class="pocket-extra" aria-hidden="true">+${owned.t}</span>`:'';
- if(has)return `<div class="pocket owned${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'owned')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
- return `<div class="pocket missing${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'missing')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
+ const stackCls=p.__stack?' pocket-stack':'';
+ if(p.__stack&&p.__variants&&p.__variants.length>1){const so=p.__variants.filter(v=>variantOwned(v)).length;const st=so>=p.__variants.length?'owned':so>0?'partial':'missing';return `<div class="pocket ${st}${stackCls}${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,st)}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`}
+ if(has)return `<div class="pocket owned${stackCls}${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'owned')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
+ return `<div class="pocket missing${stackCls}${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'missing')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
 }
 // Invisible skeleton pocket with the exact fixed dimensions of a real
 // one (art + info lines + footer block). The last binder page is padded
@@ -7495,10 +7510,89 @@ function filterBinderSide(list,side){
  return (list||[]).filter(p=>{if(!p||p.__front)return false;
   return side==='base'?(p.__side==='base'||p.__side==='secret'):(p.__side==='reverse'||p.__secondCopy===true)});
 }
+
+// Front/cover-screen variant stacks (David 2026-12-13 15:23 EST):
+// open binder (book mode) is perfect and unchanged — base left,
+// mirror right. On the front screen variants STACK into one pocket
+// per collector number, corner badge shows variant symbols + owned
+// count (N·RH 1/2; xN when more than 3). Gestures on a stack:
+// press once = add/remove menu with every variant, press and hold
+// = card info (close-up), double tap = quick toggle of the base
+// printing collected (Mai's pick for the open slot). Physical
+// page/row/slot search still derives from davidLayoutList, so the
+// real binder locations never move.
+let frontStackMap={};
+let binderHighlightKey='';
+function variantSymbol(p){if(p&&p.__secondCopy)return '2nd';return tinyPrinting((p&&p.subType)||'')}
+function variantOwned(p){const o=findOwned(p);return !!(o&&copiesOf(o)>=((p&&p.__copyNeeded)||1))}
+function stackBadgeText(p){const vs=(p&&p.__variants)||[];if(vs.length>3)return '\u00d7'+vs.length;return vs.map(variantSymbol).join('\u00b7')}
+function frontStackList(singles,opts){
+ opts=opts||{};const cols=opts.cols===4?4:3,perPage=cols*3;
+ const side=opts.side||'all',layout=opts.layout||'david';
+ const byKey=new Map(),order=[];
+ (singles||[]).forEach(p=>{if(!p||p.__front)return;const k=String(p.number||p.productId||'')+'|'+String(p.name||'').toLowerCase();if(!byKey.has(k)){byKey.set(k,[]);order.push(k)}byKey.get(k).push(p)});
+ const pref=p=>{const st=String(p.subType||'');const rare=/rare/i.test(String(p.rarity||''))||isExPrinting(p);if(rare)return /holofoil/i.test(st)?0:1;return /^normal$/i.test(st)?0:(/holofoil/i.test(st)?1:2)};
+ const out=[];
+ if(layout==='david'&&opts.skipFront!==true&&side==='all'){const labels=['ETB sleeve','Deck divider','Artwork','ETB sleeve','Set art','Deck divider','Artwork','ETB sleeve','Deck divider'];for(let i=0;i<perPage;i++)out.push({__front:labels[i%labels.length]})}
+ order.forEach(k=>{
+  const all=byKey.get(k).slice();
+  const num=String(all[0].number||'');const sm=num.match(/^0*(\d+)\s*\/\s*0*(\d+)$/);const secret=!!(sm&&+sm[1]>+sm[2]);
+  const nonRev=all.filter(p=>!isReversePrinting(p)),rev=all.filter(p=>isReversePrinting(p));
+  const rep=(nonRev.slice().sort((a,b)=>pref(a)-pref(b))[0]||all[0]);
+  let variants;
+  if(side==='base')variants=nonRev.slice();
+  else if(side==='mirror')variants=rev.slice();
+  else variants=all.slice();
+  // second EX copy rides the stack (mirror need), never for secrets
+  if(layout==='david'&&!secret&&side!=='base'&&!rev.length&&rep&&isExPrinting(rep))variants.push(Object.assign({},rep,{__secondCopy:true,__copyNeeded:2,__side:'second'}));
+  if(!variants.length)return;
+  variants.sort((a,b)=>((a.__secondCopy?9:printingRank(a.subType))-(b.__secondCopy?9:printingRank(b.subType)))||String(a.subType||'').localeCompare(String(b.subType||'')));
+  const stackRep=variants.indexOf(rep)>-1?rep:variants[0];
+  const stack=Object.assign({},stackRep,{__stack:true,__stackKey:k,__variants:variants});
+  frontStackMap[k]=stack;out.push(stack);
+ });
+ return out;
+}
+let variantMenuStack=null;
+function variantMenuVariants(stack){
+ // menu always lists EVERY variant of the number, even under a
+ // filter/side that narrowed the pocket
+ try{
+  const pc=nav.cat&&nav.group?productCache[nav.cat.id+':'+nav.group.groupId]:null;
+  if(pc&&pc.products){const all=pc.products.filter(x=>isValidCardNumber(x.number)&&String(x.number||'')===String(stack.number||'')&&String(x.name||'').toLowerCase()===String(stack.name||'').toLowerCase());
+   if(all.length){const st=frontStackList(all,{side:'all',layout:(typeof settings!=='undefined'&&settings.binderLayout==='david')?'david':'standard',skipFront:true});if(st.length&&st[0].__variants)return st[0].__variants}}
+ }catch(e){}
+ return stack.__variants||[stack];
+}
+function openVariantMenu(stack){variantMenuStack=stack;renderVariantMenu();const d=document.getElementById('variantDialog');if(d&&!d.open)d.showModal()}
+function renderVariantMenu(){
+ const stack=variantMenuStack;if(!stack)return;const body=document.getElementById('variantBody');if(!body)return;
+ const vars=variantMenuVariants(stack);
+ const rows=vars.map(v=>{
+  const o=findOwned(v),copies=o?copiesOf(o):0,has=variantOwned(v);
+  const label=v.__secondCopy?'2nd EX copy (mirror)':shortPrinting(v.subType||'Normal');
+  const state=v.__secondCopy?(has?'In mirror slot':(copies>0?'Need 1 more copy':'Missing')):(has?'Collected':'Missing');
+  const ctl=v.__secondCopy
+   ?`<button type="button" class="btn small${has?'':' primary'}" data-vsecond="${has?'remove':'add'}">${has?'Remove':'Add'}</button>`
+   :`<button type="button" class="btn small${o&&o.c>0?'':' primary'}" data-vtoggle="${esc(productKey(v))}">${o&&o.c>0?'Remove':'Add'}</button><span class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-vpq="${esc(productKey(v))}:t:-1" aria-label="Extras minus">\u2212</button><strong>${o?o.t:0}</strong><button type="button" data-vpq="${esc(productKey(v))}:t:1" aria-label="Extras plus">+</button></span>`;
+  return `<div class="variant-row"><span class="variant-sym">${esc(variantSymbol(v))}</span><div class="variant-main"><b>${esc(label)}</b><small>${priceLabel(v.marketPrice)} \u00b7 ${state}${o&&o.t?' \u00b7 '+o.t+' extra'+(o.t===1?'':'s'):''}</small></div><div class="variant-ctl">${ctl}</div></div>`;
+ }).join('');
+ body.innerHTML=`<h3 style="margin:0 0 2px">${esc(cleanDisplayName(stack.name))} ${esc(stack.number||'')}</h3><p style="color:var(--muted);font-size:13px;margin:0 0 12px">${vars.length} variant${vars.length===1?'':'s'} in this pocket \u2014 add or remove each one. Hold a pocket for card info; double tap toggles the base.</p><div style="display:grid;gap:8px">${rows}</div><div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn" id="variantInfoBtn">Card info</button><button type="button" class="btn primary" id="variantDoneBtn">Done</button></div>`;
+ const byKey2={};vars.forEach(v=>{byKey2[productKey(v)]=v});
+ body.querySelectorAll('[data-vtoggle]').forEach(b=>b.onclick=()=>{const v=byKey2[b.dataset.vtoggle];if(v){toggleProductCollected(v);renderVariantMenu()}});
+ body.querySelectorAll('[data-vpq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.vpq.split(':');const v=byKey2[parts[0]];if(v){setProductQty(v,parts[1],+parts[2]);renderVariantMenu()}});
+ body.querySelectorAll('[data-vsecond]').forEach(b=>b.onclick=()=>{const v=vars.find(x=>x.__secondCopy);if(!v)return;const it=ensureItemFor(v);const prevC=it.c,prevT=it.t||0;
+  if(b.dataset.vsecond==='add'){if(it.c<1)it.c=1;if(copiesOf(it)<2)it.t=(it.t||0)+1;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};showUndoToast('Second EX copy marked for '+cleanDisplayName(v.name)+'.')}
+  else{if(it.t>0)it.t--;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};showUndoToast('Second EX copy removed for '+cleanDisplayName(v.name)+'.')}
+  renderVariantMenu()});
+ const done=body.querySelector('#variantDoneBtn');if(done)done.onclick=()=>document.getElementById('variantDialog').close();
+ const info=body.querySelector('#variantInfoBtn');if(info)info.onclick=()=>{document.getElementById('variantDialog').close();openCardDetail(stack)};
+}
 function binderHTML(singles){
  buildSiblingArt(singles);
  const cols=settings.grid===4?4:3;const perPage=cols*3;
- if(typeof settings!=='undefined'&&settings.binderLayout==='david'){singles=davidLayoutList(singles,cols,settings.binderSkipFront===true);singles=filterBinderSide(singles,settings.binderSide)}
+ if(isBookMode()){if(typeof settings!=='undefined'&&settings.binderLayout==='david'){singles=davidLayoutList(singles,cols,settings.binderSkipFront===true);singles=filterBinderSide(singles,settings.binderSide)}}
+ else{frontStackMap={};singles=frontStackList(singles,{cols:cols,side:(typeof settings!=='undefined'&&settings.binderLayout==='david')?settings.binderSide:'all',layout:(typeof settings!=='undefined'&&settings.binderLayout==='david')?'david':'standard',skipFront:typeof settings!=='undefined'&&settings.binderSkipFront===true})}
  const pages=Math.max(1,Math.ceil(singles.length/perPage));
  if(binderPage>=pages)binderPage=pages-1;if(binderPage<0)binderPage=0;
  // Estimate the rendered pocket width with the same maths the CSS
@@ -7563,6 +7657,14 @@ let detailDir=0;
 let detailFromBinder=false;
 let shownDetailList=[], sealedDetailList=[];
 let lastDetailSwipe=0;
+function binderPageForDetail(p){
+ const perPage=(settings.grid===4?4:3)*3;
+ if(isBookMode()){const i=detailList.findIndex(x=>productKey(x)===productKey(p));return Math.floor(Math.max(0,i)/perPage)}
+ const src=(typeof shownDetailList!=='undefined'&&shownDetailList.length)?shownDetailList:detailList;
+ const stacks=frontStackList(src,{cols:settings.grid===4?4:3,side:(typeof settings!=='undefined'&&settings.binderLayout==='david')?settings.binderSide:'all',layout:(typeof settings!=='undefined'&&settings.binderLayout==='david')?'david':'standard',skipFront:typeof settings!=='undefined'&&settings.binderSkipFront===true});
+ const i=stacks.findIndex(st=>st&&st.__variants&&st.__variants.some(v=>productKey(v)===productKey(p)));
+ return i<0?binderPage:Math.floor(i/perPage);
+}
 function openCardDetail(p){
  let navList=null;
  if(shownDetailList.some(x=>productKey(x)===productKey(p)))navList=shownDetailList;
@@ -7581,8 +7683,7 @@ function openCardDetail(p){
  // closing the close-up returns to that page even when the view
  // was opened from First/Next missing (which may live pages away).
  if(detailFromBinder&&currentPanel==='tracker'&&nav.group){
-  const i=detailList.findIndex(x=>productKey(x)===productKey(p));
-  const perPage=(settings.grid===4?4:3)*3;const page=Math.floor(Math.max(0,i)/perPage);
+  const page=binderPageForDetail(p);
   if(page!==binderPage){binderPage=page;renderTracker()}
  }
  renderCardDetail();
@@ -7617,7 +7718,7 @@ function detailMissingStep(dir){
  if(t===cur){toast('That is the only missing card in this view.');return}
  detailDir=dir;detailProduct=detailList[t];
  if(detailFromBinder&&currentPanel==='tracker'&&nav.group){
-  const perPage=(settings.grid===4?4:3)*3;const page=Math.floor(t/perPage);
+  const page=binderPageForDetail(detailList[t]);
   if(page!==binderPage){binderPage=page;renderTracker()}
  }
  renderCardDetail();
@@ -7630,7 +7731,7 @@ function detailStep(dir){
  // Keep the binder underneath on the page that holds this card, so
  // closing the view lands the user next to the card they stopped on.
  if(detailFromBinder&&currentPanel==='tracker'&&nav.group){
-  const perPage=(settings.grid===4?4:3)*3;const page=Math.floor(n/perPage);
+  const page=binderPageForDetail(detailList[n]);
   if(page!==binderPage){binderPage=page;renderTracker()}
  }
  renderCardDetail();
@@ -7728,6 +7829,16 @@ function wireProductControls(body,products){
    el.addEventListener('pointerdown',()=>{lpTimer=setTimeout(()=>{lastPocketLongPress=Date.now();const p=findProductByKey(products,el.dataset.detail);if(p)openCardDetail(p)},550)},{passive:true});
    ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(lpTimer)clearTimeout(lpTimer);lpTimer=null},{passive:true}));
   }
+ });
+ body.querySelectorAll('[data-stack]').forEach(el=>{
+  const stack=()=>frontStackMap[el.dataset.stack]||null;
+  let clickTimer=null,lpTimer=null;
+  el.addEventListener('pointerdown',()=>{lpTimer=setTimeout(()=>{lastPocketLongPress=Date.now();if(clickTimer){clearTimeout(clickTimer);clickTimer=null}const st=stack();if(st)openCardDetail(st)},550)},{passive:true});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(lpTimer)clearTimeout(lpTimer);lpTimer=null},{passive:true}));
+  el.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-lastPocketLongPress<600)return;const st=stack();if(!st)return;
+   if(clickTimer){clearTimeout(clickTimer);clickTimer=null;const base=variantMenuVariants(st).find(v=>!isReversePrinting(v)&&!v.__secondCopy)||st;const wasC=(findOwned(base)||{}).c>0;toggleProductCollected(base);if(!wasC)toast('Marked '+cleanDisplayName(base.name)+' base as collected.');return}
+   clickTimer=setTimeout(()=>{clickTimer=null;openVariantMenu(st)},280)});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const st=stack();if(st)openVariantMenu(st)}});
  });
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');const p=findProductByKey(products,parts[0]);if(p)setProductQty(p,parts[1],+parts[2])});
  body.querySelectorAll('[data-ptoggle]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.ptoggle);if(p)toggleProductCollected(p)});
@@ -8924,7 +9035,7 @@ function renderTracker(){
     headB=`<div class="set-search-row"><input type="text" id="groupSearch" placeholder="Search this set…" value="${esc(groupSearch)}" aria-label="Search this set"><button type="button" class="btn" id="searchCloseBtn">Close</button></div>`;
     if(q){
      const locHits=setBinderSearch(allSingles,groupSearch,currentSetBinderOpts());
-     headB+=locHits.length?`<div class="set-search-loc" data-set-search-loc>${locHits.slice(0,12).map(e=>`<button type="button" data-set-loc="${e.pocket}" data-set-loc-page="${e.pageIndex}"><b>${esc(cleanDisplayName(e.product.name))}</b> ${esc(e.product.number||'')} ${esc(shortPrinting(e.product.subType||''))} — ${esc(e.location.label)}${e.side?' ('+esc(e.side)+')':''}</button>`).join('')}${locHits.length>12?`<div>…and ${locHits.length-12} more</div>`:''}</div>`
+     headB+=locHits.length?`<div class="set-search-loc" data-set-search-loc>${locHits.slice(0,12).map(e=>`<button type="button" data-set-loc="${e.pocket}" data-set-loc-page="${e.pageIndex}" data-set-loc-key="${esc(productKey(e.product))}"><b>${esc(cleanDisplayName(e.product.name))}</b> ${esc(e.product.number||'')} ${esc(shortPrinting(e.product.subType||''))} — ${esc(e.location.label)}${e.side?' ('+esc(e.side)+')':''}</button>`).join('')}${locHits.length>12?`<div>…and ${locHits.length-12} more</div>`:''}</div>`
       :`<div class="set-search-loc" data-set-search-loc>No match in this set binder for “${esc(groupSearch.trim())}”.</div>`;
     }
    }
@@ -9049,8 +9160,8 @@ function renderTracker(){
   const fj=body.querySelector('#fbPageJump');if(fj)fj.onchange=()=>{const pages=Math.max(1,parseInt(fj.dataset.pages||'1',10)||1);let v=parseInt(fj.value,10);if(isNaN(v))v=0;flipBinderTo(Math.min(Math.max(0,v),pages-1))};
   if(pc&&pc.status==='ready'){wireProductControls(body,pc.products)}
   wireItemControls(body);
-  const jumpToSetPocket=(pocket,pageIndex)=>{settings.binderSide='all';binderHighlightPocket=+pocket||0;groupSearch='';searchOpen=false;cardFilter='all';cardRarity='all';cardSort='number';if(settings.binderFilter!=='all'){settings.binderFilter='all';saveState()}binderPage=+pageIndex||0;renderTracker();const el=document.querySelector('[data-binder-pocket="'+binderHighlightPocket+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'})};
-  body.querySelectorAll('[data-set-loc]').forEach(b=>b.onclick=()=>jumpToSetPocket(+b.dataset.setLoc,+b.dataset.setLocPage));
+  const jumpToSetPocket=(pocket,pageIndex,prodKey)=>{settings.binderSide='all';binderHighlightPocket=+pocket||0;binderHighlightKey=prodKey||'';if(!isBookMode()&&prodKey){const stacks=frontStackList(allSingles,{cols:settings.grid===4?4:3,side:'all',layout:settings.binderLayout==='david'?'david':'standard',skipFront:settings.binderSkipFront===true});const si=stacks.findIndex(st=>st&&st.__variants&&st.__variants.some(v=>productKey(v)===prodKey));if(si>-1)pageIndex=Math.floor(si/((settings.grid===4?4:3)*3))}groupSearch='';searchOpen=false;cardFilter='all';cardRarity='all';cardSort='number';if(settings.binderFilter!=='all'){settings.binderFilter='all';saveState()}binderPage=+pageIndex||0;renderTracker();const el=document.querySelector('[data-binder-pocket="'+binderHighlightPocket+'"]')||document.querySelector('.binder-found');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'})};
+  body.querySelectorAll('[data-set-loc]').forEach(b=>b.onclick=()=>jumpToSetPocket(+b.dataset.setLoc,+b.dataset.setLocPage,b.dataset.setLocKey));
   const gs=body.querySelector('#groupSearch');
   if(gs){gs.addEventListener('input',()=>{groupSearch=gs.value;binderPage=0;const pos=gs.selectionStart;renderTracker();const n=document.getElementById('groupSearch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});gs.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const first=body.querySelector('[data-set-loc]');if(first)jumpToSetPocket(+first.dataset.setLoc,+first.dataset.setLocPage)})}
   const csel=body.querySelector('#cardSortSel');if(csel)csel.onchange=()=>{cardSort=csel.value;binderPage=0;renderTracker()};
@@ -21042,7 +21153,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.23';
+const APP_BUILD='Push 2.7.24';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
