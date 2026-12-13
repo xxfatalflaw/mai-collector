@@ -2483,6 +2483,7 @@ body.jb-on:has(#panel-showday.active) .wrap,body.jb-on:has(#panel-digital.active
 .scan-seg{display:flex;flex:1 1 auto;border:1px solid rgba(255,255,255,.22);border-radius:999px;overflow:hidden;background:rgba(16,10,32,.82)}
 .scan-seg button{flex:1 1 0;min-height:34px;border:none;background:transparent;color:#ddd6fe;font-weight:700;font-size:12.5px;cursor:pointer;padding:5px 4px}
 .scan-seg button.on{background:var(--accent);color:#fff}
+.scan-dest-line{padding:2px 10px 0;font-size:12px;color:var(--muted)}
 .scan-seg button:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
 .scan-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px 8px}
 .scan-chip{flex:0 1 auto;min-height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(16,10,32,.82);color:#fff;font-weight:700;font-size:12px;line-height:1.15;padding:5px 10px;cursor:pointer;white-space:nowrap}
@@ -2617,6 +2618,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 <!-- Push 2.7.18: the previous scanned card lives directly under the scanner window — no scrolling past anything to reach it. Tapping it opens the session scan list as an overlay (scanListDialog). -->
 <div class="latest-scan" id="latestScanPanel" aria-live="polite" role="button" tabindex="0" aria-expanded="false" title="Tap to open the session scan list"><div class="ls-grow"><div class="ls-label">Latest scan</div><div class="ls-name">No scan yet</div><div class="ls-meta">Scan a card and its match will show here.</div></div></div>
 <div class="scan-modebar"><div class="scan-seg" id="scanModeSeg" role="group" aria-label="Scan mode"><button type="button" data-scanmode="card" class="on" aria-pressed="true">Card</button><button type="button" data-scanmode="page" aria-pressed="false">Page</button><button type="button" data-scanmode="sealed" aria-pressed="false">Sealed</button></div><button class="scan-chip" id="pageGridBtn" type="button" hidden>Grid: 3 × 3</button></div><!-- Push 2.7.17: Grid stays available in Page mode; its explanation lives in Scan settings -->
+<div class="scan-modebar"><span style="font-size:12.5px;color:var(--muted);font-weight:700">File to</span><div class="scan-seg" id="scanDestSeg" role="group" aria-label="Scan destination"><button type="button" data-scandest="collection">Collection</button><button type="button" data-scandest="extras">Extras</button><button type="button" data-scandest="trade">Trade</button><button type="button" data-scandest="toploader">Top-loader</button></div></div><div class="scan-dest-line" id="scanDestLine" role="status"></div>
 <div class="scan-toolbar" role="group" aria-label="Scanner toggles"><button class="scan-chip" id="pipCamBtn" type="button">PiP: Off</button><button class="scan-chip" id="autoBtn" type="button">Auto: On</button><button class="scan-chip" id="scanPrefsBtn" type="button" aria-label="Open Scan settings" title="Open Scan settings">Settings</button></div><!-- Push 2.7.17: Just scan and Double-Check moved into Scan settings (toggles below) -->
 <div id="pipBar" hidden><span class="pip-chip" id="pipBarChip" data-mood="idle"></span><div class="pip-bar-main"><div class="pip-bar-line"><b id="pipBarName">PiP</b><span id="pipBarPresence"></span></div><div class="pip-caption" id="pipCaption" role="status">PiP's here — show me a card.</div></div><div class="pip-bar-side"><span class="pip-sess" id="pipSessTotals"></span><button type="button" class="cam-clear" id="pipEndBtn">End session</button></div></div>
 <div id="ripStrip" hidden><span class="rs-txt" id="ripStripTxt" role="status"></span><button type="button" class="btn small" id="ripStripBack">Back to rip session</button></div>
@@ -3718,7 +3720,7 @@ let groupSort="new", groupFilter="all";
 let cardSort="number", cardFilter="all", cardRarity="all"; let filtersOpen=false; let menuOpen=false; // Push 1.4.3: ⋯ set-actions menu open state (persists across re-renders like filtersOpen)
 let resSort="updated", resFilter="all";
 let visitedGroups={}; // "catId:groupId" -> true once the user has opened that set in Collection
-let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,autoV191:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",binderLayout:"david",binderSkipFront:true,binderSide:"all",collectionView:"shelf",shelfLayout:"auto",binderColors:{},maiBinderDefaultsV1:false,tradeBinder:{pockets:{}},topLoaderBinder:{pockets:{}},companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,brainTestSecs:"",localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},menuGroups:{},pipSetupDone:false,pipSetupStep:"",pipSetupChoice:"",ripPip:true};
+let settings={view:"binder",grid:3,sealedSort:"setname",slabSort:"gradevalue",addSetSort:"setorder",autoCreate:false,sameGuard:true,autoScan:true,autoV191:false,installHintDismissed:false,gradeFee:25,gradeShip:20,gradeRatio10:2.5,gradeRatio9:1.3,gradeFloor:20,binderFilter:"all",binderLayout:"david",binderSkipFront:true,binderSide:"all",collectionView:"shelf",shelfLayout:"auto",binderColors:{},maiBinderDefaultsV1:false,tradeBinder:{pockets:{}},topLoaderBinder:{pockets:{}},companionOn:true,companionPresence:"pip",bridgeUrl:"",bridgeToken:"",bridgeProvider:"mypc",bridgeModel:"",bridgeKey:"",bridgeSlots:{},bridgeTestedOk:false,brainTestSecs:"",localTier:"M",localTierChosen:false,localCachedTier:"",pipSpeak:false,pipChat:"helpful",pipFavGame:"",justScan:false,ysCatOpen:{},hsecOpen:{},menuGroups:{},pipSetupDone:false,pipSetupStep:"",pipSetupChoice:"",ripPip:true,scanDest:"collection"};
 // Push 1.9.0: the binder filters row (All · Owned · Missing ·
 // Hits) is the SAME cardFilter the ⋯ menu and Filters popover
 // drive — one variable, three surfaces — and it now PERSISTS
@@ -5616,7 +5618,7 @@ function applySettingsToUI(){
   const sac=document.getElementById('setAutoCreate');if(sac)sac.checked=!!settings.autoCreate;
   const ssg=document.getElementById('setSameGuard');if(ssg)ssg.checked=!!settings.sameGuard;
   const sas=document.getElementById('setAutoScan');if(sas)sas.checked=settings.autoScan===true;
-  const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan===true?'Auto: On':'Auto: Off';
+  const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan===true?'Auto: On':'Auto: Off';try{applyScanDest()}catch(e){}
   const gf=document.getElementById('setGradeFee');if(gf)gf.value=numOr(settings.gradeFee,25);
   const gs=document.getElementById('setGradeShip');if(gs)gs.value=numOr(settings.gradeShip,20);
   const gr10=document.getElementById('setGradeR10');if(gr10)gr10.value=numOr(settings.gradeRatio10,2.5);
@@ -6273,6 +6275,11 @@ function setProductQty(p,kind,delta){const it=ensureItemFor(p);
 }
 function setProductCount(p,kind,value){const it=ensureItemFor(p);const v=Math.max(0,Math.floor(+value||0));if(kind==='c'&&(p.number||p.customCard))it.c=v>0?1:0;else it[kind]=v;if(!(p.number||p.customCard))capSealedTrade(it);renderAll()}
 function toggleProductCollected(p){const it=ensureItemFor(p);const wasC=it.c,wasT=it.t;it.c=it.c>0?0:1;renderAll();if(wasC>0){lastUndo={itemId:it.id,c:wasC,t:wasT};toast('Removed from collection — tap Undo to restore');showUndoToast()}}
+// Push 2.7.32 (David 18:18 EST): adding a copy NEVER toggles off.
+// Copy 1 fills the binder slot (c=1); every copy after that is an
+// extra (t+1). Pure core so the harness pins the accounting.
+function addCopyCounts(counts){const c=Math.max(0,+counts.c||0),t=Math.max(0,+counts.t||0);return c>=1?{c:c,t:t+1}:{c:1,t:t}}
+function addCopyOf(p){const it=ensureItemFor(p);const prevC=it.c,prevT=it.t||0;const nc=addCopyCounts(it);it.c=nc.c;it.t=nc.t;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};showUndoToast(prevC>0?('Extra added for '+cleanDisplayName(p.name)+' \u2014 '+it.t+' extra'+(it.t===1?'':'s')+' now.'):('Marked '+cleanDisplayName(p.name)+' as collected.'));return it}
 // Mark mode's tap (Push 1.4.11; tap-CYCLE in Push 1.7.0): each
 // tap advances the pocket one step — missing → collected → +1
 // extra → +1 extra per further tap — with a haptic tick per tap
@@ -7097,7 +7104,7 @@ function qtyBtnsHTML(p,owned){
   return ['c','t'].map(k=>`<div class="pocket-qty"><span class="pq-label">${k==='c'?'Collected':'Extras'}</span><button type="button" data-pq="${key}:${k}:-1" aria-label="minus">−</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="${k==='c'?c:tv}" data-pcount="${key}:${k}" aria-label="${k==='c'?'Collected':'Extras'} count"><button type="button" data-pq="${key}:${k}:1" aria-label="plus">+</button></div>`).join('');
  }
  const collected=!!(owned&&owned.c>0),tv=owned?owned.t:0;
- return `<button type="button" class="pocket-toggle${collected?' on':''}" data-ptoggle="${key}" aria-pressed="${collected}">${collected?'✓ Collected':'＋ Collected'}</button><div class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-pq="${key}:t:-1" aria-label="Extras minus">−</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="${tv}" data-pcount="${key}:t" aria-label="Extras count"><button type="button" data-pq="${key}:t:1" aria-label="Extras plus">+</button></div>`;
+ return `<button type="button" class="pocket-toggle${collected?' on':''}" data-ptoggle="${key}" aria-pressed="${collected}">${collected?'✓ Collected':'＋ Collected'}</button><button type="button" class="btn small primary" data-padd="${key}">${collected?'+1 Extra':'+1 Copy'}</button><div class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-pq="${key}:t:-1" aria-label="Extras minus">−</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="${tv}" data-pcount="${key}:t" aria-label="Extras count"><button type="button" data-pq="${key}:t:1" aria-label="Extras plus">+</button></div>`;
 }
 // Every pocket shows the card's art from the CSV imageUrl (TCGplayer CDN),
 // owned or not. A card that isn't collected yet is a GHOST (Push
@@ -7189,7 +7196,7 @@ function pocketArtHTML(p,state){
  const stackOwn=stackVars?stackVars.filter(v=>variantOwned(v)).length:0;
  const chip=(state==='owned'?'':state==='partial'?'':`<span class="pocket-miss" aria-hidden="true">Missing</span>`)+(isHitCard(p)?`<span class="pocket-hit" aria-hidden="true">✦</span>`:``);
  const badge=(stackVars&&stackVars.length>1)?`<span class="pocket-stackbadge" aria-hidden="true">${stackVars.map(v=>v===selV?`<span class="sb-sel">${esc(variantSymbol(v))}</span>`:esc(variantSymbol(v))).join('\u00b7')} <span class="sb-own">${stackOwn}/${stackVars.length}</span></span>`:'';
- const gesture=stackVars?`data-stack="${esc(p.__stackKey)}" aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}, ${stackVars.length} variants, ${stackOwn} owned. Selected ${selV?esc(selV.__secondCopy?'2nd EX copy':shortPrinting(selV.subType||'Normal')):''}. Tap to cycle variants, double tap to add or remove the selected variant, hold for card info and all variants"`:`data-detail="${esc(productKey(p))}"${p.__secondCopy?' data-second="1"':''}${p.__side?` data-side="${esc(p.__side)}"`:''} aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}${p.__secondCopy?' 2nd EX copy':''}. Tap to select and show its binder location, double tap to add or remove, hold for card info and all variants"`;
+ const gesture=stackVars?`data-stack="${esc(p.__stackKey)}" aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}, ${stackVars.length} variants, ${stackOwn} owned. Selected ${selV?esc(selV.__secondCopy?'2nd EX copy':shortPrinting(selV.subType||'Normal')):''}. Tap to cycle variants, double tap to add a copy of the selected variant, hold for card info and all variants"`:`data-detail="${esc(productKey(p))}"${p.__secondCopy?' data-second="1"':''}${p.__side?` data-side="${esc(p.__side)}"`:''} aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}${p.__secondCopy?' 2nd EX copy':''}. Tap to select and show its binder location, double tap to add a copy, hold for card info and all variants"`;
  const selChip=(stackVars&&stackVars.length>1&&selV)?`<span class="pocket-sel" aria-hidden="true">${esc(variantSymbol(selV))}</span>`:'';
  return `<div class="pocket-art${selChip?' stack-selected':''}" ${gesture} role="button" tabindex="0">${img}${fallback}${chip}${selChip}${badge}</div>`;
 }
@@ -7598,10 +7605,12 @@ function stackSelKey(v){return productKey(v)+(v&&v.__secondCopy?'|2nd':'')}
 function stackSelectedVariant(stack){const vars=(stack&&stack.__variants)||[];if(!vars.length)return null;const sel=frontStackSel[stack.__stackKey];return vars.find(v=>stackSelKey(v)===sel)||stackBaseVariant(vars)||vars[0]}
 function cycleStackVariant(stack){const vars=(stack&&stack.__variants)||[];if(vars.length<2)return stackSelectedVariant(stack);const cur=stackSelectedVariant(stack);const next=vars[(vars.indexOf(cur)+1)%vars.length];frontStackSel[stack.__stackKey]=stackSelKey(next);return next}
 function toggleStackVariant(v,label){if(!v){toast('No '+label+' variant for this card \u2014 hold for all variants.');return}
+ // Push 2.7.32: double press ADDS a copy (binder first, then
+ // extras) \u2014 it never removes. Removal lives in the hold menu.
  if(v.__secondCopy){const it=ensureItemFor(v);const prevC=it.c,prevT=it.t||0;const has=copiesOf(it)>=2;
   if(!has){if(it.c<1)it.c=1;if(copiesOf(it)<2)it.t=(it.t||0)+1;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};showUndoToast('Second EX copy marked for '+cleanDisplayName(v.name)+'.')}
-  else{if(it.t>0)it.t--;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};showUndoToast('Second EX copy removed for '+cleanDisplayName(v.name)+'.')}return}
- const wasC=(findOwned(v)||{}).c>0;toggleProductCollected(v);if(!wasC)toast('Marked '+cleanDisplayName(v.name)+' '+label+' as collected.')}
+  else{it.t=(it.t||0)+1;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};showUndoToast('Extra added for '+cleanDisplayName(v.name)+' \u2014 '+it.t+' extras now.')}return}
+ addCopyOf(v)}
 function frontStackList(singles,opts){
  opts=opts||{};const cols=opts.cols===4?4:3,perPage=cols*3;
  const side=opts.side||'all',layout=opts.layout||'david';
@@ -7646,29 +7655,30 @@ function variantRowsHTML(vars){
   const label=v.__secondCopy?'2nd EX copy (mirror)':shortPrinting(v.subType||'Normal');
   const state=v.__secondCopy?(has?'In mirror slot':(copies>0?'Need 1 more copy':'Missing')):(has?'Collected':'Missing');
   const ctl=v.__secondCopy
-   ?`<button type="button" class="btn small${has?'':' primary'}" data-vsecond="${has?'remove':'add'}">${has?'Remove':'Add'}</button>`
-   :`<button type="button" class="btn small${o&&o.c>0?'':' primary'}" data-vtoggle="${esc(productKey(v))}">${o&&o.c>0?'Remove':'Add'}</button><span class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-vpq="${esc(productKey(v))}:t:-1" aria-label="Extras minus">\u2212</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="${o?o.t:0}" data-vcount="${esc(productKey(v))}" aria-label="Extras count"><button type="button" data-vpq="${esc(productKey(v))}:t:1" aria-label="Extras plus">+</button></span>`;
+   ?`<button type="button" class="btn small primary" data-vsecond="add">${has?'+ Extra':'Add'}</button>${has?'<button type="button" class="btn small" data-vsecond="remove">Remove</button>':''}`
+   :`<button type="button" class="btn small primary" data-vadd="${esc(productKey(v))}">${o&&o.c>0?'+ Extra':'Add'}</button>${o&&o.c>0?`<button type="button" class="btn small" data-vtoggle="${esc(productKey(v))}">Remove</button>`:''}<span class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-vpq="${esc(productKey(v))}:t:-1" aria-label="Extras minus">\u2212</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="${o?o.t:0}" data-vcount="${esc(productKey(v))}" aria-label="Extras count"><button type="button" data-vpq="${esc(productKey(v))}:t:1" aria-label="Extras plus">+</button></span>`;
   return `<div class="variant-row"><span class="variant-sym">${esc(variantSymbol(v))}</span><div class="variant-main"><b>${esc(label)}</b><small>${priceLabel(v.marketPrice)} \u00b7 ${state}${o&&o.t?' \u00b7 '+o.t+' extra'+(o.t===1?'':'s'):''}</small></div><div class="variant-ctl">${ctl}</div></div>`;
  }).join('');
 }
 function wireVariantRows(body,vars,rerender){
  const byKey2={};vars.forEach(v=>{byKey2[productKey(v)]=v});
+ body.querySelectorAll('[data-vadd]').forEach(b=>b.onclick=()=>{const v=byKey2[b.dataset.vadd];if(v){addCopyOf(v);rerender()}});
  body.querySelectorAll('[data-vtoggle]').forEach(b=>b.onclick=()=>{const v=byKey2[b.dataset.vtoggle];if(v){toggleProductCollected(v);rerender()}});
  body.querySelectorAll('[data-vpq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.vpq.split(':');const v=byKey2[parts[0]];if(v){setProductQty(v,parts[1],+parts[2]);rerender()}});
  body.querySelectorAll('[data-vcount]').forEach(inp=>inp.onchange=()=>{const v=byKey2[inp.dataset.vcount];if(v){setProductCount(v,'t',inp.value);rerender()}});
- body.querySelectorAll('[data-vsecond]').forEach(b=>b.onclick=()=>{const v=vars.find(x=>x.__secondCopy);if(!v)return;toggleStackVariant(v,'2nd EX');rerender()});
+ body.querySelectorAll('[data-vsecond]').forEach(b=>b.onclick=()=>{const v=vars.find(x=>x.__secondCopy);if(!v)return;if(b.dataset.vsecond==='remove'){const it=ensureItemFor(v);const prevC=it.c,prevT=it.t||0;if(it.t>0)it.t--;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};showUndoToast('Second EX copy removed for '+cleanDisplayName(v.name)+'.')}else toggleStackVariant(v,'2nd EX');rerender()});
 }
 function detailVariantsHTML(p){
  if(!p||!p.number)return '';
  const vars=variantMenuVariants({name:p.name,number:p.number,__variants:[p]});
  if(!vars||vars.length<2)return '';
- return `<div class="this-copy"><h4>All variants \u2014 add or remove</h4><p style="color:var(--muted);font-size:13px;margin:0 0 10px">Front screen: tap a pocket to cycle variants, double tap to add or remove the selected one. Open binder: tap selects and shows the pocket location, double tap adds or removes that pocket, hold opens this. Every variant of this number is here \u2014 ball patterns, 2nd EX copy, all of them.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div></div>`;
+ return `<div class="this-copy"><h4>All variants \u2014 add or remove</h4><p style="color:var(--muted);font-size:13px;margin:0 0 10px">Front screen: tap a pocket to cycle variants, double tap to add a copy of the selected one (binder first, then extras). Open binder: tap selects and shows the pocket location, double tap adds a copy to that pocket (binder first, then extras), hold opens this. Every variant of this number is here \u2014 ball patterns, 2nd EX copy, all of them.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div></div>`;
 }
 function openVariantMenu(stack){variantMenuStack=stack;renderVariantMenu();const d=document.getElementById('variantDialog');if(d&&!d.open)d.showModal()}
 function renderVariantMenu(){
  const stack=variantMenuStack;if(!stack)return;const body=document.getElementById('variantBody');if(!body)return;
  const vars=variantMenuVariants(stack);
- body.innerHTML=`<h3 style="margin:0 0 2px">${esc(cleanDisplayName(stack.name))} ${esc(stack.number||'')}</h3><p style="color:var(--muted);font-size:13px;margin:0 0 12px">${vars.length} variant${vars.length===1?'':'s'} in this pocket \u2014 add or remove each one. Tap a pocket to cycle variants, double tap to add or remove the selected one, hold for card info with all variants.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div><div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn" id="variantInfoBtn">Card info</button><button type="button" class="btn primary" id="variantDoneBtn">Done</button></div>`;
+ body.innerHTML=`<h3 style="margin:0 0 2px">${esc(cleanDisplayName(stack.name))} ${esc(stack.number||'')}</h3><p style="color:var(--muted);font-size:13px;margin:0 0 12px">${vars.length} variant${vars.length===1?'':'s'} in this pocket \u2014 add or remove each one. Tap a pocket to cycle variants, double tap to add a copy of the selected one (binder first, then extras), hold for card info with all variants.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div><div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn" id="variantInfoBtn">Card info</button><button type="button" class="btn primary" id="variantDoneBtn">Done</button></div>`;
  wireVariantRows(body,vars,renderVariantMenu);
  const done=body.querySelector('#variantDoneBtn');if(done)done.onclick=()=>document.getElementById('variantDialog').close();
  const info=body.querySelector('#variantInfoBtn');if(info)info.onclick=()=>{document.getElementById('variantDialog').close();openCardDetail(stack)};
@@ -7861,6 +7871,7 @@ function renderCardDetail(){
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');setProductQty(p,parts[1],+parts[2]);renderCardDetail()});
  wireVariantRows(body,variantMenuVariants({name:p.name,number:p.number,__variants:[p]}),renderCardDetail);
  const tg=body.querySelector('[data-ptoggle]');if(tg)tg.onclick=()=>{toggleProductCollected(p);renderCardDetail()};
+ const pa=body.querySelector('[data-padd]');if(pa)pa.onclick=()=>{addCopyOf(p);renderCardDetail()};
  const add=body.querySelector('[data-dadd]');if(add)add.onclick=()=>{setProductQty(p,'c',1);renderCardDetail()};
  const cl=body.querySelector('#cardDetailClose');if(cl)cl.onclick=()=>document.getElementById('cardDialog').close();
  // Push 1.4.9: the close-up carries the same fixed ☰ + drawer as
@@ -7928,7 +7939,7 @@ function wireProductControls(body,products){
      body.querySelectorAll('.pocket.binder-found').forEach(x=>x.classList.remove('binder-found'));
      if(pocketEl){pocketEl.classList.add('binder-found');binderHighlightPocket=parseInt(pocketEl.dataset.binderPocket,10)||0;binderHighlightKey=''}
      const loc=spreadPocketLocationText(p,el.dataset.side||(p.__secondCopy?'second':''))||(pocketEl&&pocketEl.dataset.binderPocket?setPocketLocation(parseInt(pocketEl.dataset.binderPocket,10)||1,(typeof settings!=='undefined'&&settings.grid===4)?4:3).label:'');
-     toast(cleanDisplayName(p.name)+' '+(p.number||'')+(p.__secondCopy?' 2nd EX copy':'')+(loc?' \u2014 '+loc:'')+'. Double tap to add or remove, hold for card info.');
+     toast(cleanDisplayName(p.name)+' '+(p.number||'')+(p.__secondCopy?' 2nd EX copy':'')+(loc?' \u2014 '+loc:'')+'. Double tap to add a copy, hold for card info.');
     },280);
     return;
    }
@@ -7950,12 +7961,13 @@ function wireProductControls(body,products){
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(lpTimer)clearTimeout(lpTimer);lpTimer=null},{passive:true}));
   el.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-lastPocketLongPress<600)return;const st=stack();if(!st)return;
    if(clickTimer){clearTimeout(clickTimer);clickTimer=null;const sel=stackSelectedVariant(st);toggleStackVariant(sel,sel&&sel.__secondCopy?'2nd EX copy':shortPrinting((sel&&sel.subType)||'Normal'));return}
-   clickTimer=setTimeout(()=>{clickTimer=null;const next=cycleStackVariant(st);renderAll();if(next)toast('Selected '+cleanDisplayName(next.name)+' \u2014 '+(next.__secondCopy?'2nd EX copy':shortPrinting(next.subType||'Normal'))+'. Double tap to add or remove.')},280)});
+   clickTimer=setTimeout(()=>{clickTimer=null;const next=cycleStackVariant(st);renderAll();if(next)toast('Selected '+cleanDisplayName(next.name)+' \u2014 '+(next.__secondCopy?'2nd EX copy':shortPrinting(next.subType||'Normal'))+'. Double tap to add a copy.')},280)});
   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const st=stack();if(st)openCardDetail(st)}});
  });
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');const p=findProductByKey(products,parts[0]);if(p)setProductQty(p,parts[1],+parts[2])});
  body.querySelectorAll('[data-pcount]').forEach(inp=>inp.onchange=()=>{const parts=inp.dataset.pcount.split(':');const p=findProductByKey(products,parts[0]);if(p)setProductCount(p,parts[1],inp.value)});
  body.querySelectorAll('[data-ptoggle]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.ptoggle);if(p)toggleProductCollected(p)});
+ body.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.padd);if(p)addCopyOf(p)});
  body.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.padd);if(p)setProductQty(p,'c',1)});
  // Push 1.4.4 go-to-page: the centre page label IS the jumper.
  // Tapping it swaps the label for the compact numeric entry
@@ -10587,7 +10599,7 @@ function scanReadPlausible(name){
  return words.some(w=>w.length>=3&&/[aeiouyà-ÿ]/i.test(w));
 }
 function pushScan(name,thumb,pre){
- const s={name:(name&&scanReadPlausible(name))?name:'',fc:1,ft:0,checked:false,thumb:thumb||null,match:null,dup:false,held:false,candidates:null,via:null,readText:'',gate:null,blockedId:null};
+ const dest=scanDestMode(),dc=scanDestCounts(dest);const s={name:(name&&scanReadPlausible(name))?name:'',fc:dc.fc,ft:dc.ft,dest:dest,checked:false,thumb:thumb||null,match:null,dup:false,held:false,candidates:null,via:null,readText:'',gate:null,blockedId:null};
  if(name&&!s.name)s.readText=String(name).slice(0,60);
  if(pre){s.match=pre.match||null;s.candidates=pre.candidates||null;s.via=pre.via||null;s.readText=pre.readText||'';s.gate=pre.gate||null;s.blockedId=pre.blockedId||null;if(pre.match)s.name=pre.name||s.name}
  if(!s.gate)s.gate=s.match?'matched':(s.candidates&&s.candidates.length?'guess':'unread');
@@ -11709,12 +11721,14 @@ function filePage(){
   const wasOwned=!!(existing&&copiesOf(existing)>0);
   if(existing){
    if(existing.kind==='sealed'){existing.c+=1;capSealedTrade(existing)}
+   else if(scanDestMode()!=='collection')existing.t=(existing.t||0)+1; // Extras/Trade/Top-loader mode: page copies are extras
    else if(existing.c>0)existing.t=(existing.t||0)+1; // a duplicate files as +1 extra, never a second Collected
    else existing.c=1;
    if(m.price)existing.price=m.price;
   }else{
-   items.push({id:itemSeq++,name:m.name,kind:'single',sub:'pack',price:m.price||0,c:1,t:0,catId:m.catId,productId:m.productId!=null?m.productId:null,subType:m.subType||'',groupId:m.groupId});
+   const dc2=scanDestCounts(scanDestMode());const nc2=p2FileCounts({c:0,t:0},dc2.fc,dc2.ft);items.push({id:itemSeq++,name:m.name,kind:'single',sub:'pack',price:m.price||0,c:nc2.c,t:nc2.t,catId:m.catId,productId:m.productId!=null?m.productId:null,subType:m.subType||'',groupId:m.groupId});
   }
+  routeScanDestPocket(scanDestMode(),existing||items[items.length-1],m);
   filed++;if(wasOwned)extraCount++;else newCount++;
   value+=(+m.price||0);
   if(!best||(+m.price||0)>(+best.price||0))best={name:m.name,price:m.price};
@@ -12570,6 +12584,18 @@ document.getElementById('clearSessionBtn').onclick=()=>{if(!scans.length){scanSt
 // settings.autoScan===false). Both controls (the camera-bar button
 // and the Scan settings → Advanced checkbox) write through here, so
 // they can never disagree, and the write is saved immediately.
+// Push 2.7.32 (David 18:19 EST): scanner destination modes.
+// Collection = binder copy first, duplicates become extras.
+// Extras/Trade/Top-loader = every scan is an extra copy; Trade
+// and Top-loader also claim a pocket in that binder. Mode
+// persists in settings.scanDest and stamps each scan draft, so
+// switching mid-session never reroutes scans already taken.
+const SCAN_DESTS={collection:{label:'Collection',line:'File to: Collection \u2014 first copy fills the binder, duplicates become extras.'},extras:{label:'Extras',line:'File to: Extras \u2014 every scan is an extra copy.'},trade:{label:'Trade',line:'File to: Trade \u2014 extra copy + trade-binder pocket.'},toploader:{label:'Top-loader',line:'File to: Top-loader \u2014 extra copy + top-loader pocket.'}};
+function scanDestMode(){return SCAN_DESTS[settings.scanDest]?settings.scanDest:'collection'}
+function scanDestCounts(mode){return mode==='collection'?{fc:1,ft:0}:{fc:0,ft:1}}
+function applyScanDest(v){if(SCAN_DESTS[v])settings.scanDest=v;const mode=scanDestMode();document.querySelectorAll('[data-scandest]').forEach(b=>{const on=b.dataset.scandest===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});const line=document.getElementById('scanDestLine');if(line)line.textContent=SCAN_DESTS[mode].line;saveState()}
+document.querySelectorAll('[data-scandest]').forEach(b=>b.onclick=()=>{applyScanDest(b.dataset.scandest);scanStatus(SCAN_DESTS[scanDestMode()].line)});try{applyScanDest()}catch(e){}
+function routeScanDestPocket(mode,it,m){if(!it||it.kind==='sealed')return;const meta={name:it.name||'',number:(m&&m.number)||'',setName:(m&&m.groupName)||'',subType:it.subType||'',catId:it.catId,groupId:it.groupId,productId:it.productId};if(mode==='trade')assignTradePocket(it,meta);else if(mode==='toploader')assignTopLoaderPocket(it,meta)}
 function applyAutoScan(v){settings.autoScan=!!v;const ab=document.getElementById('autoBtn');if(ab)ab.textContent=settings.autoScan?'Auto: On':'Auto: Off';const sas=document.getElementById('setAutoScan');if(sas)sas.checked=settings.autoScan;saveState()}
 document.getElementById('autoBtn').onclick=()=>{applyAutoScan(settings.autoScan!==true);autoPrevSig=null;autoStable=0;autoArmed=true;scanStatus(settings.autoScan?'Auto capture on — fill the guide, hold steady, and it grabs the card by itself.':'Auto capture off — tap the camera view for each card.')};
 document.getElementById('cancelScanBtn').onclick=()=>{const sels=[...document.querySelectorAll('[data-sel]')].filter(c=>c.checked).map(c=>+c.dataset.sel);scans=scans.filter((_,i)=>!sels.includes(i));renderScans()};
@@ -12602,6 +12628,7 @@ document.getElementById('fileBtn').onclick=()=>{
    if(m.price)existing.price=m.price;
   }
   else{const nc0=p2FileCounts({c:0,t:0},s.fc,s.ft);items.push({id:itemSeq++,name,kind:'single',sub:'pack',price:m.price||0,c:nc0.c,t:nc0.t,catId:m.catId,productId:m.productId!=null?m.productId:null,subType:m.subType||'',groupId:m.groupId})}
+  routeScanDestPocket(s.dest||'collection',existing||items[items.length-1],m);
   fFiled.push({name:name,price:+m.price||0,wasOwned:wasOwnedT,catId:m.catId,groupId:m.groupId,productId:m.productId!=null?m.productId:null,number:m.number||'',subType:m.subType||'',rarity:m.rarity||''});
   filed++;
  });
@@ -21366,7 +21393,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.31';
+const APP_BUILD='Push 2.7.32';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
