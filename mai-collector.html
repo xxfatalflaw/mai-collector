@@ -2694,7 +2694,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 
 
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.19</span> build · 2026-12-13</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.20</span> build · 2026-12-13</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2702,7 +2702,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
      visible without opening About. #footerBuild and #aboutBuild
      are both rendered from the one APP_BUILD string (end of body),
      so footer and About can never drift apart. -->
-<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.19</span></footer>
+<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.20</span></footer>
 </div>
 
 <nav id="jobBar" aria-label="Main jobs"><div class="jb-in">
@@ -12766,6 +12766,7 @@ const PRICES_AT_KEY='mai-collector-prices-at';
 // Offline wording.
 let priceFailCount=0;        // sets that didn't update in the latest refresh (0 = all landed)
 let priceFailKeys=[];        // their target keys — the quiet retry pulls only these
+let priceFailNames=[];       // their set names — the note names the failing set honestly
 let priceFailNotified=false; // the once-per-session calm notice has fired
 let priceRetryTimer=null;    // the pending quiet retry, if any
 let priceFailNoteDismissed=false; // Push 2.5.8: the Home inline note was dismissed for this session
@@ -12922,7 +12923,7 @@ function collectPriceTargets(){
  userCatalog.groups.forEach(g=>push(g.catId,g.groupId,g.name));
  Object.keys(visitedGroups).forEach(k=>{const p=k.split(':');if(p.length===2){const ug=userCatalog.groups.find(g=>String(g.catId)===p[0]&&String(g.groupId)===p[1]);push(p[0],isNaN(+p[1])?p[1]:+p[1],ug?ug.name:'')}});
  items.forEach(it=>{if(it.catId!=null&&it.groupId!=null&&copiesOf(it)>0)push(it.catId,it.groupId,'')});
- (userCatalog.removed||[]).forEach(k=>{const parts=String(k).split(':');if(parts.length===2)push(parts[0],isNaN(+parts[1])?parts[1]:+parts[1],'')});
+ // Removed sets are NOT price targets (David 2026-12-13 09:23: one price never refreshed — a removed/untracked set kept failing hosted+direct and Retry could never clear it).
  return out;
 }
 // Merge one set's freshly pulled products into its cached list and
@@ -12986,7 +12987,7 @@ async function refreshPricesCore(opts){
  // the Offline state may appear.
  const man=await refreshHostedManifest();
  const hostedReachable=!!man;
- let changed=0,done=0,failed=0,liveDone=0,hostedDone=0;const failedKeys=[];
+ let changed=0,done=0,failed=0,liveDone=0,hostedDone=0;const failedKeys=[];const failedNames=[];
  // Push 1.9.3: targets refresh FOUR AT A TIME. Hosted fetches are
  // same-origin and independent; the old strictly-sequential loop
  // made the wait grow linearly with the tracked-set count. Each
@@ -13044,7 +13045,7 @@ async function refreshPricesCore(opts){
     applied=true;liveDone++;
    }catch(e){/* silent by design — see above */}
   }
-  if(applied)done++;else{failed++;failedKeys.push(t.key)}
+  if(applied)done++;else{failed++;failedKeys.push(t.key);failedNames.push(t.groupName||((productCache[t.key]&&productCache[t.key].groupName)||('Set '+t.groupId)))}
  };
  for(let i=0;i<targets.length;i+=4){await Promise.all(targets.slice(i,i+4).map(refreshOneTarget))}
  refreshing=false;
@@ -13059,7 +13060,7 @@ async function refreshPricesCore(opts){
   targets.forEach(t=>{const pc=productCache[t.key];if(pc&&pc.status==='ready')pc.stale=true});
  }
  postTargetsToSw();
- return {empty:false,changed:changed,done:done,failed:failed,total:targets.length,liveDone:liveDone,hostedDone:hostedDone,hostedReachable:hostedReachable,manifestBuilt:hostedBuiltISO,failedKeys:failedKeys};
+ return {empty:false,changed:changed,done:done,failed:failed,total:targets.length,liveDone:liveDone,hostedDone:hostedDone,hostedReachable:hostedReachable,manifestBuilt:hostedBuiltISO,failedKeys:failedKeys,failedNames:failedNames};
 }
 // Push 2.5.6 — the partial-failure landing, shared by the manual
 // Refresh, the daily auto-refresh, and the quiet retry itself.
@@ -13067,7 +13068,7 @@ async function refreshPricesCore(opts){
 // result records the count + keys, arms the ONE quiet retry,
 // and offers the once-per-session calm notice.
 function clearPriceFailures(){
- priceFailCount=0;priceFailKeys=[];priceFailNoteDismissed=false;
+ priceFailCount=0;priceFailKeys=[];priceFailNames=[];priceFailNoteDismissed=false;
  if(priceRetryTimer){clearTimeout(priceRetryTimer);priceRetryTimer=null}
  try{syncHomePriceNote()}catch(e){}
 }
@@ -13083,7 +13084,7 @@ function syncHomePriceNote(){
  el.hidden=!show;
  if(show){
   const t=document.getElementById('homePriceNoteText');
-  if(t)t.textContent=priceFailCount+' price'+(priceFailCount===1?'':'s')+' couldn’t refresh — last good prices still showing';
+  if(t)t.textContent=priceFailCount+' price'+(priceFailCount===1?'':'s')+' couldn’t refresh'+(priceFailNames.length?(' — '+priceFailNames.slice(0,2).join(', ')+(priceFailNames.length>2?' +'+(priceFailNames.length-2)+' more':'')):'')+' — last good prices still showing';
   if(!el.dataset.wired){
    el.dataset.wired='1';
    const rb=document.getElementById('homePriceRetryBtn');
@@ -13100,7 +13101,7 @@ function maybeShowPriceFailNotice(){
  toast(priceFailCount+' price'+(priceFailCount===1?'':'s')+' couldn’t refresh — your last good prices are still showing. They’ll retry on their own.');
 }
 function handlePartialPriceFailure(r){
- priceFailCount=r.failed;priceFailKeys=(r.failedKeys||[]).slice();
+ priceFailCount=r.failed;priceFailKeys=(r.failedKeys||[]).slice();priceFailNames=(r.failedNames||[]).slice();
  try{syncHomePriceNote()}catch(e){} // Push 2.5.8: the Home note follows the count (a fresh failure also un-dismisses nothing — the flag only resets on a full landing)
  if(priceRetryTimer)clearTimeout(priceRetryTimer);
  priceRetryTimer=setTimeout(()=>{priceRetryTimer=null;runPriceRetry()},20000); // quiet: no spinner, no pill churn — it just lands or updates the count
@@ -13111,7 +13112,7 @@ async function runPriceRetry(){
  const r=await refreshPricesCore({auto:true,quietRetry:true,onlyKeys:priceFailKeys.slice()});
  if(!r||r.empty)return;
  if(r.failed){
-  priceFailCount=r.failed;priceFailKeys=(r.failedKeys||[]).slice();
+  priceFailCount=r.failed;priceFailKeys=(r.failedKeys||[]).slice();priceFailNames=(r.failedNames||[]).slice();
   setPriceStatus(null,'The last refresh landed most sets; '+priceFailCount+' couldn’t refresh and kept their previous prices. The Refresh prices line in a set’s ⋯ menu keeps the count until a refresh lands them.'); // Push 2.5.8: null label — the header pill keeps the neutral wording the landing set; the detail lives in this Settings note, the Home inline note, and the ⋯ line
   maybeShowPriceFailNotice(); // the retry was the quiet part — if it still misses, the once-per-session notice may fire now
   renderAll();
@@ -13776,7 +13777,7 @@ function frFinish(skipped){
 // Collection tree resolves them.
 function trackedSetList(){
  const out=[];
- GAMES.forEach(g=>g.cats.forEach(c=>trackedSetInfos(c.id).forEach(gr=>out.push({catId:c.id,groupId:gr.groupId,name:gr.name||'',abbr:gr.abbreviation||'',game:g.name}))));
+ GAMES.forEach(g=>g.cats.forEach(c=>trackedSetInfos(c.id).forEach(gr=>out.push({catId:c.id,groupId:gr.groupId,name:gr.name||'',abbr:gr.abbreviation||'',abbreviation:gr.abbreviation||'',publishedOn:gr.publishedOn||'',game:g.name}))));
  return out;
 }
 function trackedSetCount(){return trackedSetList().length}
@@ -13978,7 +13979,8 @@ function toggleYsCat(key){
 function renderYourSets(){
  const box=document.getElementById('homeYourSets');if(!box)return;
  const sets=trackedSetList();
- const head=`<div class="ys-head"><button type="button" class="btn small primary" data-ys-add>Add / Remove</button></div>`;
+ const shelfMode=(typeof settings!=='undefined'&&settings.collectionView!=='list');
+ const head=`<div class="ys-head"><div class="colltabs" role="group" aria-label="Collection view"><button type="button" class="chip${shelfMode?' on':''}" data-ys-view="shelf">Shelf</button><button type="button" class="chip${shelfMode?'':' on'}" data-ys-view="list">List</button></div><button type="button" class="btn small primary" data-ys-add>Add / Remove</button></div>`;
  const sumEl=document.getElementById('hsecSum-sets');
  if(!sets.length){
   box.innerHTML=head+`<p class="ys-empty">No sets tracked yet — tap Add / Remove to pick the sets you collect.</p>`;
@@ -13998,18 +14000,26 @@ function renderYourSets(){
    const pct=total>0?(owned>=total?100:Math.min(99,Math.floor(owned/total*100))):0;
    const open=ysCatIsOpen(gr.catId);
    const meta=gr.sets.length+(gr.sets.length===1?' set':' sets')+' · '+(anyTotal?('<b>'+owned+'/'+total+'</b> · '+pct+'%'):'Loading counts…')+' · <span class="ys-cat-val">Owned <b>'+money(value)+'</b></span>';
-   const tiles=open?('<div class="ys-tiles">'+gr.sets.map((s,i)=>{
+   const tiles=open?(shelfMode?shelfHTML(gr.catId,sortGroupList(gr.sets.map(x=>({groupId:x.groupId,name:x.name,abbreviation:x.abbreviation||x.abbr||'',publishedOn:x.publishedOn||''})),'old')):('<div class="ys-tiles">'+gr.sets.map((s,i)=>{
     const pr=prs[i];
     const cover=setCoverCard(s.catId,s.groupId);
     const mv=setMissingValue(s.catId,s.groupId);
     return `<button type="button" class="ys-tile" data-ys-set data-ys-cat="${esc(String(s.catId))}" data-ys-group="${esc(String(s.groupId))}" aria-label="Open ${esc(s.name||'Set')} in the binder"><span class="ys-cover">${cover&&cover.art?`<img src="${esc(cover.art)}" alt="" loading="lazy" onerror="this.style.display='none'">`:`<span class="ys-abbr">${esc(s.abbr||(s.name||'S').slice(0,2).toUpperCase())}</span>`}</span><span class="ys-info"><span class="ys-name">${esc(s.name||'Set')}</span><span class="ys-game">${esc(s.game)}</span>${pr.total!=null?`<span class="ys-prog">${progressRingSVG(pr.pct)}<span class="ys-nums"><b>${pr.owned}/${pr.total}</b> · ${pr.pct}%</span></span><span class="ys-money">Owned <b>${money(pr.value)}</b>${mv!=null?' · Missing <b>'+money(mv)+'</b>':''}</span>`:`<span class="ys-nums">Loading counts…</span>`}</span></button>`;
-   }).join('')+'</div>'):'';
+   }).join('')+'</div>')):'';
    return `<div class="ys-cat"><button type="button" class="ys-cat-head" data-ys-cat-toggle="${esc(gr.key)}" aria-expanded="${open?'true':'false'}" aria-label="${esc(gr.name)} — tap to ${open?'collapse':'expand'}"><span class="ys-chev" aria-hidden="true">${open?'▾':'▸'}</span><span class="ys-cat-main"><span class="ys-cat-name">${esc(gr.name)}</span><span class="ys-cat-meta">${meta}</span></span>${anyTotal?('<span class="ys-cat-ring">'+progressRingSVG(pct)+'</span>'):''}</button>${tiles}</div>`;
   }).join('');
  }
  const ab=box.querySelector('[data-ys-add]');if(ab)ab.onclick=e=>{e.stopPropagation();openAddMenu()};
  box.querySelectorAll('[data-ys-cat-toggle]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleYsCat(b.dataset.ysCatToggle)});
  box.querySelectorAll('[data-ys-set]').forEach(b=>b.onclick=e=>{e.stopPropagation();openTrackedSet(b.dataset.ysCat,b.dataset.ysGroup)});
+ box.querySelectorAll('[data-ys-view]').forEach(b=>b.onclick=e=>{e.stopPropagation();settings.collectionView=b.dataset.ysView==='list'?'list':'shelf';saveState();renderYourSets();try{renderTracker()}catch(err){}});
+ // Home shelf spines pull off the shelf and open, same as tracker tree
+ box.querySelectorAll('[data-shelf-set]').forEach(el=>{
+  const open=()=>pullBinderOffShelf(el,()=>openTrackedSet(el.dataset.mCat,el.dataset.mGroup));
+  el.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-shelf-more]'))return;open()});
+  el.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.closest&&e.target.closest('[data-shelf-more]'))return;e.preventDefault();open()});
+ });
+ box.querySelectorAll('[data-shelf-more]').forEach(b=>b.onclick=e=>{e.stopPropagation();const el=b.closest('[data-shelf-set]');if(el)openActionMenu(b,actionItemsFor(el))});
 }
 function renderHomeExtras(){
  renderFirstRun();
@@ -21007,7 +21017,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.19';
+const APP_BUILD='Push 2.7.20';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
