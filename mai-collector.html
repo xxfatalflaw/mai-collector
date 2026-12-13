@@ -2694,7 +2694,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 
 
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.20</span> build · 2026-12-13</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.21</span> build · 2026-12-13</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2702,7 +2702,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
      visible without opening About. #footerBuild and #aboutBuild
      are both rendered from the one APP_BUILD string (end of body),
      so footer and About can never drift apart. -->
-<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.20</span></footer>
+<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.21</span></footer>
 </div>
 
 <nav id="jobBar" aria-label="Main jobs"><div class="jb-in">
@@ -4480,9 +4480,9 @@ function sharePagesFor(){
  const prog=setProgress(ctx.catId,ctx.groupId);
  if(isBookMode()){
   const s=spreadOfPage(binderPage);
-  const lp=s===0?null:2*s-1, rp=s===0?0:2*s;
+  const pr=spreadPages(s),lp=pr[0],rp=pr[1];
   const out=[{cover:lp===null,endCover:false,slots:lp===null?null:slicePage(lp)},{cover:false,endCover:rp>=pages,slots:rp<pages?slicePage(rp):null}];
-  const label=s===0?('Page 1 of '+pages):(rp<pages?('Pages '+(lp+1)+'–'+(rp+1)+' of '+pages):('Page '+(lp+1)+' of '+pages));
+  const label=spreadLabel(s,pages);
   return {pages:out,cols:cols,label:label,setName:ctx.setName||'Set',prog:prog};
  }
  return {pages:[{cover:false,endCover:false,slots:slicePage(binderPage)}],cols:cols,label:'Page '+(binderPage+1)+' of '+pages,setName:ctx.setName||'Set',prog:prog};
@@ -7258,7 +7258,7 @@ let binderSetProgress=null;
 function binderControlsHTML(pages,singles){
  const book=isBookMode();
  let label,prevDis,nextDis;
- if(book){const s=spreadOfPage(binderPage);const lp=s===0?null:2*s-1,rp=s===0?0:2*s;label=s===0?`Page 1 of ${pages}`:(rp<pages?`Pages ${lp+1}–${rp+1} of ${pages}`:`Page ${lp+1} of ${pages}`);prevDis=s===0;nextDis=s>=spreadCount(pages)-1}
+ if(book){const s=spreadOfPage(binderPage);label=spreadLabel(s,pages);prevDis=s===0;nextDis=s>=spreadCount(pages)-1}
  else{label=`Page ${binderPage+1} of ${pages}`;prevDis=binderPage===0;nextDis=binderPage>=pages-1}
  let owned=0,total=0;
  if(binderSetProgress&&binderSetProgress.total>0){owned=binderSetProgress.owned;total=binderSetProgress.total}
@@ -7312,13 +7312,22 @@ function fitBinderArt(){
  lastMeasuredArtW=artW;lastMeasuredCols=cols;
 }
 let lastMeasuredArtW=null,lastMeasuredCols=null;
-// Book spread helpers (0-based page indices): spread 0 is the
-// inside cover (left) + page 1 (right); spread s ≥ 1 is pages
-// 2s (left) and 2s+1 (right) in 1-based numbering. A spread's
+// Book spread helpers (0-based page indices): normally spread 0
+// is the inside cover (left) + page 1 (right); spread s ≥ 1 is
+// pages 2s (left) and 2s+1 (right) in 1-based numbering. BUT
+// David layout + Skip front page (2026-12-13 09:29 EST: "it
+// doesn't actually skip the first page") drops the cover spread
+// entirely: opening a set lands on the first inside spread,
+// base (left) + mirror (right), pages paired (0,1),(2,3)… The
+// front/title page shows only when skip-front is off (cover |
+// front, then base | mirror) or in standard layout. A spread's
 // first page is what binderPage parks on after a leaf turn.
-function spreadOfPage(p){return Math.floor((p+1)/2)}
-function spreadFirstPage(s){return s<=0?0:2*s-1}
-function spreadCount(pages){return Math.max(1,Math.ceil((pages+1)/2))}
+function bookSkipCover(){return typeof settings!=='undefined'&&settings.binderLayout==='david'&&settings.binderSkipFront===true}
+function spreadOfPage(p){return bookSkipCover()?Math.floor(p/2):Math.floor((p+1)/2)}
+function spreadFirstPage(s){return bookSkipCover()?2*s:(s<=0?0:2*s-1)}
+function spreadCount(pages){return Math.max(1,bookSkipCover()?Math.ceil(pages/2):Math.ceil((pages+1)/2))}
+function spreadPages(s){return bookSkipCover()?[2*s,2*s+1]:(s===0?[null,0]:[2*s-1,2*s])}
+function spreadLabel(s,pages){const pr=spreadPages(s),lp=pr[0],rp=pr[1];if(lp===null)return 'Page 1 of '+pages;return rp<pages?('Pages '+(lp+1)+'\u2013'+(rp+1)+' of '+pages):('Page '+(lp+1)+' of '+pages)}
 // Spread cover (Push 1.7.0): spread 1's left page is the set's
 // art cover — set name, top chase card art, a progress ring, and
 // hunt stats (missing count, missing $, cheapest missing chase).
@@ -7342,7 +7351,7 @@ function bookPageHTML(singles,pageIdx,cols,pages){
 }
 function bookHTML(singles,pages,cols){
  const s=spreadOfPage(binderPage);
- const leftIdx=s===0?null:2*s-1, rightIdx=s===0?0:2*s;
+ const pr=spreadPages(s),leftIdx=pr[0],rightIdx=pr[1];
  return `<div class="binder-wrap book-wrap" id="binderWrap" data-pages="${pages}" data-cols="${cols}"><div class="book"><div class="book-page book-left">${bookPageHTML(singles,leftIdx,cols,pages)}</div><div class="book-spine" aria-hidden="true"></div><div class="book-page book-right">${bookPageHTML(singles,rightIdx,cols,pages)}</div></div></div>
  ${binderControlsHTML(pages,singles)}`;
 }
@@ -7351,8 +7360,9 @@ function bookHTML(singles,pages,cols){
 // deck dividers / artwork. Inside spreads: LEFT page is the
 // regular base set in set order — one slot per collector number,
 // regular holos and EXs in their normal slots. RIGHT page is the
-// mirror: reverse holos in the mirrored pocket (columns flipped
-// across the spine), and where a slot is an EX (no reverse holo
+// mirror: reverse holos in the SAME pocket position as their
+// base twin, ascending left-to-right (David 2026-12-13 09:28
+// EST: mirror is NOT reverse order), and where a slot is an EX (no reverse holo
 // version exists) a SECOND copy of that EX goes on the right
 // too — David collects two of each EX so every slot on both
 // pages is filled, no empty mirror slot where an EX sits.
@@ -7399,8 +7409,9 @@ function davidLayoutList(singles,cols,skipFront){
  for(let i=0;i<mainSlots.length;i+=perPage){
   const chunk=mainSlots.slice(i,i+perPage);
   for(let j=0;j<perPage;j++)out.push(chunk[j]?chunk[j].left:null);
-  // right page mirrored across the spine: reverse columns per row
-  for(let r=0;r<3;r++)for(let c=cols-1;c>=0;c--){const sl=chunk[r*cols+c];out.push(sl?sl.right:null)}
+  // right page reads ascending like the base page (001,002,003 /
+  // 004,005,006 / 007,008,009) — NOT column-flipped/reverse order
+  for(let j=0;j<perPage;j++)out.push(chunk[j]?chunk[j].right:null);
  }
  // Secrets single (David 2026-12-13): one copy only, no mirror,
  // no second EX — they follow the main spreads on their own pages.
@@ -8951,7 +8962,7 @@ function renderTracker(){
    // cover spread, "Pages X–Y of Z" on a two-page spread, and
    // "Page X of Z" when the last page sits alone on the left.
    let fbLabel=`Page ${binderPage+1} of ${pgs}`,fbPrevDis=binderPage===0,fbNextDis=binderPage>=pgs-1;
-   if(isBookMode()){const s=spreadOfPage(binderPage),sc=spreadCount(pgs);const lp=s===0?null:2*s-1,rp=s===0?0:2*s;fbLabel=s===0?`Page 1 of ${pgs}`:(rp<pgs?`Pages ${lp+1}–${rp+1} of ${pgs}`:`Page ${lp+1} of ${pgs}`);fbPrevDis=s===0;fbNextDis=s>=sc-1}
+   if(isBookMode()){const s=spreadOfPage(binderPage),sc=spreadCount(pgs);fbLabel=spreadLabel(s,pgs);fbPrevDis=s===0;fbNextDis=s>=sc-1}
    fbBar=''; // Push 1.5.0: the old full-binder bar markup (fb-bar) was removed — Full binder mode itself was removed in Push 1 and the bar could never render.
    }
    below='';
@@ -9295,7 +9306,7 @@ function bookFlipToSpread(ns,pages,finalPage){
  if(!srcBox||!srcPage){binderPage=finalPage;renderTracker();return true}
  bookBusy=true;
  const cols=settings.grid===4?4:3;
- const tLeft=ns===0?null:2*ns-1,tRight=ns===0?0:2*ns;
+ const tpr=spreadPages(ns),tLeft=tpr[0],tRight=tpr[1];
  // The leaf: its front face is the page being turned away (a
  // clone of what's on screen), its back face is the page that
  // lands on the opposite side of the spine. Beneath it, an
@@ -21017,7 +21028,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.20';
+const APP_BUILD='Push 2.7.21';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
