@@ -1447,7 +1447,14 @@ body.mark-mode .pocket-art{box-shadow:none}
 .variant-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
 .variant-sym{flex:0 0 auto;min-width:34px;text-align:center;font-weight:800;font-size:12px;border:1px solid var(--accent);border-radius:8px;padding:5px 4px}
 .variant-main{flex:1 1 auto;min-width:0}.variant-main b{display:block;font-size:14px}.variant-main small{color:var(--muted);font-size:12px}
-.variant-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.variant-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 auto;min-width:0}
+.variant-row{flex-wrap:wrap}
+.variant-ctl .pocket-qty,.this-copy .pocket-qty{flex:0 0 auto;height:auto;gap:6px;font-size:13px}
+.variant-ctl .pocket-qty button,.this-copy .pocket-qty button{width:38px;height:38px;min-height:38px;font-size:18px;border-radius:10px}
+.variant-ctl .pocket-qty .pq-label,.this-copy .pocket-qty .pq-label{flex:0 0 auto}
+.pq-count{width:52px;height:38px;text-align:center;font:inherit;font-weight:800;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 4px}
+.this-copy .pocket-qty{width:100%}
+.this-copy .pocket-qty .pq-label{flex:1}
 /* Filters row (Push 1.9.0): All · Owned · Missing · Hits chips
    pinned above the grid, inside the fit box, counts on chips.
    The choice persists in settings.binderFilter. */
@@ -4986,7 +4993,7 @@ function thisCopyHTML(p,owned,setName){
   // Protection guide's "cards to sleeve now" list reads it.
   h+='<div style="margin-top:10px"><button type="button" class="mark-chip'+(owned.sleeved?' on-wtb':'')+'" data-dsleeve aria-pressed="'+(owned.sleeved?'true':'false')+'">'+(owned.sleeved?'Sleeved ✓':'Not sleeved')+'</button> <span style="color:var(--muted);font-size:12.5px">Tap to '+(owned.sleeved?'mark not sleeved':'mark this copy sleeved')+'.</span></div>';
  }
- h+='<div style="display:grid;gap:6px;margin-top:12px;max-width:300px">'+(has?qtyBtnsHTML(p,owned):('<button class="btn primary" data-dadd="'+esc(productKey(p))+'">+ Collected</button>'+((p.number||p.customCard)?('<div class="pocket-qty"><span class="pq-label">Extras</span><button data-pq="'+esc(productKey(p))+':t:-1" aria-label="Extras minus">\u2212</button><strong>'+(owned?owned.t:0)+'</strong><button data-pq="'+esc(productKey(p))+':t:1" aria-label="Extras plus">+</button></div>'):'')))+'</div>';
+ h+='<div style="display:grid;gap:6px;margin-top:12px;max-width:300px">'+(has?qtyBtnsHTML(p,owned):('<button class="btn primary" data-dadd="'+esc(productKey(p))+'">+ Collected</button>'+((p.number||p.customCard)?('<div class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-pq="'+esc(productKey(p))+':t:-1" aria-label="Extras minus">\u2212</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="'+(owned?owned.t:0)+'" data-pcount="'+esc(productKey(p))+':t" aria-label="Extras count"><button type="button" data-pq="'+esc(productKey(p))+':t:1" aria-label="Extras plus">+</button></div>'):'')))+'</div>';
  return h+'</div>';
 }
 // The ONE stepper row (Push 1.8.0): a mode toggle (All cards /
@@ -6242,6 +6249,7 @@ function setProductQty(p,kind,delta){const it=ensureItemFor(p);
  // PiP's running joke right now (silent memory + save).
  if((p.number||p.customCard)&&kind==='t'&&delta>0&&nav.cat&&nav.group){try{if(pipWriteJokeIfReady({name:p.name,productId:p.productId,subType:p.subType||'',number:p.number||'',catId:nav.cat.id,groupId:nav.group.groupId},it))saveState()}catch(e){}}
 }
+function setProductCount(p,kind,value){const it=ensureItemFor(p);const v=Math.max(0,Math.floor(+value||0));if(kind==='c'&&(p.number||p.customCard))it.c=v>0?1:0;else it[kind]=v;if(!(p.number||p.customCard))capSealedTrade(it);renderAll()}
 function toggleProductCollected(p){const it=ensureItemFor(p);const wasC=it.c,wasT=it.t;it.c=it.c>0?0:1;renderAll();if(wasC>0){lastUndo={itemId:it.id,c:wasC,t:wasT};toast('Removed from collection — tap Undo to restore');showUndoToast()}}
 // Mark mode's tap (Push 1.4.11; tap-CYCLE in Push 1.7.0): each
 // tap advances the pocket one step — missing → collected → +1
@@ -7064,10 +7072,10 @@ function qtyBtnsHTML(p,owned){
  const key=esc(productKey(p));
  if(!p.number&&!p.customCard){
   const c=owned?owned.c:0,tv=owned?owned.t:0;
-  return ['c','t'].map(k=>`<div class="pocket-qty"><span class="pq-label">${k==='c'?'Collected':'Extras'}</span><button data-pq="${key}:${k}:-1" aria-label="minus">−</button><strong>${k==='c'?c:tv}</strong><button data-pq="${key}:${k}:1" aria-label="plus">+</button></div>`).join('');
+  return ['c','t'].map(k=>`<div class="pocket-qty"><span class="pq-label">${k==='c'?'Collected':'Extras'}</span><button type="button" data-pq="${key}:${k}:-1" aria-label="minus">−</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="${k==='c'?c:tv}" data-pcount="${key}:${k}" aria-label="${k==='c'?'Collected':'Extras'} count"><button type="button" data-pq="${key}:${k}:1" aria-label="plus">+</button></div>`).join('');
  }
  const collected=!!(owned&&owned.c>0),tv=owned?owned.t:0;
- return `<button type="button" class="pocket-toggle${collected?' on':''}" data-ptoggle="${key}" aria-pressed="${collected}">${collected?'✓ Collected':'＋ Collected'}</button><div class="pocket-qty"><span class="pq-label">Extras</span><button data-pq="${key}:t:-1" aria-label="Extras minus">−</button><strong>${tv}</strong><button data-pq="${key}:t:1" aria-label="Extras plus">+</button></div>`;
+ return `<button type="button" class="pocket-toggle${collected?' on':''}" data-ptoggle="${key}" aria-pressed="${collected}">${collected?'✓ Collected':'＋ Collected'}</button><div class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-pq="${key}:t:-1" aria-label="Extras minus">−</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="${tv}" data-pcount="${key}:t" aria-label="Extras count"><button type="button" data-pq="${key}:t:1" aria-label="Extras plus">+</button></div>`;
 }
 // Every pocket shows the card's art from the CSV imageUrl (TCGplayer CDN),
 // owned or not. A card that isn't collected yet is a GHOST (Push
@@ -7617,7 +7625,7 @@ function variantRowsHTML(vars){
   const state=v.__secondCopy?(has?'In mirror slot':(copies>0?'Need 1 more copy':'Missing')):(has?'Collected':'Missing');
   const ctl=v.__secondCopy
    ?`<button type="button" class="btn small${has?'':' primary'}" data-vsecond="${has?'remove':'add'}">${has?'Remove':'Add'}</button>`
-   :`<button type="button" class="btn small${o&&o.c>0?'':' primary'}" data-vtoggle="${esc(productKey(v))}">${o&&o.c>0?'Remove':'Add'}</button><span class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-vpq="${esc(productKey(v))}:t:-1" aria-label="Extras minus">\u2212</button><strong>${o?o.t:0}</strong><button type="button" data-vpq="${esc(productKey(v))}:t:1" aria-label="Extras plus">+</button></span>`;
+   :`<button type="button" class="btn small${o&&o.c>0?'':' primary'}" data-vtoggle="${esc(productKey(v))}">${o&&o.c>0?'Remove':'Add'}</button><span class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-vpq="${esc(productKey(v))}:t:-1" aria-label="Extras minus">\u2212</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="${o?o.t:0}" data-vcount="${esc(productKey(v))}" aria-label="Extras count"><button type="button" data-vpq="${esc(productKey(v))}:t:1" aria-label="Extras plus">+</button></span>`;
   return `<div class="variant-row"><span class="variant-sym">${esc(variantSymbol(v))}</span><div class="variant-main"><b>${esc(label)}</b><small>${priceLabel(v.marketPrice)} \u00b7 ${state}${o&&o.t?' \u00b7 '+o.t+' extra'+(o.t===1?'':'s'):''}</small></div><div class="variant-ctl">${ctl}</div></div>`;
  }).join('');
 }
@@ -7625,6 +7633,7 @@ function wireVariantRows(body,vars,rerender){
  const byKey2={};vars.forEach(v=>{byKey2[productKey(v)]=v});
  body.querySelectorAll('[data-vtoggle]').forEach(b=>b.onclick=()=>{const v=byKey2[b.dataset.vtoggle];if(v){toggleProductCollected(v);rerender()}});
  body.querySelectorAll('[data-vpq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.vpq.split(':');const v=byKey2[parts[0]];if(v){setProductQty(v,parts[1],+parts[2]);rerender()}});
+ body.querySelectorAll('[data-vcount]').forEach(inp=>inp.onchange=()=>{const v=byKey2[inp.dataset.vcount];if(v){setProductCount(v,'t',inp.value);rerender()}});
  body.querySelectorAll('[data-vsecond]').forEach(b=>b.onclick=()=>{const v=vars.find(x=>x.__secondCopy);if(!v)return;toggleStackVariant(v,'2nd EX');rerender()});
 }
 function detailVariantsHTML(p){
@@ -7799,6 +7808,7 @@ document.addEventListener('keydown',e=>{
 function renderCardDetail(){
  const p=detailProduct;if(!p)return;
  const body=document.getElementById('cardDetailBody');if(!body)return;
+ const keepScroll=body.scrollTop||0;
  const owned=findOwned(p);const copies=owned?copiesOf(owned):0;const has=copies>0;
  const setName=(nav.group&&nav.group.name)||(nav.cat?(nav.cat.display||nav.cat.name):'');
  const facts=[p.number?('Number '+p.number):'',p.rarity||'',p.number?('Printing: '+(p.subType||'Normal')):(p.subType||''),setName].filter(Boolean).join(' · ');
@@ -7824,7 +7834,8 @@ function renderCardDetail(){
  ${thisCopyHTML(p,owned,setName)}${detailVariantsHTML(p)}
  ${setBinderLocationHTML(p)}${routeSuggestionHTML(p,owned)}
  ${detailStepperHTML(idx,missList,missPos)}`;
- detailDir=0;
+ detailDir=0;if(keepScroll)body.scrollTop=keepScroll;
+ body.querySelectorAll('[data-pcount]').forEach(inp=>inp.onchange=()=>{const parts=inp.dataset.pcount.split(':');setProductCount(p,parts[1],inp.value);renderCardDetail()});
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');setProductQty(p,parts[1],+parts[2]);renderCardDetail()});
  wireVariantRows(body,variantMenuVariants({name:p.name,number:p.number,__variants:[p]}),renderCardDetail);
  const tg=body.querySelector('[data-ptoggle]');if(tg)tg.onclick=()=>{toggleProductCollected(p);renderCardDetail()};
@@ -7921,6 +7932,7 @@ function wireProductControls(body,products){
   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const st=stack();if(st)openCardDetail(st)}});
  });
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');const p=findProductByKey(products,parts[0]);if(p)setProductQty(p,parts[1],+parts[2])});
+ body.querySelectorAll('[data-pcount]').forEach(inp=>inp.onchange=()=>{const parts=inp.dataset.pcount.split(':');const p=findProductByKey(products,parts[0]);if(p)setProductCount(p,parts[1],inp.value)});
  body.querySelectorAll('[data-ptoggle]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.ptoggle);if(p)toggleProductCollected(p)});
  body.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=findProductByKey(products,b.dataset.padd);if(p)setProductQty(p,'c',1)});
  // Push 1.4.4 go-to-page: the centre page label IS the jumper.
@@ -21252,7 +21264,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.28';
+const APP_BUILD='Push 2.7.29';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
