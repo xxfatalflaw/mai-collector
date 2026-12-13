@@ -770,7 +770,29 @@ dialog::backdrop{background:rgba(5,0,15,.6)}dialog .in{padding:20px}
    of two neighbouring cards plus background, which is why the
    matches were nowhere near the card in front of the camera.
    No height-only clamp may ever sit on this element again. */
-#guideFrame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;max-width:calc(100% - 20px)}
+#guideFrame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;aspect-ratio:63/88;box-sizing:border-box;padding:0}
+/* Push 2.7.31 — scanner is one locked screen (David 2026-12-13
+   18:09 EST: scan box wrong size + page scrolls while scanning).
+   Root causes: .camera was capped at 820px / 100dvh-112px and the
+   bars under the view ate the rest, so on the Fold inner screen
+   the view was ~364px tall and the guide shrank to ~206px wide;
+   and the scan panel (camera + brain bar + prefs + scan list) is
+   taller than the viewport, so the page scrolled under the camera.
+   While the scan panel is open body.scan-lock pins the page
+   (overflow hidden + touchmove guard in JS), the camera takes the
+   full measured viewport under the top bar, and the bars under
+   the view compact so the guide gets every pixel left. Guide
+   size is recomputed by ResizeObserver whenever the view changes
+   (PiP bar, latest-scan strip, fold/unfold), always true 63:88. */
+html.scan-lock,body.scan-lock{overflow:hidden!important;overscroll-behavior:none}
+body.scan-lock .wrap{padding-bottom:0}
+body.scan-lock footer{display:none}
+body.scan-lock .camera{height:calc(var(--app-h,100dvh) - 44px);max-height:none;min-height:0}
+body.scan-lock .camera-view{touch-action:none}
+body.scan-lock .latest-scan{min-height:52px;padding:5px 9px}
+body.scan-lock .scan-modebar,body.scan-lock .scan-toolbar{padding-top:4px;padding-bottom:4px}
+body.scan-lock .scan-timing{padding:3px 10px}
+#guideFrame .cam-hint{padding:12px}
 .frame.aligned{border-color:#4ade80;border-style:solid}
 #autoCount{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-family:Outfit,sans-serif;font-size:84px;font-weight:800;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.65);pointer-events:none}
 #autoCount[hidden]{display:none}
@@ -10772,10 +10794,14 @@ const autoCanvas=document.createElement('canvas');autoCanvas.width=40;autoCanvas
 // view width, height-capped by the view minus the control row,
 // always true 63:88. Crop (guideCardRect) derives from the
 // guide rect, so crop matches guide at every size.
+const GUIDE_TOP=52,GUIDE_BOTTOM=60; // status pill row / control row overlaying the view
 function guideSize(viewW,viewH){
- const reserve=viewH<450?64:76; // Push 2.7.30: controls overlay the view; 132px reserve shrank guide+crop
- const maxH=Math.max(150,viewH-reserve);
- const maxW=Math.max(120,Math.min(viewW-24,Math.round(viewW*0.82)));
+ // Push 2.7.31: fit the largest true 63:88 card box between the
+ // status row and the control row, up to 92% of view width on the
+ // front screen; on the inner screen height drives and the taller
+ // locked camera (body.scan-lock) gives it the pixels.
+ const maxH=Math.max(150,viewH-GUIDE_TOP-GUIDE_BOTTOM);
+ const maxW=Math.max(120,Math.min(viewW-24,Math.round(viewW*0.92)));
  let w=maxW,h=Math.round(w*88/63);
  if(h>maxH){h=Math.round(maxH);w=Math.round(h*63/88)}
  return {w:w,h:h};
@@ -10785,6 +10811,7 @@ function sizeGuideFrame(){
  if(!gf||!view||!view.clientWidth||!view.clientHeight)return;
  const g=guideSize(view.clientWidth,view.clientHeight);
  gf.style.width=g.w+'px';gf.style.height=g.h+'px';
+ gf.style.top='calc(50% + '+Math.round((GUIDE_TOP-GUIDE_BOTTOM)/2)+'px)';
 }
 /* The source rect the reader actually crops to: centred on the
    guide, WIDTH taken from the guide, HEIGHT derived from that
@@ -21249,7 +21276,27 @@ function eyesOnScanOpen(){
  eyesEnsure();
 }
 const _showPanel276=showPanel;
-showPanel=function(name){_showPanel276(name);if(name==='scan'){try{eyesOnScanOpen()}catch(e){}try{requestAnimationFrame(()=>{sizeGuideFrame();requestAnimationFrame(sizeGuideFrame)})}catch(e){}}};
+/* Push 2.7.31 — scan scroll lock + guide ResizeObserver. The lock
+   is on exactly while the scan panel is open; touchmove is
+   prevented (non-passive) except inside open dialogs and form
+   fields, so the page cannot scroll under the camera but scan
+   settings / list overlays still work. Leaving scan unlocks. */
+function syncScanLock(name){
+ const on=name==='scan';
+ document.documentElement.classList.toggle('scan-lock',on);
+ document.body.classList.toggle('scan-lock',on);
+ if(on){window.scrollTo(0,0);try{requestAnimationFrame(()=>{sizeGuideFrame();requestAnimationFrame(sizeGuideFrame)})}catch(e){}}
+}
+document.addEventListener('touchmove',function(e){
+ if(!document.body.classList.contains('scan-lock'))return;
+ if(e.target.closest&&e.target.closest('dialog[open],input,select,textarea,.scan-list-scroll'))return;
+ e.preventDefault();
+},{passive:false});
+try{
+ const _cv=document.getElementById('cameraView');
+ if(_cv&&window.ResizeObserver)new ResizeObserver(()=>{if(currentPanel==='scan'){if(typeof pageMode!=='undefined'&&pageMode)sizePageGuide();else sizeGuideFrame()}}).observe(_cv);
+}catch(e){}
+showPanel=function(name){_showPanel276(name);syncScanLock(name);if(name==='scan'){try{eyesOnScanOpen()}catch(e){}}};
 
 /* ---------- Harness: gate cases (a)–(g) ---------- */
 async function gateCases276(){
@@ -21319,7 +21366,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.30';
+const APP_BUILD='Push 2.7.31';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
