@@ -2694,7 +2694,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 
 
 
-<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.21</span> build · 2026-12-13</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
+<div class="hero-card"><h3 style="margin-top:0">About</h3><p style="margin:0 0 2px"><b style="color:var(--ink);font-family:Outfit,sans-serif;font-size:17px">mAI collXion</b></p><p style="color:var(--muted);margin:0 0 8px">collXion — say it like collection.</p><p style="color:var(--muted);margin:0 0 6px"><b style="color:var(--ink)"><span id="aboutBuild">Push 2.7.22</span> build · 2026-12-13</b> — tell David this stamp if something looks wrong.</p><p style="color:var(--muted);margin:0 0 6px" id="setDataBuilt">Set data built — checking…</p><p style="color:var(--muted);margin:0">Card recognition runs on this device — the scanner reads the name and set number printed on the card and matches them against the built-in card index and every set you’ve opened. Set lists and prices from tcgcsv — served same-origin from the app’s own hosted set data (rebuilt daily); Refresh prices re-pulls that hosted data first, with a direct tcgcsv pull only as a last resort for sets hosted data doesn’t cover.</p></div>
 </div>
 </section>
 
@@ -2702,7 +2702,7 @@ dialog.sheet .in{padding-bottom:max(20px,env(safe-area-inset-bottom))}
      visible without opening About. #footerBuild and #aboutBuild
      are both rendered from the one APP_BUILD string (end of body),
      so footer and About can never drift apart. -->
-<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.21</span></footer>
+<footer id="pageFooter">mAI collXion · Set lists &amp; prices: <a href="https://tcgcsv.com/tcgplayer/categories" target="_blank" rel="noopener">tcgcsv.com</a> (TCGplayer) · Slab prices are manual — check eBay sold listings. · <span id="footerBuild">Push 2.7.22</span></footer>
 </div>
 
 <nav id="jobBar" aria-label="Main jobs"><div class="jb-in">
@@ -7912,6 +7912,20 @@ function shelfEraForSet(catId,gr){
   const ci=(typeof catInfo==='function')?catInfo(catId):null;
   return ci?(ci.display||ci.name):'Sets';
  }
+ // Series code in the set name/abbreviation is metadata too and
+ // wins over date/keyword cues: "ME05: Pitch Black" is Mega era
+ // (not Black & White), "SV: Black Bolt" is Scarlet & Violet.
+ // Stored groups added before publishedOn persisted have no date,
+ // so this is what shelves them right (David 2026-12-13 11:09).
+ const code=(name.match(/^([A-Za-z]{2,4})\d*\s*:/)||[])[1]||'';
+ const ab0=String((gr&&gr.abbreviation)||'').toUpperCase();
+ const series=(code||ab0).toUpperCase();
+ if(series==='ME'||series==='MEG'||/^ME\d/.test(ab0))return 'Mega Evolution';
+ if(series==='SV'||/^SV\d/.test(ab0))return 'Scarlet & Violet';
+ if(series==='SWSH'||/^SWSH/.test(ab0))return 'Sword & Shield';
+ if(series==='SM'||/^SM\d/.test(ab0))return 'Sun & Moon';
+ if(series==='XY'||/^XY\d/.test(ab0))return 'XY';
+ if(series==='BW'||/^BW\d/.test(ab0))return 'Black & White';
  const d=(typeof groupReleaseDate==='function')?groupReleaseDate(gr):'';
  if(d){
   if(d>='2025-09-01')return 'Mega Evolution';
@@ -7933,7 +7947,7 @@ function shelfEraForSet(catId,gr){
  if(/^SWSH/.test(ab)||/sword|shield/i.test(name))return 'Sword & Shield';
  if(/^SM/.test(ab)||/sun|moon/i.test(name))return 'Sun & Moon';
  if(/^XY/.test(ab))return 'XY';
- if(/^BW/.test(ab)||/black|white/i.test(name))return 'Black & White';
+ if(/^BW/.test(ab)||/black\s*&\s*white/i.test(name))return 'Black & White';
  return 'Other sets';
 }
 function shelfEraSections(catId,sorted){
@@ -21028,7 +21042,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.21';
+const APP_BUILD='Push 2.7.22';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
