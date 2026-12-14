@@ -1465,6 +1465,17 @@ body.mark-mode .pocket-art{box-shadow:none}
 .pocket-stackbadge .sb-own{color:#2fbf71}
 .pocket-stackbadge .sb-sel{background:var(--accent);color:#fff;border-radius:999px;padding:0 5px}
 .pocket-sel{position:absolute;top:5px;right:5px;z-index:3;background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;line-height:1.5;pointer-events:none}
+/* Push 2.7.35 (David 19:12 EST): each variant its own colored
+   outline. Pocket border = variant color; owned/missing still
+   reads from full-colour vs ghost art + Missing chip. Selected
+   stack variant: thicker outline + glow in its color. */
+.pocket[data-varcolor]{border-width:3px}
+.pocket-stack[data-varcolor]{box-shadow:0 0 0 2px var(--card),0 0 10px 2px var(--varcolor)}
+.pocket-stackbadge .sb-sym{font-weight:900}
+.pocket-stackbadge .sb-sel{box-shadow:0 0 0 2px #fff inset}
+.variant-legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin:0 0 10px;font-size:11.5px;color:var(--muted)}
+.variant-legend span{display:inline-flex;align-items:center;gap:5px}
+.variant-legend i{width:14px;height:10px;border-radius:3px;border:3px solid;display:inline-block;background:transparent}
 .pocket-art.stack-selected{box-shadow:inset 0 0 0 2px var(--accent)}
 .variant-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
 .variant-sym{flex:0 0 auto;min-width:34px;text-align:center;font-weight:800;font-size:12px;border:1px solid var(--accent);border-radius:8px;padding:5px 4px}
@@ -7161,10 +7172,10 @@ function pocketArtHTML(p,state){
  const stackVars=(p&&p.__stack&&p.__variants)?p.__variants:null;
  const stackOwn=stackVars?stackVars.filter(v=>variantOwned(v)).length:0;
  const chip=(state==='owned'?'':state==='partial'?'':`<span class="pocket-miss" aria-hidden="true">Missing</span>`)+(isHitCard(p)?`<span class="pocket-hit" aria-hidden="true">✦</span>`:``);
- const badge=(stackVars&&stackVars.length>1)?`<span class="pocket-stackbadge" aria-hidden="true">${stackVars.map(v=>v===selV?`<span class="sb-sel">${esc(variantSymbol(v))}</span>`:esc(variantSymbol(v))).join('\u00b7')} <span class="sb-own">${stackOwn}/${stackVars.length}</span></span>`:'';
+ const badge=(stackVars&&stackVars.length>1)?`<span class="pocket-stackbadge" aria-hidden="true">${stackVars.map(v=>v===selV?`<span class="sb-sel sb-sym" style="background:${variantColor(v)};color:#111">${esc(variantSymbol(v))}</span>`:`<span class="sb-sym" style="color:${variantColor(v)}">${esc(variantSymbol(v))}</span>`).join('\u00b7')} <span class="sb-own">${stackOwn}/${stackVars.length}</span></span>`:'';
  const gesture=stackVars?`data-stack="${esc(p.__stackKey)}" aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}, ${stackVars.length} variants, ${stackOwn} owned. Selected ${selV?esc(selV.__secondCopy?'2nd EX copy':shortPrinting(selV.subType||'Normal')):''}. Tap to cycle variants, double tap to add or remove the selected variant, hold for card info and all variants"`:`data-detail="${esc(productKey(p))}"${p.__secondCopy?' data-second="1"':''}${p.__side?` data-side="${esc(p.__side)}"`:''} aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}${p.__secondCopy?' 2nd EX copy':''}. Tap to select and show its binder location, double tap to add or remove, hold for card info and all variants"`;
- const selChip=(stackVars&&stackVars.length>1&&selV)?`<span class="pocket-sel" aria-hidden="true">${esc(variantSymbol(selV))}</span>`:'';
- return `<div class="pocket-art${selChip?' stack-selected':''}" ${gesture} role="button" tabindex="0">${img}${fallback}${chip}${selChip}${badge}</div>`;
+ const selChip=(stackVars&&stackVars.length>1&&selV)?`<span class="pocket-sel" style="background:${variantColor(selV)};color:#111" aria-hidden="true">${esc(variantSymbol(selV))}</span>`:'';
+ return `<div class="pocket-art${selChip?' stack-selected':''}"${selV?` style="box-shadow:inset 0 0 0 3px ${variantColor(selV)}"`:''} ${gesture} role="button" tabindex="0">${img}${fallback}${chip}${selChip}${badge}</div>`;
 }
 // Narrow pockets can't fit "001/103 · Common" beside the price on
 // one line — the rarity ellipsised mid-word ("Com…") and names were
@@ -7226,9 +7237,10 @@ function pocketHTML(p,pocketNo){
  // Mark-mode tap-cycle's extra steps are visible at a glance.
  const xbadge=(has&&owned.t>0&&!(p.__secondCopy&&owned.t===1))?`<span class="pocket-extra" aria-hidden="true">+${owned.t}</span>`:'';
  const stackCls=p.__stack?' pocket-stack':'';
- if(p.__stack&&p.__variants&&p.__variants.length>1){const so=p.__variants.filter(v=>variantOwned(v)).length;const st=so>=p.__variants.length?'owned':so>0?'partial':'missing';return `<div class="pocket ${st}${stackCls}${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,st)}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`}
- if(has)return `<div class="pocket owned${stackCls}${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'owned')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
- return `<div class="pocket missing${stackCls}${ncls}${foundCls}" data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'missing')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
+ const vc=variantColor(selLine||p);const vstyle=` data-varcolor="${vc}" style="border-color:${vc};--varcolor:${vc}"`;
+ if(p.__stack&&p.__variants&&p.__variants.length>1){const so=p.__variants.filter(v=>variantOwned(v)).length;const st=so>=p.__variants.length?'owned':so>0?'partial':'missing';return `<div class="pocket ${st}${stackCls}${ncls}${foundCls}"${vstyle} data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,st)}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`}
+ if(has)return `<div class="pocket owned${stackCls}${ncls}${foundCls}"${vstyle} data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'owned')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
+ return `<div class="pocket missing${stackCls}${ncls}${foundCls}"${vstyle} data-binder-pocket="${pocketNo||''}">${pocketArtHTML(p,'missing')}${xbadge}<div class="pocket-info">${lineHTML}</div></div>`;
 }
 // Invisible skeleton pocket with the exact fixed dimensions of a real
 // one (art + info lines + footer block). The last binder page is padded
@@ -7563,6 +7575,23 @@ let frontStackMap={};
 let frontStackSel={};
 let binderHighlightKey='';
 function variantSymbol(p){if(p&&p.__secondCopy)return '2nd';return tinyPrinting((p&&p.subType)||'')}
+// Push 2.7.35: one outline color per variant, everywhere it shows.
+function variantColor(p){const s=String((p&&p.subType)||'');
+ if(p&&p.__secondCopy)return '#38bdf8';            // 2nd EX sky
+ if(!s||s==='Normal')return '#cbd5e1';             // Normal silver
+ if(s==='Holofoil')return '#fbbf24';               // Holo gold
+ if(s==='Reverse Holofoil')return '#a855f7';       // Rev Holo purple
+ if(/Pok\u00e9 Ball|Poke Ball/i.test(s))return '#f87171'; // Poke Ball red
+ if(/Master Ball/i.test(s))return '#f472b6';       // Master Ball pink
+ if(/Energy/i.test(s))return '#22c55e';            // Energy symbol green
+ if(/Rocket/i.test(s))return '#dc2626';            // Team Rocket red
+ if(/Reverse/i.test(s))return '#c084fc';
+ if(/Holo/i.test(s))return '#f59e0b';
+ const pal=['#2dd4bf','#fb923c','#818cf8','#4ade80','#e879f9','#facc15'];
+ let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;return pal[x%pal.length]}
+function variantLegendHTML(vars){const seen=new Map();(vars||[]).forEach(v=>{const k=variantSymbol(v);if(!seen.has(k))seen.set(k,v)});
+ if(seen.size<2)return '';
+ return '<div class="variant-legend" aria-label="Variant outline colours">'+[...seen.values()].map(v=>'<span><i style="border-color:'+variantColor(v)+'"></i>'+esc(v.__secondCopy?'2nd EX':shortPrinting(v.subType||'Normal'))+'</span>').join('')+'</div>'}
 function variantOwned(p){const o=findOwned(p);return !!(o&&copiesOf(o)>=((p&&p.__copyNeeded)||1))}
 function stackBadgeText(p){const vs=(p&&p.__variants)||[];return vs.map(variantSymbol).join('\u00b7')}
 function stackBaseVariant(vars){vars=vars||[];return vars.find(v=>!v.__secondCopy&&/^normal$/i.test(String(v.subType||'Normal')))||vars.find(v=>!v.__secondCopy&&/^holofoil$/i.test(String(v.subType||'')))||vars.find(v=>!v.__secondCopy&&!isReversePrinting(v)&&!/ball/i.test(String(v.subType||'')))||vars.find(v=>!v.__secondCopy)||null}
@@ -7628,7 +7657,7 @@ function variantRowsHTML(vars){
   const ctl=v.__secondCopy
    ?`<button type="button" class="btn small primary" data-vsecond="add">${has?'+ Extra':'Add'}</button>${has?'<button type="button" class="btn small" data-vsecond="remove">Remove</button>':''}`
    :`<button type="button" class="btn small primary" data-vadd="${esc(productKey(v))}">${o&&o.c>0?'+ Extra':'Add'}</button>${o&&o.c>0?`<button type="button" class="btn small" data-vtoggle="${esc(productKey(v))}">Remove</button>`:''}<span class="pocket-qty"><span class="pq-label">Extras</span><button type="button" data-vpq="${esc(productKey(v))}:t:-1" aria-label="Extras minus">\u2212</button><input class="pq-count" type="number" inputmode="numeric" min="0" step="1" value="${o?o.t:0}" data-vcount="${esc(productKey(v))}" aria-label="Extras count"><button type="button" data-vpq="${esc(productKey(v))}:t:1" aria-label="Extras plus">+</button></span>`;
-  return `<div class="variant-row"><span class="variant-sym">${esc(variantSymbol(v))}</span><div class="variant-main"><b>${esc(label)}</b><small>${priceLabel(v.marketPrice)} \u00b7 ${state}${o&&o.t?' \u00b7 '+o.t+' extra'+(o.t===1?'':'s'):''}</small></div><div class="variant-ctl">${ctl}</div></div>`;
+  return `<div class="variant-row" style="border:2px solid ${variantColor(v)}"><span class="variant-sym" style="border-color:${variantColor(v)};color:${variantColor(v)}">${esc(variantSymbol(v))}</span><div class="variant-main"><b>${esc(label)}</b><small>${priceLabel(v.marketPrice)} \u00b7 ${state}${o&&o.t?' \u00b7 '+o.t+' extra'+(o.t===1?'':'s'):''}</small></div><div class="variant-ctl">${ctl}</div></div>`;
  }).join('');
 }
 function wireVariantRows(body,vars,rerender){
@@ -7643,13 +7672,13 @@ function detailVariantsHTML(p){
  if(!p||!p.number)return '';
  const vars=variantMenuVariants({name:p.name,number:p.number,__variants:[p]});
  if(!vars||vars.length<2)return '';
- return `<div class="this-copy"><h4>All variants \u2014 add or remove</h4><p style="color:var(--muted);font-size:13px;margin:0 0 10px">Front screen: tap a pocket to cycle variants, double tap to add or remove the selected one's binder copy (extras via +1 Extra or the stepper). Open binder: tap selects and shows the pocket location, double tap adds or removes that pocket's binder copy (extras via +1 Extra or the stepper), hold opens this. Every variant of this number is here \u2014 ball patterns, 2nd EX copy, all of them.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div></div>`;
+ return `<div class="this-copy"><h4>All variants \u2014 add or remove</h4><p style="color:var(--muted);font-size:13px;margin:0 0 10px">Front screen: tap a pocket to cycle variants, double tap to add or remove the selected one's binder copy (extras via +1 Extra or the stepper). Open binder: tap selects and shows the pocket location, double tap adds or removes that pocket's binder copy (extras via +1 Extra or the stepper), hold opens this. Every variant of this number is here \u2014 ball patterns, 2nd EX copy, all of them.</p>${variantLegendHTML(vars)}<div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div></div>`;
 }
 function openVariantMenu(stack){variantMenuStack=stack;renderVariantMenu();const d=document.getElementById('variantDialog');if(d&&!d.open)d.showModal()}
 function renderVariantMenu(){
  const stack=variantMenuStack;if(!stack)return;const body=document.getElementById('variantBody');if(!body)return;
  const vars=variantMenuVariants(stack);
- body.innerHTML=`<h3 style="margin:0 0 2px">${esc(cleanDisplayName(stack.name))} ${esc(stack.number||'')}</h3><p style="color:var(--muted);font-size:13px;margin:0 0 12px">${vars.length} variant${vars.length===1?'':'s'} in this pocket \u2014 add or remove each one. Tap a pocket to cycle variants, double tap to add or remove the selected one's binder copy (extras via +1 Extra or the stepper), hold for card info with all variants.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div><div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn" id="variantInfoBtn">Card info</button><button type="button" class="btn primary" id="variantDoneBtn">Done</button></div>`;
+ body.innerHTML=`<h3 style="margin:0 0 2px">${esc(cleanDisplayName(stack.name))} ${esc(stack.number||'')}</h3><p style="color:var(--muted);font-size:13px;margin:0 0 12px">${vars.length} variant${vars.length===1?'':'s'} in this pocket \u2014 add or remove each one. Tap a pocket to cycle variants, double tap to add or remove the selected one's binder copy (extras via +1 Extra or the stepper), hold for card info with all variants.</p>${variantLegendHTML(vars)}<div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div><div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn" id="variantInfoBtn">Card info</button><button type="button" class="btn primary" id="variantDoneBtn">Done</button></div>`;
  wireVariantRows(body,vars,renderVariantMenu);
  const done=body.querySelector('#variantDoneBtn');if(done)done.onclick=()=>document.getElementById('variantDialog').close();
  const info=body.querySelector('#variantInfoBtn');if(info)info.onclick=()=>{document.getElementById('variantDialog').close();openCardDetail(stack)};
@@ -21394,7 +21423,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.34';
+const APP_BUILD='Push 2.7.35';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
