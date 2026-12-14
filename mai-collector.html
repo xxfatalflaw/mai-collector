@@ -7162,7 +7162,7 @@ function pocketArtHTML(p,state){
  const stackOwn=stackVars?stackVars.filter(v=>variantOwned(v)).length:0;
  const chip=(state==='owned'?'':state==='partial'?'':`<span class="pocket-miss" aria-hidden="true">Missing</span>`)+(isHitCard(p)?`<span class="pocket-hit" aria-hidden="true">✦</span>`:``);
  const badge=(stackVars&&stackVars.length>1)?`<span class="pocket-stackbadge" aria-hidden="true">${stackVars.map(v=>v===selV?`<span class="sb-sel">${esc(variantSymbol(v))}</span>`:esc(variantSymbol(v))).join('\u00b7')} <span class="sb-own">${stackOwn}/${stackVars.length}</span></span>`:'';
- const gesture=stackVars?`data-stack="${esc(p.__stackKey)}" aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}, ${stackVars.length} variants, ${stackOwn} owned. Selected ${selV?esc(selV.__secondCopy?'2nd EX copy':shortPrinting(selV.subType||'Normal')):''}. Tap to cycle variants, double tap to add a copy of the selected variant, hold for card info and all variants"`:`data-detail="${esc(productKey(p))}"${p.__secondCopy?' data-second="1"':''}${p.__side?` data-side="${esc(p.__side)}"`:''} aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}${p.__secondCopy?' 2nd EX copy':''}. Tap to select and show its binder location, double tap to add a copy, hold for card info and all variants"`;
+ const gesture=stackVars?`data-stack="${esc(p.__stackKey)}" aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}, ${stackVars.length} variants, ${stackOwn} owned. Selected ${selV?esc(selV.__secondCopy?'2nd EX copy':shortPrinting(selV.subType||'Normal')):''}. Tap to cycle variants, double tap to add or remove the selected variant, hold for card info and all variants"`:`data-detail="${esc(productKey(p))}"${p.__secondCopy?' data-second="1"':''}${p.__side?` data-side="${esc(p.__side)}"`:''} aria-label="${esc(cleanDisplayName(p.name))} ${esc(p.number||'')}${p.__secondCopy?' 2nd EX copy':''}. Tap to select and show its binder location, double tap to add or remove, hold for card info and all variants"`;
  const selChip=(stackVars&&stackVars.length>1&&selV)?`<span class="pocket-sel" aria-hidden="true">${esc(variantSymbol(selV))}</span>`:'';
  return `<div class="pocket-art${selChip?' stack-selected':''}" ${gesture} role="button" tabindex="0">${img}${fallback}${chip}${selChip}${badge}</div>`;
 }
@@ -7570,13 +7570,18 @@ function stackMirrorVariant(vars){vars=vars||[];return vars.find(v=>/^reverse ho
 function stackSelKey(v){return productKey(v)+(v&&v.__secondCopy?'|2nd':'')}
 function stackSelectedVariant(stack){const vars=(stack&&stack.__variants)||[];if(!vars.length)return null;const sel=frontStackSel[stack.__stackKey];return vars.find(v=>stackSelKey(v)===sel)||stackBaseVariant(vars)||vars[0]}
 function cycleStackVariant(stack){const vars=(stack&&stack.__variants)||[];if(vars.length<2)return stackSelectedVariant(stack);const cur=stackSelectedVariant(stack);const next=vars[(vars.indexOf(cur)+1)%vars.length];frontStackSel[stack.__stackKey]=stackSelKey(next);return next}
+// Push 2.7.34 (David 18:58 EST: 'double tap kept adding and not
+// add/remove'): double tap TOGGLES the binder copy — missing ->
+// collected, collected -> removed (extras kept untouched, Undo
+// offered). Extras change only via +1 Extra, the extras stepper,
+// or scanner File-to modes. Pure core so the harness pins it.
+function doubleTapCounts(counts,secondCopy){const c=Math.max(0,+counts.c||0),t=Math.max(0,+counts.t||0);
+ if(secondCopy){return (c+t)>=2?{c:c,t:Math.max(0,t-1)}:{c:Math.max(1,c),t:(Math.max(1,c)+t)>=2?t:t+1}}
+ return c>=1?{c:0,t:t}:{c:1,t:t}}
 function toggleStackVariant(v,label){if(!v){toast('No '+label+' variant for this card \u2014 hold for all variants.');return}
- // Push 2.7.32: double press ADDS a copy (binder first, then
- // extras) \u2014 it never removes. Removal lives in the hold menu.
- if(v.__secondCopy){const it=ensureItemFor(v);const prevC=it.c,prevT=it.t||0;const has=copiesOf(it)>=2;
-  if(!has){if(it.c<1)it.c=1;if(copiesOf(it)<2)it.t=(it.t||0)+1;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};showUndoToast('Second EX copy marked for '+cleanDisplayName(v.name)+'.')}
-  else{it.t=(it.t||0)+1;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};showUndoToast('Extra added for '+cleanDisplayName(v.name)+' \u2014 '+it.t+' extras now.')}return}
- addCopyOf(v)}
+ const it=ensureItemFor(v);const prevC=it.c,prevT=it.t||0;const nc=doubleTapCounts(it,!!v.__secondCopy);it.c=nc.c;it.t=nc.t;renderAll();lastUndo={itemId:it.id,c:prevC,t:prevT};
+ if(v.__secondCopy)showUndoToast(copiesOf(it)>=2?('Second EX copy marked for '+cleanDisplayName(v.name)+'.'):('Second EX copy removed for '+cleanDisplayName(v.name)+'.'));
+ else showUndoToast(it.c>0?('Marked '+cleanDisplayName(v.name)+' as collected.'):('Removed '+cleanDisplayName(v.name)+' from your binder'+(it.t?' \u2014 '+it.t+' extra'+(it.t===1?'':'s')+' kept':'')+'.'))}
 function frontStackList(singles,opts){
  opts=opts||{};const cols=opts.cols===4?4:3,perPage=cols*3;
  const side=opts.side||'all',layout=opts.layout||'david';
@@ -7638,13 +7643,13 @@ function detailVariantsHTML(p){
  if(!p||!p.number)return '';
  const vars=variantMenuVariants({name:p.name,number:p.number,__variants:[p]});
  if(!vars||vars.length<2)return '';
- return `<div class="this-copy"><h4>All variants \u2014 add or remove</h4><p style="color:var(--muted);font-size:13px;margin:0 0 10px">Front screen: tap a pocket to cycle variants, double tap to add a copy of the selected one (binder first, then extras). Open binder: tap selects and shows the pocket location, double tap adds a copy to that pocket (binder first, then extras), hold opens this. Every variant of this number is here \u2014 ball patterns, 2nd EX copy, all of them.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div></div>`;
+ return `<div class="this-copy"><h4>All variants \u2014 add or remove</h4><p style="color:var(--muted);font-size:13px;margin:0 0 10px">Front screen: tap a pocket to cycle variants, double tap to add or remove the selected one's binder copy (extras via +1 Extra or the stepper). Open binder: tap selects and shows the pocket location, double tap adds or removes that pocket's binder copy (extras via +1 Extra or the stepper), hold opens this. Every variant of this number is here \u2014 ball patterns, 2nd EX copy, all of them.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div></div>`;
 }
 function openVariantMenu(stack){variantMenuStack=stack;renderVariantMenu();const d=document.getElementById('variantDialog');if(d&&!d.open)d.showModal()}
 function renderVariantMenu(){
  const stack=variantMenuStack;if(!stack)return;const body=document.getElementById('variantBody');if(!body)return;
  const vars=variantMenuVariants(stack);
- body.innerHTML=`<h3 style="margin:0 0 2px">${esc(cleanDisplayName(stack.name))} ${esc(stack.number||'')}</h3><p style="color:var(--muted);font-size:13px;margin:0 0 12px">${vars.length} variant${vars.length===1?'':'s'} in this pocket \u2014 add or remove each one. Tap a pocket to cycle variants, double tap to add a copy of the selected one (binder first, then extras), hold for card info with all variants.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div><div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn" id="variantInfoBtn">Card info</button><button type="button" class="btn primary" id="variantDoneBtn">Done</button></div>`;
+ body.innerHTML=`<h3 style="margin:0 0 2px">${esc(cleanDisplayName(stack.name))} ${esc(stack.number||'')}</h3><p style="color:var(--muted);font-size:13px;margin:0 0 12px">${vars.length} variant${vars.length===1?'':'s'} in this pocket \u2014 add or remove each one. Tap a pocket to cycle variants, double tap to add or remove the selected one's binder copy (extras via +1 Extra or the stepper), hold for card info with all variants.</p><div style="display:grid;gap:8px">${variantRowsHTML(vars)}</div><div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn" id="variantInfoBtn">Card info</button><button type="button" class="btn primary" id="variantDoneBtn">Done</button></div>`;
  wireVariantRows(body,vars,renderVariantMenu);
  const done=body.querySelector('#variantDoneBtn');if(done)done.onclick=()=>document.getElementById('variantDialog').close();
  const info=body.querySelector('#variantInfoBtn');if(info)info.onclick=()=>{document.getElementById('variantDialog').close();openCardDetail(stack)};
@@ -7803,7 +7808,37 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'){e.preventDefault();detailStepAny(-1)}
  else if(e.key==='ArrowRight'){e.preventDefault();detailStepAny(1)}
 });
+// Push 2.7.34: extras stepper/input delegation (card info +
+// variant sheet). Capture-phase on the dialog, so a tap can never
+// be swallowed by re-renders or trailing pocket clicks.
+function wireExtrasDelegation(){
+ [['cardDialog',true],['variantDialog',false]].forEach(([id,isDetail])=>{
+  const dlg=document.getElementById(id);if(!dlg||dlg.dataset.extrasWired)return;dlg.dataset.extrasWired='1';
+  const rerender=()=>{if(isDetail)renderCardDetail();else renderVariantMenu()};
+  const productFor=key=>{
+   if(isDetail&&detailProduct&&productKey(detailProduct)===key)return detailProduct;
+   const vars=variantMenuStack?variantMenuVariants(variantMenuStack):(detailProduct?variantMenuVariants({name:detailProduct.name,number:detailProduct.number,__variants:[detailProduct]}):[]);
+   return vars.find(v=>productKey(v)===key)||(detailProduct&&productKey(detailProduct)===key?detailProduct:null)};
+  dlg.addEventListener('click',e=>{
+   const b=e.target&&e.target.closest?e.target.closest('[data-pq],[data-vpq]'):null;if(!b||!dlg.contains(b))return;
+   e.preventDefault();e.stopPropagation();
+   const raw=b.dataset.pq||b.dataset.vpq;const m=String(raw).match(/^(.*):([ct]):(-?\d+)$/);if(!m)return;
+   const prod=productFor(m[1]);if(!prod)return;
+   setProductQty(prod,m[2],+m[3]);rerender();
+   const o=findOwned(prod);toast(cleanDisplayName(prod.name)+' extras: '+(o?o.t:0)+'.');
+  },true);
+  const commit=inp=>{
+   const raw=inp.dataset.pcount||inp.dataset.vcount;if(!raw)return;
+   const m=String(raw).match(/^(.*):([ct])$/);const key=inp.dataset.vcount||(m&&m[1]);const kind=inp.dataset.vcount?'t':(m&&m[2]);
+   const prod=key&&productFor(key);if(!prod||!kind)return;
+   setProductCount(prod,kind,inp.value);rerender();
+   const o=findOwned(prod);toast(cleanDisplayName(prod.name)+' extras: '+(o?o.t:0)+'.')};
+  dlg.addEventListener('change',e=>{const inp=e.target&&e.target.closest?e.target.closest('[data-pcount],[data-vcount]'):null;if(inp&&dlg.contains(inp)){e.stopPropagation();commit(inp)}},true);
+  dlg.addEventListener('keydown',e=>{const inp=e.target&&e.target.closest?e.target.closest('[data-pcount],[data-vcount]'):null;if(inp&&e.key==='Enter'){e.preventDefault();commit(inp)}},true);
+ });
+}
 function renderCardDetail(){
+ wireExtrasDelegation();
  const p=detailProduct;if(!p)return;
  const body=document.getElementById('cardDetailBody');if(!body)return;
  const keepScroll=body.scrollTop||0;
@@ -7905,7 +7940,7 @@ function wireProductControls(body,products){
      body.querySelectorAll('.pocket.binder-found').forEach(x=>x.classList.remove('binder-found'));
      if(pocketEl){pocketEl.classList.add('binder-found');binderHighlightPocket=parseInt(pocketEl.dataset.binderPocket,10)||0;binderHighlightKey=''}
      const loc=spreadPocketLocationText(p,el.dataset.side||(p.__secondCopy?'second':''))||(pocketEl&&pocketEl.dataset.binderPocket?setPocketLocation(parseInt(pocketEl.dataset.binderPocket,10)||1,(typeof settings!=='undefined'&&settings.grid===4)?4:3).label:'');
-     toast(cleanDisplayName(p.name)+' '+(p.number||'')+(p.__secondCopy?' 2nd EX copy':'')+(loc?' \u2014 '+loc:'')+'. Double tap to add a copy, hold for card info.');
+     toast(cleanDisplayName(p.name)+' '+(p.number||'')+(p.__secondCopy?' 2nd EX copy':'')+(loc?' \u2014 '+loc:'')+'. Double tap to add or remove, hold for card info.');
     },280);
     return;
    }
@@ -7927,7 +7962,7 @@ function wireProductControls(body,products){
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(lpTimer)clearTimeout(lpTimer);lpTimer=null},{passive:true}));
   el.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-lastPocketLongPress<600)return;const st=stack();if(!st)return;
    if(clickTimer){clearTimeout(clickTimer);clickTimer=null;const sel=stackSelectedVariant(st);toggleStackVariant(sel,sel&&sel.__secondCopy?'2nd EX copy':shortPrinting((sel&&sel.subType)||'Normal'));return}
-   clickTimer=setTimeout(()=>{clickTimer=null;const next=cycleStackVariant(st);renderAll();if(next)toast('Selected '+cleanDisplayName(next.name)+' \u2014 '+(next.__secondCopy?'2nd EX copy':shortPrinting(next.subType||'Normal'))+'. Double tap to add a copy.')},280)});
+   clickTimer=setTimeout(()=>{clickTimer=null;const next=cycleStackVariant(st);renderAll();if(next)toast('Selected '+cleanDisplayName(next.name)+' \u2014 '+(next.__secondCopy?'2nd EX copy':shortPrinting(next.subType||'Normal'))+'. Double tap to add or remove.')},280)});
   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const st=stack();if(st)openCardDetail(st)}});
  });
  body.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const parts=b.dataset.pq.split(':');const p=findProductByKey(products,parts[0]);if(p)setProductQty(p,parts[1],+parts[2])});
@@ -21359,7 +21394,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.33';
+const APP_BUILD='Push 2.7.34';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
