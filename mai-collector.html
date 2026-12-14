@@ -1482,6 +1482,13 @@ body.mark-mode .pocket-art{box-shadow:none}
 .pocket-stackbadge .sb-miss{opacity:.5;text-decoration:line-through;text-decoration-thickness:2px}
 .variant-row.var-missing{opacity:.75}
 .variant-row.var-missing .variant-sym{text-decoration:line-through;text-decoration-thickness:2px}
+/* Push 2.7.37: 360-pocket binder capacity line (David 20:22 EST) */
+.binder-capacity{margin:6px 0 2px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-size:13px;line-height:1.45}
+.binder-capacity b{color:var(--ink)}
+.binder-capacity .cap-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.binder-capacity .cap-fill{height:100%;border-radius:99px;background:var(--accent)}
+.binder-capacity.cap-skip{border-color:#e0a100}.binder-capacity.cap-skip .cap-fill{background:#e0a100}
+.binder-capacity.cap-over{border-color:#f87171}.binder-capacity.cap-over .cap-fill{background:#f87171}
 .pocket-art.stack-selected{box-shadow:inset 0 0 0 2px var(--accent)}
 .variant-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
 .variant-sym{flex:0 0 auto;min-width:34px;text-align:center;font-weight:800;font-size:12px;border:1px solid var(--accent);border-radius:8px;padding:5px 4px}
@@ -7302,6 +7309,43 @@ let binderSetProgress=null;
 //          — Enter confirms, Esc / outside tap cancels, and the
 //          value clamps to 1..pages and lands on the containing
 //          spread via flipBinderTo.
+// 360-pocket binder capacity (David 2026-12-13 20:22 EST:
+// "modify my view to 360 pockets so I know if I can skip the
+// front page or not"). A 360 binder = 40 pages x 9 pockets
+// (3x3 physical, whatever the app grid). Pockets needed come
+// from the real David layout (base left, mirror right, 2nd EX,
+// secrets single, blank spread slots included); the front page
+// costs one more page / 9 pockets. Verdict per set: fits with
+// front (keep or skip, his choice), must skip front to fit, or
+// too big for one 360 even skipping.
+function binderCapacity(singles){
+ const skip=davidLayoutList(singles||[],3,true).length;
+ const pagesSkip=Math.max(1,Math.ceil(skip/9));
+ const pocketsSkip=pagesSkip*9;
+ const pagesFront=pagesSkip+1,pocketsFront=pocketsSkip+9;
+ const verdict=pocketsFront<=360?'fits-front':(pocketsSkip<=360?'must-skip':'over');
+ return {capacity:360,capacityPages:40,skip:skip,pagesSkip:pagesSkip,pocketsSkip:pocketsSkip,
+  pagesFront:pagesFront,pocketsFront:pocketsFront,verdict:verdict,
+  freeSkip:360-pocketsSkip,freeFront:360-pocketsFront};
+}
+function binderCapacityHTML(){
+ try{
+  if(typeof settings==='undefined'||settings.binderLayout!=='david')return '';
+  if(typeof nav==='undefined'||!nav.cat||!nav.group)return '';
+  const pc=productCache[nav.cat.id+':'+nav.group.groupId];
+  if(!pc||!pc.products)return '';
+  const all=pc.products.filter(x=>isValidCardNumber(x.number));
+  if(!all.length)return '';
+  const c=binderCapacity(all);
+  const pct=Math.min(100,Math.round(c.pocketsSkip/360*100));
+  let cls='',msg='';
+  if(c.verdict==='fits-front')msg='<b>Fits a 360 binder with the front page</b> \u2014 '+c.pocketsFront+'/360 pockets ('+c.pagesFront+'/40 pages) with front, '+c.pocketsSkip+'/360 skipping it. Keep or skip \u2014 your choice.';
+  else if(c.verdict==='must-skip')msg='<b>Skip the front page to fit a 360 binder</b> \u2014 '+c.pocketsSkip+'/360 pockets ('+c.pagesSkip+'/40 pages) skipping front; with front it needs '+c.pocketsFront+' pockets ('+c.pagesFront+' pages), '+(-c.freeFront)+' over.';
+  else msg='<b>Too big for one 360 binder</b> \u2014 needs '+c.pocketsSkip+' pockets ('+c.pagesSkip+' pages) even skipping the front page, '+(-c.freeSkip)+' over 360.';
+  if(c.verdict==='must-skip')cls=' cap-skip';else if(c.verdict==='over')cls=' cap-over';
+  return '<div class="binder-capacity'+cls+'" role="status" aria-label="360 pocket binder capacity">'+msg+'<div class="cap-bar" aria-hidden="true"><div class="cap-fill" style="width:'+pct+'%"></div></div></div>';
+ }catch(e){return ''}
+}
 function binderControlsHTML(pages,singles){
  const book=isBookMode();
  let label,prevDis,nextDis;
@@ -7322,7 +7366,7 @@ function binderControlsHTML(pages,singles){
  const scrubVal=(book?spreadOfPage(binderPage):binderPage)+1;
  const jopts=Array.from({length:scrubMax},(_,i)=>`<option value="${i+1}"${i+1===scrubVal?' selected':''}>${book?('Page '+(spreadFirstPage(i)+1)):('Page '+(i+1))}</option>`).join('');
  const scrub=`<div class="binder-scrub"><input type="range" id="binderScrub" min="1" max="${scrubMax}" step="1" value="${scrubVal}" aria-label="Drag to jump to a page"><label class="binder-jump">Page <select id="binderJumpSel" aria-label="Jump to a page">${jopts}</select></label></div>`;
- return `<div class="binder-nav"><div class="bn-left">${leftZone}</div><div class="bn-center"><button type="button" class="bn-turn" data-turn="-1" aria-label="Previous page" title="Previous page" ${prevDis?'disabled':''}>‹</button><button type="button" class="bn-page" id="binderPageLabel" aria-haspopup="true" aria-label="${label} — tap to go to a page" title="Go to page">${label}</button><span class="bn-goto" id="binderGoto" hidden><input type="number" id="binderPageInput" min="1" max="${pages}" value="${binderPage+1}" inputmode="numeric" aria-label="Type a binder page number"><button type="button" class="btn" data-pagego>Go</button></span><button type="button" class="bn-turn" data-turn="1" aria-label="Next page" title="Next page" ${nextDis?'disabled':''}>›</button></div><div class="bn-right">${rightZone}</div></div>${scrubMax>1?scrub:''}`;
+ return `${binderCapacityHTML()}<div class="binder-nav"><div class="bn-left">${leftZone}</div><div class="bn-center"><button type="button" class="bn-turn" data-turn="-1" aria-label="Previous page" title="Previous page" ${prevDis?'disabled':''}>‹</button><button type="button" class="bn-page" id="binderPageLabel" aria-haspopup="true" aria-label="${label} — tap to go to a page" title="Go to page">${label}</button><span class="bn-goto" id="binderGoto" hidden><input type="number" id="binderPageInput" min="1" max="${pages}" value="${binderPage+1}" inputmode="numeric" aria-label="Type a binder page number"><button type="button" class="btn" data-pagego>Go</button></span><button type="button" class="bn-turn" data-turn="1" aria-label="Next page" title="Next page" ${nextDis?'disabled':''}>›</button></div><div class="bn-right">${rightZone}</div></div>${scrubMax>1?scrub:''}`;
 }
 // Push 1.9.0 exact-fit art measurement: after every binder
 // render, measure the wrap the layout engine actually produced
@@ -21430,7 +21474,7 @@ async function eyesRunHarness(manifestUrl){
 /* Push 2.7.12 — ONE source string for the build stamp: the About
    stamp (#aboutBuild) and the bottom-footer stamp (#footerBuild)
    both render APP_BUILD, so the two can never drift apart. */
-const APP_BUILD='Push 2.7.36';
+const APP_BUILD='Push 2.7.37';
 ['aboutBuild','footerBuild'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=APP_BUILD});
 window.__nav276={
  layout:()=>({
